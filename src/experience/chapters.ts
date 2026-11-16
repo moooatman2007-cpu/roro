@@ -1,0 +1,33 @@
+/** Chapter order and the world-space anchor each one is filmed at. Pure data. */
+export const CHAPTERS = ["dream", "envelope", "photo", "gift", "cake", "cosmic"] as const;
+export type ChapterId = (typeof CHAPTERS)[number];
+
+export const CHAPTER_LABELS: Record<ChapterId, string> = {
+  dream: "Dream World",
+  envelope: "The Letter",
+  photo: "Her Photo",
+  gift: "A Gift",
+  cake: "Her Birthday",
+  cosmic: "The Final Letter",
+};
+
+type Vec3 = [number, number, number];
+
+/** Hero object position for each chapter; the camera frames it from `camOffset`. */
+export const ANCHORS: Record<ChapterId, { hero: Vec3; camOffset: Vec3; lookOffset: Vec3 }> = {
+  dream: { hero: [0, 1.7, 0], camOffset: [0, 0.2, 7.6], lookOffset: [0, -1.1, 0] },
+  envelope: { hero: [10, 1.6, -16], camOffset: [0, 0.3, 6.4], lookOffset: [0, -1.0, 0] },
+  photo: { hero: [-9, 1.9, -32], camOffset: [0, 0.1, 6.8], lookOffset: [0, -1.15, 0] },
+  gift: { hero: [7, 0.9, -48], camOffset: [0, 1.4, 6.6], lookOffset: [0, -0.7, 0] },
+  cake: { hero: [-6, 0.6, -64], camOffset: [0, 1.9, 6.4], lookOffset: [0, -0.4, 0] },
+  cosmic: { hero: [0, 6, -86], camOffset: [0, 0, 11], lookOffset: [0, -2.0, 0] },
+};
+
+/** Secret star positions, relative to each chapter's hero (chapters 0-4). */
+export const SECRET_OFFSETS: Vec3[] = [
+  [-1.7, 1.9, 0.4],
+  [1.75, 1.6, -0.3],
+  [1.6, 1.9, 0.2],
+  [-1.7, 2.3, -0.2],
+  [1.75, 2.6, 0],
+];
