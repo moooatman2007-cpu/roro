@@ -489,3 +489,57 @@
     display: none;
   }
 }
+
+/* ---------- Decorative surfaces ---------- */
+.orb {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(70px);
+  opacity: 0.55;
+}
+.orb-rose {
+  background: radial-gradient(circle, oklch(0.55 0.14 0 / 0.75), transparent 70%);
+}
+.orb-plum {
+  background: radial-gradient(circle, oklch(0.42 0.12 330 / 0.8), transparent 70%);
+}
+.orb-gold {
+  background: radial-gradient(circle, oklch(0.75 0.08 70 / 0.45), transparent 70%);
+}
+
+.photo-frame {
+  background: var(--gradient-gold);
+  box-shadow: var(--shadow-card), var(--shadow-gold);
+}
+
+.luxe-card {
+  position: relative;
+  background:
+    linear-gradient(var(--plum), oklch(0.2 0.06 345)) padding-box,
+    var(--gradient-gold) border-box;
+  border: 1px solid transparent;
+  box-shadow: var(--shadow-card), var(--shadow-glow);
+}
+
+.animate-flame {
+  transform-box: fill-box;
+}
+
+.mini-pop {
+  position: absolute;
+  animation: mini-pop 1.3s ease-out forwards;
+  pointer-events: none;
+}
+@keyframes mini-pop {
+  0% {
+    transform: translate(0, 0) scale(0.4);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx, 0), -140px) scale(1.15) rotate(var(--rot, 0deg));
+    opacity: 0;
+  }
+}
