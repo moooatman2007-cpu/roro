@@ -83,9 +83,13 @@ export function LetterScene() {
         </div>
 
         <div className="gold-rule mt-8 opacity-70" />
-        <p dir="ltr" className="mt-4 text-center font-latin text-sm text-ink/60 italic">
-          {pos.done ? "with love ♡" : "tap to read it all"}
-        </p>
+        {pos.done ? (
+          <p dir="ltr" className="mt-4 text-center font-latin text-sm text-ink/60 italic">
+            with love ♡
+          </p>
+        ) : (
+          <p className="mt-4 text-center text-sm text-ink/60">اضغطي على الرسالة عشان تظهر كلها</p>
+        )}
       </div>
     </section>
   );

@@ -35,7 +35,7 @@ export function Countdown() {
       <div className="grid grid-cols-4 gap-2" dir="rtl">
         {UNITS.map(([key, label]) => (
           <div key={key} className="glass flex flex-col items-center rounded-2xl py-3">
-            <span className="font-latin text-3xl leading-none font-semibold text-champagne tabular-nums">
+            <span className="font-latin text-3xl leading-none font-semibold text-champagne tabular-nums lining-nums">
               {String(status[key]).padStart(2, "0")}
             </span>
             <span className="mt-1.5 text-xs text-muted-foreground">{label}</span>

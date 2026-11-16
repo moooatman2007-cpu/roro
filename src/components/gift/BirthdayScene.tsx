@@ -65,7 +65,7 @@ export function BirthdayScene() {
       </Reveal>
 
       <Reveal delay={150} className="mt-10 text-center">
-        <p dir="ltr" className="text-gold font-latin text-7xl leading-none font-semibold tracking-[0.12em]">
+        <p dir="ltr" className="text-gold font-latin text-7xl leading-none font-semibold tracking-[0.12em] lining-nums">
           {birthday.date}
         </p>
       </Reveal>
