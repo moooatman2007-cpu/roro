@@ -1,29 +1,24 @@
-# Welcome to your Lovable project
+# مفاجأة عيد الميلاد ❤️
 
-This project was built with [Lovable](https://lovable.dev).
+تجربة رومانسية تفاعلية (موبايل أولًا، عربي RTL) من 6 مشاهد: الدعوة، صورتها، رسالة مخصوص، جانبي الرخم، عيد ميلادها (عداد + هدية + تورتة + كونفيتي)، والرسالة الأخيرة.
 
-## Build with Lovable
+## تعديل المحتوى
+- كل النصوص: `src/content/messages.ts`
+- تاريخ عيد الميلاد ومدة الاحتفال: `src/lib/birthday.ts`
+- الموسيقى: موسيقى صندوق موسيقى هادئة مولّدة داخل المتصفح (بدون حقوق). لاستخدام أغنية خاصة ضع رابط الملف في `MUSIC_SRC` داخل `src/lib/audio.ts`.
 
-Open your project in the [Lovable editor](https://lovable.dev) and keep building.
-
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: connect the project to GitHub and every change made in Lovable is committed straight to your repository.
-- **Full ownership**: this code is yours. Push to your repository and your changes sync back into Lovable, ready for your next prompt.
-
-## Development
-
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
-
-```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
+## التشغيل محليًا
+```bash
+bun install
+bun run dev        # http://localhost:8080
+bun run test       # اختبارات العداد والمسارات
 ```
 
-## Built with
+## النشر
+من Lovable اضغط **Publish** للحصول على رابط عام وابعتيه. الصفحة عليها `noindex` عشان ما تظهرش في محركات البحث.
 
-- TanStack Start
-- TypeScript
-- React
-- Tailwind CSS
+## تقرير الاختبار
+- شاشات 360 / 375 / 390 / 412 / 430 px: بدون تمرير أفقي ولا عناصر خارج الشاشة.
+- زر الفتح، الانتقال السينمائي، ظهور الصورة، الكتابة التدريجية، فتح الهدية، إطفاء وإشعال الشمع، زر الموسيقى (تشغيل/إيقاف): تعمل.
+- العداد: اختبارات تلقائية لـ (قبل 1 يناير 2027، يوم 1 يناير، بعده بأيام، السنين اللي بعدها، آخر ثانية قبل منتصف الليل).
+- لا توجد أخطاء JavaScript في الكونسول. دعم `prefers-reduced-motion`.

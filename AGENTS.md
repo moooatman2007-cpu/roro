@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Gift copy lives only in `src/content/messages.ts`; components read from it so wording edits never touch layout code.
+- Birthday timing logic is a pure function in `src/lib/birthday.ts` with tests; UI computes it client-side only to avoid SSR/hydration time mismatch.
+- Audio is a self-contained Web Audio engine (`src/lib/audio.ts`) with no autoplay; nothing sounds before a user tap.
+- Animations are CSS/canvas only (no animation libraries) to keep mobile load light; heavy effects respect `prefers-reduced-motion`.
