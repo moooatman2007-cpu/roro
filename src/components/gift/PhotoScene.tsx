@@ -45,7 +45,7 @@ export function PhotoScene() {
             <span className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-background px-2 text-champagne">✦</span>
           </figure>
           {AROUND.map((c) => (
-            <span key={c} aria-hidden className={`petal animate-float !static-none absolute !top-auto ${c}`} style={{ position: "absolute", animationName: "float", animationDuration: "5s", animationIterationCount: "infinite" }} />
+            <span key={c} aria-hidden className={`petal-still ${c}`} />
           ))}
         </div>
       </Reveal>
