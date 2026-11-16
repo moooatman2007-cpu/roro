@@ -15,11 +15,11 @@ function useTypewriter(lines: string[], start: boolean) {
       setPos({ line: lines.length - 1, char: Infinity, done: true });
       return;
     }
-    const chars = Array.from(lines[pos.line]);
+    const chars = Array.from(lines[pos.line] ?? "");
     let delay = SPEED;
     let next = pos;
     if (pos.char < chars.length) {
-      const ch = chars[pos.char];
+      const ch = chars[pos.char] ?? "";
       if ("،,.".includes(ch)) delay += 260;
       next = { ...pos, char: pos.char + 1 };
     } else if (pos.line < lines.length - 1) {

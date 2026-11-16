@@ -11,7 +11,7 @@ export function AnnoyingScene() {
   const burst = () => {
     const batch = Array.from({ length: 5 }, (_, i) => ({
       id: ++idRef.current,
-      e: POPS[(idRef.current + i) % POPS.length],
+      e: POPS[(idRef.current + i) % POPS.length] ?? "❤️",
       dx: (i - 2) * 34,
       rot: (i - 2) * 14,
     }));

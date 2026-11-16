@@ -108,10 +108,10 @@ const EIGHTH = 0.34;
 function schedule() {
   if (!ctx) return;
   while (nextNoteTime < ctx.currentTime + 0.5) {
-    const chord = CHORDS[Math.floor(step / 8) % CHORDS.length];
-    const idx = PATTERN[step % 8];
+    const chord = CHORDS[Math.floor(step / 8) % CHORDS.length] ?? CHORDS[0]!;
+    const idx = PATTERN[step % 8] ?? 0;
     const isBass = idx === 0;
-    bell(chord[idx] + (isBass ? 0 : 12), nextNoteTime, isBass ? 2.4 : 1.4, isBass ? 0.16 : 0.09, musicBus);
+    bell((chord[idx] ?? 60) + (isBass ? 0 : 12), nextNoteTime, isBass ? 2.4 : 1.4, isBass ? 0.16 : 0.09, musicBus);
     nextNoteTime += EIGHTH;
     step++;
   }
