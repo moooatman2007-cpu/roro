@@ -76,11 +76,11 @@ export function Envelope() {
     r.rotation.x = spin.current.pitch - 0.08;
     r.rotation.z = o < 0 ? Math.sin(t * 0.7) * 0.03 : 0;
 
-    if (flap.current) flap.current.rotation.x = -Math.PI * 0.96 * easeOut(seg(o, 1.0, 2.0));
+    if (flap.current) flap.current.rotation.x = -Math.PI * 1.1 * easeOut(seg(o, 1.0, 2.0));
     const rise = easeInOut(seg(o, 1.9, 3.1));
     const forward = easeInOut(seg(o, 2.9, 3.9));
     if (letter.current) {
-      letter.current.position.set(0, -0.05 + rise * 1.35 - forward * 0.55, 0.01 + forward * 1.1);
+      letter.current.position.set(0, -0.05 + rise * 1.35 - forward * 0.55, 0.03 + forward * 1.1);
       letter.current.scale.setScalar(1 + forward * 0.18);
       letter.current.rotation.x = -forward * 0.08;
     }
@@ -125,7 +125,7 @@ export function Envelope() {
         </group>
 
         {/* the letter */}
-        <group ref={letter} position={[0, -0.05, 0.01]}>
+        <group ref={letter} position={[0, -0.05, 0.03]}>
           <mesh>
             <boxGeometry args={[W * 0.9, H * 0.86, 0.008]} />
             <meshStandardMaterial map={letterTex} roughness={0.9} emissive="#fff2e0" emissiveIntensity={0.25} emissiveMap={letterTex} />
