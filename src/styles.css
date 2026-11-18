@@ -552,3 +552,84 @@
   animation: float 5s ease-in-out infinite;
   box-shadow: 0 0 12px oklch(0.8 0.085 2 / 0.5);
 }
+
+/* ---------- 3D experience overlay ---------- */
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: perspective(900px) rotateY(-75deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.page-in {
+  animation: page-in 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  transform-origin: 100% 50%;
+}
+@keyframes hint-pulse {
+  0%,
+  100% {
+    opacity: 0.65;
+    transform: translateY(0);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-4px);
+  }
+}
+.hint-pulse {
+  animation: hint-pulse 2.2s ease-in-out infinite;
+}
+@keyframes flash-out {
+  from {
+    opacity: 0.85;
+  }
+  to {
+    opacity: 0;
+  }
+}
+.flash-out {
+  animation: flash-out 1.4s ease-out forwards;
+}
+.scroll-soft {
+  scrollbar-width: none;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  mask-image: linear-gradient(to bottom, transparent 0, black 14px, black calc(100% - 18px), transparent 100%);
+}
+.scroll-soft::-webkit-scrollbar {
+  display: none;
+}
+
+/* CSS fallback envelope */
+.css-env {
+  perspective: 900px;
+}
+.css-env-flap {
+  transform-origin: 50% 0;
+  transition: transform 1s cubic-bezier(0.5, 0, 0.2, 1) 0.2s;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+.css-env[data-open="true"] .css-env-flap {
+  transform: rotateX(180deg);
+}
+.css-env-letter {
+  transition: transform 1.1s cubic-bezier(0.3, 1.2, 0.4, 1) 1s;
+}
+.css-env[data-open="true"] .css-env-letter {
+  transform: translateY(-58%);
+}
+@keyframes tilt-3d {
+  0%,
+  100% {
+    transform: perspective(900px) rotateY(-10deg) rotateX(3deg);
+  }
+  50% {
+    transform: perspective(900px) rotateY(10deg) rotateX(-3deg);
+  }
+}
+.tilt-3d {
+  animation: tilt-3d 7s ease-in-out infinite;
+}

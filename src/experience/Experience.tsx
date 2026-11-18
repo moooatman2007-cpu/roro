@@ -1,0 +1,61 @@
+import { Component, lazy, Suspense, useEffect, useState, type ReactNode } from "react";
+import { CssStage } from "./fallback/CssStage";
+import { detectQuality, hasWebGL } from "./quality";
+import { useStory, type Quality } from "./store";
+import { Loader, Overlay } from "./ui/Overlay";
+
+const Scene = lazy(() => import("./three/Scene"));
+
+class SceneBoundary extends Component<{ children: ReactNode; onError: () => void }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  componentDidCatch(error: unknown) {
+    console.error("3D scene failed, using CSS version", error);
+    this.props.onError();
+  }
+  render() {
+    return this.state.failed ? null : this.props.children;
+  }
+}
+
+export function Experience() {
+  const mode = useStory((s) => s.mode);
+  const setMode = useStory((s) => s.setMode);
+  const [try3d, setTry3d] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    const { setReduced, setQuality, goTo } = useStory.getState();
+    setReduced(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    const params = new URLSearchParams(window.location.search);
+    const q = params.get("quality");
+    setQuality(q === "low" || q === "mid" || q === "high" ? (q as Quality) : detectQuality());
+    const ok = hasWebGL() && !params.has("css");
+    setTry3d(ok);
+    if (!ok) setMode("css");
+    const ch = Number(params.get("chapter"));
+    if (ch > 0) goTo(ch);
+    if (import.meta.env.DEV) (window as unknown as { __story: typeof useStory }).__story = useStory;
+    // If 3D takes too long to start, show the CSS version instead of waiting forever.
+    const id = window.setTimeout(() => {
+      if (useStory.getState().mode === "loading") setMode("css");
+    }, 30000);
+    return () => window.clearTimeout(id);
+  }, [setMode]);
+
+  return (
+    <div dir="rtl" className="fixed inset-0 overflow-hidden bg-background">
+      {try3d && mode !== "css" && (
+        <SceneBoundary onError={() => setMode("css")}>
+          <Suspense fallback={null}>
+            <Scene />
+          </Suspense>
+        </SceneBoundary>
+      )}
+      {mode === "css" && <CssStage />}
+      {mode !== "loading" && <Overlay />}
+      {mode === "loading" && <Loader />}
+    </div>
+  );
+}

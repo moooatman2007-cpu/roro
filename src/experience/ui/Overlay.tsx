@@ -1,0 +1,207 @@
+import { useEffect, useState, type CSSProperties } from "react";
+import { ChevronLeft, ChevronRight, Music, Music2, Volume2, VolumeX, X } from "lucide-react";
+import { secrets } from "@/content/messages";
+import { audio } from "@/lib/audio";
+import { CHAPTER_LABELS, CHAPTERS, REVEAL_DELAY } from "../chapters";
+import { LAST, useStory } from "../store";
+import { CakePanel, CakeTitle, CosmicPanel, DreamPanel, EnvelopePanel, GiftPanel, PhotoPanel } from "./Panels";
+import { cn } from "@/lib/utils";
+
+const ROMAN = ["I", "II", "III", "IV", "V", "VI"];
+
+function SoundControls() {
+  const [music, setMusic] = useState(audio.isMusicOn());
+  const soundOn = useStory((s) => s.soundOn);
+  const toggleSound = useStory((s) => s.toggleSound);
+  useEffect(() => {
+    const unsub = audio.subscribe(setMusic);
+    return () => {
+      unsub();
+    };
+  }, []);
+  const btn = "glass flex h-11 w-11 items-center justify-center rounded-full text-champagne transition-transform active:scale-90";
+  return (
+    <div className="flex gap-2">
+      <button
+        type="button"
+        className={cn(btn, !soundOn && "opacity-50")}
+        aria-pressed={music}
+        aria-label={music ? "إيقاف الموسيقى" : "تشغيل الموسيقى"}
+        onClick={() => {
+          audio.unlock();
+          audio.toggleMusic();
+        }}
+      >
+        {music ? <Music size={19} className="animate-bounce-soft" /> : <Music2 size={19} className="opacity-60" />}
+      </button>
+      <button type="button" className={btn} aria-pressed={!soundOn} aria-label={soundOn ? "كتم كل الأصوات" : "تشغيل الأصوات"} onClick={toggleSound}>
+        {soundOn ? <Volume2 size={19} /> : <VolumeX size={19} />}
+      </button>
+    </div>
+  );
+}
+
+function SecretChip() {
+  const found = useStory((s) => s.found.length);
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="relative">
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        aria-label={`الرسائل السرية: ${found} من ${secrets.length}`}
+        className="glass flex h-11 items-center gap-1.5 rounded-full px-4 text-sm text-champagne"
+      >
+        <span className="animate-twinkle">✦</span>
+        <span className="font-latin text-base lining-nums">
+          {found}/{secrets.length}
+        </span>
+      </button>
+      {open && (
+        <p className="glass animate-fade-up absolute top-13 left-0 w-56 rounded-2xl p-3 text-xs leading-6 text-warm-white">
+          دوري على النجوم الدهبية اللي بتلمع حوالين كل مشهد، والمسيها عشان تكتشفي الرسالة اللي جواها.
+        </p>
+      )}
+    </div>
+  );
+}
+
+function SecretCard() {
+  const id = useStory((s) => s.activeSecret);
+  const found = useStory((s) => s.found.length);
+  const close = useStory((s) => s.closeSecret);
+  if (id === null) return null;
+  return (
+    <div className="pointer-events-auto fixed inset-0 z-40 flex items-center justify-center bg-background/55 px-6" onClick={close}>
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="رسالة سرية"
+        onClick={(e) => e.stopPropagation()}
+        className="luxe-card animate-fade-up relative w-full max-w-sm rounded-[1.6rem] px-6 pt-8 pb-6 text-center"
+      >
+        <button type="button" onClick={close} aria-label="قفلي" className="absolute top-3 left-3 flex h-10 w-10 items-center justify-center rounded-full text-champagne/70">
+          <X size={18} />
+        </button>
+        <p className="animate-twinkle text-3xl text-champagne">✦</p>
+        <p className="mt-2 text-xs tracking-wide text-muted-foreground">
+          رسالة سرية · <span className="lining-nums">{found}</span> من {secrets.length}
+        </p>
+        <p className="mt-4 font-display text-2xl leading-relaxed text-warm-white">{secrets[id]}</p>
+        <button type="button" onClick={close} className="mt-6 min-h-11 rounded-full border border-champagne/30 px-6 text-sm text-champagne">
+          حلو ✨
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function Nav() {
+  const chapter = useStory((s) => s.chapter);
+  const maxVisited = useStory((s) => s.maxVisited);
+  const touched = useStory((s) => s.heartTouched);
+  const { next, prev, goTo } = useStory.getState();
+  const canNext = chapter < LAST && (chapter > 0 || touched);
+  return (
+    <nav aria-label="المشاهد" className="flex items-center justify-between gap-2 px-4 pt-2 pb-[max(env(safe-area-inset-bottom),14px)]">
+      <button
+        type="button"
+        onClick={prev}
+        disabled={chapter === 0}
+        aria-label="المشهد اللي فات"
+        className="flex h-11 w-11 items-center justify-center rounded-full text-champagne/80 transition-opacity disabled:opacity-0"
+      >
+        <ChevronRight size={24} />
+      </button>
+      <div className="flex items-center gap-2">
+        {CHAPTERS.map((id, i) => (
+          <button
+            key={id}
+            type="button"
+            onClick={() => goTo(i)}
+            disabled={i > maxVisited}
+            aria-label={`المشهد ${i + 1}`}
+            aria-current={i === chapter ? "step" : undefined}
+            className="flex h-8 w-6 items-center justify-center"
+          >
+            <span
+              className={cn(
+                "block h-1.5 rounded-full transition-all duration-500",
+                i === chapter ? "w-5 bg-champagne" : i <= maxVisited ? "w-1.5 bg-champagne/50" : "w-1.5 bg-warm-white/15",
+              )}
+            />
+          </button>
+        ))}
+      </div>
+      <button
+        type="button"
+        onClick={next}
+        disabled={!canNext}
+        aria-label="المشهد اللي بعده"
+        className="flex h-11 items-center gap-1 rounded-full pr-3 pl-2 text-sm text-champagne transition-opacity disabled:opacity-0"
+      >
+        كمّلي <ChevronLeft size={22} />
+      </button>
+    </nav>
+  );
+}
+
+const PANELS = [DreamPanel, EnvelopePanel, PhotoPanel, GiftPanel, CakePanel, CosmicPanel];
+
+export function Overlay() {
+  const chapter = useStory((s) => s.chapter);
+  const mode = useStory((s) => s.mode);
+  const reduced = useStory((s) => s.reduced);
+  const Panel = PANELS[chapter]!;
+  const arrive = reduced || mode === "css" ? 300 : REVEAL_DELAY.chapterArrive * 1000;
+  // Skip the arrival delay on the very first chapter.
+  const delay = chapter === 0 ? 1200 : arrive;
+
+  return (
+    <div className="pointer-events-none fixed inset-0 z-20 flex flex-col">
+      <header className="pointer-events-auto flex items-start justify-between px-4 pt-[max(env(safe-area-inset-top),14px)]">
+        <SoundControls />
+        <p key={chapter} dir="ltr" className="animate-fade-up mt-3 font-latin text-[0.7rem] tracking-[0.3em] text-champagne/75 uppercase italic">
+          {ROMAN[chapter]} · {CHAPTER_LABELS[CHAPTERS[chapter]!]}
+        </p>
+        <SecretChip />
+      </header>
+
+      {CHAPTERS[chapter] === "cake" && (
+        <div key="cake-title" className="mt-3 px-4">
+          <CakeTitle />
+        </div>
+      )}
+
+      <div className="flex-1" />
+
+      <section
+        key={chapter}
+        aria-live="polite"
+        className="animate-fade-up pointer-events-auto mx-auto w-full max-w-md px-4"
+        style={{ "--delay": `${delay}ms` } as CSSProperties}
+      >
+        <Panel />
+      </section>
+
+      <div className="pointer-events-auto mx-auto w-full max-w-md">
+        <Nav />
+      </div>
+
+      <SecretCard />
+    </div>
+  );
+}
+
+export function Loader() {
+  return (
+    <div className="fixed inset-0 z-30 flex flex-col items-center justify-center gap-5 bg-background">
+      <div className="flex items-center gap-3">
+        <span className="gold-rule w-12" />
+        <span className="animate-twinkle text-2xl text-champagne">✦</span>
+        <span className="gold-rule w-12" />
+      </div>
+      <p className="animate-fade-up font-display text-lg text-champagne/90">لحظة واحدة...</p>
+    </div>
+  );
+}

@@ -11,6 +11,14 @@ export const CHAPTER_LABELS: Record<ChapterId, string> = {
   cosmic: "The Final Letter",
 };
 
+/** Seconds after a tap before the HTML text appears (matches the 3D sequences). */
+export const REVEAL_DELAY = {
+  heart: 0.9,
+  envelope: 3.9,
+  gift: 3.0,
+  chapterArrive: 1.9,
+};
+
 type Vec3 = [number, number, number];
 
 /** Hero object position for each chapter; the camera frames it from `camOffset`. */

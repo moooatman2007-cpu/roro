@@ -11,8 +11,6 @@ const HERO = ANCHORS.envelope.hero;
 const W = 2.6;
 const H = 1.7;
 
-/** Seconds into the opening sequence when the letter is fully out (UI waits for this). */
-export const ENVELOPE_REVEAL_S = 3.9;
 
 export function Envelope() {
   const near = useStory((s) => s.chapter >= 0 && s.chapter <= 2);
@@ -56,7 +54,7 @@ export function Envelope() {
   }, []);
 
   const onTap = (e: ThreeEvent<MouseEvent>) => {
-    if (e.delta > 8) return;
+    if (e.delta > 8 || useStory.getState().chapter !== 1) return;
     e.stopPropagation();
     openEnvelope();
   };

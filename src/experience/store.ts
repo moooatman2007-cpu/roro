@@ -23,11 +23,14 @@ type State = Interaction & {
   chapter: number;
   /** performance.now() of the last chapter change, for transitions. */
   chapterChangedAt: number;
+  maxVisited: number;
   found: number[];
   activeSecret: number | null;
   mode: Mode;
   quality: Quality;
   soundOn: boolean;
+  reduced: boolean;
+  setReduced: (r: boolean) => void;
 
   goTo: (i: number) => void;
   next: () => void;
@@ -68,17 +71,25 @@ export const useStory = create<State>()((set, get) => ({
   ...initialInteraction,
   chapter: 0,
   chapterChangedAt: 0,
+  maxVisited: 0,
   found: [],
   activeSecret: null,
   mode: "loading",
   quality: "mid",
   soundOn: true,
+  reduced: false,
+  setReduced: (reduced) => set({ reduced }),
 
   goTo: (i) => {
     const target = Math.max(0, Math.min(LAST, i));
     if (target === get().chapter) return;
     audio.transition();
-    const patch: Partial<State> = { chapter: target, chapterChangedAt: now(), activeSecret: null };
+    const patch: Partial<State> = {
+      chapter: target,
+      chapterChangedAt: now(),
+      activeSecret: null,
+      maxVisited: Math.max(get().maxVisited, target),
+    };
     // Re-entering the final chapter replays the heart forming.
     if (CHAPTERS[target] === "cosmic") patch.heartFormed = false;
     set(patch);

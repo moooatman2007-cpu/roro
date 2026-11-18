@@ -9,7 +9,6 @@ import { C, easeInOut, easeOut, rng, seg } from "./lib";
 import { useDragSpin } from "./useDragSpin";
 
 const HERO = ANCHORS.gift.hero;
-export const GIFT_REVEAL_S = 3.2;
 
 const burstVert = /* glsl */ `
   attribute vec3 aVel; attribute float aSeed;
@@ -97,7 +96,7 @@ export function GiftBox({ quality }: { quality: Quality }) {
   const beam = useRef(0);
 
   const onTap = (e: ThreeEvent<MouseEvent>) => {
-    if (e.delta > 8) return;
+    if (e.delta > 8 || useStory.getState().chapter !== 3) return;
     e.stopPropagation();
     openGift();
   };

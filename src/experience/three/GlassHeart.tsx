@@ -54,7 +54,7 @@ export function GlassHeart({ quality }: { quality: Quality }) {
   const geo = heartGeometry();
 
   const onTap = (e: ThreeEvent<MouseEvent>) => {
-    if (e.delta > 8) return;
+    if (e.delta > 8 || useStory.getState().chapter !== 0) return;
     e.stopPropagation();
     pulse.current = 1;
     touchHeart();
