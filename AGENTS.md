@@ -31,6 +31,9 @@ use the editor.
 
 ## Project rules
 - Gift copy lives only in `src/content/messages.ts`; components read from it so wording edits never touch layout code.
-- Birthday timing logic is a pure function in `src/lib/birthday.ts` with tests; UI computes it client-side only to avoid SSR/hydration time mismatch.
-- Audio is a self-contained Web Audio engine (`src/lib/audio.ts`) with no autoplay; nothing sounds before a user tap.
-- Animations are CSS/canvas only (no animation libraries) to keep mobile load light; heavy effects respect `prefers-reduced-motion`.
+- The experience is a chapter story driven by one zustand store (`src/experience/store.ts`, with tests); 3D scene, HTML overlay and CSS fallback all read the same state so interactions behave identically in every mode.
+- 3D lives in `src/experience/three/` (R3F, one persistent Canvas, camera flies between chapter anchors in `chapters.ts`); HTML text/buttons stay in `src/experience/ui/` so Arabic typography stays crisp and accessible.
+- The index route is `ssr: false` and the 3D scene is lazy-loaded; no WebGL, a crash or context loss switches to the CSS fallback (`src/experience/fallback/`).
+- Quality tiers (low/mid/high) set particle counts, shadows, transmission and post-processing; PerformanceMonitor steps down on slow devices. Avoid CSS backdrop blur over the canvas (use the `veil` utility).
+- Audio is a self-contained Web Audio engine (`src/lib/audio.ts`) with a music bus, sfx bus and mute-all master; nothing sounds before a user tap.
+- Dev hooks: `window.__story` (store) and URL params `?chapter=N`, `?quality=low|mid|high`, `?css` for testing.

@@ -27,7 +27,7 @@ export function Hint({ children }: { children: ReactNode }) {
 
 function Card({ children, className, delay = 0 }: { children: ReactNode; className?: string; delay?: number }) {
   return (
-    <div className={cn("glass animate-fade-up rounded-[1.6rem] px-5 py-5", className)} style={fade(delay)}>
+    <div className={cn("veil animate-fade-up rounded-[1.6rem] px-5 py-5", className)} style={fade(delay)}>
       {children}
     </div>
   );
@@ -255,9 +255,9 @@ export function CosmicPanel() {
     <div className="space-y-3 text-center">
       <div className="luxe-card animate-fade-up rounded-[1.6rem] px-5 py-5">
         <div
-          className="scroll-soft max-h-[38svh] space-y-3 overflow-y-auto font-letter text-[1.12rem] leading-[1.9] text-warm-white"
+          className="scroll-soft max-h-[30svh] space-y-3 overflow-y-auto font-letter text-[1.1rem] leading-[1.9] text-warm-white"
           onAnimationEnd={(e) => {
-            if ((e.target as HTMLElement).dataset.last) setDoneReading(true);
+            if ((e.target as HTMLElement).dataset["last"]) setDoneReading(true);
           }}
         >
           {finalLetter.paragraphs.map((p, i) => (

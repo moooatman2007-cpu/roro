@@ -1,6 +1,7 @@
 import { useRef } from "react";
 import * as THREE from "three";
-import { Billboard, type ThreeEvent } from "@react-three/drei";
+import { Billboard } from "@react-three/drei";
+import type { ThreeEvent } from "@react-three/fiber";
 import { useFrame } from "@react-three/fiber";
 import { ANCHORS } from "../chapters";
 import { useStory, type Quality } from "../store";
@@ -13,13 +14,16 @@ export function GlassMaterial({ quality, color = C.softPink }: { quality: Qualit
   return quality === "low" ? (
     <meshPhysicalMaterial
       color={color}
-      roughness={0.08}
-      metalness={0.1}
+      roughness={0.05}
+      metalness={0.2}
       clearcoat={1}
       transparent
-      opacity={0.55}
-      envMapIntensity={2}
-      iridescence={0.4}
+      opacity={0.42}
+      emissive="#7a1d43"
+      emissiveIntensity={0.35}
+      envMapIntensity={2.6}
+      iridescence={0.6}
+      depthWrite={false}
     />
   ) : (
     <meshPhysicalMaterial

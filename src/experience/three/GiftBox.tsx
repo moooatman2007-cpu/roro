@@ -1,6 +1,7 @@
 import { useMemo, useRef } from "react";
 import * as THREE from "three";
-import { RoundedBox, type ThreeEvent } from "@react-three/drei";
+import { RoundedBox } from "@react-three/drei";
+import type { ThreeEvent } from "@react-three/fiber";
 import { useFrame, useThree } from "@react-three/fiber";
 import { ANCHORS } from "../chapters";
 import { useStory, type Quality } from "../store";
@@ -61,7 +62,7 @@ function Burst({ count, age }: { count: number; age: { current: number } }) {
   }, [count]);
   const uniforms = useMemo(() => ({ uAge: { value: -1 }, uPR: { value: Math.min(gl.getPixelRatio(), 2) * 60 } }), [gl]);
   useFrame(() => {
-    if (mat.current) mat.current.uniforms.uAge!.value = age.current;
+    if (mat.current) mat.current.uniforms["uAge"]!.value = age.current;
   });
   return (
     <points geometry={geo} frustumCulled={false}>

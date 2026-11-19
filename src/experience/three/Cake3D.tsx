@@ -68,11 +68,11 @@ function Candle({ x, z, i, level }: { x: number; z: number; i: number; level: { 
   useFrame((st) => {
     const l = level.current[i] ?? 0;
     if (mat.current) {
-      mat.current.uniforms.uTime!.value = st.clock.elapsedTime;
-      mat.current.uniforms.uLevel!.value = l;
+      mat.current.uniforms["uTime"]!.value = st.clock.elapsedTime;
+      mat.current.uniforms["uLevel"]!.value = l;
     }
     if (glow.current) {
-      glow.current.scale.setScalar(0.55 * l + 0.0001);
+      glow.current.scale.setScalar(0.8 * l + 0.0001);
       (glow.current.material as THREE.MeshBasicMaterial).opacity = 0.8 * l;
     }
   });
@@ -87,7 +87,7 @@ function Candle({ x, z, i, level }: { x: number; z: number; i: number; level: { 
         <meshBasicMaterial color="#2a1a14" />
       </mesh>
       <Billboard position={[0, 0.66, 0]}>
-        <mesh scale={[0.18, 0.3, 1]}>
+        <mesh scale={[0.26, 0.44, 1]}>
           <planeGeometry />
           <shaderMaterial
             ref={mat}
@@ -246,8 +246,8 @@ function Smoke({ count, outTimes }: { count: number; outTimes: { current: THREE.
   );
   useFrame((st) => {
     if (!mat.current) return;
-    mat.current.uniforms.uTime!.value = st.clock.elapsedTime;
-    (mat.current.uniforms.uOut!.value as THREE.Vector3).copy(outTimes.current);
+    mat.current.uniforms["uTime"]!.value = st.clock.elapsedTime;
+    (mat.current.uniforms["uOut"]!.value as THREE.Vector3).copy(outTimes.current);
   });
   return (
     <points geometry={geo} frustumCulled={false}>
@@ -321,7 +321,7 @@ export function Cake3D({ quality }: { quality: Quality }) {
           <cylinderGeometry args={[1.75, 1.6, PLATE, 64]} />
           <meshPhysicalMaterial color="#f6ece4" roughness={0.15} clearcoat={1} metalness={0.1} />
         </mesh>
-        <mesh position={[0, PLATE + 0.004, 0]}>
+        <mesh position={[0, PLATE + 0.004, 0]} rotation-x={Math.PI / 2}>
           <torusGeometry args={[1.72, 0.02, 8, 96]} />
           <meshStandardMaterial color={C.roseGold} metalness={1} roughness={0.25} />
         </mesh>

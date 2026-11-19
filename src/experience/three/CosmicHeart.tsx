@@ -1,6 +1,7 @@
 import { useMemo, useRef } from "react";
 import * as THREE from "three";
-import { Billboard, type ThreeEvent } from "@react-three/drei";
+import { Billboard } from "@react-three/drei";
+import type { ThreeEvent } from "@react-three/fiber";
 import { useFrame, useThree } from "@react-three/fiber";
 import { MeshSurfaceSampler } from "three/examples/jsm/math/MeshSurfaceSampler.js";
 import { ANCHORS } from "../chapters";
@@ -9,7 +10,7 @@ import { C, damp, glowTexture, heartGeometry, rng } from "./lib";
 
 const HERO = ANCHORS.cosmic.hero;
 const COUNT: Record<Quality, number> = { low: 2200, mid: 4200, high: 7000 };
-const SCALE = 1.9;
+const SCALE = 1.4;
 
 const vert = /* glsl */ `
   attribute vec3 aTarget; attribute float aSeed;
@@ -37,15 +38,15 @@ const vert = /* glsl */ `
     float tw = 0.6 + 0.4 * sin(uTime * 3.0 + aSeed * 80.0);
     vA = mix(0.35, 1.0, p) * tw;
     float h = clamp(aTarget.y / 3.6 + 0.5, 0.0, 1.0);
-    vColor = mix(vec3(1.0, 0.45, 0.65), vec3(1.0, 0.85, 0.6), h + aSeed * 0.25);
-    gl_PointSize = (5.0 + aSeed * 9.0) * uPR * (1.0 + uBeat * 0.5) / -mv.z;
+    vColor = mix(vec3(1.0, 0.32, 0.55), vec3(1.0, 0.8, 0.55), h * 0.8 + aSeed * 0.2);
+    gl_PointSize = (2.4 + aSeed * 4.6) * uPR * (1.0 + uBeat * 0.5) / -mv.z;
   }`;
 const frag = /* glsl */ `
   varying float vA; varying vec3 vColor;
   void main(){
     float d = length(gl_PointCoord - 0.5);
     float a = smoothstep(0.5, 0.0, d); a *= a;
-    gl_FragColor = vec4(vColor * 1.4, a * vA);
+    gl_FragColor = vec4(vColor * 0.9, a * vA * 0.42);
   }`;
 
 /** Final chapter: thousands of light particles drift in and gather into a glowing heart. */
@@ -103,13 +104,13 @@ export function CosmicHeart({ quality }: { quality: Quality }) {
     beat.current = damp(beat.current, 0, 3, dt);
     const b = Math.sin(beat.current * Math.PI) * beat.current;
     if (mat.current) {
-      mat.current.uniforms.uTime!.value = st.clock.elapsedTime;
-      mat.current.uniforms.uProgress!.value = progress.current;
-      mat.current.uniforms.uBeat!.value = b;
+      mat.current.uniforms["uTime"]!.value = st.clock.elapsedTime;
+      mat.current.uniforms["uProgress"]!.value = progress.current;
+      mat.current.uniforms["uBeat"]!.value = b;
     }
     if (core.current) {
       const k = Math.max(0, progress.current - 0.75) * 4;
-      (core.current.material as THREE.MeshBasicMaterial).opacity = Math.min(1, k) * (0.55 + b * 0.4);
+      (core.current.material as THREE.MeshBasicMaterial).opacity = Math.min(1, k) * (0.22 + b * 0.3);
       core.current.scale.setScalar(7.5 + b * 2);
     }
   });

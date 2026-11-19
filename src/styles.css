@@ -633,3 +633,10 @@
 .tilt-3d {
   animation: tilt-3d 7s ease-in-out infinite;
 }
+
+/* Translucent panel without backdrop blur — used over the 3D canvas (blur there costs every frame). */
+@utility veil {
+  background: linear-gradient(160deg, oklch(0.2 0.06 345 / 0.82), oklch(0.13 0.04 340 / 0.78));
+  border: 1px solid oklch(0.88 0.055 80 / 0.22);
+  box-shadow: var(--shadow-card), inset 0 1px 0 oklch(0.97 0.012 75 / 0.1);
+}

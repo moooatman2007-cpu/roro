@@ -129,7 +129,7 @@ function Stars({ count }: { count: number }) {
   }, [count]);
   const uniforms = useMemo(() => ({ uTime: { value: 0 }, uPR: { value: Math.min(gl.getPixelRatio(), 2) } }), [gl]);
   useFrame((s) => {
-    if (mat.current) mat.current.uniforms.uTime!.value = s.clock.elapsedTime;
+    if (mat.current) mat.current.uniforms["uTime"]!.value = s.clock.elapsedTime;
   });
   return (
     <points geometry={geo} frustumCulled={false}>
@@ -185,7 +185,7 @@ function Galaxy({ count }: { count: number }) {
   useFrame((s, d) => {
     if (!ref.current) return;
     ref.current.rotation.y += Math.min(d, 0.05) * 0.012;
-    (ref.current.material as THREE.ShaderMaterial).uniforms.uTime!.value = s.clock.elapsedTime;
+    (ref.current.material as THREE.ShaderMaterial).uniforms["uTime"]!.value = s.clock.elapsedTime;
   });
   return (
     <group position={[-30, 70, -260]} rotation={[1.05, 0, 0.35]}>
@@ -278,8 +278,8 @@ function Dust({ count }: { count: number }) {
   );
   useFrame((s) => {
     if (!mat.current) return;
-    mat.current.uniforms.uTime!.value = s.clock.elapsedTime;
-    (mat.current.uniforms.uCam!.value as THREE.Vector3).copy(s.camera.position).setY(4);
+    mat.current.uniforms["uTime"]!.value = s.clock.elapsedTime;
+    (mat.current.uniforms["uCam"]!.value as THREE.Vector3).copy(s.camera.position).setY(4);
   });
   return (
     <points geometry={geo} frustumCulled={false}>
@@ -393,7 +393,7 @@ export function Beam({
     [color, opacity, up],
   );
   useFrame(() => {
-    if (opacityRef && mat.current) mat.current.uniforms.uOpacity!.value = opacityRef.current;
+    if (opacityRef && mat.current) mat.current.uniforms["uOpacity"]!.value = opacityRef.current;
   });
   return (
     <mesh position={position} renderOrder={5}>
@@ -473,7 +473,7 @@ function Floor({ quality }: { quality: Quality }) {
             metalness={0.6}
           />
         ) : (
-          <meshStandardMaterial color="#0e070d" roughness={0.32} metalness={0.7} />
+          <meshStandardMaterial color="#08030a" roughness={0.45} metalness={0.35} envMapIntensity={0.35} />
         )}
       </mesh>
       {CHAPTERS.slice(0, 5).map((id) => {
@@ -485,7 +485,7 @@ function Floor({ quality }: { quality: Quality }) {
               map={glow}
               color="#c25b7d"
               transparent
-              opacity={0.5}
+              opacity={0.22}
               depthWrite={false}
               blending={THREE.AdditiveBlending}
             />
@@ -536,9 +536,9 @@ export function World({ quality, focus }: { quality: Quality; focus: THREE.Vecto
     const h = ANCHORS.dream.hero;
     const r = rng(41);
     return Array.from({ length: 9 }, (_, i) => {
-      const a = -Math.PI * 0.85 + (i / 8) * Math.PI * 0.7 + (r() - 0.5) * 0.15;
-      const rad = 1.9 + r() * 0.8;
-      return { p: [h[0] + Math.cos(a) * rad, 0.12, h[2] - Math.sin(a) * rad * 0.8 + 0.4] as [number, number, number], s: 0.9 + r() * 0.5, r: r() * 6 };
+      const a = Math.PI * 0.05 + (i / 8) * Math.PI * 0.9 + (r() - 0.5) * 0.12;
+      const rad = 2.2 + r() * 1.1;
+      return { p: [h[0] + Math.cos(a) * rad, 0.12, h[2] - Math.sin(a) * rad * 0.9] as [number, number, number], s: 0.8 + r() * 0.5, r: r() * 6 };
     });
   }, []);
 

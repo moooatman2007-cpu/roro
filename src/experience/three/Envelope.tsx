@@ -1,6 +1,7 @@
 import { useMemo, useRef } from "react";
 import * as THREE from "three";
-import { Billboard, type ThreeEvent } from "@react-three/drei";
+import { Billboard } from "@react-three/drei";
+import type { ThreeEvent } from "@react-three/fiber";
 import { useFrame } from "@react-three/fiber";
 import { ANCHORS } from "../chapters";
 import { useStory } from "../store";
@@ -47,7 +48,7 @@ export function Envelope() {
     const flapGeo = new THREE.ExtrudeGeometry(f, ext);
     // map uvs from shape space to 0..1
     for (const g of [pocket, flapGeo]) {
-      const uv = g.attributes.uv as THREE.BufferAttribute;
+      const uv = g.attributes["uv"] as THREE.BufferAttribute;
       for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / W + 0.5, uv.getY(i) / H + 0.5);
     }
     return { pocket, flapGeo };

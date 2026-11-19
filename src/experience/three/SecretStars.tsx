@@ -1,6 +1,7 @@
 import { useMemo, useRef } from "react";
 import * as THREE from "three";
-import { Billboard, type ThreeEvent } from "@react-three/drei";
+import { Billboard } from "@react-three/drei";
+import type { ThreeEvent } from "@react-three/fiber";
 import { useFrame } from "@react-three/fiber";
 import { ANCHORS, CHAPTERS, SECRET_OFFSETS } from "../chapters";
 import { useStory } from "../store";
@@ -35,8 +36,8 @@ function SecretStar({ id }: { id: number }) {
   useFrame((st) => {
     const t = st.clock.elapsedTime;
     if (mat.current) {
-      mat.current.uniforms.uTime!.value = t;
-      mat.current.uniforms.uFound!.value = found ? 1 : 0;
+      mat.current.uniforms["uTime"]!.value = t;
+      mat.current.uniforms["uFound"]!.value = found ? 1 : 0;
     }
     if (group.current) {
       group.current.position.set(h[0] + off[0], h[1] + off[1] + Math.sin(t * 0.9 + id) * 0.08, h[2] + off[2]);

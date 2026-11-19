@@ -19,7 +19,7 @@ function SoundControls() {
       unsub();
     };
   }, []);
-  const btn = "glass flex h-11 w-11 items-center justify-center rounded-full text-champagne transition-transform active:scale-90";
+  const btn = "veil flex h-11 w-11 items-center justify-center rounded-full text-champagne transition-transform active:scale-90";
   return (
     <div className="flex gap-2">
       <button
@@ -50,7 +50,7 @@ function SecretChip() {
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-label={`الرسائل السرية: ${found} من ${secrets.length}`}
-        className="glass flex h-11 items-center gap-1.5 rounded-full px-4 text-sm text-champagne"
+        className="veil flex h-11 items-center gap-1.5 rounded-full px-4 text-sm text-champagne"
       >
         <span className="animate-twinkle">✦</span>
         <span className="font-latin text-base lining-nums">
@@ -58,7 +58,7 @@ function SecretChip() {
         </span>
       </button>
       {open && (
-        <p className="glass animate-fade-up absolute top-13 left-0 w-56 rounded-2xl p-3 text-xs leading-6 text-warm-white">
+        <p className="veil animate-fade-up absolute top-13 left-0 w-56 rounded-2xl p-3 text-xs leading-6 text-warm-white">
           دوري على النجوم الدهبية اللي بتلمع حوالين كل مشهد، والمسيها عشان تكتشفي الرسالة اللي جواها.
         </p>
       )}
@@ -161,7 +161,7 @@ export function Overlay() {
     <div className="pointer-events-none fixed inset-0 z-20 flex flex-col">
       <header className="pointer-events-auto flex items-start justify-between px-4 pt-[max(env(safe-area-inset-top),14px)]">
         <SoundControls />
-        <p key={chapter} dir="ltr" className="animate-fade-up mt-3 font-latin text-[0.7rem] tracking-[0.3em] text-champagne/75 uppercase italic">
+        <p key={chapter} dir="ltr" className="animate-fade-up mt-3.5 font-latin text-[0.62rem] tracking-[0.22em] whitespace-nowrap text-champagne/75 uppercase italic">
           {ROMAN[chapter]} · {CHAPTER_LABELS[CHAPTERS[chapter]!]}
         </p>
         <SecretChip />

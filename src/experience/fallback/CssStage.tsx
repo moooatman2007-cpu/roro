@@ -102,23 +102,23 @@ export function CssStage() {
   const find = useStory((s) => s.findSecret);
   const blown = useStory((s) => s.blownCount);
   const giftOpen = useStory((s) => s.giftOpen);
-  const first = useRef(true);
+  const prevBlown = useRef(blown);
+  const prevGift = useRef(giftOpen);
 
+  // Celebrate only on real changes (not on mount / remount).
   useEffect(() => {
-    if (first.current) return;
-    fireConfetti(undefined, 120);
+    if (blown > prevBlown.current) fireConfetti(undefined, 120);
+    prevBlown.current = blown;
   }, [blown]);
   useEffect(() => {
-    if (giftOpen && !first.current) window.setTimeout(() => fireConfetti(undefined, 140), 700);
+    if (giftOpen && !prevGift.current) window.setTimeout(() => fireConfetti(undefined, 140), 700);
+    prevGift.current = giftOpen;
   }, [giftOpen]);
-  useEffect(() => {
-    first.current = false;
-  }, []);
 
   return (
     <div className="fixed inset-0 z-10">
       <Ambient active />
-      <div key={chapter} className="animate-fade-up absolute inset-x-0 top-[13%] flex h-[36%] items-center justify-center">
+      <div key={chapter} className={cn("animate-fade-up absolute inset-x-0 flex h-[36%] items-center justify-center", CHAPTERS[chapter] === "cake" ? "top-[24%]" : "top-[13%]")}>
         <Visual />
         {chapter < 5 && (
           <button

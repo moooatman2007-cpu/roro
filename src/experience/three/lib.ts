@@ -67,7 +67,7 @@ export function heartGeometry() {
 export function petalGeometry(w: number, h: number, cup: number, curl: number, seg = 6) {
   const g = new THREE.PlaneGeometry(w, h, seg, seg + 2);
   g.translate(0, h / 2, 0);
-  const p = g.attributes.position as THREE.BufferAttribute;
+  const p = g.attributes["position"] as THREE.BufferAttribute;
   for (let i = 0; i < p.count; i++) {
     let x = p.getX(i);
     const y = p.getY(i);
