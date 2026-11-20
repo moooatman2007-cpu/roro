@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 
@@ -23,6 +24,20 @@ export const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(
 export const easeOut = (t: number) => 1 - Math.pow(1 - clamp01(t), 3);
 /** 0..1 progress of `t` inside the window [a, b]. */
 export const seg = (t: number, a: number, b: number) => clamp01((t - a) / (b - a));
+
+/** Settles past 1 and back, like a hinge with a little spring in it. */
+export const springy = (t: number) => (t <= 0 ? 0 : t >= 1 ? 1 : 1 - Math.exp(-5.5 * t) * Math.cos(9.5 * t) * (1 - t) - 0 * t);
+
+/** Values one scene writes every frame and others read (no React re-renders). */
+export const fx = {
+  /** 0..1 how gathered the final heart is. */
+  cosmic: 0,
+};
+
+/** Free a geometry / material made in this component when it unmounts. */
+export function useDispose(obj: { dispose: () => void }) {
+  useEffect(() => () => obj.dispose(), [obj]);
+}
 
 /** Deterministic pseudo-random generator so layouts are stable between renders. */
 export function rng(seed: number) {

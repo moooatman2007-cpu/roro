@@ -28,7 +28,6 @@ type State = Interaction & {
   activeSecret: number | null;
   mode: Mode;
   quality: Quality;
-  soundOn: boolean;
   reduced: boolean;
   setReduced: (r: boolean) => void;
 
@@ -49,7 +48,6 @@ type State = Interaction & {
   closeSecret: () => void;
   setMode: (m: Mode) => void;
   setQuality: (q: Quality) => void;
-  toggleSound: () => void;
 };
 
 const initialInteraction: Interaction = {
@@ -76,13 +74,14 @@ export const useStory = create<State>()((set, get) => ({
   activeSecret: null,
   mode: "loading",
   quality: "mid",
-  soundOn: true,
   reduced: false,
   setReduced: (reduced) => set({ reduced }),
 
   goTo: (i) => {
     const target = Math.max(0, Math.min(LAST, i));
     if (target === get().chapter) return;
+    // The birthday tune belongs to the cake scene; leaving it stops the tune.
+    if (CHAPTERS[get().chapter] === "cake") audio.stopTune();
     audio.transition();
     const patch: Partial<State> = {
       chapter: target,
@@ -92,12 +91,13 @@ export const useStory = create<State>()((set, get) => ({
     };
     // Re-entering the final chapter replays the heart forming.
     if (CHAPTERS[target] === "cosmic") patch.heartFormed = false;
+    // Nothing plays by itself here: the birthday tune only starts from its button.
     set(patch);
-    if (CHAPTERS[target] === "cake") window.setTimeout(() => audio.happyBirthday(), 1600);
   },
   next: () => get().goTo(get().chapter + 1),
   prev: () => get().goTo(get().chapter - 1),
   restart: () => {
+    audio.stopTune();
     audio.transition();
     set({ ...initialInteraction, chapter: 0, chapterChangedAt: now(), activeSecret: null });
   },
@@ -144,7 +144,7 @@ export const useStory = create<State>()((set, get) => ({
 
   findSecret: (id) => {
     if (id < 0 || id >= secrets.length) return;
-    audio.sparkle();
+    audio.secret();
     const found = get().found.includes(id) ? get().found : [...get().found, id];
     set({ found, activeSecret: id });
   },
@@ -152,11 +152,30 @@ export const useStory = create<State>()((set, get) => ({
 
   setMode: (mode) => set({ mode }),
   setQuality: (quality) => set({ quality }),
-  toggleSound: () => {
-    const soundOn = !get().soundOn;
-    audio.setMuted(!soundOn);
-    set({ soundOn });
-  },
 }));
 
+/** Seconds since the current chapter began (camera flights and reveals are timed from it). */
+export const sinceChapter = () => (now() - useStory.getState().chapterChangedAt) / 1000;
+/** How long the camera takes to fly into a chapter. */
+export const flightSeconds = (chapter: number, reduced: boolean) => (reduced ? 1 : CHAPTERS[chapter] === "cosmic" ? 5 : 3.6);
+/**
+ * Whether a chapter's 3D object should animate this frame: only the current one,
+ * plus its neighbours while the camera is flying past them. Everything else holds still.
+ */
+export function isLive(id: number) {
+  const { chapter, reduced } = useStory.getState();
+  if (chapter === id) return true;
+  return Math.abs(chapter - id) <= 1 && sinceChapter() < flightSeconds(chapter, reduced) + 0.3;
+}
+
 export const chapterId = (i: number) => CHAPTERS[Math.max(0, Math.min(LAST, i))]!;
+
+/** 0..1: a chapter's object "wakes up" (idle motion fades in) just as the camera arrives, not all at once. */
+export function wake(id: number) {
+  const { chapter, reduced } = useStory.getState();
+  if (chapter !== id) return isLive(id) ? 0.4 : 0;
+  if (reduced) return 1;
+  const f = flightSeconds(chapter, reduced);
+  const x = Math.min(1, Math.max(0, (sinceChapter() - (f - 0.8)) / 2));
+  return x * x * (3 - 2 * x);
+}
