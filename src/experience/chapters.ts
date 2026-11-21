@@ -14,9 +14,9 @@ export const CHAPTER_LABELS: Record<ChapterId, string> = {
 /** Seconds after a tap before the HTML text appears (matches the 3D sequences). */
 export const REVEAL_DELAY = {
   heart: 0.9,
-  envelope: 3.9,
-  gift: 3.0,
-  chapterArrive: 1.9,
+  envelope: 4.2,
+  gift: 2.8,
+  chapterArrive: 2.8,
 };
 
 type Vec3 = [number, number, number];

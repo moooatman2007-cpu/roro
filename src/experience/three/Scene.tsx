@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useMemo, useRef } from "react";
+import { Suspense, useEffect, useMemo, useRef, type ReactNode } from "react";
 import * as THREE from "three";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { PerformanceMonitor } from "@react-three/drei";
@@ -63,13 +63,23 @@ function ContextGuard() {
   return null;
 }
 
+/**
+ * Each chapter's 3D object is mounted only while it is the current chapter or a neighbour
+ * (seen during the camera flight). Further ones are unmounted, which frees their GPU memory.
+ */
+function Nearby({ id, children }: { id: number; children: ReactNode }) {
+  const near = useStory((s) => Math.abs(s.chapter - id) <= 1);
+  return near ? <>{children}</> : null;
+}
+
 export default function Scene() {
   const quality = useStory((s) => s.quality);
   const setQuality = useStory((s) => s.setQuality);
   const focus = useMemo(() => new THREE.Vector3(), []);
 
   return (
-    <div data-scene className="fixed inset-0 touch-none">
+    // pan-y: a vertical swipe stays with the browser; only drags that start on an object spin it.
+    <div data-scene className="fixed inset-0 touch-pan-y">
       <Canvas
         dpr={DPR[quality]}
         shadows={quality !== "low"}
@@ -85,14 +95,26 @@ export default function Scene() {
         <PerformanceMonitor flipflops={2} onDecline={() => setQuality(DOWN[useStory.getState().quality])} />
         <ContextGuard />
         <World quality={quality} focus={focus} />
-        <GlassHeart quality={quality} />
-        <Envelope />
-        <Suspense fallback={null}>
-          <PhotoFrame />
-        </Suspense>
-        <GiftBox quality={quality} />
-        <Cake3D quality={quality} />
-        <CosmicHeart quality={quality} />
+        <Nearby id={0}>
+          <GlassHeart quality={quality} />
+        </Nearby>
+        <Nearby id={1}>
+          <Envelope />
+        </Nearby>
+        <Nearby id={2}>
+          <Suspense fallback={null}>
+            <PhotoFrame />
+          </Suspense>
+        </Nearby>
+        <Nearby id={3}>
+          <GiftBox quality={quality} />
+        </Nearby>
+        <Nearby id={4}>
+          <Cake3D quality={quality} />
+        </Nearby>
+        <Nearby id={5}>
+          <CosmicHeart quality={quality} />
+        </Nearby>
         <SecretStars />
         <Ready />
         <Effects quality={quality} focus={focus} />

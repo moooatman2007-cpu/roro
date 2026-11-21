@@ -3,8 +3,8 @@ import * as THREE from "three";
 import { useFrame, useThree } from "@react-three/fiber";
 import { Billboard, Environment, Lightformer, MeshReflectorMaterial } from "@react-three/drei";
 import { ANCHORS, CHAPTERS } from "../chapters";
-import { chapterId, useStory, type Quality } from "../store";
-import { C, damp, easeInOut, glowTexture, petalGeometry, rng, roseGeometry } from "./lib";
+import { chapterId, flightSeconds, useStory, type Quality } from "../store";
+import { C, damp, easeInOut, fx, glowTexture, petalGeometry, rng, roseGeometry, useDispose, useSceneFrame } from "./lib";
 
 const COUNTS: Record<Quality, { stars: number; galaxy: number; dust: number; petals: number }> = {
   low: { stars: 600, galaxy: 1800, dust: 140, petals: 45 },
@@ -29,7 +29,9 @@ function CameraRig({ focus }: { focus: THREE.Vector3 }) {
     pos: new THREE.Vector3(),
     px: 0,
     py: 0,
+    side: 1,
   });
+  const persp = camera as THREE.PerspectiveCamera;
 
   useFrame((state, delta) => {
     const dt = Math.min(delta, 0.05);
@@ -49,7 +51,8 @@ function CameraRig({ focus }: { focus: THREE.Vector3 }) {
         w.fromLook.copy(w.toLook).add(new THREE.Vector3(0, 2, 0));
       }
       w.t = 0;
-      w.dur = reduced ? 1 : w.chapter === -1 ? 4.5 : 3.2;
+      w.dur = w.chapter === -1 ? (reduced ? 1 : 4.5) : flightSeconds(chapter, reduced);
+      w.side = Math.sign(w.to.x - w.from.x) || 1;
       w.chapter = chapter;
       focus.set(a.hero[0], a.hero[1], a.hero[2]);
     }
@@ -72,6 +75,25 @@ function CameraRig({ focus }: { focus: THREE.Vector3 }) {
       w.pos.z,
     );
     camera.lookAt(w.look);
+    // Cinematic flight: the lens widens a touch and the camera banks into the turn mid-way.
+    const mid = Math.sin(Math.PI * k) * (reduced ? 0 : 1);
+    camera.rotateZ(-w.side * mid * 0.045);
+    const fov = 50 + mid * 5;
+    if (Math.abs(persp.fov - fov) > 0.01) {
+      persp.fov = fov;
+      persp.updateProjectionMatrix();
+    }
+  });
+  return null;
+}
+
+/** How bright the sky is: in the final chapter it starts dark and quiet, and brightens as the heart forms. */
+const sky = { level: 1 };
+function SkyLevel() {
+  useFrame((_, d) => {
+    const final = useStory.getState().chapter === 5;
+    const target = final ? 0.22 + fx.cosmic * 0.45 : 1;
+    sky.level = damp(sky.level, target, final ? 0.8 : 1.5, Math.min(d, 0.05));
   });
   return null;
 }
@@ -90,11 +112,12 @@ const starVert = /* glsl */ `
     gl_PointSize = aSize * uPR * (0.75 + 0.35 * vTw);
   }`;
 const starFrag = /* glsl */ `
+  uniform float uLevel;
   varying float vTw; varying vec3 vColor;
   void main(){
     float d = length(gl_PointCoord - 0.5);
     float a = smoothstep(0.5, 0.0, d); a *= a;
-    gl_FragColor = vec4(vColor, a * vTw);
+    gl_FragColor = vec4(vColor, a * vTw * uLevel);
   }`;
 
 function Stars({ count }: { count: number }) {
@@ -127,9 +150,12 @@ function Stars({ count }: { count: number }) {
     g.setAttribute("aColor", new THREE.BufferAttribute(col, 3));
     return g;
   }, [count]);
-  const uniforms = useMemo(() => ({ uTime: { value: 0 }, uPR: { value: Math.min(gl.getPixelRatio(), 2) } }), [gl]);
+  useDispose(geo);
+  const uniforms = useMemo(() => ({ uTime: { value: 0 }, uLevel: { value: 1 }, uPR: { value: Math.min(gl.getPixelRatio(), 2) } }), [gl]);
   useFrame((s) => {
-    if (mat.current) mat.current.uniforms["uTime"]!.value = s.clock.elapsedTime;
+    if (!mat.current) return;
+    mat.current.uniforms["uTime"]!.value = s.clock.elapsedTime;
+    mat.current.uniforms["uLevel"]!.value = 0.5 + sky.level * 0.5;
   });
   return (
     <points geometry={geo} frustumCulled={false}>
@@ -181,11 +207,14 @@ function Galaxy({ count }: { count: number }) {
     g.setAttribute("aColor", new THREE.BufferAttribute(col, 3));
     return g;
   }, [count]);
-  const uniforms = useMemo(() => ({ uTime: { value: 0 }, uPR: { value: Math.min(gl.getPixelRatio(), 2) } }), [gl]);
+  useDispose(geo);
+  const uniforms = useMemo(() => ({ uTime: { value: 0 }, uLevel: { value: 1 }, uPR: { value: Math.min(gl.getPixelRatio(), 2) } }), [gl]);
   useFrame((s, d) => {
     if (!ref.current) return;
     ref.current.rotation.y += Math.min(d, 0.05) * 0.012;
-    (ref.current.material as THREE.ShaderMaterial).uniforms["uTime"]!.value = s.clock.elapsedTime;
+    const u = (ref.current.material as THREE.ShaderMaterial).uniforms;
+    u["uTime"]!.value = s.clock.elapsedTime;
+    u["uLevel"]!.value = sky.level;
   });
   return (
     <group position={[-30, 70, -260]} rotation={[1.05, 0, 0.35]}>
@@ -205,12 +234,18 @@ function Galaxy({ count }: { count: number }) {
 
 function Nebula() {
   const tex = glowTexture();
+  const mats = useRef<(THREE.MeshBasicMaterial | null)[]>([]);
   const clouds: { p: [number, number, number]; s: number; c: string; o: number }[] = [
     { p: [-60, 50, -220], s: 160, c: "#5a1f6b", o: 0.22 },
     { p: [70, 30, -200], s: 140, c: "#6b1d3a", o: 0.2 },
     { p: [-30, 70, -260], s: 90, c: "#f2a7bd", o: 0.12 },
     { p: [20, 15, -160], s: 120, c: "#2c1450", o: 0.25 },
   ];
+  useFrame(() => {
+    mats.current.forEach((m, i) => {
+      if (m) m.opacity = clouds[i]!.o * sky.level;
+    });
+  });
   return (
     <>
       {clouds.map((n, i) => (
@@ -218,6 +253,9 @@ function Nebula() {
           <mesh scale={n.s}>
             <planeGeometry />
             <meshBasicMaterial
+              ref={(m) => {
+                mats.current[i] = m;
+              }}
               map={tex}
               color={n.c}
               transparent
@@ -237,7 +275,7 @@ function Nebula() {
 
 const dustVert = /* glsl */ `
   attribute float aSeed;
-  uniform float uTime; uniform vec3 uCam; uniform float uPR;
+  uniform float uTime; uniform vec3 uCam; uniform float uPR; uniform float uLevel;
   varying float vA;
   void main(){
     vec3 box = vec3(16.0, 9.0, 16.0);
@@ -245,7 +283,7 @@ const dustVert = /* glsl */ `
     p = mod(p - uCam + box*0.5, box) - box*0.5 + uCam;
     vec4 mv = modelViewMatrix * vec4(p, 1.0);
     gl_Position = projectionMatrix * mv;
-    vA = (0.35 + 0.65 * (0.5 + 0.5*sin(uTime*1.5 + aSeed*40.0))) * smoothstep(0.5, 2.5, -mv.z);
+    vA = (0.35 + 0.65 * (0.5 + 0.5*sin(uTime*1.5 + aSeed*40.0))) * smoothstep(0.5, 2.5, -mv.z) * uLevel;
     gl_PointSize = (6.0 + aSeed*10.0) * uPR / -mv.z;
   }`;
 const dustFrag = /* glsl */ `
@@ -273,12 +311,14 @@ function Dust({ count }: { count: number }) {
     return g;
   }, [count]);
   const uniforms = useMemo(
-    () => ({ uTime: { value: 0 }, uCam: { value: new THREE.Vector3() }, uPR: { value: Math.min(gl.getPixelRatio(), 2) * 60 } }),
+    () => ({ uTime: { value: 0 }, uCam: { value: new THREE.Vector3() }, uLevel: { value: 1 }, uPR: { value: Math.min(gl.getPixelRatio(), 2) * 60 } }),
     [gl],
   );
+  useDispose(geo);
   useFrame((s) => {
     if (!mat.current) return;
     mat.current.uniforms["uTime"]!.value = s.clock.elapsedTime;
+    mat.current.uniforms["uLevel"]!.value = Math.max(0, (sky.level - 0.2) / 0.8);
     (mat.current.uniforms["uCam"]!.value as THREE.Vector3).copy(s.camera.position).setY(4);
   });
   return (
@@ -313,9 +353,13 @@ function Petals({ count }: { count: number }) {
     }));
   }, [count]);
   const o = useMemo(() => new THREE.Object3D(), []);
+  useDispose(geo);
   useFrame((st) => {
     const m = ref.current;
     if (!m) return;
+    // the final chapter stays calm: no falling petals
+    m.visible = sky.level > 0.6;
+    if (!m.visible) return;
     const t = st.clock.elapsedTime;
     const cam = st.camera.position;
     const wrap = (v: number, size: number) => ((((v % size) + size) % size) - size / 2);
@@ -412,12 +456,12 @@ export function Beam({
   );
 }
 
-export function RoseCluster({ items }: { items: { p: [number, number, number]; s: number; r: number }[] }) {
+export function RoseCluster({ items, scene }: { items: { p: [number, number, number]; s: number; r: number }[]; scene: number }) {
   const heads = useRef<THREE.InstancedMesh>(null);
   const leaves = useRef<THREE.InstancedMesh>(null);
   const { head, leaves: leafGeo } = useMemo(() => roseGeometry(), []);
   const o = useMemo(() => new THREE.Object3D(), []);
-  useFrame((st) => {
+  useSceneFrame(scene, (st) => {
     if (!heads.current || !leaves.current) return;
     const t = st.clock.elapsedTime;
     items.forEach((it, i) => {
@@ -545,6 +589,7 @@ export function World({ quality, focus }: { quality: Quality; focus: THREE.Vecto
   return (
     <>
       <CameraRig focus={focus} />
+      <SkyLevel />
       <hemisphereLight args={["#6b4a7a", "#2a0b16", 0.65]} />
       <ambientLight intensity={0.18} />
       <directionalLight position={[-6, 5, -8]} intensity={1.2} color={C.rose} />
@@ -562,7 +607,7 @@ export function World({ quality, focus }: { quality: Quality; focus: THREE.Vecto
       <Dust count={n.dust} />
       <Petals count={n.petals} />
       <Floor quality={quality} />
-      <RoseCluster items={dreamRoses} />
+      <RoseCluster items={dreamRoses} scene={0} />
 
       {(["dream", "envelope", "photo", "cake"] as const).map((id) => {
         const h = ANCHORS[id].hero;

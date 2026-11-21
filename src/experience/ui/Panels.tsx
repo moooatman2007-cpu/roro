@@ -1,17 +1,10 @@
-import { useState, type CSSProperties, type ReactNode } from "react";
-import { ChevronLeft, ChevronRight, RotateCcw, Sparkles } from "lucide-react";
-import {
-  birthday,
-  finalLetter,
-  giftMessage,
-  letterPages,
-  opening,
-  photoMessages,
-  secrets,
-} from "@/content/messages";
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { ChevronLeft, ChevronRight, Pause, RotateCcw, Sparkles } from "lucide-react";
+import { birthday, finalLetter, giftMessage, letterPages, opening, photoMessages, secrets, ui } from "@/content/messages";
+import { audio } from "@/lib/audio";
 import { REVEAL_DELAY } from "../chapters";
 import { useStory } from "../store";
-import { useDelayed } from "./hooks";
+import { useAudio, useDelayed } from "./hooks";
 import { Typed } from "./Typed";
 import { cn } from "@/lib/utils";
 
@@ -19,7 +12,7 @@ const fade = (ms: number) => ({ "--delay": `${ms}ms` }) as CSSProperties;
 
 export function Hint({ children }: { children: ReactNode }) {
   return (
-    <p className="hint-pulse mx-auto w-fit rounded-full border border-champagne/25 bg-background/40 px-5 py-2.5 text-center font-display text-base text-champagne">
+    <p className="hint-pulse mx-auto w-fit max-w-full rounded-full border border-champagne/25 bg-background/40 px-5 py-2.5 text-center font-display text-base text-champagne">
       {children}
     </p>
   );
@@ -48,15 +41,43 @@ export function PrimaryButton({ children, onClick, className }: { children: Reac
   );
 }
 
-function GhostButton({ children, onClick }: { children: ReactNode; onClick: () => void }) {
+function GhostButton({ children, onClick, className, pressed }: { children: ReactNode; onClick: () => void; className?: string; pressed?: boolean }) {
   return (
     <button
       type="button"
       onClick={onClick}
-      className="flex min-h-12 items-center gap-2 rounded-full border border-champagne/30 bg-background/40 px-5 py-2.5 font-display text-base text-champagne transition-transform active:scale-95"
+      aria-pressed={pressed}
+      className={cn(
+        "flex min-h-12 items-center gap-2 rounded-full border border-champagne/30 bg-background/40 px-5 py-2.5 font-display text-base text-champagne transition-transform active:scale-95",
+        className,
+      )}
     >
       {children}
     </button>
+  );
+}
+
+/** Five little stars: found ones glow gold. */
+export function StarProgress({ size = "md" }: { size?: "sm" | "md" }) {
+  const found = useStory((s) => s.found);
+  return (
+    <span className={cn("inline-flex items-center", size === "sm" ? "gap-0.5" : "gap-1.5")} dir="ltr">
+      {secrets.map((_, i) => {
+        const on = found.includes(i);
+        return (
+          <span
+            key={i}
+            className={cn(
+              "leading-none transition-all duration-700",
+              size === "sm" ? "text-[0.8rem]" : "text-xl",
+              on ? "star-on text-champagne" : "text-warm-white/20",
+            )}
+          >
+            ✦
+          </span>
+        );
+      })}
+    </span>
   );
 }
 
@@ -68,8 +89,8 @@ export function DreamPanel() {
   if (!show)
     return (
       <div className="space-y-2">
-        <Hint>{opening.hint} ✨</Hint>
-        <p className="text-center text-xs text-muted-foreground">تقدري تسحبي على الشاشة عشان تلفّي القلب</p>
+        <Hint>{opening.hint}</Hint>
+        <p className="text-center text-xs text-muted-foreground">{ui.dragHeart}</p>
       </div>
     );
   return (
@@ -83,7 +104,7 @@ export function DreamPanel() {
           ))}
         </div>
         <p className="animate-fade-up mt-4 text-xs text-champagne/80" style={fade(2200)}>
-          ✦ فيه {secrets.length} نجوم دهبية مستخبية في المشاهد، كل نجمة جواها رسالة سرية
+          {ui.secretsIntro}
         </p>
       </Card>
       <div className="animate-fade-up" style={fade(2000)}>
@@ -100,39 +121,42 @@ export function EnvelopePanel() {
   const setPage = useStory((s) => s.setLetterPage);
   const mode = useStory((s) => s.mode);
   const show = useDelayed(open, mode === "css" ? 2 : REVEAL_DELAY.envelope);
-  if (!open) return <Hint>المسي الظرف عشان يتفتح 💌</Hint>;
+  if (!open) return <Hint>{ui.envelopeHint}</Hint>;
   if (!show) return null;
   const current = letterPages[page]!;
   return (
-    <div className="paper animate-fade-up relative rounded-[1.4rem] px-5 pt-5 pb-4">
-      <div key={page} className="page-in">
-        <p className={cn("mb-3 text-center font-display text-lg text-burgundy", current.playful && "animate-wiggle")}>{current.title}</p>
-        <div className="scroll-soft max-h-[34svh] overflow-y-auto">
-          <Typed lines={current.paragraphs} resetKey={page} className="font-letter text-[1.15rem] leading-[1.95] text-ink" />
+    <div className="space-y-2">
+      <p className="animate-fade-up text-center font-display text-sm text-champagne/85">{ui.letterHint}</p>
+      <div className="paper animate-fade-up relative rounded-[1.4rem] px-5 pt-5 pb-4">
+        <div key={page} className="page-in">
+          <p className={cn("mb-3 text-center font-display text-lg text-burgundy", current.playful && "animate-wiggle")}>{current.title}</p>
+          <div className="scroll-soft max-h-[32svh] overflow-y-auto">
+            <Typed lines={current.paragraphs} resetKey={page} className="font-letter text-[1.15rem] leading-[1.95] text-ink" />
+          </div>
         </div>
-      </div>
-      <div className="mt-3 flex items-center justify-between border-t border-ink/10 pt-3">
-        <button
-          type="button"
-          onClick={() => setPage(page - 1)}
-          disabled={page === 0}
-          aria-label="الصفحة اللي فاتت"
-          className="flex h-11 w-11 items-center justify-center rounded-full text-ink transition-opacity disabled:opacity-25"
-        >
-          <ChevronRight size={22} />
-        </button>
-        <span className="font-latin text-sm text-ink/70 lining-nums">
-          {page + 1} / {letterPages.length}
-        </span>
-        <button
-          type="button"
-          onClick={() => setPage(page + 1)}
-          disabled={page === letterPages.length - 1}
-          aria-label="قلّبي الصفحة"
-          className="flex h-11 items-center gap-1 rounded-full bg-burgundy/90 px-4 text-sm text-warm-white transition-opacity disabled:opacity-25"
-        >
-          قلّبي <ChevronLeft size={18} />
-        </button>
+        <div className="mt-3 flex items-center justify-between border-t border-ink/10 pt-3">
+          <button
+            type="button"
+            onClick={() => setPage(page - 1)}
+            disabled={page === 0}
+            aria-label="الصفحة اللي فاتت"
+            className="flex h-11 w-11 items-center justify-center rounded-full text-ink transition-opacity disabled:opacity-25"
+          >
+            <ChevronRight size={22} />
+          </button>
+          <span className="font-latin text-sm text-ink/70 lining-nums">
+            {page + 1} / {letterPages.length}
+          </span>
+          <button
+            type="button"
+            onClick={() => setPage(page + 1)}
+            disabled={page === letterPages.length - 1}
+            aria-label="قلّبي الصفحة"
+            className="flex h-11 items-center gap-1 rounded-full bg-burgundy/90 px-4 text-sm text-warm-white transition-opacity disabled:opacity-25"
+          >
+            {ui.flip} <ChevronLeft size={18} />
+          </button>
+        </div>
       </div>
     </div>
   );
@@ -160,7 +184,7 @@ export function PhotoPanel() {
       </Card>
       <div className="flex justify-center">
         <GhostButton onClick={nextMsg}>
-          <Sparkles size={18} /> رسالة جديدة
+          <Sparkles size={18} /> {ui.photoNext}
         </GhostButton>
       </div>
     </div>
@@ -173,7 +197,7 @@ export function GiftPanel() {
   const reset = useStory((s) => s.resetGift);
   const mode = useStory((s) => s.mode);
   const show = useDelayed(open, mode === "css" ? 1.4 : REVEAL_DELAY.gift);
-  if (!open) return <Hint>المسي الهدية 🎁</Hint>;
+  if (!open) return <Hint>{ui.giftHint}</Hint>;
   if (!show) return null;
   return (
     <div className="space-y-3 text-center">
@@ -189,7 +213,7 @@ export function GiftPanel() {
       </div>
       <div className="animate-fade-up flex justify-center" style={fade(2400)}>
         <GhostButton onClick={reset}>
-          <RotateCcw size={16} /> افتحيها تاني
+          <RotateCcw size={16} /> {ui.giftAgain}
         </GhostButton>
       </div>
     </div>
@@ -213,6 +237,36 @@ export function CakeTitle() {
   );
 }
 
+/** Plays the birthday tune only when she asks for it. */
+function TuneButton() {
+  const { tune, muted } = useAudio();
+  return (
+    <GhostButton
+      pressed={tune}
+      className={cn("min-h-11 px-4 py-2 text-sm", tune && "border-champagne/60")}
+      onClick={() => {
+        audio.unlock();
+        if (tune) return audio.stopTune();
+        if (muted) audio.setMuted(false);
+        audio.playTune();
+      }}
+    >
+      {tune ? (
+        <>
+          <Pause size={15} /> {ui.tuneStop}
+          <span className="eq" aria-hidden>
+            <i />
+            <i />
+            <i />
+          </span>
+        </>
+      ) : (
+        ui.tunePlay
+      )}
+    </GhostButton>
+  );
+}
+
 export function CakePanel() {
   const lit = useStory((s) => s.candlesLit);
   const blown = useStory((s) => s.blownCount);
@@ -222,7 +276,7 @@ export function CakePanel() {
     <div className="space-y-3 text-center">
       {showWishes && (
         <Card className="py-4">
-          <div className="scroll-soft max-h-[30svh] space-y-2 overflow-y-auto text-[1.05rem] leading-[1.85] text-warm-white">
+          <div className="scroll-soft max-h-[28svh] space-y-2 overflow-y-auto text-[1.05rem] leading-[1.85] text-warm-white">
             {birthday.wishes.map((w, i) => (
               <p key={w} className="animate-fade-up" style={fade(i * 900)}>
                 {w}
@@ -232,8 +286,13 @@ export function CakePanel() {
         </Card>
       )}
       <div className="flex justify-center">
+        <TuneButton />
+      </div>
+      <div className="flex justify-center">
         {lit ? (
-          <PrimaryButton onClick={toggle}>{birthday.blow}</PrimaryButton>
+          <PrimaryButton onClick={toggle} className="px-6 text-base leading-snug">
+            {birthday.blow}
+          </PrimaryButton>
         ) : (
           <GhostButton onClick={toggle}>{birthday.relight}</GhostButton>
         )}
@@ -247,41 +306,44 @@ export function CosmicPanel() {
   const formed = useStory((s) => s.heartFormed);
   const found = useStory((s) => s.found.length);
   const restart = useStory((s) => s.restart);
-  const [doneReading, setDoneReading] = useState(false);
-  if (!formed) return <p className="hint-pulse text-center font-latin text-sm tracking-[0.3em] text-champagne/80 italic" dir="ltr">· · ·</p>;
-  const paraDelay = (i: number) => 400 + i * 1500;
-  const end = paraDelay(finalLetter.paragraphs.length) + 600;
+  const start = useDelayed(formed, 0.8);
+  const [typed, setTyped] = useState(false);
+  const signature = useDelayed(typed, 0.9);
+  const end = useDelayed(signature, 1.8);
+  useEffect(() => {
+    if (!formed) setTyped(false);
+  }, [formed]);
+
+  if (!start) return <p className="hint-pulse text-center font-latin text-sm tracking-[0.3em] text-champagne/80 italic" dir="ltr">· · ·</p>;
+  const lines = [...finalLetter.paragraphs, finalLetter.closing];
   return (
     <div className="space-y-3 text-center">
       <div className="luxe-card animate-fade-up rounded-[1.6rem] px-5 py-5">
-        <div
-          className="scroll-soft max-h-[30svh] space-y-3 overflow-y-auto font-letter text-[1.1rem] leading-[1.9] text-warm-white"
-          onAnimationEnd={(e) => {
-            if ((e.target as HTMLElement).dataset["last"]) setDoneReading(true);
-          }}
-        >
-          {finalLetter.paragraphs.map((p, i) => (
-            <p key={p} className="animate-fade-up" style={fade(paraDelay(i))}>
-              {p}
-            </p>
-          ))}
-          <p className="text-gold animate-fade-up pt-2 font-display text-2xl" style={fade(end)}>
-            {finalLetter.closing}
-          </p>
-          <p data-last="1" className="animate-fade-up font-letter text-base text-rose italic" style={fade(end + 900)}>
-            {finalLetter.signature}
-          </p>
+        <div className="scroll-soft max-h-[34svh] overflow-y-auto">
+          <Typed
+            lines={lines}
+            resetKey="final"
+            speed={48}
+            onDone={() => setTyped(true)}
+            className="font-letter text-[1.1rem] leading-[1.9] text-warm-white"
+            lineClassName={(i) => (i === lines.length - 1 ? "text-gold pt-2 font-display text-2xl" : undefined)}
+          />
+          {signature && <p className="signature-in mt-3 font-letter text-base text-rose italic">{finalLetter.signature}</p>}
         </div>
       </div>
-      {(doneReading || useStory.getState().reduced) && (
+      {end && (
         <div className="animate-fade-up space-y-2">
-          <p className="text-xs text-muted-foreground">
-            لقيتي {found} من {secrets.length} رسائل سرية
-            {found < secrets.length ? " — لسه فيه نجوم مستخبية في المشاهد اللي فاتت ✨" : " ✨"}
+          <p className="font-display text-sm text-champagne">{ui.secretsQuestion}</p>
+          <p className="flex items-center justify-center gap-2 text-xs text-muted-foreground">
+            <StarProgress size="sm" />
+            <span className="font-latin lining-nums" dir="ltr">
+              {found} / {secrets.length}
+            </span>
           </p>
-          <div className="flex justify-center">
+          <p className="text-xs text-muted-foreground">{found < secrets.length ? ui.secretsLeft : ui.secretsAll}</p>
+          <div className="flex justify-center pt-1">
             <GhostButton onClick={restart}>
-              <RotateCcw size={16} /> شوفي التجربة من الأول
+              <RotateCcw size={16} /> {ui.restart}
             </GhostButton>
           </div>
         </div>

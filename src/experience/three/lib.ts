@@ -1,4 +1,6 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
+import { useFrame, type RootState } from "@react-three/fiber";
+import { isLive } from "../store";
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 
@@ -26,7 +28,7 @@ export const easeOut = (t: number) => 1 - Math.pow(1 - clamp01(t), 3);
 export const seg = (t: number, a: number, b: number) => clamp01((t - a) / (b - a));
 
 /** Settles past 1 and back, like a hinge with a little spring in it. */
-export const springy = (t: number) => (t <= 0 ? 0 : t >= 1 ? 1 : 1 - Math.exp(-5.5 * t) * Math.cos(9.5 * t) * (1 - t) - 0 * t);
+export const springy = (t: number) => (t <= 0 ? 0 : t >= 1 ? 1 : 1 - Math.exp(-5.5 * t) * Math.cos(9.5 * t));
 
 /** Values one scene writes every frame and others read (no React re-renders). */
 export const fx = {
@@ -224,5 +226,18 @@ export function glowTexture() {
     g.addColorStop(1, "rgba(255,255,255,0)");
     c.fillStyle = g;
     c.fillRect(0, 0, 128, 128);
+  });
+}
+
+/**
+ * useFrame that only runs while chapter `id` is on screen (current, or a neighbour during a
+ * camera flight). It always runs once on mount so instanced objects get their first pose.
+ */
+export function useSceneFrame(id: number, cb: (state: RootState, delta: number) => void) {
+  const first = useRef(true);
+  useFrame((st, d) => {
+    if (!first.current && !isLive(id)) return;
+    first.current = false;
+    cb(st, d);
   });
 }

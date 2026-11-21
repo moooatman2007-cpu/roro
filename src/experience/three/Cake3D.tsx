@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { Billboard } from "@react-three/drei";
-import { useFrame, useThree } from "@react-three/fiber";
+import { useThree } from "@react-three/fiber";
 import { ANCHORS } from "../chapters";
-import { useStory, type Quality } from "../store";
+import { useStory, wake, type Quality } from "../store";
 import { RoseCluster } from "./World";
-import { C, damp, glowTexture, rng, stripeTexture } from "./lib";
+import { C, damp, glowTexture, rng, stripeTexture, useDispose, useSceneFrame } from "./lib";
 import { useDragSpin } from "./useDragSpin";
 
 const HERO = ANCHORS.cake.hero;
@@ -65,7 +65,7 @@ function Candle({ x, z, i, level }: { x: number; z: number; i: number; level: { 
   const stripes = stripeTexture();
   const glowTex = glowTexture();
   const uniforms = useMemo(() => ({ uTime: { value: 0 }, uLevel: { value: 1 }, uSeed: { value: i * 3.1 } }), [i]);
-  useFrame((st) => {
+  useSceneFrame(4, (st) => {
     const l = level.current[i] ?? 0;
     if (mat.current) {
       mat.current.uniforms["uTime"]!.value = st.clock.elapsedTime;
@@ -183,7 +183,7 @@ function Confetti({ count, trigger }: { count: number; trigger: number }) {
     if (m.instanceColor) m.instanceColor.needsUpdate = true;
   }, [trigger, parts, colors]);
 
-  useFrame((_, d) => {
+  useSceneFrame(4, (_, d) => {
     const m = ref.current;
     if (!m) return;
     const dt = Math.min(d, 0.05);
@@ -240,11 +240,12 @@ function Smoke({ count, outTimes }: { count: number; outTimes: { current: THREE.
     g.setAttribute("aSeed", new THREE.BufferAttribute(seed, 1));
     return g;
   }, [count]);
+  useDispose(geo);
   const uniforms = useMemo(
     () => ({ uTime: { value: 0 }, uOut: { value: new THREE.Vector3(-1, -1, -1) }, uPR: { value: Math.min(gl.getPixelRatio(), 2) * 60 } }),
     [gl],
   );
-  useFrame((st) => {
+  useSceneFrame(4, (st) => {
     if (!mat.current) return;
     mat.current.uniforms["uTime"]!.value = st.clock.elapsedTime;
     (mat.current.uniforms["uOut"]!.value as THREE.Vector3).copy(outTimes.current);
@@ -257,10 +258,9 @@ function Smoke({ count, outTimes }: { count: number; outTimes: { current: THREE.
 }
 
 export function Cake3D({ quality }: { quality: Quality }) {
-  const near = useStory((s) => s.chapter >= 3);
   const active = useStory((s) => s.chapter === 4);
   const blownCount = useStory((s) => s.blownCount);
-  const spin = useDragSpin(active);
+  const { spin, bind } = useDragSpin(active, { mass: 2.2, name: "cake" });
   const group = useRef<THREE.Group>(null);
   const warm = useRef<THREE.PointLight>(null);
   const party = useRef<THREE.PointLight>(null);
@@ -283,7 +283,7 @@ export function Cake3D({ quality }: { quality: Quality }) {
     return items;
   }, []);
 
-  useFrame((st, d) => {
+  useSceneFrame(4, (st, d) => {
     const dt = Math.min(d, 0.05);
     const t = st.clock.elapsedTime;
     const { candlesLit } = useStory.getState();
@@ -309,14 +309,19 @@ export function Cake3D({ quality }: { quality: Quality }) {
       party.current.position.set(Math.cos(t * 1.2) * 3, 3, Math.sin(t * 1.2) * 3);
     }
     if (group.current) {
-      group.current.rotation.y = spin.current.yaw + Math.sin(t * 0.25) * 0.15;
-      group.current.rotation.x = spin.current.pitch * 0.4;
+      const s = spin.current;
+      group.current.rotation.set(s.pitch * 0.4, s.yaw + Math.sin(t * 0.25) * 0.15 * wake(4), s.roll * 0.5);
+      group.current.position.y = HERO[1] + s.grab * 0.06;
     }
   });
 
   return (
-    <group visible={near}>
+    <group>
       <group ref={group} position={HERO}>
+        {/* drag area: the whole cake (heavy, so it turns slowly) */}
+        <mesh visible={false} position={[0, 1, 0]} {...bind}>
+          <cylinderGeometry args={[1.8, 1.8, 2.4, 16]} />
+        </mesh>
         <mesh position={[0, PLATE / 2, 0]} receiveShadow castShadow>
           <cylinderGeometry args={[1.75, 1.6, PLATE, 64]} />
           <meshPhysicalMaterial color="#f6ece4" roughness={0.15} clearcoat={1} metalness={0.1} />
@@ -347,7 +352,7 @@ export function Cake3D({ quality }: { quality: Quality }) {
         </mesh>
         <Drips r={T2.r} y={TOP} n={22} color="#fbe3e8" seed={8} />
         <Pearls r={T2.r + 0.02} y={PLATE + T1.h + 0.07} n={32} />
-        <RoseCluster items={roses} />
+        <RoseCluster items={roses} scene={4} />
         {CANDLES.map(([x, z], i) => (
           <Candle key={i} x={x} z={z} i={i} level={level} />
         ))}

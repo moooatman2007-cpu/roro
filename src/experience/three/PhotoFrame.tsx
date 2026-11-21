@@ -1,11 +1,10 @@
 import { useMemo, useRef } from "react";
 import * as THREE from "three";
 import { useTexture } from "@react-three/drei";
-import { useFrame } from "@react-three/fiber";
 import photo from "@/assets/her-photo.jpg.asset.json";
 import { ANCHORS } from "../chapters";
-import { useStory } from "../store";
-import { C, petalGeometry, rng } from "./lib";
+import { useStory, wake } from "../store";
+import { C, petalGeometry, rng, useDispose, useSceneFrame } from "./lib";
 import { useDragSpin } from "./useDragSpin";
 
 const HERO = ANCHORS.photo.hero;
@@ -30,6 +29,7 @@ function roundedRect(w: number, h: number, r: number, path: THREE.Shape | THREE.
 function OrbitPetals({ count = 22 }: { count?: number }) {
   const ref = useRef<THREE.InstancedMesh>(null);
   const geo = useMemo(() => petalGeometry(0.16, 0.19, 0.05, 0.04, 4), []);
+  useDispose(geo);
   const data = useMemo(() => {
     const r = rng(29);
     return Array.from({ length: count }, () => ({
@@ -42,7 +42,7 @@ function OrbitPetals({ count = 22 }: { count?: number }) {
     }));
   }, [count]);
   const o = useMemo(() => new THREE.Object3D(), []);
-  useFrame((st) => {
+  useSceneFrame(2, (st) => {
     const m = ref.current;
     if (!m) return;
     const t = st.clock.elapsedTime;
@@ -64,9 +64,8 @@ function OrbitPetals({ count = 22 }: { count?: number }) {
 }
 
 export function PhotoFrame() {
-  const near = useStory((s) => s.chapter >= 1 && s.chapter <= 3);
   const active = useStory((s) => s.chapter === 2);
-  const spin = useDragSpin(active);
+  const { spin, bind } = useDragSpin(active, { mass: 1.3, name: "photo" });
   const tex = useTexture(photo.url);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 8;
@@ -81,28 +80,35 @@ export function PhotoFrame() {
     g.center();
     return g;
   }, []);
+  useDispose(frameGeo);
   const innerGeo = useMemo(() => {
     const outer = roundedRect(PW + 0.06, PH + 0.06, 0.12, new THREE.Shape()) as THREE.Shape;
     outer.holes.push(roundedRect(PW - 0.02, PH - 0.02, 0.1, new THREE.Path()) as THREE.Path);
     return new THREE.ExtrudeGeometry(outer, { depth: 0.03, bevelEnabled: false, curveSegments: 10 });
   }, []);
+  useDispose(innerGeo);
 
-  useFrame((st, d) => {
+  useSceneFrame(2, (st, d) => {
     const t = st.clock.elapsedTime;
     const g = group.current;
     if (!g) return;
+    const s = spin.current;
+    const w = wake(2);
     reveal.current = active ? Math.min(1, reveal.current + Math.min(d, 0.05) / 2.2) : 0;
     const k = 1 - Math.pow(1 - reveal.current, 3);
-    g.position.set(HERO[0], HERO[1] + Math.sin(t * 0.7) * 0.1 - (1 - k) * 0.6, HERO[2]);
-    g.rotation.y = Math.sin(t * 0.4) * 0.16 + spin.current.yaw + (1 - k) * -0.9;
-    g.rotation.x = Math.sin(t * 0.3) * 0.04 + spin.current.pitch;
+    g.position.set(HERO[0], HERO[1] + Math.sin(t * 0.7) * 0.1 * w - (1 - k) * 0.6 + s.grab * 0.08, HERO[2]);
+    g.rotation.set(Math.sin(t * 0.3) * 0.04 * w + s.pitch, Math.sin(t * 0.4) * 0.16 * w + s.yaw + (1 - k) * -0.9, s.roll);
     g.scale.setScalar(0.75 + k * 0.25);
     if (orbit.current) orbit.current.position.set(Math.cos(t * 0.8) * 2.2, 1.4 + Math.sin(t * 0.5) * 0.6, 1.6 + Math.sin(t * 0.8) * 0.8);
   });
 
   return (
-    <group visible={near}>
-      <group ref={group}>
+    <group>
+      <group ref={group} position={HERO}>
+        {/* drag area: the frame and photo */}
+        <mesh visible={false} {...bind}>
+          <boxGeometry args={[PW + 0.6, PH + 0.6, 0.4]} />
+        </mesh>
         {/* frosted back glass layer */}
         <mesh position={[0, 0, -0.18]}>
           <planeGeometry args={[PW + 0.9, PH + 0.9]} />

@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
+import { audio } from "@/lib/audio";
 import { useStory } from "../store";
 
 /** True once `on` has stayed true for `seconds` (instant with reduced motion). */
@@ -17,7 +18,7 @@ export function useDelayed(on: boolean, seconds: number) {
 }
 
 /** Types paragraphs one after another; `skip()` reveals everything. */
-export function useTypewriter(lines: string[], start: boolean, resetKey: unknown) {
+export function useTypewriter(lines: string[], start: boolean, resetKey: unknown, speed = 34) {
   const reduced = useStory((s) => s.reduced);
   const [pos, setPos] = useState({ line: 0, char: 0, done: false });
 
@@ -30,18 +31,23 @@ export function useTypewriter(lines: string[], start: boolean, resetKey: unknown
       return;
     }
     const chars = Array.from(lines[pos.line] ?? "");
-    let delay = 34;
+    let delay = speed;
     let next = pos;
     if (pos.char < chars.length) {
-      if ("،,.؟".includes(chars[pos.char] ?? "")) delay += 220;
+      if ("،,.؟".includes(chars[pos.char] ?? "")) delay += speed * 6.5;
       next = { ...pos, char: pos.char + 1 };
     } else if (pos.line < lines.length - 1) {
-      delay = 550;
+      delay = speed * 16;
       next = { line: pos.line + 1, char: 0, done: false };
     } else next = { ...pos, done: true };
     const id = window.setTimeout(() => setPos(next), delay);
     return () => window.clearTimeout(id);
-  }, [start, pos, lines, reduced]);
+  }, [start, pos, lines, reduced, speed]);
 
   return { pos, skip: () => setPos({ line: lines.length - 1, char: Infinity, done: true }) };
+}
+
+/** Live sound switches (music, effects, mute-all, birthday tune) from the audio engine. */
+export function useAudio() {
+  return useSyncExternalStore(audio.subscribe, audio.getSnapshot, audio.getSnapshot);
 }
