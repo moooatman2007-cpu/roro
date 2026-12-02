@@ -1,5 +1,6 @@
-import { beforeEach, describe, expect, it } from "vitest";
-import { useStory, LAST } from "./store";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { useStory, LAST, isLive } from "./store";
+import { audio } from "@/lib/audio";
 import { secrets } from "@/content/messages";
 
 const s = () => useStory.getState();
@@ -45,5 +46,32 @@ describe("story flow", () => {
     expect(s().photoMsg).toBe(1);
     s().nextPhotoMsg();
     expect(s().photoMsg).toBe(0);
+  });
+
+  it("all main messages are reachable with zero secret stars", () => {
+    useStory.setState({ found: [] });
+    s().touchHeart();
+    s().next(); s().openEnvelope();
+    s().next(); s().nextPhotoMsg();
+    s().next(); s().openGift();
+    s().next(); s().toggleCandles();
+    s().next(); s().setHeartFormed();
+    expect(s()).toMatchObject({ chapter: 5, heartFormed: true, found: [], envelopeOpen: true, giftOpen: true });
+  });
+
+  it("entering the birthday chapter never starts its tune", () => {
+    const tune = vi.spyOn(audio, "playTune");
+    s().goTo(4);
+    expect(tune).not.toHaveBeenCalled();
+    tune.mockRestore();
+  });
+
+  it("an inactive chapter stops animating after the camera flight", () => {
+    s().goTo(3);
+    useStory.setState({ chapterChangedAt: performance.now() - 6000 });
+    expect(isLive(3)).toBe(true);
+    expect(isLive(2)).toBe(false);
+    expect(isLive(4)).toBe(false);
+    expect(isLive(0)).toBe(false);
   });
 });

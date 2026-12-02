@@ -5,6 +5,7 @@ import type { ThreeEvent } from "@react-three/fiber";
 import { useThree } from "@react-three/fiber";
 import { MeshSurfaceSampler } from "three/examples/jsm/math/MeshSurfaceSampler.js";
 import { audio } from "@/lib/audio";
+import { FINAL_TIMING, finalSequence } from "../finalSequence";
 import { ANCHORS } from "../chapters";
 import { sinceChapter, useStory, type Quality } from "../store";
 import { C, damp, fx, glowTexture, heartGeometry, rng, seg, useDispose, useSceneFrame } from "./lib";
@@ -17,14 +18,7 @@ const SCALE = 1.4;
  * The final scene, in seconds after it begins (all times x0.25 with reduced motion).
  * It is deliberately slow and spare: one thing happens at a time.
  */
-export const COSMIC_TIMING = {
-  appear: [2.5, 6.5], // dark, quiet space; the particles fade in one by one
-  gather: [4.5, 13], // they drift together into the heart
-  glow: [12.5, 15.5], // the heart warms up and the particles calm down
-  wave: 13, // one soft wave of light rolls out
-  waveLength: 3.4,
-  formed: 15, // the final letter starts after this
-} as const;
+
 
 const vert = /* glsl */ `
   attribute vec3 aTarget; attribute float aSeed;
@@ -55,7 +49,7 @@ const vert = /* glsl */ `
     vA = mix(0.35, 1.0, p) * tw * appear * (1.0 + uGlow * 0.35);
     float h = clamp(aTarget.y / 3.6 + 0.5, 0.0, 1.0);
     vColor = mix(vec3(1.0, 0.32, 0.55), vec3(1.0, 0.8, 0.55), h * 0.8 + aSeed * 0.2) * (1.0 + uGlow * 0.2);
-    gl_PointSize = (2.4 + aSeed * 4.6) * uPR * (1.0 + uBeat * 0.5) * mix(0.5, 1.0, appear) / -mv.z;
+    gl_PointSize = (2.4 + aSeed * 4.6) * uPR * 0.75 * (1.0 + uBeat * 0.5) * mix(0.5, 1.0, appear) / -mv.z;
   }`;
 const frag = /* glsl */ `
   varying float vA; varying vec3 vColor;
@@ -118,12 +112,13 @@ export function CosmicHeart({ quality }: { quality: Quality }) {
   useSceneFrame(5, (st, d) => {
     const dt = Math.min(d, 0.05);
     const { chapter, reduced, beat: beats, heartFormed, setHeartFormed } = useStory.getState();
-    const T = COSMIC_TIMING;
+    const T = FINAL_TIMING;
     const k = reduced ? 0.25 : 1;
     const s = chapter === 5 ? sinceChapter() / k : 0;
-    const progress = chapter === 5 ? seg(s, T.gather[0], T.gather[1]) : 0;
-    const appear = chapter === 5 ? seg(s, T.appear[0], T.appear[1]) : 0;
-    const glowK = chapter === 5 ? seg(s, T.glow[0], T.glow[1]) : 0;
+    const sequence = finalSequence(chapter === 5 ? sinceChapter() : 0, reduced);
+    const progress = sequence.gather;
+    const appear = sequence.appear;
+    const glowK = sequence.glow;
     fx.cosmic = progress;
     if (chapter === 5 && s >= T.formed && !heartFormed) setHeartFormed();
     if (chapter !== 5) swelled.current = false;
@@ -139,13 +134,13 @@ export function CosmicHeart({ quality }: { quality: Quality }) {
     beat.current = damp(beat.current, 0, 3, dt);
     const b = Math.sin(beat.current * Math.PI) * beat.current;
     if (mat.current) {
-      const u = mat.current.uniforms;
-      u["uTime"]!.value = st.clock.elapsedTime;
-      u["uProgress"]!.value = progress;
-      u["uAppear"]!.value = appear;
-      u["uCalm"]!.value = glowK;
-      u["uGlow"]!.value = glowK;
-      u["uBeat"]!.value = b;
+      const u = mat.current.uniforms as typeof uniforms;
+      u.uTime.value = st.clock.elapsedTime;
+      u.uProgress.value = progress;
+      u.uAppear.value = appear;
+      u.uCalm.value = glowK;
+      u.uGlow.value = glowK;
+      u.uBeat.value = b;
     }
     if (core.current) {
       (core.current.material as THREE.MeshBasicMaterial).opacity = glowK * 0.28 + b * 0.3 * glowK;

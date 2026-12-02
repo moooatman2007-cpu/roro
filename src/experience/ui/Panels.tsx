@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { ChevronLeft, ChevronRight, Pause, RotateCcw, Sparkles } from "lucide-react";
 import { birthday, finalLetter, giftMessage, letterPages, opening, photoMessages, secrets, ui } from "@/content/messages";
@@ -28,32 +29,32 @@ function Card({ children, className, delay = 0 }: { children: ReactNode; classNa
 
 export function PrimaryButton({ children, onClick, className }: { children: ReactNode; onClick: () => void; className?: string }) {
   return (
-    <button
+    <Button variant="ghost"
       type="button"
       onClick={onClick}
       className={cn(
-        "animate-glow-pulse bg-rose-gradient min-h-13 rounded-full px-8 py-3.5 font-display text-lg font-semibold text-primary-foreground transition-transform active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-champagne",
+        "animate-glow-pulse bg-rose-gradient h-auto min-h-13 whitespace-normal rounded-full px-8 py-3.5 font-display text-lg font-semibold text-primary-foreground transition-transform active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-champagne",
         className,
       )}
     >
       {children}
-    </button>
+    </Button>
   );
 }
 
 function GhostButton({ children, onClick, className, pressed }: { children: ReactNode; onClick: () => void; className?: string; pressed?: boolean }) {
   return (
-    <button
+    <Button variant="ghost"
       type="button"
       onClick={onClick}
       aria-pressed={pressed}
       className={cn(
-        "flex min-h-12 items-center gap-2 rounded-full border border-champagne/30 bg-background/40 px-5 py-2.5 font-display text-base text-champagne transition-transform active:scale-95",
+        "flex h-auto min-h-12 whitespace-normal items-center gap-2 rounded-full border border-champagne/30 bg-background/40 px-5 py-2.5 font-display text-base text-champagne transition-transform active:scale-95",
         className,
       )}
     >
       {children}
-    </button>
+    </Button>
   );
 }
 
@@ -135,7 +136,7 @@ export function EnvelopePanel() {
           </div>
         </div>
         <div className="mt-3 flex items-center justify-between border-t border-ink/10 pt-3">
-          <button
+          <Button variant="ghost"
             type="button"
             onClick={() => setPage(page - 1)}
             disabled={page === 0}
@@ -143,11 +144,11 @@ export function EnvelopePanel() {
             className="flex h-11 w-11 items-center justify-center rounded-full text-ink transition-opacity disabled:opacity-25"
           >
             <ChevronRight size={22} />
-          </button>
+          </Button>
           <span className="font-latin text-sm text-ink/70 lining-nums">
             {page + 1} / {letterPages.length}
           </span>
-          <button
+          <Button variant="ghost"
             type="button"
             onClick={() => setPage(page + 1)}
             disabled={page === letterPages.length - 1}
@@ -155,7 +156,7 @@ export function EnvelopePanel() {
             className="flex h-11 items-center gap-1 rounded-full bg-burgundy/90 px-4 text-sm text-warm-white transition-opacity disabled:opacity-25"
           >
             {ui.flip} <ChevronLeft size={18} />
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -319,7 +320,7 @@ export function CosmicPanel() {
   return (
     <div className="space-y-3 text-center">
       <div className="luxe-card animate-fade-up rounded-[1.6rem] px-5 py-5">
-        <div className="scroll-soft max-h-[34svh] overflow-y-auto">
+        <div className="scroll-soft max-h-[26svh] overflow-y-auto">
           <Typed
             lines={lines}
             resetKey="final"

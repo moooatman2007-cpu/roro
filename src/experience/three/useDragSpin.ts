@@ -91,6 +91,10 @@ export function useDragSpin(active: boolean, { mass = 1, name }: { mass?: number
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerup", onUp);
       window.removeEventListener("pointercancel", onUp);
+      if (import.meta.env.DEV && name) {
+        const w = window as unknown as { __spins?: Record<string, SpinState> };
+        if (w.__spins?.[name] === s) delete w.__spins[name];
+      }
     };
   }, [name]);
 
@@ -99,6 +103,7 @@ export function useDragSpin(active: boolean, { mass = 1, name }: { mass?: number
   }, [active]);
 
   useFrame((_, delta) => {
+    if (!activeRef.current) return;
     const s = state.current;
     const dt = Math.min(delta, 0.05);
     const k = STIFF / mass;

@@ -3,6 +3,7 @@ import { CssStage } from "./fallback/CssStage";
 import { detectQuality, hasWebGL } from "./quality";
 import { useStory, type Quality } from "./store";
 import { Loader, Overlay } from "./ui/Overlay";
+import { audio } from "@/lib/audio";
 
 const Scene = lazy(() => import("./three/Scene"));
 
@@ -27,6 +28,7 @@ export function Experience() {
 
   useEffect(() => {
     const { setReduced, setQuality, goTo } = useStory.getState();
+    useStory.setState({ chapterChangedAt: performance.now() });
     setReduced(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
     const params = new URLSearchParams(window.location.search);
     const q = params.get("quality");
@@ -36,7 +38,7 @@ export function Experience() {
     if (!ok) setMode("css");
     const ch = Number(params.get("chapter"));
     if (ch > 0) goTo(ch);
-    if (import.meta.env.DEV) (window as unknown as { __story: typeof useStory }).__story = useStory;
+    if (import.meta.env.DEV) Object.assign(window, { __story: useStory, __audio: audio });
     // If 3D takes too long to start, show the CSS version instead of waiting forever.
     const id = window.setTimeout(() => {
       if (useStory.getState().mode === "loading") setMode("css");

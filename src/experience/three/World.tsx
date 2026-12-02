@@ -92,7 +92,7 @@ const sky = { level: 1 };
 function SkyLevel() {
   useFrame((_, d) => {
     const final = useStory.getState().chapter === 5;
-    const target = final ? 0.22 + fx.cosmic * 0.45 : 1;
+    const target = final ? 0.14 + fx.cosmic * 0.18 : 1;
     sky.level = damp(sky.level, target, final ? 0.8 : 1.5, Math.min(d, 0.05));
   });
   return null;
@@ -318,7 +318,7 @@ function Dust({ count }: { count: number }) {
   useFrame((s) => {
     if (!mat.current) return;
     mat.current.uniforms["uTime"]!.value = s.clock.elapsedTime;
-    mat.current.uniforms["uLevel"]!.value = Math.max(0, (sky.level - 0.2) / 0.8);
+    mat.current.uniforms["uLevel"]!.value = useStory.getState().chapter === 5 ? 0 : Math.max(0, (sky.level - 0.2) / 0.8);
     (mat.current.uniforms["uCam"]!.value as THREE.Vector3).copy(s.camera.position).setY(4);
   });
   return (
@@ -358,7 +358,7 @@ function Petals({ count }: { count: number }) {
     const m = ref.current;
     if (!m) return;
     // the final chapter stays calm: no falling petals
-    m.visible = sky.level > 0.6;
+    m.visible = useStory.getState().chapter !== 5 && sky.level > 0.6;
     if (!m.visible) return;
     const t = st.clock.elapsedTime;
     const cam = st.camera.position;
@@ -498,8 +498,9 @@ export function RoseCluster({ items, scene }: { items: { p: [number, number, num
 
 function Floor({ quality }: { quality: Quality }) {
   const glow = glowTexture();
+  const final = useStory((s) => s.chapter === 5);
   return (
-    <group>
+    <group visible={!final}>
       <mesh rotation-x={-Math.PI / 2} position={[0, 0, -40]} receiveShadow>
         <planeGeometry args={[260, 260]} />
         {quality === "high" ? (

@@ -27,16 +27,15 @@ const frag = /* glsl */ `
  * camera has arrived (so it never competes with the main moment) and bursts when found.
  */
 function SecretStar({ id }: { id: number }) {
-  const chapter = CHAPTERS[id]!;
+  const chapter = CHAPTERS[id] ?? "dream";
   const near = useStory((s) => Math.abs(s.chapter - id) <= 1);
-  const found = useStory((s) => s.found.includes(id));
   const find = useStory((s) => s.findSecret);
   const mat = useRef<THREE.ShaderMaterial>(null);
   const group = useRef<THREE.Group>(null);
   const ring = useRef<THREE.Mesh>(null);
   const foundAt = useRef<number | null>(null);
   const h = ANCHORS[chapter].hero;
-  const off = SECRET_OFFSETS[id]!;
+  const off = SECRET_OFFSETS[id] ?? [0, 0, 0];
   const uniforms = useMemo(
     () => ({ uTime: { value: 0 }, uFound: { value: 0 }, uSeed: { value: id * 2.3 }, uShow: { value: 0 }, uFlash: { value: 0 } }),
     [id],
@@ -53,11 +52,11 @@ function SecretStar({ id }: { id: number }) {
     const show = cur === id ? seg(sinceChapter(), f + 0.6, f + 2.4) : 0.35;
     const flash = since < 0 ? 0 : Math.max(0, 1 - since / 0.9);
     if (mat.current) {
-      const u = mat.current.uniforms;
-      u["uTime"]!.value = t;
-      u["uFound"]!.value = isFound ? seg(since, 0.4, 1.4) : 0;
-      u["uShow"]!.value = show;
-      u["uFlash"]!.value = flash;
+      const u = mat.current.uniforms as typeof uniforms;
+      u.uTime.value = t;
+      u.uFound.value = isFound ? seg(since, 0.4, 1.4) : 0;
+      u.uShow.value = show;
+      u.uFlash.value = flash;
     }
     if (group.current) {
       group.current.position.set(h[0] + off[0], h[1] + off[1] + Math.sin(t * 0.9 + id) * 0.08, h[2] + off[2]);

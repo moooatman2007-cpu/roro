@@ -5,6 +5,7 @@ import { Cake } from "@/components/gift/Cake";
 import { fireConfetti } from "@/lib/confetti";
 import { CHAPTERS } from "../chapters";
 import { useStory } from "../store";
+import { FINAL_TIMING } from "../finalSequence";
 import { cn } from "@/lib/utils";
 
 /** Positions of the secret stars in the CSS version (percent of the stage). */
@@ -102,8 +103,16 @@ export function CssStage() {
   const find = useStory((s) => s.findSecret);
   const blown = useStory((s) => s.blownCount);
   const giftOpen = useStory((s) => s.giftOpen);
+  const formed = useStory((s) => s.heartFormed);
+  const reduced = useStory((s) => s.reduced);
   const prevBlown = useRef(blown);
   const prevGift = useRef(giftOpen);
+
+  useEffect(() => {
+    if (chapter !== 5 || formed) return;
+    const id = window.setTimeout(() => useStory.getState().setHeartFormed(), FINAL_TIMING.formed * (reduced ? 250 : 1000));
+    return () => window.clearTimeout(id);
+  }, [chapter, formed, reduced]);
 
   // Celebrate only on real changes (not on mount / remount).
   useEffect(() => {
@@ -111,13 +120,14 @@ export function CssStage() {
     prevBlown.current = blown;
   }, [blown]);
   useEffect(() => {
-    if (giftOpen && !prevGift.current) window.setTimeout(() => fireConfetti(undefined, 140), 700);
+    const id = giftOpen && !prevGift.current ? window.setTimeout(() => fireConfetti(undefined, 140), 700) : undefined;
     prevGift.current = giftOpen;
+    return () => window.clearTimeout(id);
   }, [giftOpen]);
 
   return (
     <div className="fixed inset-0 z-10">
-      <Ambient active />
+      <Ambient active={chapter !== 5} />
       <div key={chapter} className={cn("animate-fade-up absolute inset-x-0 flex h-[36%] items-center justify-center", CHAPTERS[chapter] === "cake" ? "top-[24%]" : "top-[13%]")}>
         <Visual />
         {chapter < 5 && (

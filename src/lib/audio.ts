@@ -23,6 +23,7 @@ let scheduler: number | null = null;
 let nextNoteTime = 0;
 let step = 0;
 let musicOn = false;
+let unlocked = false;
 let sfxOn = true;
 let muted = false;
 let tunePlaying = false;
@@ -114,7 +115,7 @@ function ensure(): AudioContext | null {
 
 /** Context for sound effects, or null when effects are off / muted / unavailable. */
 function sfx(): AudioContext | null {
-  if (muted || !sfxOn) return null;
+  if (!unlocked || muted || !sfxOn) return null;
   return ensure();
 }
 
@@ -197,9 +198,9 @@ const PATTERN = [0, 2, 3, 4, 5, 4, 3, 2];
 const EIGHTH = 0.34;
 
 function schedule() {
-  if (!ctx) return;
+  if (!ctx || muted || !musicOn || document.hidden) return;
   while (nextNoteTime < ctx.currentTime + 0.5) {
-    const chord = CHORDS[Math.floor(step / 8) % CHORDS.length] ?? CHORDS[0]!;
+    const chord = CHORDS[Math.floor(step / 8) % CHORDS.length] ?? [48, 55, 60, 64, 67, 72];
     const idx = PATTERN[step % 8] ?? 0;
     const isBass = idx === 0;
     bell((chord[idx] ?? 60) + (isBass ? 0 : 12), nextNoteTime, isBass ? 2.4 : 1.4, isBass ? 0.16 : 0.09, musicBus, liveMusic);
@@ -261,6 +262,7 @@ function endTune() {
 export const audio = {
   /** Call from a tap so later sounds are allowed on mobile browsers. */
   unlock() {
+    unlocked = true;
     ensure();
   },
 
@@ -285,6 +287,8 @@ export const audio = {
       endTune();
       haltMusicNow(0.05);
       stopAll(liveMusic);
+      if (scheduler !== null) window.clearInterval(scheduler);
+      scheduler = null;
       if (ctx) {
         const t = ctx.currentTime;
         master.gain.cancelScheduledValues(t);
@@ -315,6 +319,7 @@ export const audio = {
 
   startMusic() {
     if (musicOn) return;
+    audio.unlock();
     musicOn = true;
     playMusicNow();
     emit();
@@ -335,6 +340,7 @@ export const audio = {
   /** "Happy Birthday" (public-domain melody) on the music box — only when she asks for it. */
   playTune() {
     if (muted) return;
+    audio.unlock();
     const c = ensure();
     if (!c) return;
     endTune();

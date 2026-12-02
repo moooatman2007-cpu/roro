@@ -35,5 +35,8 @@ use the editor.
 - 3D lives in `src/experience/three/` (R3F, one persistent Canvas, camera flies between chapter anchors in `chapters.ts`); HTML text/buttons stay in `src/experience/ui/` so Arabic typography stays crisp and accessible.
 - The index route is `ssr: false` and the 3D scene is lazy-loaded; no WebGL, a crash or context loss switches to the CSS fallback (`src/experience/fallback/`).
 - Quality tiers (low/mid/high) set particle counts, shadows, transmission and post-processing; PerformanceMonitor steps down on slow devices. Avoid CSS backdrop blur over the canvas (use the `veil` utility).
-- Audio is a self-contained Web Audio engine (`src/lib/audio.ts`) with a music bus, sfx bus and mute-all master; nothing sounds before a user tap.
-- Dev hooks: `window.__story` (store) and URL params `?chapter=N`, `?quality=low|mid|high`, `?css` for testing.
+- Audio is a self-contained Web Audio engine (`src/lib/audio.ts`) with separate music, tune and sfx buses, observable switches and tracked sources; mute stops sources and scheduling so future notes cannot escape it.
+- Mount only the current 3D chapter after a camera flight; temporarily retain neighbours during travel and gate animation with `useSceneFrame`, so idle chapters do not render or consume GPU resources.
+- Share final-scene timing through pure `finalSequence.ts` in both renderers so fallback users always reach the final letter and signature.
+- Object drag handlers start only on object meshes and feed a spring; keep canvas vertical gestures available so HTML letters and panels scroll normally.
+- Dev hooks: `window.__story` (store), `__audio.debug()` (live sources), `__spins` (drag refs), `__render` (renderer counts and mounted chapters), plus URL params `?chapter=N`, `?quality=low|mid|high`, `?css` for testing.

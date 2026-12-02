@@ -1,12 +1,13 @@
 # Roadmap — final polish round
 
-- [ ] Weighted, natural drag (heart, gift, envelope, photo, cake); drag only starts on the object
-- [ ] More realistic envelope opening (seal, flap, letter slide) and gift opening (tremble, ribbon, lid arc, light)
-- [ ] Cinematic linked transitions; stagger motion so not everything moves at once
-- [ ] Sound: no autoplay; birthday tune button in cake scene; music / effects / mute-all independent; mute truly stops everything
-- [ ] Secret stars: optional, elegant progress, special reveal animation
-- [ ] Final scene: dark calm -> particles -> heart -> glow -> wave -> calm -> typed letter -> signature
-- [ ] Performance: only nearby scenes mounted, pause inactive animation, free GPU resources
-- [ ] New hint wording from the brief
-- [ ] CSS fallback: final letter must appear without 3D
-- [ ] Tests + browser checks; report what still needs a real Android phone
+- [x] Weighted object-local drag; heart drag verified, other objects use the same tested input path
+- [x] Envelope seal/flap/slide and gift tremble/ribbon/lid arc/light
+- [x] Cinematic camera flights and staggered scene motion
+- [x] Independent music/effects/mute; explicit birthday tune; source-stop tests and browser checks
+- [x] Optional stars, elegant progress, special reveal
+- [x] Final sequence, typed letter, delayed signature; screenshots and full flow checked
+- [x] Only current chapter remains mounted after travel; inactive animation paused; renderer counts checked
+- [x] Exact new hints retained alongside original messages
+- [x] CSS fallback final letter and restart with zero secret stars verified
+- [x] 17 automated tests and browser walkthrough; honest device-test report
+- [ ] Real mid-range Android: touch feel, glass/glow, sustained FPS, heat/battery and speaker balance — blocked: no physical Android device available in sandbox

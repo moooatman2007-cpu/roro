@@ -1,42 +1,40 @@
-import { useEffect, useState, type CSSProperties } from "react";
-import { ChevronLeft, ChevronRight, Music, Music2, Volume2, VolumeX, X } from "lucide-react";
-import { secrets } from "@/content/messages";
+import { Button } from "@/components/ui/button";
+import { useState, type CSSProperties } from "react";
+import { AudioLines, ChevronLeft, ChevronRight, Music, Music2, Volume2, VolumeX, X } from "lucide-react";
+import { secrets, ui } from "@/content/messages";
 import { audio } from "@/lib/audio";
 import { CHAPTER_LABELS, CHAPTERS, REVEAL_DELAY } from "../chapters";
 import { LAST, useStory } from "../store";
-import { CakePanel, CakeTitle, CosmicPanel, DreamPanel, EnvelopePanel, GiftPanel, PhotoPanel } from "./Panels";
+import { CakePanel, CakeTitle, CosmicPanel, DreamPanel, EnvelopePanel, GiftPanel, PhotoPanel, StarProgress } from "./Panels";
+import { useAudio } from "./hooks";
 import { cn } from "@/lib/utils";
 
 const ROMAN = ["I", "II", "III", "IV", "V", "VI"];
 
 function SoundControls() {
-  const [music, setMusic] = useState(audio.isMusicOn());
-  const soundOn = useStory((s) => s.soundOn);
-  const toggleSound = useStory((s) => s.toggleSound);
-  useEffect(() => {
-    const unsub = audio.subscribe(setMusic);
-    return () => {
-      unsub();
-    };
-  }, []);
+  const { music, sfx, muted } = useAudio();
   const btn = "veil flex h-11 w-11 items-center justify-center rounded-full text-champagne transition-transform active:scale-90";
   return (
-    <div className="flex gap-2">
-      <button
+    <div className="flex gap-1">
+      <Button variant="ghost"
         type="button"
-        className={cn(btn, !soundOn && "opacity-50")}
+        className={cn(btn, muted && "opacity-50")}
         aria-pressed={music}
-        aria-label={music ? "إيقاف الموسيقى" : "تشغيل الموسيقى"}
+        aria-label={music ? ui.music.on : ui.music.off}
+        title={music ? ui.music.on : ui.music.off}
         onClick={() => {
           audio.unlock();
           audio.toggleMusic();
         }}
       >
         {music ? <Music size={19} className="animate-bounce-soft" /> : <Music2 size={19} className="opacity-60" />}
-      </button>
-      <button type="button" className={btn} aria-pressed={!soundOn} aria-label={soundOn ? "كتم كل الأصوات" : "تشغيل الأصوات"} onClick={toggleSound}>
-        {soundOn ? <Volume2 size={19} /> : <VolumeX size={19} />}
-      </button>
+      </Button>
+      <Button variant="ghost" type="button" className={cn(btn, !sfx && "opacity-40")} aria-pressed={sfx} aria-label={sfx ? ui.sfx.on : ui.sfx.off} title={sfx ? ui.sfx.on : ui.sfx.off} onClick={() => audio.setSfx(!sfx)}>
+        <AudioLines size={19} />
+      </Button>
+      <Button variant="ghost" type="button" className={btn} aria-pressed={muted} aria-label={muted ? ui.mute.on : ui.mute.off} title={muted ? ui.mute.on : ui.mute.off} onClick={() => audio.setMuted(!muted)}>
+        {muted ? <VolumeX size={19} /> : <Volume2 size={19} />}
+      </Button>
     </div>
   );
 }
@@ -46,21 +44,23 @@ function SecretChip() {
   const [open, setOpen] = useState(false);
   return (
     <div className="relative">
-      <button
+      <Button variant="ghost"
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-label={`الرسائل السرية: ${found} من ${secrets.length}`}
-        className="veil flex h-11 items-center gap-1.5 rounded-full px-4 text-sm text-champagne"
+        className="veil flex h-11 items-center gap-1.5 rounded-full px-3 text-sm text-champagne"
       >
         <span className="animate-twinkle">✦</span>
         <span className="font-latin text-base lining-nums">
           {found}/{secrets.length}
         </span>
-      </button>
+      </Button>
       {open && (
-        <p className="veil animate-fade-up absolute top-13 left-0 w-56 rounded-2xl p-3 text-xs leading-6 text-warm-white">
-          دوري على النجوم الدهبية اللي بتلمع حوالين كل مشهد، والمسيها عشان تكتشفي الرسالة اللي جواها.
-        </p>
+        <div className="veil animate-fade-up absolute top-13 left-0 w-56 rounded-lg p-3 text-center text-xs leading-6 text-warm-white">
+          <p className="mb-2 font-display text-sm text-champagne">{ui.secretsQuestion}</p>
+          <StarProgress />
+          <p className="mt-2">{ui.secretsHow}</p>
+        </div>
       )}
     </div>
   );
@@ -78,19 +78,20 @@ function SecretCard() {
         aria-modal="true"
         aria-label="رسالة سرية"
         onClick={(e) => e.stopPropagation()}
-        className="luxe-card animate-fade-up relative w-full max-w-sm rounded-[1.6rem] px-6 pt-8 pb-6 text-center"
+        key={id}
+        className="luxe-card secret-reveal relative w-full max-w-sm rounded-[1.6rem] px-6 pt-8 pb-6 text-center"
       >
-        <button type="button" onClick={close} aria-label="قفلي" className="absolute top-3 left-3 flex h-10 w-10 items-center justify-center rounded-full text-champagne/70">
+        <Button variant="ghost" type="button" onClick={close} aria-label="قفلي" className="absolute top-3 left-3 flex h-10 w-10 items-center justify-center rounded-full text-champagne/70">
           <X size={18} />
-        </button>
+        </Button>
         <p className="animate-twinkle text-3xl text-champagne">✦</p>
         <p className="mt-2 text-xs tracking-wide text-muted-foreground">
-          رسالة سرية · <span className="lining-nums">{found}</span> من {secrets.length}
+          {ui.secretLabel} · <span className="lining-nums">{found}</span> من {secrets.length}
         </p>
         <p className="mt-4 font-display text-2xl leading-relaxed text-warm-white">{secrets[id]}</p>
-        <button type="button" onClick={close} className="mt-6 min-h-11 rounded-full border border-champagne/30 px-6 text-sm text-champagne">
-          حلو ✨
-        </button>
+        <Button variant="ghost" type="button" onClick={close} className="mt-6 min-h-11 rounded-full border border-champagne/30 px-6 text-sm text-champagne">
+          {ui.secretClose}
+        </Button>
       </div>
     </div>
   );
@@ -104,7 +105,7 @@ function Nav() {
   const canNext = chapter < LAST && (chapter > 0 || touched);
   return (
     <nav aria-label="المشاهد" className="flex items-center justify-between gap-2 px-4 pt-2 pb-[max(env(safe-area-inset-bottom),14px)]">
-      <button
+      <Button variant="ghost"
         type="button"
         onClick={prev}
         disabled={chapter === 0}
@@ -112,10 +113,10 @@ function Nav() {
         className="flex h-11 w-11 items-center justify-center rounded-full text-champagne/80 transition-opacity disabled:opacity-0"
       >
         <ChevronRight size={24} />
-      </button>
+      </Button>
       <div className="flex items-center gap-2">
         {CHAPTERS.map((id, i) => (
-          <button
+          <Button variant="ghost"
             key={id}
             type="button"
             onClick={() => goTo(i)}
@@ -130,10 +131,10 @@ function Nav() {
                 i === chapter ? "w-5 bg-champagne" : i <= maxVisited ? "w-1.5 bg-champagne/50" : "w-1.5 bg-warm-white/15",
               )}
             />
-          </button>
+          </Button>
         ))}
       </div>
-      <button
+      <Button variant="ghost"
         type="button"
         onClick={next}
         disabled={!canNext}
@@ -141,7 +142,7 @@ function Nav() {
         className="flex h-11 items-center gap-1 rounded-full pr-3 pl-2 text-sm text-champagne transition-opacity disabled:opacity-0"
       >
         كمّلي <ChevronLeft size={22} />
-      </button>
+      </Button>
     </nav>
   );
 }
@@ -159,9 +160,9 @@ export function Overlay() {
 
   return (
     <div className="pointer-events-none fixed inset-0 z-20 flex flex-col">
-      <header className="pointer-events-auto flex items-start justify-between px-4 pt-[max(env(safe-area-inset-top),14px)]">
+      <header className="pointer-events-auto flex flex-wrap items-start justify-between gap-x-2 px-4 pt-[max(env(safe-area-inset-top),14px)]">
         <SoundControls />
-        <p key={chapter} dir="ltr" className="animate-fade-up mt-3.5 font-latin text-[0.62rem] tracking-[0.22em] whitespace-nowrap text-champagne/75 uppercase italic">
+        <p key={chapter} dir="ltr" className="chapter-label animate-fade-up mt-3.5 font-latin text-[0.62rem] text-champagne/75 uppercase italic">
           {ROMAN[chapter]} · {CHAPTER_LABELS[CHAPTERS[chapter]!]}
         </p>
         <SecretChip />
@@ -173,12 +174,12 @@ export function Overlay() {
         </div>
       )}
 
-      <div className="flex-1" />
+      <div className="min-h-8 flex-1" />
 
       <section
         key={chapter}
         aria-live="polite"
-        className="animate-fade-up pointer-events-auto mx-auto w-full max-w-md px-4"
+        className="story-panel animate-fade-up pointer-events-auto mx-auto w-full max-w-md overflow-y-auto px-4"
         style={{ "--delay": `${delay}ms` } as CSSProperties}
       >
         <Panel />
