@@ -11,3 +11,9 @@
 - [x] CSS fallback final letter and restart with zero secret stars verified
 - [x] 17 automated tests and browser walkthrough; honest device-test report
 - [ ] Real mid-range Android: touch feel, glass/glow, sustained FPS, heat/battery and speaker balance — blocked: no physical Android device available in sandbox
+
+## Rose quartz heart redesign
+- [ ] Replace only the first heart with a closed, faceted quartz jewel and metal rim
+- [ ] Internal light, double heartbeat, object drag and adaptive magic burst
+- [ ] Restrain first-scene floor/petals and remove malformed roses; preserve all chapters/copy
+- [ ] Verify front, side, 45°, beat, drag, reveal, navigation and CSS fallback

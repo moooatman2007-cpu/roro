@@ -19,7 +19,12 @@ const DPR: Record<Quality, [number, number]> = { low: [1, 1], mid: [1, 1.5], hig
 const DOWN: Record<Quality, Quality> = { high: "mid", mid: "low", low: "low" };
 
 function Effects({ quality, focus }: { quality: Quality; focus: THREE.Vector3 }) {
+  const dream = useStory((s) => s.chapter === 0);
   if (quality === "low") return null;
+  if (dream) return <EffectComposer multisampling={0}>
+    <Bloom mipmapBlur intensity={0.22} luminanceThreshold={1.1} luminanceSmoothing={0.3} />
+    <Vignette offset={0.3} darkness={0.45} />
+  </EffectComposer>;
   return quality === "high" ? (
     <EffectComposer multisampling={0}>
       <DepthOfField target={focus} focalLength={0.03} bokehScale={2.4} height={480} />
@@ -109,6 +114,7 @@ function Nearby({ id, children }: { id: number; children: ReactNode }) {
 
 export default function Scene() {
   const quality = useStory((s) => s.quality);
+  const dream = useStory((s) => s.chapter === 0);
   const setQuality = useStory((s) => s.setQuality);
   const focus = useMemo(() => new THREE.Vector3(), []);
   const [visible, setVisible] = useState(true);
@@ -132,8 +138,8 @@ export default function Scene() {
           gl.toneMappingExposure = 1.05;
         }}
       >
-        <color attach="background" args={[C.night]} />
-        <fogExp2 attach="fog" args={["#13070f", 0.028]} />
+        <color attach="background" args={[dream ? C.dreamNight : C.night]} />
+        <fogExp2 attach="fog" args={[dream ? C.dreamNight : "#13070f", 0.028]} />
         <PerformanceMonitor flipflops={2} onDecline={() => setQuality(DOWN[useStory.getState().quality])} />
         <ContextGuard />
         <RenderProbe />

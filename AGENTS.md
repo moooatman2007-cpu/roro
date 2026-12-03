@@ -40,3 +40,5 @@ use the editor.
 - Share final-scene timing through pure `finalSequence.ts` in both renderers so fallback users always reach the final letter and signature.
 - Object drag handlers start only on object meshes and feed a spring; keep canvas vertical gestures available so HTML letters and panels scroll normally.
 - Dev hooks: `window.__story` (store), `__audio.debug()` (live sources), `__spins` (drag refs), `__render` (renderer counts and mounted chapters), plus URL params `?chapter=N`, `?quality=low|mid|high`, `?css` for testing.
+- The opening jewel uses its own closed quartz geometry and pure double-beat/reveal functions; never change the shared cosmic-heart geometry to restyle the opening, so other chapters keep their appearance.
+- Dev-only `__quartz.view(angleRadians, timeSeconds)`, `.resume()`, `.reveal()` freeze jewel angles/beat or exercise reveal for reproducible visual inspection without changing story progression.

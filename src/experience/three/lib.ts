@@ -7,6 +7,7 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 /* ---------- palette (three.js needs concrete colors) ---------- */
 export const C = {
   night: "#0b0509",
+  dreamNight: "#190811",
   plum: "#2a0f26",
   purple: "#3b1747",
   burgundy: "#5e1a32",

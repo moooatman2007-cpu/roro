@@ -275,7 +275,7 @@ function Nebula() {
 
 const dustVert = /* glsl */ `
   attribute float aSeed;
-  uniform float uTime; uniform vec3 uCam; uniform float uPR; uniform float uLevel;
+  uniform float uTime; uniform vec3 uCam; uniform float uPR; uniform float uLevel; uniform float uSize;
   varying float vA;
   void main(){
     vec3 box = vec3(16.0, 9.0, 16.0);
@@ -284,7 +284,7 @@ const dustVert = /* glsl */ `
     vec4 mv = modelViewMatrix * vec4(p, 1.0);
     gl_Position = projectionMatrix * mv;
     vA = (0.35 + 0.65 * (0.5 + 0.5*sin(uTime*1.5 + aSeed*40.0))) * smoothstep(0.5, 2.5, -mv.z) * uLevel;
-    gl_PointSize = (6.0 + aSeed*10.0) * uPR / -mv.z;
+    gl_PointSize = (6.0 + aSeed*10.0) * uPR * uSize / -mv.z;
   }`;
 const dustFrag = /* glsl */ `
   varying float vA;
@@ -311,12 +311,14 @@ function Dust({ count }: { count: number }) {
     return g;
   }, [count]);
   const uniforms = useMemo(
-    () => ({ uTime: { value: 0 }, uCam: { value: new THREE.Vector3() }, uLevel: { value: 1 }, uPR: { value: Math.min(gl.getPixelRatio(), 2) * 60 } }),
+    () => ({ uTime: { value: 0 }, uCam: { value: new THREE.Vector3() }, uLevel: { value: 1 }, uSize: { value: 1 }, uPR: { value: Math.min(gl.getPixelRatio(), 2) * 60 } }),
     [gl],
   );
   useDispose(geo);
   useFrame((s) => {
     if (!mat.current) return;
+    const size = mat.current.uniforms["uSize"];
+    if (size) size.value = useStory.getState().chapter === 0 ? 0.1 : 1;
     mat.current.uniforms["uTime"]!.value = s.clock.elapsedTime;
     mat.current.uniforms["uLevel"]!.value = useStory.getState().chapter === 5 ? 0 : Math.max(0, (sky.level - 0.2) / 0.8);
     (mat.current.uniforms["uCam"]!.value as THREE.Vector3).copy(s.camera.position).setY(4);
@@ -364,6 +366,7 @@ function Petals({ count }: { count: number }) {
     const cam = st.camera.position;
     const wrap = (v: number, size: number) => ((((v % size) + size) % size) - size / 2);
     data.forEach((p, i) => {
+      const dream = useStory.getState().chapter === 0;
       const y = ((p.y - t * p.fall) % 8 + 8) % 8;
       o.position.set(
         cam.x + wrap(p.x + Math.sin(t * 0.4 + p.sway) * 0.8 - cam.x, 14),
@@ -371,7 +374,7 @@ function Petals({ count }: { count: number }) {
         cam.z + wrap(p.z + Math.cos(t * 0.3 + p.sway) * 0.6 - cam.z, 14),
       );
       o.rotation.set(t * p.rx + p.sway, t * p.ry, Math.sin(t + p.sway) * 0.8);
-      o.scale.setScalar(p.s);
+      o.scale.setScalar(dream ? (i < 8 ? p.s * 0.45 : 0) : p.s);
       o.updateMatrix();
       m.setMatrixAt(i, o.matrix);
     });
@@ -499,8 +502,9 @@ export function RoseCluster({ items, scene }: { items: { p: [number, number, num
 function Floor({ quality }: { quality: Quality }) {
   const glow = glowTexture();
   const final = useStory((s) => s.chapter === 5);
+  const dream = useStory((s) => s.chapter === 0);
   return (
-    <group visible={!final}>
+    <group visible={!final && !dream}>
       <mesh rotation-x={-Math.PI / 2} position={[0, 0, -40]} receiveShadow>
         <planeGeometry args={[260, 260]} />
         {quality === "high" ? (
@@ -577,15 +581,6 @@ function KeyLight({ quality }: { quality: Quality }) {
 
 export function World({ quality, focus }: { quality: Quality; focus: THREE.Vector3 }) {
   const n = COUNTS[quality];
-  const dreamRoses = useMemo(() => {
-    const h = ANCHORS.dream.hero;
-    const r = rng(41);
-    return Array.from({ length: 9 }, (_, i) => {
-      const a = Math.PI * 0.05 + (i / 8) * Math.PI * 0.9 + (r() - 0.5) * 0.12;
-      const rad = 2.2 + r() * 1.1;
-      return { p: [h[0] + Math.cos(a) * rad, 0.12, h[2] - Math.sin(a) * rad * 0.9] as [number, number, number], s: 0.8 + r() * 0.5, r: r() * 6 };
-    });
-  }, []);
 
   return (
     <>
@@ -608,9 +603,8 @@ export function World({ quality, focus }: { quality: Quality; focus: THREE.Vecto
       <Dust count={n.dust} />
       <Petals count={n.petals} />
       <Floor quality={quality} />
-      <RoseCluster items={dreamRoses} scene={0} />
 
-      {(["dream", "envelope", "photo", "cake"] as const).map((id) => {
+      {(["envelope", "photo", "cake"] as const).map((id) => {
         const h = ANCHORS[id].hero;
         return <Beam key={id} position={[h[0], 3.5, h[2]]} opacity={0.32} />;
       })}
