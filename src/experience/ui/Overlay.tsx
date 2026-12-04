@@ -4,7 +4,7 @@ import { AudioLines, ChevronLeft, ChevronRight, Music, Music2, Volume2, VolumeX,
 import { secrets, ui } from "@/content/messages";
 import { audio } from "@/lib/audio";
 import { CHAPTER_LABELS, CHAPTERS, REVEAL_DELAY } from "../chapters";
-import { LAST, useStory } from "../store";
+import { useStory } from "../store";
 import { CakePanel, CakeTitle, CosmicPanel, DreamPanel, EnvelopePanel, GiftPanel, PhotoPanel, StarProgress } from "./Panels";
 import { useAudio } from "./hooks";
 import { cn } from "@/lib/utils";
