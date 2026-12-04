@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { audio } from "@/lib/audio";
+import { haptic } from "@/lib/haptics";
 import { CHAPTERS } from "./chapters";
 import { letterPages, photoMessages, secrets } from "@/content/messages";
 
@@ -112,26 +113,31 @@ export const useStory = create<State>()((set, get) => ({
   touchHeart: () => {
     audio.unlock();
     audio.chime();
+    haptic(18);
     set({ heartTouched: true });
   },
   openEnvelope: () => {
     if (get().envelopeOpen) return;
     audio.envelope();
+    haptic(12);
     set({ envelopeOpen: true, letterPage: 0 });
   },
   setLetterPage: (p) => {
     const page = Math.max(0, Math.min(letterPages.length - 1, p));
     if (page === get().letterPage) return;
     audio.pageFlip();
+    haptic(8);
     set({ letterPage: page });
   },
   nextPhotoMsg: () => {
     audio.sparkle();
+    haptic(8);
     set({ photoMsg: (get().photoMsg + 1) % photoMessages.length });
   },
   openGift: () => {
     if (get().giftOpen) return;
     audio.giftOpen();
+    haptic([12, 32, 14]);
     set({ giftOpen: true });
   },
   resetGift: () => set({ giftOpen: false }),
@@ -139,6 +145,7 @@ export const useStory = create<State>()((set, get) => ({
     const lit = !get().candlesLit;
     if (lit) audio.chime();
     else audio.whoosh();
+    haptic(lit ? 10 : [18, 35, 10]);
     set({ candlesLit: lit, blownCount: lit ? get().blownCount : get().blownCount + 1 });
   },
   setHeartFormed: () => {
@@ -146,12 +153,14 @@ export const useStory = create<State>()((set, get) => ({
   },
   tapCosmicHeart: () => {
     audio.heartbeat();
+    haptic(14);
     set({ beat: get().beat + 1 });
   },
 
   findSecret: (id) => {
     if (id < 0 || id >= secrets.length) return;
     audio.secret();
+    haptic([8, 24, 8]);
     const found = get().found.includes(id) ? get().found : [...get().found, id];
     set({ found, activeSecret: id });
   },
