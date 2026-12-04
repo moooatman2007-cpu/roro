@@ -6,7 +6,7 @@ import { audio } from "@/lib/audio";
 import { fireConfetti } from "@/lib/confetti";
 import { REVEAL_DELAY } from "../chapters";
 import { useStory } from "../store";
-import { useAudio, useDelayed } from "./hooks";
+import { useAudio, useAutoAdvance, useDelayed } from "./hooks";
 import { Typed } from "./Typed";
 import { cn } from "@/lib/utils";
 
@@ -26,6 +26,10 @@ function Card({ children, className, delay = 0 }: { children: ReactNode; classNa
       {children}
     </div>
   );
+}
+
+function AutoAdvanceNote() {
+  return <p className="text-center text-xs text-champagne/60">هنكمل تلقائيًا للمشهد اللي بعده ✨</p>;
 }
 
 export function PrimaryButton({ children, onClick, className }: { children: ReactNode; onClick: () => void; className?: string }) {
@@ -88,6 +92,7 @@ export function DreamPanel() {
   const touched = useStory((s) => s.heartTouched);
   const next = useStory((s) => s.next);
   const show = useDelayed(touched, REVEAL_DELAY.heart);
+  useAutoAdvance(show, 17_000);
   if (!show)
     return (
       <div className="space-y-3 text-center">
@@ -135,7 +140,10 @@ export function EnvelopePanel() {
   const page = useStory((s) => s.letterPage);
   const setPage = useStory((s) => s.setLetterPage);
   const mode = useStory((s) => s.mode);
+  const [typedPage, setTypedPage] = useState<number | null>(null);
   const show = useDelayed(open, mode === "css" ? 2 : REVEAL_DELAY.envelope);
+  useEffect(() => setTypedPage(null), [page]);
+  useAutoAdvance(show && page === letterPages.length - 1 && typedPage === page, 10_000);
   if (!open) return <Hint>{ui.envelopeHint}</Hint>;
   if (!show) return null;
   const current = letterPages[page]!;
@@ -146,7 +154,12 @@ export function EnvelopePanel() {
         <div key={page} className="page-in">
           <p className={cn("mb-3 text-center font-display text-lg text-burgundy", current.playful && "animate-wiggle")}>{current.title}</p>
           <div className="scroll-soft max-h-[32svh] overflow-y-auto">
-            <Typed lines={current.paragraphs} resetKey={page} className="font-letter text-[1.15rem] leading-[1.95] text-ink" />
+            <Typed
+              lines={current.paragraphs}
+              resetKey={page}
+              onDone={() => setTypedPage(page)}
+              className="font-letter text-[1.15rem] leading-[1.95] text-ink"
+            />
           </div>
         </div>
         <div className="mt-3 flex items-center justify-between border-t border-ink/10 pt-3">
@@ -173,6 +186,7 @@ export function EnvelopePanel() {
           </Button>
         </div>
       </div>
+      {page === letterPages.length - 1 && typedPage === page && <AutoAdvanceNote />}
     </div>
   );
 }
@@ -181,7 +195,12 @@ export function EnvelopePanel() {
 export function PhotoPanel() {
   const idx = useStory((s) => s.photoMsg);
   const nextMsg = useStory((s) => s.nextPhotoMsg);
+  const advanceToSecond = useDelayed(idx === 0, 9_000);
   const msg = photoMessages[idx]!;
+  useEffect(() => {
+    if (advanceToSecond && idx === 0) nextMsg();
+  }, [advanceToSecond, idx, nextMsg]);
+  useAutoAdvance(idx === photoMessages.length - 1, 14_000);
   return (
     <div className="space-y-3 text-center">
       <Card className="py-4">
@@ -198,10 +217,11 @@ export function PhotoPanel() {
         </div>
       </Card>
       <div className="flex justify-center">
-        <GhostButton onClick={nextMsg}>
-          <Sparkles size={18} /> {ui.photoNext}
+        <GhostButton onClick={() => (idx === 0 ? nextMsg() : useStory.getState().next())}>
+          <Sparkles size={18} /> {idx === 0 ? ui.photoNext : "انتقلي للهدية"}
         </GhostButton>
       </div>
+      {idx === photoMessages.length - 1 && <AutoAdvanceNote />}
     </div>
   );
 }
@@ -212,6 +232,7 @@ export function GiftPanel() {
   const reset = useStory((s) => s.resetGift);
   const mode = useStory((s) => s.mode);
   const show = useDelayed(open, mode === "css" ? 1.4 : REVEAL_DELAY.gift);
+  useAutoAdvance(show, 15_000);
   if (!open) return <Hint>{ui.giftHint}</Hint>;
   if (!show) return null;
   return (
@@ -231,6 +252,7 @@ export function GiftPanel() {
           <RotateCcw size={16} /> {ui.giftAgain}
         </GhostButton>
       </div>
+      <AutoAdvanceNote />
     </div>
   );
 }
@@ -287,6 +309,7 @@ export function CakePanel() {
   const blown = useStory((s) => s.blownCount);
   const toggle = useStory((s) => s.toggleCandles);
   const showWishes = useDelayed(!lit && blown > 0, 1.6);
+  useAutoAdvance(showWishes, 18_000);
   return (
     <div className="space-y-3 text-center">
       {showWishes && (
@@ -312,6 +335,7 @@ export function CakePanel() {
           <GhostButton onClick={toggle}>{birthday.relight}</GhostButton>
         )}
       </div>
+      {showWishes && <AutoAdvanceNote />}
     </div>
   );
 }
