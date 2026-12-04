@@ -29,7 +29,13 @@ export function Experience() {
   useEffect(() => {
     const { setReduced, setQuality, goTo } = useStory.getState();
     useStory.setState({ chapterChangedAt: performance.now() });
-    setReduced(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+    // Keep the experience in sync if the visitor changes their OS motion preference mid-session.
+    const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const syncReducedMotion = () => setReduced(motionPreference.matches);
+    syncReducedMotion();
+    motionPreference.addEventListener("change", syncReducedMotion);
+
     const params = new URLSearchParams(window.location.search);
     const q = params.get("quality");
     setQuality(q === "low" || q === "mid" || q === "high" ? (q as Quality) : detectQuality());
@@ -43,7 +49,10 @@ export function Experience() {
     const id = window.setTimeout(() => {
       if (useStory.getState().mode === "loading") setMode("css");
     }, 30000);
-    return () => window.clearTimeout(id);
+    return () => {
+      motionPreference.removeEventListener("change", syncReducedMotion);
+      window.clearTimeout(id);
+    };
   }, [setMode]);
 
   return (

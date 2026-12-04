@@ -1,8 +1,9 @@
 import { Button } from "@/components/ui/button";
-import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { ChevronLeft, ChevronRight, Pause, RotateCcw, Sparkles } from "lucide-react";
 import { birthday, finalLetter, giftMessage, letterPages, opening, photoMessages, secrets, ui } from "@/content/messages";
 import { audio } from "@/lib/audio";
+import { fireConfetti } from "@/lib/confetti";
 import { REVEAL_DELAY } from "../chapters";
 import { useStory } from "../store";
 import { useAudio, useDelayed } from "./hooks";
@@ -89,7 +90,20 @@ export function DreamPanel() {
   const show = useDelayed(touched, REVEAL_DELAY.heart);
   if (!show)
     return (
-      <div className="space-y-2">
+      <div className="space-y-3 text-center">
+        <div className="animate-fade-up space-y-1" dir="rtl">
+          <p dir="ltr" className="font-latin text-[0.62rem] uppercase tracking-[0.42em] text-champagne/75">
+            A LITTLE UNIVERSE, JUST FOR
+          </p>
+          <h1 className="text-gold font-display text-4xl font-semibold leading-tight drop-shadow-[0_0_24px_rgba(242,167,189,0.28)] sm:text-5xl">
+            رُقيّة
+          </h1>
+          <div className="mx-auto flex w-36 items-center gap-3 pt-1" aria-hidden="true">
+            <span className="gold-rule flex-1" />
+            <span className="animate-twinkle text-xs text-champagne">✦</span>
+            <span className="gold-rule flex-1" />
+          </div>
+        </div>
         <Hint>{opening.hint}</Hint>
         <p className="text-center text-xs text-muted-foreground">{ui.dragHeart}</p>
       </div>
@@ -311,9 +325,16 @@ export function CosmicPanel() {
   const [typed, setTyped] = useState(false);
   const signature = useDelayed(typed, 0.9);
   const end = useDelayed(signature, 1.8);
+  const celebrated = useRef(false);
   useEffect(() => {
     if (!formed) setTyped(false);
   }, [formed]);
+
+  useEffect(() => {
+    if (!start || found !== secrets.length || celebrated.current) return;
+    celebrated.current = true;
+    fireConfetti(undefined, 170);
+  }, [found, start]);
 
   if (!start) return <p className="hint-pulse text-center font-latin text-sm tracking-[0.3em] text-champagne/80 italic" dir="ltr">· · ·</p>;
   const lines = [...finalLetter.paragraphs, finalLetter.closing];
