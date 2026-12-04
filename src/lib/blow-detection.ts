@@ -10,7 +10,8 @@ export function calculateRms(samples: ArrayLike<number>): number {
 }
 
 export function blowThreshold(noiseFloor: number): number {
-  return Math.max(0.075, Math.max(0, noiseFloor) * 2.8);
+  const safeFloor = Number.isFinite(noiseFloor) ? Math.max(0, noiseFloor) : 0.012;
+  return Math.max(0.075, safeFloor * 2.8);
 }
 
 export function isBlowing(rms: number, noiseFloor: number): boolean {
