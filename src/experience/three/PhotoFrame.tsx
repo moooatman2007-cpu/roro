@@ -129,7 +129,7 @@ export function PhotoFrame() {
         {/* front glass with reflections */}
         <mesh position={[0, 0, 0.1]}>
           <planeGeometry args={[PW, PH]} />
-          <meshPhysicalMaterial color="#ffffff" roughness={0.02} metalness={0} transparent opacity={0.1} clearcoat={1} envMapIntensity={2.4} />
+          <meshPhysicalMaterial color="#ffffff" roughness={0.12} metalness={0} transparent opacity={0.035} clearcoat={0.45} envMapIntensity={0.75} />
         </mesh>
         <pointLight ref={orbit} color={C.champagne} intensity={5} distance={7} decay={1.4} />
         <OrbitPetals />
