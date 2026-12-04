@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { Billboard } from "@react-three/drei";
-import type { ThreeEvent } from "@react-three/fiber";
+import { useThree, type ThreeEvent } from "@react-three/fiber";
 import { ANCHORS } from "../chapters";
+import { responsiveDreamFrame } from "./framing";
 import { useStory, wake, type Quality } from "../store";
 import { C, damp, glowTexture, rng, useDispose, useSceneFrame } from "./lib";
 import { useDragSpin } from "./useDragSpin";
@@ -60,9 +61,12 @@ void main() {
 export function GlassHeart({ quality }: { quality: Quality }) {
   const active = useStory((s) => s.chapter === 0);
   const reducedMotion = useStory((s) => s.reduced);
+  const aspect = useThree((s) => s.size.width / Math.max(1, s.size.height));
+  const responsiveScale = responsiveDreamFrame(aspect).heartScale;
   const { spin, bind, drift } = useDragSpin(active, { mass: 0.8, name: "heart" });
   const group = useRef<THREE.Group>(null);
   const light = useRef<THREE.PointLight>(null);
+  const highlight = useRef<THREE.PointLight>(null);
   const crystal = useRef<THREE.MeshPhysicalMaterial>(null);
   const ring = useRef<THREE.Mesh>(null);
   const halo = useRef<THREE.Mesh>(null);
@@ -177,7 +181,7 @@ export function GlassHeart({ quality }: { quality: Quality }) {
       (inspection.current?.angle ?? s.yaw) + follow.x * 0.16,
       inspection.current ? 0 : s.roll * 0.5 - follow.x * 0.045,
     );
-    g.scale.setScalar(1 + beat * 0.035 + magic * 0.09);
+    g.scale.setScalar(responsiveScale * (1 + beat * 0.035 + magic * 0.09));
     uniforms.uTime.value = reduced ? 0 : t;
     uniforms.uBeat.value = beat;
     uniforms.uReveal.value = age > 4 ? -1 : age;
@@ -187,6 +191,11 @@ export function GlassHeart({ quality }: { quality: Quality }) {
     }
     if (crystal.current) crystal.current.emissiveIntensity = 0.19 + beat * 0.06 + magic * 0.35;
     if (light.current) light.current.intensity = 0.65 + beat * 0.35 + magic * 1.8;
+    if (highlight.current) {
+      const sweep = reduced ? 0 : Math.sin(t * 0.42);
+      highlight.current.position.set(-0.86 + sweep * 0.48, 0.82 + Math.cos(t * 0.31) * 0.16, 1.14);
+      highlight.current.intensity = 1.1 + (reduced ? 0 : beat * 0.18);
+    }
     if (thread.current) thread.current.opacity = 0.16 + beat * 0.07 + magic * 0.2;
     if (ring.current) {
       ring.current.scale.setScalar(1.2 + Math.max(0, age) * 3);
@@ -198,10 +207,10 @@ export function GlassHeart({ quality }: { quality: Quality }) {
   return <group>
     <group ref={group} position={HERO}>
       <mesh geometry={geometry} onClick={onTap} {...bind} castShadow>
-        <meshPhysicalMaterial ref={crystal} color={C.rose} metalness={0.06} roughness={0.16}
-          transmission={quality === "low" ? 0 : 0.48} transparent opacity={quality === "low" ? 0.79 : 0.93}
-          thickness={1.1} ior={1.46} attenuationColor={C.rose} attenuationDistance={2.8}
-          clearcoat={1} clearcoatRoughness={0.12} envMapIntensity={1.65}
+        <meshPhysicalMaterial ref={crystal} color={C.rose} metalness={0.04} roughness={0.12}
+          transmission={quality === "low" ? 0 : 0.62} transparent opacity={quality === "low" ? 0.82 : 0.96}
+          thickness={1.3} ior={1.51} attenuationColor={C.rose} attenuationDistance={2.2}
+          clearcoat={1} clearcoatRoughness={0.07} envMapIntensity={1.8}
           emissive={C.burgundy} emissiveIntensity={0.19} depthWrite={false} />
       </mesh>
       <mesh geometry={rim} onClick={onTap} {...bind}>
@@ -214,6 +223,7 @@ export function GlassHeart({ quality }: { quality: Quality }) {
         <meshBasicMaterial ref={i === 0 ? thread : null} color={i === 1 ? C.rose : C.champagne} transparent opacity={0.17} depthWrite={false} />
       </mesh>)}
       <pointLight ref={light} color={C.rose} intensity={0.65} distance={3} decay={2} />
+      <pointLight ref={highlight} position={[-0.86, 0.82, 1.14]} color="#fff2e8" intensity={1.1} distance={3.4} decay={2} />
       <points geometry={burst} renderOrder={3} frustumCulled={false}>
         <shaderMaterial ref={burstMaterial} uniforms={burstUniforms} vertexShader={sparkVertex} fragmentShader={sparkFragment} transparent depthWrite={false} blending={THREE.AdditiveBlending} />
       </points>
