@@ -13,7 +13,8 @@
 - [ ] Real mid-range Android: touch feel, glass/glow, sustained FPS, heat/battery and speaker balance — blocked: no physical Android device available in sandbox
 
 ## Rose quartz heart redesign
-- [ ] Replace only the first heart with a closed, faceted quartz jewel and metal rim
-- [ ] Internal light, double heartbeat, object drag and adaptive magic burst
-- [ ] Restrain first-scene floor/petals and remove malformed roses; preserve all chapters/copy
-- [ ] Verify front, side, 45°, beat, drag, reveal, navigation and CSS fallback
+- [x] Replace only the first heart with a closed, faceted quartz jewel and metal rim
+- [x] Internal light, double heartbeat, object drag and adaptive magic burst (700/1800/3200 points)
+- [x] Restrain first-scene floor/petals and remove malformed roses; preserve all chapters/copy
+- [x] Verify front, side, back, 45°, beat, mouse drag, simulated touch reveal, start-button navigation and CSS fallback; 19 tests passed
+- [ ] Real Android GPU appearance, sustained performance and physical touch feel — blocked: no physical Android device in sandbox; inspect the opening heart, drag and tap it in the preview on Android
