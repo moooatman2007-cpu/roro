@@ -71,6 +71,7 @@ export function GlassHeart({ quality }: { quality: Quality }) {
   const revealAt = useRef(-100);
   const rotationRate = useRef(HEART_DRIFT);
   const inspection = useRef<{ time: number; angle: number } | null>(null);
+  const pointer = useRef({ x: 0, y: 0, targetX: 0, targetY: 0, active: false });
   const geometry = useMemo(makeQuartzGeometry, []);
   const rim = useMemo(makeQuartzRim, []);
   const inside = useMemo(() => makeSparkles(COUNTS[quality].inside, false), [quality]);
@@ -84,6 +85,37 @@ export function GlassHeart({ quality }: { quality: Quality }) {
   }), []);
   useDispose(geometry); useDispose(rim); useDispose(inside); useDispose(burst);
   useEffect(() => () => veins.forEach((g) => g.dispose()), [veins]);
+
+  // Let the crystal lean toward the mouse or a finger anywhere on the screen.
+  // Touch input eases back to center on release; mouse input keeps following hover.
+  useEffect(() => {
+    const move = (event: PointerEvent) => {
+      const p = pointer.current;
+      p.targetX = THREE.MathUtils.clamp((event.clientX / Math.max(1, window.innerWidth)) * 2 - 1, -1, 1);
+      p.targetY = THREE.MathUtils.clamp(1 - (event.clientY / Math.max(1, window.innerHeight)) * 2, -1, 1);
+      p.active = true;
+    };
+    const release = (event: PointerEvent) => {
+      if (event.pointerType !== "mouse") pointer.current.active = false;
+    };
+    const reset = () => { pointer.current.active = false; };
+    window.addEventListener("pointermove", move, { passive: true });
+    window.addEventListener("pointerdown", move, { passive: true });
+    window.addEventListener("pointerup", release, { passive: true });
+    window.addEventListener("pointercancel", release, { passive: true });
+    window.addEventListener("blur", reset);
+    document.addEventListener("mouseleave", reset);
+    return () => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerdown", move);
+      window.removeEventListener("pointerup", release);
+      window.removeEventListener("pointercancel", release);
+      window.removeEventListener("blur", reset);
+      document.removeEventListener("mouseleave", reset);
+      pointer.current.active = false;
+    };
+  }, []);
+
   const uniforms = useMemo(() => ({
     uTime: { value: 0 }, uReveal: { value: -1 }, uBeat: { value: 0 }, uBurst: { value: 0 },
     uPink: { value: new THREE.Color(C.rose) }, uGold: { value: new THREE.Color(C.champagne) },
@@ -110,13 +142,18 @@ export function GlassHeart({ quality }: { quality: Quality }) {
     useStory.getState().touchHeart();
   };
 
-  useSceneFrame(0, (_, delta) => {
+  useSceneFrame(0, (state, delta) => {
     const dt = Math.min(delta, 0.05);
     time.current = inspection.current?.time ?? time.current + dt;
     const t = time.current;
     const g = group.current;
     if (!g) return;
     const { reduced, heartTouched } = useStory.getState();
+    const follow = pointer.current;
+    const targetX = follow.active ? follow.targetX : 0;
+    const targetY = follow.active ? follow.targetY : 0;
+    follow.x = damp(follow.x, targetX, 3.8, dt);
+    follow.y = damp(follow.y, targetY, 3.8, dt);
     const w = wake(0);
     rotationRate.current = damp(rotationRate.current, heartTouched ? 0 : HEART_DRIFT, 3, dt);
     drift(reduced ? 0 : rotationRate.current * Math.cos(t * 0.25) * w, dt);
@@ -124,8 +161,16 @@ export function GlassHeart({ quality }: { quality: Quality }) {
     const magic = revealPulse(age);
     const beat = reduced ? 0 : heartbeat(t);
     const s = spin.current;
-    g.position.set(HERO[0], HERO[1] + (reduced ? 0 : Math.sin(t * 0.7) * 0.085 * w) + s.grab * 0.06, HERO[2]);
-    g.rotation.set(inspection.current ? 0 : s.pitch, inspection.current?.angle ?? s.yaw, inspection.current ? 0 : s.roll * 0.5);
+    g.position.set(
+      HERO[0] + follow.x * 0.38,
+      HERO[1] + (reduced ? 0 : Math.sin(t * 0.7) * 0.085 * w) + follow.y * 0.22 + s.grab * 0.06,
+      HERO[2],
+    );
+    g.rotation.set(
+      inspection.current ? 0 : s.pitch - follow.y * 0.1,
+      (inspection.current?.angle ?? s.yaw) + follow.x * 0.16,
+      inspection.current ? 0 : s.roll * 0.5 - follow.x * 0.045,
+    );
     g.scale.setScalar(1 + beat * 0.035 + magic * 0.09);
     uniforms.uTime.value = reduced ? 0 : t;
     uniforms.uBeat.value = beat;
