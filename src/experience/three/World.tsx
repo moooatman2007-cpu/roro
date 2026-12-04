@@ -4,6 +4,7 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { Billboard, Environment, Lightformer, MeshReflectorMaterial } from "@react-three/drei";
 import { ANCHORS, CHAPTERS } from "../chapters";
 import { chapterId, flightSeconds, useStory, type Quality } from "../store";
+import { responsiveDreamFrame } from "./framing";
 import { C, damp, easeInOut, fx, glowTexture, petalGeometry, rng, roseGeometry, useDispose, useSceneFrame } from "./lib";
 
 const COUNTS: Record<Quality, { stars: number; galaxy: number; dust: number; petals: number }> = {
@@ -19,6 +20,7 @@ function CameraRig({ focus }: { focus: THREE.Vector3 }) {
   const size = useThree((s) => s.size);
   const tw = useRef({
     chapter: -1,
+    aspect: 0,
     t: 1,
     dur: 3.2,
     from: new THREE.Vector3(),
@@ -38,22 +40,36 @@ function CameraRig({ focus }: { focus: THREE.Vector3 }) {
     const { chapter, reduced } = useStory.getState();
     const w = tw.current;
     const aspect = size.width / Math.max(1, size.height);
-    const fit = Math.max(1, 0.62 / aspect); // portrait phones: step back a little
+    const frame = chapter === 0 ? responsiveDreamFrame(aspect) : null;
+    const fit = frame?.fit ?? Math.max(1, 0.62 / aspect);
+    const chapterChanged = chapter !== w.chapter;
+    const aspectChanged = w.aspect > 0 && Math.abs(aspect - w.aspect) > 0.025;
 
-    if (chapter !== w.chapter) {
+    // Reframe smoothly both when changing chapters and when a phone rotates or resizes.
+    if (chapterChanged || aspectChanged) {
       const a = ANCHORS[chapterId(chapter)];
-      w.from.copy(w.chapter === -1 ? w.to : camera.position);
+      const firstFrame = w.chapter === -1;
+      w.from.copy(firstFrame ? w.to : camera.position);
       w.fromLook.copy(w.look);
       w.to.set(a.hero[0] + a.camOffset[0], a.hero[1] + a.camOffset[1], a.hero[2] + a.camOffset[2] * fit);
-      w.toLook.set(a.hero[0] + a.lookOffset[0], a.hero[1] + a.lookOffset[1], a.hero[2] + a.lookOffset[2]);
-      if (w.chapter === -1) {
+      w.toLook.set(
+        a.hero[0] + a.lookOffset[0],
+        a.hero[1] + a.lookOffset[1] + (chapter === 0 ? (frame?.lookY ?? 0) : 0),
+        a.hero[2] + a.lookOffset[2],
+      );
+      if (firstFrame) {
         w.from.copy(w.to).add(new THREE.Vector3(0, 1.5, 6));
         w.fromLook.copy(w.toLook).add(new THREE.Vector3(0, 2, 0));
       }
       w.t = 0;
-      w.dur = w.chapter === -1 ? (reduced ? 1 : 4.5) : flightSeconds(chapter, reduced);
+      w.dur = firstFrame
+        ? (reduced ? 1 : 4.5)
+        : chapterChanged
+          ? flightSeconds(chapter, reduced)
+          : reduced ? 0.35 : 0.9;
       w.side = Math.sign(w.to.x - w.from.x) || 1;
       w.chapter = chapter;
+      w.aspect = aspect;
       focus.set(a.hero[0], a.hero[1], a.hero[2]);
     }
 
