@@ -89,7 +89,20 @@ export function DreamPanel() {
   const show = useDelayed(touched, REVEAL_DELAY.heart);
   if (!show)
     return (
-      <div className="space-y-2">
+      <div className="space-y-3 text-center">
+        <div className="animate-fade-up space-y-1" dir="rtl">
+          <p dir="ltr" className="font-latin text-[0.62rem] uppercase tracking-[0.42em] text-champagne/75">
+            A LITTLE UNIVERSE, JUST FOR
+          </p>
+          <h1 className="text-gold font-display text-4xl font-semibold leading-tight drop-shadow-[0_0_24px_rgba(242,167,189,0.28)] sm:text-5xl">
+            رُقيّة
+          </h1>
+          <div className="mx-auto flex w-36 items-center gap-3 pt-1" aria-hidden="true">
+            <span className="gold-rule flex-1" />
+            <span className="animate-twinkle text-xs text-champagne">✦</span>
+            <span className="gold-rule flex-1" />
+          </div>
+        </div>
         <Hint>{opening.hint}</Hint>
         <p className="text-center text-xs text-muted-foreground">{ui.dragHeart}</p>
       </div>
