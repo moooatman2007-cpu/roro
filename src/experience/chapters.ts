@@ -3,12 +3,12 @@ export const CHAPTERS = ["dream", "envelope", "photo", "gift", "cake", "cosmic"]
 export type ChapterId = (typeof CHAPTERS)[number];
 
 export const CHAPTER_LABELS: Record<ChapterId, string> = {
-  dream: "Dream World",
+  dream: "A World for Roqaya",
   envelope: "The Letter",
   photo: "Her Photo",
-  gift: "A Gift",
-  cake: "Her Birthday",
-  cosmic: "The Final Letter",
+  gift: "A Gift for Her",
+  cake: "Roqaya's Birthday",
+  cosmic: "A Letter for Roqaya",
 };
 
 /** Seconds after a tap before the HTML text appears (matches the 3D sequences). */
