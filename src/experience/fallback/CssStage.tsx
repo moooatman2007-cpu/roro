@@ -112,7 +112,7 @@ export function CssStage() {
   // Keep the lightweight CSS heart responsive to mouse and touch as well.
   useEffect(() => {
     const node = visualRef.current;
-    if (!node || chapter !== 0) return;
+    if (!node || chapter !== 0 || reduced) return;
     const move = (event: PointerEvent) => {
       const x = ((event.clientX / Math.max(1, window.innerWidth)) - 0.5) * 28;
       const y = ((event.clientY / Math.max(1, window.innerHeight)) - 0.5) * 20;
@@ -137,7 +137,7 @@ export function CssStage() {
       document.removeEventListener("mouseleave", reset);
       node.style.transform = "translate3d(0, 0, 0)";
     };
-  }, [chapter]);
+  }, [chapter, reduced]);
 
   useEffect(() => {
     if (chapter !== 5 || formed) return;
