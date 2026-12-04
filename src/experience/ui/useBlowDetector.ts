@@ -11,6 +11,7 @@ export function useBlowDetector(onBlow: () => void) {
   const [status, setStatus] = useState<BlowStatus>("idle");
   const [level, setLevel] = useState(0);
   const cleanupRef = useRef<(() => void) | null>(null);
+  const requestRef = useRef(0);
   const onBlowRef = useRef(onBlow);
 
   useEffect(() => {
@@ -18,6 +19,7 @@ export function useBlowDetector(onBlow: () => void) {
   }, [onBlow]);
 
   const stop = useCallback((nextStatus: BlowStatus = "idle") => {
+    requestRef.current += 1;
     cleanupRef.current?.();
     cleanupRef.current = null;
     setLevel(0);
@@ -26,6 +28,7 @@ export function useBlowDetector(onBlow: () => void) {
 
   const start = useCallback(async () => {
     stop();
+    const requestId = ++requestRef.current;
     if (
       typeof navigator === "undefined" ||
       !navigator.mediaDevices?.getUserMedia ||
@@ -47,8 +50,17 @@ export function useBlowDetector(onBlow: () => void) {
           autoGainControl: false,
         },
       });
+      if (requestId !== requestRef.current) {
+        stream.getTracks().forEach((track) => track.stop());
+        return;
+      }
       context = new AudioContext();
       await context.resume();
+      if (requestId !== requestRef.current) {
+        stream.getTracks().forEach((track) => track.stop());
+        if (context.state !== "closed") void context.close().catch(() => undefined);
+        return;
+      }
       const source = context.createMediaStreamSource(stream);
       const analyser = context.createAnalyser();
       analyser.fftSize = 1024;
@@ -105,12 +117,14 @@ export function useBlowDetector(onBlow: () => void) {
     } catch (error) {
       stream?.getTracks().forEach((track) => track.stop());
       if (context && context.state !== "closed") void context.close().catch(() => undefined);
+      if (requestId !== requestRef.current) return;
       const name = error instanceof DOMException ? error.name : "";
       setStatus(name === "NotAllowedError" || name === "SecurityError" ? "denied" : "error");
     }
   }, [stop]);
 
   useEffect(() => () => {
+    requestRef.current += 1;
     cleanupRef.current?.();
     cleanupRef.current = null;
   }, []);
