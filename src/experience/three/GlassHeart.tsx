@@ -59,6 +59,7 @@ void main() {
 
 export function GlassHeart({ quality }: { quality: Quality }) {
   const active = useStory((s) => s.chapter === 0);
+  const reducedMotion = useStory((s) => s.reduced);
   const { spin, bind, drift } = useDragSpin(active, { mass: 0.8, name: "heart" });
   const group = useRef<THREE.Group>(null);
   const light = useRef<THREE.PointLight>(null);
@@ -90,6 +91,10 @@ export function GlassHeart({ quality }: { quality: Quality }) {
   // Touch input eases back to center on release; mouse input keeps following hover.
   useEffect(() => {
     const pointerState = pointer.current;
+    if (reducedMotion) {
+      pointerState.active = false;
+      return;
+    }
     const move = (event: PointerEvent) => {
       const p = pointerState;
       p.targetX = THREE.MathUtils.clamp((event.clientX / Math.max(1, window.innerWidth)) * 2 - 1, -1, 1);
@@ -115,7 +120,7 @@ export function GlassHeart({ quality }: { quality: Quality }) {
       document.removeEventListener("mouseleave", reset);
       pointerState.active = false;
     };
-  }, []);
+  }, [reducedMotion]);
 
   const uniforms = useMemo(() => ({
     uTime: { value: 0 }, uReveal: { value: -1 }, uBeat: { value: 0 }, uBurst: { value: 0 },
@@ -151,8 +156,8 @@ export function GlassHeart({ quality }: { quality: Quality }) {
     if (!g) return;
     const { reduced, heartTouched } = useStory.getState();
     const follow = pointer.current;
-    const targetX = follow.active ? follow.targetX : 0;
-    const targetY = follow.active ? follow.targetY : 0;
+    const targetX = !reduced && follow.active ? follow.targetX : 0;
+    const targetY = !reduced && follow.active ? follow.targetY : 0;
     follow.x = damp(follow.x, targetX, 3.8, dt);
     follow.y = damp(follow.y, targetY, 3.8, dt);
     const w = wake(0);
