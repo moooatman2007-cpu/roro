@@ -142,7 +142,7 @@ export function GlassHeart({ quality }: { quality: Quality }) {
     useStory.getState().touchHeart();
   };
 
-  useSceneFrame(0, (state, delta) => {
+  useSceneFrame(0, (_, delta) => {
     const dt = Math.min(delta, 0.05);
     time.current = inspection.current?.time ?? time.current + dt;
     const t = time.current;
