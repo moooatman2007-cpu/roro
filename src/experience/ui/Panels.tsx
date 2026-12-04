@@ -1,8 +1,9 @@
 import { Button } from "@/components/ui/button";
-import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { ChevronLeft, ChevronRight, Pause, RotateCcw, Sparkles } from "lucide-react";
 import { birthday, finalLetter, giftMessage, letterPages, opening, photoMessages, secrets, ui } from "@/content/messages";
 import { audio } from "@/lib/audio";
+import { fireConfetti } from "@/lib/confetti";
 import { REVEAL_DELAY } from "../chapters";
 import { useStory } from "../store";
 import { useAudio, useDelayed } from "./hooks";
@@ -324,9 +325,16 @@ export function CosmicPanel() {
   const [typed, setTyped] = useState(false);
   const signature = useDelayed(typed, 0.9);
   const end = useDelayed(signature, 1.8);
+  const celebrated = useRef(false);
   useEffect(() => {
     if (!formed) setTyped(false);
   }, [formed]);
+
+  useEffect(() => {
+    if (!start || found !== secrets.length || celebrated.current) return;
+    celebrated.current = true;
+    fireConfetti(undefined, 170);
+  }, [found, start]);
 
   if (!start) return <p className="hint-pulse text-center font-latin text-sm tracking-[0.3em] text-champagne/80 italic" dir="ltr">· · ·</p>;
   const lines = [...finalLetter.paragraphs, finalLetter.closing];
