@@ -1,12 +1,13 @@
 import { Button } from "@/components/ui/button";
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { ChevronLeft, ChevronRight, Pause, RotateCcw, Sparkles } from "lucide-react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { ChevronLeft, ChevronRight, Mic, MicOff, Pause, RotateCcw, Sparkles } from "lucide-react";
 import { birthday, finalLetter, giftMessage, letterPages, opening, photoMessages, secrets, ui } from "@/content/messages";
 import { audio } from "@/lib/audio";
 import { fireConfetti } from "@/lib/confetti";
 import { REVEAL_DELAY } from "../chapters";
 import { useStory } from "../store";
 import { useAudio, useAutoAdvance, useDelayed } from "./hooks";
+import { useBlowDetector } from "./useBlowDetector";
 import { Typed } from "./Typed";
 import { cn } from "@/lib/utils";
 
@@ -47,14 +48,15 @@ export function PrimaryButton({ children, onClick, className }: { children: Reac
   );
 }
 
-function GhostButton({ children, onClick, className, pressed }: { children: ReactNode; onClick: () => void; className?: string; pressed?: boolean }) {
+function GhostButton({ children, onClick, className, pressed, disabled }: { children: ReactNode; onClick: () => void; className?: string; pressed?: boolean; disabled?: boolean }) {
   return (
     <Button variant="ghost"
       type="button"
       onClick={onClick}
       aria-pressed={pressed}
+      disabled={disabled}
       className={cn(
-        "flex h-auto min-h-12 whitespace-normal items-center gap-2 rounded-full border border-champagne/30 bg-background/40 px-5 py-2.5 font-display text-base text-champagne transition-transform active:scale-95",
+        "flex h-auto min-h-12 whitespace-normal items-center gap-2 rounded-full border border-champagne/30 bg-background/40 px-5 py-2.5 font-display text-base text-champagne transition-transform active:scale-95 disabled:pointer-events-none disabled:opacity-50",
         className,
       )}
     >
@@ -308,8 +310,16 @@ export function CakePanel() {
   const lit = useStory((s) => s.candlesLit);
   const blown = useStory((s) => s.blownCount);
   const toggle = useStory((s) => s.toggleCandles);
+  const extinguish = useCallback(() => toggle(), [toggle]);
+  const mic = useBlowDetector(extinguish);
   const showWishes = useDelayed(!lit && blown > 0, 1.6);
   useAutoAdvance(showWishes, 18_000);
+
+  const manualToggle = () => {
+    mic.stop();
+    toggle();
+  };
+
   return (
     <div className="space-y-3 text-center">
       {showWishes && (
@@ -326,13 +336,48 @@ export function CakePanel() {
       <div className="flex justify-center">
         <TuneButton />
       </div>
+      {lit && (
+        <div className="space-y-2">
+          <div className="flex justify-center">
+            <GhostButton
+              onClick={() => (mic.status === "listening" ? mic.stop() : void mic.start())}
+              disabled={mic.status === "requesting"}
+              pressed={mic.status === "listening"}
+              className="px-5 text-sm"
+            >
+              {mic.status === "listening" ? <><MicOff size={16} /> إيقاف الميكروفون</> : <><Mic size={16} /> انفخي لإطفاء الشموع</>}
+            </GhostButton>
+          </div>
+          {mic.status === "listening" && (
+            <div className="mx-auto max-w-40 space-y-1" role="status" aria-live="polite">
+              <div className="h-1.5 overflow-hidden rounded-full bg-champagne/15">
+                <div
+                  className="h-full rounded-full bg-gradient-to-r from-rose to-champagne transition-[width] duration-100"
+                  style={{ width: `${Math.round(mic.level * 100)}%` }}
+                />
+              </div>
+              <p className="text-xs text-champagne/75">الميكروفون شغال… انفخي ناحية الجهاز</p>
+            </div>
+          )}
+          {mic.status === "denied" && (
+            <p className="text-xs text-rose-200/80" role="status">اسمحي للمتصفح باستخدام الميكروفون، أو استخدمي زر إطفاء الشموع باللمس.</p>
+          )}
+          {(mic.status === "unsupported" || mic.status === "error") && (
+            <p className="text-xs text-muted-foreground" role="status">النفخ بالميكروفون مش متاح على المتصفح ده؛ زر اللمس شغال عادي.</p>
+          )}
+          <p className="text-[0.68rem] text-muted-foreground">الصوت بيتحلل على جهازك فقط، ومش بيتسجل أو بيتبعت.</p>
+        </div>
+      )}
+      {mic.status === "detected" && !lit && (
+        <p className="animate-fade-up text-sm text-champagne" role="status">وصلت النفخة… والشموع انطفت! ✨</p>
+      )}
       <div className="flex justify-center">
         {lit ? (
-          <PrimaryButton onClick={toggle} className="px-6 text-base leading-snug">
+          <PrimaryButton onClick={manualToggle} className="px-6 text-base leading-snug">
             {birthday.blow}
           </PrimaryButton>
         ) : (
-          <GhostButton onClick={toggle}>{birthday.relight}</GhostButton>
+          <GhostButton onClick={manualToggle}>{birthday.relight}</GhostButton>
         )}
       </div>
       {showWishes && <AutoAdvanceNote />}
