@@ -50,7 +50,7 @@ function Visual() {
         aria-label="المسي القلب"
         onClick={() => (id === "dream" ? s.touchHeart() : s.tapCosmicHeart())}
         className={cn(
-          "animate-float relative h-44 w-48 transition-transform active:scale-95",
+          "animate-float relative h-[clamp(9rem,38vw,12rem)] w-[clamp(10rem,42vw,13rem)] transition-transform active:scale-95",
           (id === "dream" ? s.heartTouched : s.heartFormed) && "drop-shadow-[0_0_40px_var(--rose)]",
         )}
       >
