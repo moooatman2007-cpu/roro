@@ -205,7 +205,7 @@ export function Overlay() {
   const delay = chapter === 0 ? 1200 : arrive;
 
   return (
-    <div className="pointer-events-none fixed inset-0 z-20 flex flex-col">
+    <div data-story-chapter={chapter} className="pointer-events-none fixed inset-0 z-20 flex flex-col">
       <header className="pointer-events-auto flex flex-wrap items-start justify-between gap-x-2 px-4 pt-[max(env(safe-area-inset-top),14px)]">
         <SoundControls />
         <p key={chapter} dir="ltr" className="chapter-label animate-fade-up mt-3.5 font-latin text-[0.62rem] text-champagne/75 uppercase italic">
