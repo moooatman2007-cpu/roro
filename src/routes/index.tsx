@@ -6,10 +6,10 @@ export const Route = createFileRoute("/")({
   ssr: false,
   head: () => ({
     meta: [
-      { title: "مفاجأة صغيرة ليكي ❤️ | كل سنة وإنتِ طيبة" },
-      { name: "description", content: "تجربة صغيرة معمولة مخصوص لعيد ميلادك يوم 1 يناير." },
-      { property: "og:title", content: "مفاجأة صغيرة ليكي ❤️" },
-      { property: "og:description", content: "تجربة صغيرة معمولة مخصوص لعيد ميلادك يوم 1 يناير." },
+      { title: "رُقيّة | حكاية معمولة مخصوص ليكي ❤️" },
+      { name: "description", content: "عالم صغير وحكاية من ست مشاهد، كل تفصيلة فيها معمولة مخصوص عشان يوم رُقيّة يبقى أجمل." },
+      { property: "og:title", content: "رُقيّة | حكاية معمولة مخصوص ليكي ❤️" },
+      { property: "og:description", content: "هدية عيد ميلاد تفاعلية، من القلب لرُقيّة." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex, nofollow" },
