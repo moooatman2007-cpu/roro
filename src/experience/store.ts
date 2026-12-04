@@ -99,7 +99,14 @@ export const useStory = create<State>()((set, get) => ({
   restart: () => {
     audio.stopTune();
     audio.transition();
-    set({ ...initialInteraction, chapter: 0, chapterChangedAt: now(), activeSecret: null });
+    set({
+      ...initialInteraction,
+      chapter: 0,
+      chapterChangedAt: now(),
+      maxVisited: 0,
+      found: [],
+      activeSecret: null,
+    });
   },
 
   touchHeart: () => {
