@@ -16,13 +16,22 @@ describe("story flow", () => {
     expect(s().chapter).toBe(5);
   });
 
-  it("restart returns to the first chapter and resets every interaction", () => {
+  it("restart returns to the first chapter and resets every interaction and secret star", () => {
     s().openEnvelope();
     s().openGift();
     s().toggleCandles();
-    s().goTo(3);
+    s().findSecret(2);
+    s().goTo(4);
     s().restart();
-    expect(s()).toMatchObject({ chapter: 0, envelopeOpen: false, giftOpen: false, candlesLit: true });
+    expect(s()).toMatchObject({
+      chapter: 0,
+      maxVisited: 0,
+      found: [],
+      activeSecret: null,
+      envelopeOpen: false,
+      giftOpen: false,
+      candlesLit: true,
+    });
   });
 
   it("candles can be blown out and lit again", () => {
