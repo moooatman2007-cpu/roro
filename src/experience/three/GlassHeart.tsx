@@ -89,16 +89,17 @@ export function GlassHeart({ quality }: { quality: Quality }) {
   // Let the crystal lean toward the mouse or a finger anywhere on the screen.
   // Touch input eases back to center on release; mouse input keeps following hover.
   useEffect(() => {
+    const pointerState = pointer.current;
     const move = (event: PointerEvent) => {
-      const p = pointer.current;
+      const p = pointerState;
       p.targetX = THREE.MathUtils.clamp((event.clientX / Math.max(1, window.innerWidth)) * 2 - 1, -1, 1);
       p.targetY = THREE.MathUtils.clamp(1 - (event.clientY / Math.max(1, window.innerHeight)) * 2, -1, 1);
       p.active = true;
     };
     const release = (event: PointerEvent) => {
-      if (event.pointerType !== "mouse") pointer.current.active = false;
+      if (event.pointerType !== "mouse") pointerState.active = false;
     };
-    const reset = () => { pointer.current.active = false; };
+    const reset = () => { pointerState.active = false; };
     window.addEventListener("pointermove", move, { passive: true });
     window.addEventListener("pointerdown", move, { passive: true });
     window.addEventListener("pointerup", release, { passive: true });
@@ -112,7 +113,7 @@ export function GlassHeart({ quality }: { quality: Quality }) {
       window.removeEventListener("pointercancel", release);
       window.removeEventListener("blur", reset);
       document.removeEventListener("mouseleave", reset);
-      pointer.current.active = false;
+      pointerState.active = false;
     };
   }, []);
 
