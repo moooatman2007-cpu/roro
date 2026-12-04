@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { AudioLines, ChevronLeft, ChevronRight, Music, Music2, Volume2, VolumeX, X } from "lucide-react";
 import { secrets, ui } from "@/content/messages";
 import { audio } from "@/lib/audio";
@@ -10,6 +10,7 @@ import { useAudio } from "./hooks";
 import { cn } from "@/lib/utils";
 
 const ROMAN = ["I", "II", "III", "IV", "V", "VI"];
+const DIALOG_FOCUSABLE = 'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 function SoundControls() {
   const { music, sfx, muted } = useAudio();
@@ -48,6 +49,8 @@ function SecretChip() {
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-label={`الرسائل السرية: ${found} من ${secrets.length}`}
+        aria-expanded={open}
+        aria-controls="secret-help"
         className="veil flex h-11 items-center gap-1.5 rounded-full px-3 text-sm text-champagne"
       >
         <span className="animate-twinkle">✦</span>
@@ -56,7 +59,7 @@ function SecretChip() {
         </span>
       </Button>
       {open && (
-        <div className="veil animate-fade-up absolute top-13 left-0 w-56 rounded-lg p-3 text-center text-xs leading-6 text-warm-white">
+        <div id="secret-help" className="veil animate-fade-up absolute top-13 left-0 w-56 rounded-lg p-3 text-center text-xs leading-6 text-warm-white">
           <p className="mb-2 font-display text-sm text-champagne">{ui.secretsQuestion}</p>
           <StarProgress />
           <p className="mt-2">{ui.secretsHow}</p>
@@ -70,25 +73,75 @@ function SecretCard() {
   const id = useStory((s) => s.activeSecret);
   const found = useStory((s) => s.found.length);
   const close = useStory((s) => s.closeSecret);
+  const dialogRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (id === null) return;
+
+    const previouslyFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const dialog = dialogRef.current;
+    const initialFocus = dialog?.querySelector<HTMLElement>("[data-secret-close]") ?? dialog;
+    initialFocus?.focus();
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        close();
+        return;
+      }
+      if (event.key !== "Tab" || !dialog) return;
+
+      const items = Array.from(dialog.querySelectorAll<HTMLElement>(DIALOG_FOCUSABLE))
+        .filter((item) => item.getClientRects().length > 0);
+      if (items.length === 0) {
+        event.preventDefault();
+        dialog.focus();
+        return;
+      }
+
+      const first = items[0]!;
+      const last = items[items.length - 1]!;
+      if (!dialog.contains(document.activeElement)) {
+        event.preventDefault();
+        (event.shiftKey ? last : first).focus();
+      } else if (event.shiftKey && (document.activeElement === first || document.activeElement === dialog)) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && (document.activeElement === last || document.activeElement === dialog)) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      if (previouslyFocused?.isConnected) previouslyFocused.focus();
+    };
+  }, [id, close]);
+
   if (id === null) return null;
   return (
     <div className="pointer-events-auto fixed inset-0 z-40 flex items-center justify-center bg-background/55 px-6" onClick={close}>
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
-        aria-label="رسالة سرية"
+        aria-labelledby="secret-dialog-title"
+        aria-describedby="secret-dialog-message"
+        tabIndex={-1}
         onClick={(e) => e.stopPropagation()}
         key={id}
         className="luxe-card secret-reveal relative w-full max-w-sm rounded-[1.6rem] px-6 pt-8 pb-6 text-center"
       >
-        <Button variant="ghost" type="button" onClick={close} aria-label="قفلي" className="absolute top-3 left-3 flex h-10 w-10 items-center justify-center rounded-full text-champagne/70">
+        <Button variant="ghost" type="button" data-secret-close onClick={close} aria-label="قفلي" className="absolute top-3 left-3 flex h-10 w-10 items-center justify-center rounded-full text-champagne/70">
           <X size={18} />
         </Button>
         <p className="animate-twinkle text-3xl text-champagne">✦</p>
-        <p className="mt-2 text-xs tracking-wide text-muted-foreground">
+        <h2 id="secret-dialog-title" className="mt-2 text-xs tracking-wide text-muted-foreground">
           {ui.secretLabel} · <span className="lining-nums">{found}</span> من {secrets.length}
-        </p>
-        <p className="mt-4 font-display text-2xl leading-relaxed text-warm-white">{secrets[id]}</p>
+        </h2>
+        <p id="secret-dialog-message" className="mt-4 font-display text-2xl leading-relaxed text-warm-white">{secrets[id]}</p>
         <Button variant="ghost" type="button" onClick={close} className="mt-6 min-h-11 rounded-full border border-champagne/30 px-6 text-sm text-champagne">
           {ui.secretClose}
         </Button>
@@ -121,7 +174,7 @@ function Nav() {
             type="button"
             onClick={() => goTo(i)}
             disabled={i > maxVisited}
-            aria-label={`المشهد ${i + 1}`}
+            aria-label={`الانتقال إلى المشهد ${i + 1}: ${CHAPTER_LABELS[id]}`}
             aria-current={i === chapter ? "step" : undefined}
             className="flex h-8 w-6 items-center justify-center"
           >
