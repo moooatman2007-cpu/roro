@@ -107,6 +107,37 @@ export function CssStage() {
   const reduced = useStory((s) => s.reduced);
   const prevBlown = useRef(blown);
   const prevGift = useRef(giftOpen);
+  const visualRef = useRef<HTMLDivElement>(null);
+
+  // Keep the lightweight CSS heart responsive to mouse and touch as well.
+  useEffect(() => {
+    const node = visualRef.current;
+    if (!node || chapter !== 0) return;
+    const move = (event: PointerEvent) => {
+      const x = ((event.clientX / Math.max(1, window.innerWidth)) - 0.5) * 28;
+      const y = ((event.clientY / Math.max(1, window.innerHeight)) - 0.5) * 20;
+      node.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+    };
+    const release = (event: PointerEvent) => {
+      if (event.pointerType !== "mouse") node.style.transform = "translate3d(0, 0, 0)";
+    };
+    const reset = () => { node.style.transform = "translate3d(0, 0, 0)"; };
+    window.addEventListener("pointermove", move, { passive: true });
+    window.addEventListener("pointerdown", move, { passive: true });
+    window.addEventListener("pointerup", release, { passive: true });
+    window.addEventListener("pointercancel", release, { passive: true });
+    window.addEventListener("blur", reset);
+    document.addEventListener("mouseleave", reset);
+    return () => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerdown", move);
+      window.removeEventListener("pointerup", release);
+      window.removeEventListener("pointercancel", release);
+      window.removeEventListener("blur", reset);
+      document.removeEventListener("mouseleave", reset);
+      node.style.transform = "translate3d(0, 0, 0)";
+    };
+  }, [chapter]);
 
   useEffect(() => {
     if (chapter !== 5 || formed) return;
@@ -129,7 +160,9 @@ export function CssStage() {
     <div className="fixed inset-0 z-10">
       <Ambient active={chapter !== 5} />
       <div key={chapter} className={cn("animate-fade-up absolute inset-x-0 flex h-[36%] items-center justify-center", CHAPTERS[chapter] === "cake" ? "top-[24%]" : "top-[13%]")}>
-        <Visual />
+        <div ref={visualRef} className="will-change-transform transition-transform duration-300 ease-out motion-reduce:transition-none">
+          <Visual />
+        </div>
         {chapter < 5 && (
           <button
             type="button"
