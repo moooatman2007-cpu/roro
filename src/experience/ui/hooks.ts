@@ -1,6 +1,6 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { audio } from "@/lib/audio";
-import { useStory } from "../store";
+import { LAST, useStory } from "../store";
 
 /** True once `on` has stayed true for `seconds` (instant with reduced motion). */
 export function useDelayed(on: boolean, seconds: number) {
@@ -45,6 +45,24 @@ export function useTypewriter(lines: string[], start: boolean, resetKey: unknown
   }, [start, pos, lines, reduced, speed]);
 
   return { pos, skip: () => setPos({ line: lines.length - 1, char: Infinity, done: true }) };
+}
+
+/**
+ * Move to the next chapter after its content is ready and the reading pause has elapsed.
+ * Navigation and secret-message dialogs pause/cancel the timer rather than interrupting them.
+ */
+export function useAutoAdvance(enabled: boolean, delayMs: number) {
+  const chapter = useStory((s) => s.chapter);
+  const activeSecret = useStory((s) => s.activeSecret);
+
+  useEffect(() => {
+    if (!enabled || chapter >= LAST || activeSecret !== null) return;
+    const id = window.setTimeout(() => {
+      const state = useStory.getState();
+      if (state.chapter === chapter && state.activeSecret === null) state.next();
+    }, delayMs);
+    return () => window.clearTimeout(id);
+  }, [enabled, delayMs, chapter, activeSecret]);
 }
 
 /** Live sound switches (music, effects, mute-all, birthday tune) from the audio engine. */
