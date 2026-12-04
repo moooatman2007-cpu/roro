@@ -152,50 +152,43 @@ function SecretCard() {
 
 function Nav() {
   const chapter = useStory((s) => s.chapter);
-  const maxVisited = useStory((s) => s.maxVisited);
-  const touched = useStory((s) => s.heartTouched);
-  const { next, prev, goTo } = useStory.getState();
-  const canNext = chapter < LAST && (chapter > 0 || touched);
+  const { prev, goTo } = useStory.getState();
   return (
-    <nav aria-label="المشاهد" className="flex items-center justify-between gap-2 px-4 pt-2 pb-[max(env(safe-area-inset-bottom),14px)]">
-      <Button variant="ghost"
+    <nav
+      aria-label="اختاري أي مشهد من الهدية"
+      className="flex items-center justify-center gap-3 px-3 pt-2 pb-[max(env(safe-area-inset-bottom),14px)]"
+    >
+      <Button
+        variant="ghost"
         type="button"
         onClick={prev}
         disabled={chapter === 0}
         aria-label="المشهد اللي فات"
-        className="flex h-11 w-11 items-center justify-center rounded-full text-champagne/80 transition-opacity disabled:opacity-0"
+        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-champagne/80 transition-opacity disabled:opacity-0"
       >
-        <ChevronRight size={24} />
+        <ChevronRight size={22} />
       </Button>
-      <div className="flex items-center gap-2">
+      <div className="flex items-center justify-center gap-1.5 rounded-full border border-champagne/15 bg-background/35 px-2 py-1.5">
         {CHAPTERS.map((id, i) => (
-          <Button variant="ghost"
+          <Button
+            variant="ghost"
             key={id}
             type="button"
             onClick={() => goTo(i)}
-            disabled={i > maxVisited}
-            aria-label={`الانتقال إلى المشهد ${i + 1}: ${CHAPTER_LABELS[id]}`}
+            aria-label={`افتحي المشهد ${i + 1}: ${CHAPTER_LABELS[id]}`}
+            title={CHAPTER_LABELS[id]}
             aria-current={i === chapter ? "step" : undefined}
-            className="flex h-8 w-6 items-center justify-center"
+            className={cn(
+              "flex h-8 min-w-8 items-center justify-center rounded-full px-2 font-latin text-xs transition-all duration-300",
+              i === chapter
+                ? "bg-champagne text-background shadow-[0_0_18px_oklch(0.88_0.055_80_/_0.3)]"
+                : "text-champagne/65 hover:bg-champagne/10 hover:text-champagne",
+            )}
           >
-            <span
-              className={cn(
-                "block h-1.5 rounded-full transition-all duration-500",
-                i === chapter ? "w-5 bg-champagne" : i <= maxVisited ? "w-1.5 bg-champagne/50" : "w-1.5 bg-warm-white/15",
-              )}
-            />
+            {ROMAN[i]}
           </Button>
         ))}
       </div>
-      <Button variant="ghost"
-        type="button"
-        onClick={next}
-        disabled={!canNext}
-        aria-label="المشهد اللي بعده"
-        className="flex h-11 items-center gap-1 rounded-full pr-3 pl-2 text-sm text-champagne transition-opacity disabled:opacity-0"
-      >
-        كمّلي <ChevronLeft size={22} />
-      </Button>
     </nav>
   );
 }
