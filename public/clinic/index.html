@@ -99,6 +99,88 @@ header #achievementsBtn{position:absolute;right:7px;top:5px;width:auto;min-width
 .reset-progress{background:#fff5f0;border-color:#d8aa99;color:#8e4939}
 @media(max-width:600px){header #achievementsBtn{right:4px;top:4px;min-width:40px;padding:3px 6px;font-size:11px}.journey-meta{margin:5px 0 7px;padding:8px 10px}.badge-list{gap:7px}}
 @media(prefers-reduced-motion:reduce){#journeyFill{transition:none}}
+
+:root{--ink:#101b2c;--panel:#142237ee;--paper:#f7f9fc;--muted:#c0ccda;--line:#ffffff24;--mint:#5ee0c1;--coral:#ff8c78;--amber:#e8c17a;--shadow:0 22px 70px #06101f66}
+html,body{width:100%;height:100%;min-width:320px;min-height:0}
+body{position:relative;display:block;overflow:hidden;height:100vh;height:100dvh;color:var(--paper);background:#0b1525;font-family:Tajawal,system-ui,sans-serif}
+#v{position:absolute;inset:0;z-index:0;width:100%;height:100%;min-height:0;overflow:hidden;background:radial-gradient(ellipse at 52% 18%,#dce7e0 0%,transparent 50%),linear-gradient(145deg,#bacac6,#d9c5ad)}
+#v canvas{width:100%;height:100%;display:block;touch-action:manipulation;filter:saturate(1.08) contrast(1.02)}
+#v::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#07122330 0%,transparent 24%,transparent 56%,#07122335 100%)}
+header{position:absolute;z-index:12;top:14px;left:clamp(10px,2vw,24px);right:clamp(10px,2vw,24px);display:block;width:auto;min-height:54px;padding:14px 18px 13px 330px;border:1px solid #ffffff45;border-radius:18px;background:#101b2cce;color:#f7f9fc;box-shadow:0 10px 36px #0b16254a;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);text-align:right;font-size:15px;font-weight:700}
+header #snd,header #achievementsBtn{position:absolute;top:6px;left:8px;width:42px;height:42px;min-height:42px;margin:0;padding:0;display:grid;place-items:center;border:1px solid #ffffff25;border-radius:13px;background:#ffffff12;color:#fff;font-size:17px;box-shadow:none}
+header #achievementsBtn{left:58px;width:auto;min-width:44px;padding:0 10px;background:#5ee0c119;color:#b8f6e8;border-color:#5ee0c14a;font-size:12px}
+header .birthday-return{position:absolute;left:115px;top:50%;transform:translateY(-50%);margin:0;padding:5px 10px;min-height:34px;border-radius:10px;color:#e4ecf5;font-size:12px;text-decoration:none;background:#ffffff10;border:1px solid #ffffff1c}
+header .birthday-return:hover{background:#ffffff1c;text-decoration:none}
+#ui{position:absolute;z-index:10;left:clamp(10px,4vw,58px);right:clamp(10px,4vw,58px);bottom:clamp(10px,2.6vh,26px);width:min(1120px,calc(100% - 20px));margin-inline:auto;height:auto;max-height:min(47dvh,430px);min-height:128px;overflow:auto;padding:15px clamp(14px,2.4vw,26px) calc(13px + env(safe-area-inset-bottom));border:1px solid #ffffff2c;border-radius:22px;background:linear-gradient(145deg,#101d30f5,#14253bed 70%,#172b40ef);color:var(--paper);box-shadow:var(--shadow);backdrop-filter:blur(22px) saturate(1.25);-webkit-backdrop-filter:blur(22px) saturate(1.25);scrollbar-width:thin;scrollbar-color:#7b93a955 transparent;animation:console-arrive .65s cubic-bezier(.2,.8,.2,1) both}
+#ui::-webkit-scrollbar{width:6px}#ui::-webkit-scrollbar-thumb{border-radius:10px;background:#8da6bc66}
+.statusline{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 8px;color:#d1dbe6;font-size:11px}.statusline small{color:#c0ccda}#stepNo{color:#a8f0de!important;font-weight:700;white-space:nowrap}
+.journey-meta{max-width:none;margin:0 0 9px;padding:8px 11px;border:1px solid #ffffff19;border-radius:13px;background:#ffffff08}
+.journey-meta-head{color:#f1f6fb;font-size:12px}.journey-meta-head span{color:var(--mint);font-weight:700}
+#journeyTrack{height:5px;margin:6px 0 4px;background:#ffffff20}#journeyFill{background:linear-gradient(90deg,#5ee0c1,#94e8d5,#ffc28e);box-shadow:0 0 16px #5ee0c14c}#stageGoal{color:#c3cfdb;font-size:11px}
+#bar{height:3px;margin:6px 0 8px;background:#ffffff18;border-radius:20px}#bar i{background:linear-gradient(90deg,var(--mint),#c9f4e8);box-shadow:0 0 12px #5ee0c155}
+#info{display:flex;align-items:center;gap:8px;width:fit-content;max-width:100%;min-height:28px;margin:4px 0 7px;padding:4px 11px;border:1px solid #5ee0c13c;border-radius:999px;background:#5ee0c112;color:#b5f3e5;font-size:12px;font-weight:700}
+#info::before{content:"المهمة";color:#7f9baf;font-size:10px;font-weight:500}
+#rapport{width:fit-content;max-width:100%;margin:5px 0 8px;padding:6px 10px;border:1px solid #ffffff20;border-radius:11px;background:#ffffff0b;color:#d6e2eb;font-size:11px;line-height:1.55}
+#say{max-width:100%;margin:8px 0 10px;color:#ecf2f7;font-size:15px;line-height:1.75;white-space:pre-line}
+.bubble{margin:7px 0;padding:10px 13px;border:1px solid #ffffff23;border-radius:15px;background:#ffffff0c;color:#edf3f8;box-shadow:none;line-height:1.7}
+.bubble .who{margin-bottom:3px;color:#8fe5d3;font-size:11px;font-weight:700}
+.bubble.patient{border-right:3px solid var(--coral);background:linear-gradient(100deg,#ffffff0b,#ff8c7810);color:#f5f3f1}
+.bubble.doctor{border-right:3px solid var(--mint);background:linear-gradient(100deg,#5ee0c111,#ffffff09);color:#f0faf7}
+.bubble.context{padding:8px 11px;border:1px solid #ffffff17;border-right:3px solid var(--amber);border-radius:12px;background:#ffffff09;color:#dbe5ee;font-size:13px}
+.coach{margin:9px 0 4px;padding:10px 13px;border:1px solid #5ee0c132;border-radius:13px;background:linear-gradient(115deg,#5ee0c112,#ffffff08);color:#d8f3ed;font-size:12px;line-height:1.75}
+.coach::before{content:"فكرة للتفكير";display:block;margin-bottom:3px;color:#83e6d1;font-size:10px;font-weight:700}
+#opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:8px;max-width:none;margin:8px 0 0;padding-bottom:3px}
+#opts button,.choice-button{width:100%;min-width:0;min-height:46px;margin:0;padding:10px 13px;display:flex;align-items:center;justify-content:flex-start;gap:9px;border:1px solid #ffffff29;border-radius:13px;background:#ffffff0d;color:#eff5fa;font:500 13px/1.65 Tajawal,system-ui,sans-serif;text-align:right;box-shadow:0 5px 15px #00000012;transition:background .22s,border-color .22s,transform .22s,box-shadow .22s;animation:choice-arrive .42s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--choice-delay,0ms)}
+#opts button:hover,.choice-button:hover{border-color:#5ee0c18a;background:#5ee0c11a;transform:translateY(-2px);box-shadow:0 9px 24px #030d1c3d}
+#opts button:active,.choice-button:active{transform:scale(.99)}
+#opts button:focus-visible,#ui button:focus-visible,#ui textarea:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+#opts button:disabled{opacity:.35;cursor:not-allowed;transform:none;box-shadow:none}
+#opts button[aria-pressed=true],#opts button.selected-choice{border-color:var(--mint);background:#5ee0c121;color:#c7f7eb}
+textarea{display:block;width:100%;min-height:94px;resize:vertical;border:1px solid #b9c7d4;border-radius:13px;background:#f8fafc;color:#17283a;padding:12px;font:500 14px/1.75 Tajawal,system-ui,sans-serif}
+.notePanel,.reflectionPanel,.dialogueEngine{margin:10px 0;padding:13px;border:1px solid #ffffff24;border-radius:15px;background:#ffffff0b;color:#e7eff5}
+.notePanel label,.reflectionPanel label,.dialogueEngine strong{display:block;margin:0 0 8px;color:#a7eddd;font-size:13px;font-weight:700}
+.noteHint{margin:6px 0 10px;color:#bbc8d5;font-size:11px;line-height:1.7}.noteSaved{color:#93efd9;font-size:12px;font-weight:700}.typingCue{padding:8px 12px;color:#a9bdd0;font-size:12px}
+.plan-sort-row{border:1px solid #ffffff25;background:#ffffff0c;color:#eff5fa}.plan-sort-row button{width:40px;min-width:40px;background:#ffffff12;color:#fff;border:1px solid #ffffff2a}.plan-sort-row button:disabled{opacity:.28}
+.asset-status{color:#d4e1eb}.asset-loaded{color:#98ead7}.asset-error{color:#ffc1a8}
+#achievementsDialog{border:1px solid #52677e;border-radius:22px;background:linear-gradient(145deg,#122137,#1a2e45);color:#f2f6fa;box-shadow:0 28px 80px #0009}
+#achievementsDialog::backdrop{background:#06111fc2;backdrop-filter:blur(8px)}
+.achievement-dialog-head h2{color:#f4f8fb}.achievement-dialog-head small{color:#88e7d1}
+#closeAchievements{border:1px solid #ffffff22;background:#ffffff0d;color:#fff}
+.game-badge{border:1px solid #ffffff24;background:#ffffff0a;color:#eff5fa}.game-badge strong{color:#a7eddd}
+.achievement-total{background:#5ee0c117;color:#aef2e3;border:1px solid #5ee0c132}.reset-progress{background:#ff8c7813;border-color:#ff8c7855;color:#ffc0b5}
+.how-to-play{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 4px}
+.how-step{min-width:0;padding:11px 12px;border:1px solid #ffffff1c;border-radius:14px;background:linear-gradient(145deg,#ffffff0e,#ffffff06);text-align:right}
+.how-step span{display:grid;place-items:center;width:25px;height:25px;margin-bottom:7px;border-radius:8px;background:#5ee0c124;color:#91ead8;font-weight:700;font-size:11px}
+.how-step strong{display:block;margin-bottom:3px;color:#f4f8fb;font-size:12px}.how-step small{display:block;color:#b8c7d6;font-size:10px;line-height:1.6}
+.screen-enter{animation:screen-enter .32s ease-out both}
+@keyframes console-arrive{from{opacity:0;transform:translateY(18px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes screen-enter{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+@keyframes choice-arrive{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@media(orientation:landscape){body{display:block;grid-template:none}}
+@media(max-width:700px){
+ header{top:8px;left:8px;right:8px;min-height:46px;padding:12px 10px 11px 206px;border-radius:15px;font-size:12px}
+ header #snd{left:5px;top:4px;width:36px;height:36px;min-height:36px}
+ header #achievementsBtn{left:47px;top:4px;width:39px;min-width:39px;height:36px;min-height:36px;padding:0;font-size:0}
+ header #achievementsBtn::first-letter{font-size:17px}
+ header .birthday-return{left:91px;top:50%;min-height:32px;padding:3px 7px;font-size:10px}
+ #ui{left:8px;right:8px;bottom:8px;width:calc(100% - 16px);max-height:53dvh;min-height:112px;padding:11px 11px calc(10px + env(safe-area-inset-bottom));border-radius:18px}
+ #say{font-size:13px;line-height:1.7;margin:7px 0}#info{min-height:25px;font-size:11px}#rapport{font-size:10px;padding:5px 8px}
+ #opts{grid-template-columns:1fr;gap:6px}#opts button{min-height:43px;padding:8px 10px;font-size:12px;line-height:1.55}
+ .journey-meta{padding:7px 9px;margin-bottom:6px}.journey-meta-head{font-size:11px}#stageGoal{font-size:10px}
+ .how-to-play{grid-template-columns:1fr;gap:6px}.how-step{display:grid;grid-template-columns:28px 1fr;column-gap:9px;padding:8px 9px}
+ .how-step span{grid-row:span 2;margin:0}.how-step strong{font-size:11px;margin:0}.how-step small{font-size:10px}
+ .bubble{padding:8px 10px;margin:6px 0}
+}
+@media(min-width:701px) and (orientation:landscape){#ui{max-height:min(42dvh,355px)}#opts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-height:680px) and (orientation:landscape){
+ header{top:7px;padding-top:9px;padding-bottom:9px;min-height:44px}
+ #ui{max-height:42dvh;bottom:8px;padding-top:9px;padding-bottom:9px}
+ .journey-meta{padding:5px 8px;margin-bottom:4px}#say{font-size:12px;line-height:1.55;margin:5px 0}#opts button{min-height:38px;padding:6px 9px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+@media print{body{height:auto;overflow:visible;background:#fff;color:#111}header,#v,#snd,#bar,#opts,#journeyMeta{display:none!important}#ui{position:static;max-height:none;overflow:visible;width:100%;border:0;background:#fff;color:#111;box-shadow:none;padding:0}#say{font-size:12pt;color:#111}.bubble,.coach{break-inside:avoid;box-shadow:none;color:#111}}
+#opts .level-choice{min-height:60px;border-right:3px solid var(--mint);background:linear-gradient(100deg,#5ee0c114,#ffffff0b)}
+#opts .level-choice:disabled{border-right-color:#8291a3;background:#ffffff06}
 </style>
 <script type="importmap">{"imports":{"three":"./assets/vendor/three.module.js","three/addons/":"./assets/vendor/"}}</script>
 </head><body><header>🧠 عيادة د. رورو لنفسية الطفل<button id="snd" aria-label="تشغيل الصوت">🔇</button><button id="achievementsBtn" type="button" aria-haspopup="dialog">🏅 إنجازاتي</button><a class="birthday-return" href="/">ارجعي لهدية عيد ميلادك</a></header><div id="v"></div><div id="ui"><div class="statusline"><small>تفاعل تمثيلي داخل المشهد — ليس مقياسًا نفسيًا</small><small id="stepNo">الاستقبال</small></div><div id="journeyMeta" class="journey-meta"><div class="journey-meta-head"><strong>رحلة د. رورو</strong><span id="journeyLabel">0 / 18 مرحلة</span></div><div id="journeyTrack" aria-hidden="true"><i id="journeyFill"></i></div><small id="stageGoal">ابدئي الحالة الأولى وافتحي بقية المستويات بالتدريج.</small></div><div id="bar" aria-hidden="true"><i></i></div><small id="info"></small><div id="rapport" class="rapport" aria-live="polite">تفاعل الشخصية داخل السيناريو: متحفّظة</div><div id="say" aria-live="polite"></div><div id="opts"></div></div><dialog id="achievementsDialog" aria-labelledby="achievementsTitle"><div class="achievement-dialog-head"><div><small>إنجازات اللعب فقط</small><h2 id="achievementsTitle">إنجازاتي</h2></div><button id="closeAchievements" type="button" aria-label="إغلاق الإنجازات">×</button></div><p>الشارات دي تذكارات مرحة لتقدمك داخل اللعبة، وليست شهادات مهنية.</p><div id="badgeList" class="badge-list"></div><div class="achievement-total" id="xpTotal">0 نقطة تعلم</div><button id="resetProgress" type="button" class="reset-progress">إعادة ضبط تقدم اللعبة</button></dialog>
@@ -445,17 +527,17 @@ function speakText(text){
  if(!('speechSynthesis' in window)||!('SpeechSynthesisUtterance' in window)){coach('ميزة القراءة الصوتية غير متاحة في هذا المتصفح.');return}
  try{window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(text||''));u.lang='ar-EG';u.rate=.9;u.pitch=1;window.speechSynthesis.speak(u)}catch{coach('تعذرت القراءة الصوتية على هذا الجهاز.');}
 }
-function btn(t,f){const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=f;opts.append(b);return b}
+function btn(t,f){const b=document.createElement('button');b.type='button';b.className='choice-button';b.textContent=t;b.style.setProperty('--choice-delay',Math.min(opts.children.length,8)*45+'ms');b.onclick=f;opts.append(b);return b}
 function screen(small,text){
  if('speechSynthesis' in window)window.speechSynthesis.cancel();
  info.textContent=small;const step=document.getElementById('stepNo');
  if(step)step.textContent=c?'المرحلة '+Math.min(i+1,c.scenes.length)+' / '+c.scenes.length:'الاستقبال';
  say.innerHTML='';
  if(text){const p=document.createElement('div');p.className='bubble context';p.textContent=text;say.append(p)}
- opts.innerHTML='';$('ui').scrollTop=0;updateJourney();
+ opts.innerHTML='';$('ui').scrollTop=0;say.classList.remove('screen-enter');opts.classList.remove('screen-enter');void say.offsetWidth;say.classList.add('screen-enter');opts.classList.add('screen-enter');updateJourney();
 }
 function bubble(who,text,kind='patient'){const b=document.createElement('div');b.className='bubble '+kind;const label=document.createElement('span');label.className='who';label.textContent=who;const body=document.createElement('div');body.textContent=text;b.append(label,body);say.append(b)}
-function coach(text){const p=document.createElement('div');p.className='coach';p.textContent='ملاحظة تدريبية: '+text;say.append(p)}
+function coach(text){const p=document.createElement('div');p.className='coach';p.textContent=String(text||'');say.append(p)}
 function setTrust(v){
  trust=Math.max(0,Math.min(1,v));
  const el=$('rapport');
@@ -472,30 +554,39 @@ function addNote(stage='ملاحظة عامة'){
 }
 function notesButton(){btn('＋ إضافة ملاحظة للجلسة',()=>addNote(c?c.scenes[i]?.title||'ملاحظة عامة':'ملاحظة عامة'))}
 function downloadText(name,content){const blob=new Blob(['\ufeff',content],{type:'text/plain;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500)}
-function intro(){screen('محاكاة تدريبية',`أهلًا يا دكتورة رورو.
-
-دي مساحة تدريب على الحوار مع الطفل والأسرة: تسمعي، تلاحظي، تستوضحي، وتراجعي أثر كلامك. هتقابلي ثلاث حالات خيالية، ولكل حالة ست مراحل، وفي كل مرحلة رد أول ثم متابعة إضافية تتغير حسب اختيارك، مع مواقف صمت وتردد وتدخلات الأسرة وقراءة صوتية اختيارية من المتصفح.
-
-مهم: المحاكاة لا تشخّص ولا تعالج ولا تقيس كفاءتك المهنية. لا تدخلي بيانات شخصية حقيقية. أي حالة واقعية تحتاج تقييمًا كاملًا ومراجعة مختص مؤهل.`);btn('ادخلي الاستقبال',()=>{enter=1;tone(392);tone(523,.2);lobby()})}
+function intro(){
+ screen('أهلًا بيكي في عيادة د. رورو','إنتِ هنا بدور د. رورو. هتقابلي طفلًا وأسرته في مواقف خيالية، وهتختاري تتعاملي معاهم إزاي. مفيش وقت محدد، ومفيش رسوب.');
+ const guide=document.createElement('div');guide.className='how-to-play';
+ const steps=[
+  ['01','ابدئي بحالة','اختاري سليم أولًا. باقي الحالات هتتفتح بعد ما تكمّلي.'],
+  ['02','لاحظي واختاري','اختاري اللي شفتيه، وبعدها لعبة مناسبة وردّك في الحوار.'],
+  ['03','كمّلي الرحلة','كل اختيار له استجابة، وفي النهاية هتشوفي ملخص تقدمك.']
+ ];
+ steps.forEach(([n,title,desc])=>{
+  const card=document.createElement('div');card.className='how-step';
+  const num=document.createElement('span');num.textContent=n;
+  const strong=document.createElement('strong');strong.textContent=title;
+  const small=document.createElement('small');small.textContent=desc;
+  card.append(num,strong,small);guide.append(card);
+ });
+ say.append(guide);
+ bubble('اطمني','اللعبة بتشرحلك المطلوب في كل خطوة. مش محتاجة خبرة في الألعاب أو حفظ معلومات قبل ما تبدأي.','context');
+ btn('ابدئي اللعب',()=>{enter=1;tone(392);tone(523,.2);lobby()});
+}
 function lobby(){
  setTrust(0);bar.style.width='0%';mood=0;c=null;toolMode=false;
  const count=CASES.filter((x,k)=>done[k]!=null).length;
- screen('خريطة رحلة د. رورو','أهلًا بيكي في رحلة د. رورو.\n\nقدامك ٣ حالات خيالية، كل واحدة فيها ٦ مراحل حوارية وأنشطة قصيرة. ابدئي بسليم، وبعد إكمال الحالة هتتفتح الحالة اللي بعدها. تقدري تعيدي أي حالة مفتوحة أو تفعّلي اللعب الحر لتجربة فروع مختلفة.\n\nالتقدم والشارات بيتحفظوا على الجهاز ده فقط. الحالات للتدريب التخيلي وليست تشخيصًا أو علاجًا.');
+ screen('اختاري أول حكاية','ابدئي بسليم. بعد إكمال حكايته هتلاقي مريم ويوسف اتفتحوا تلقائيًا. تقدري ترجعي لأي حالة خلصتيها أو تلعبيها تاني.');
  CASES.forEach((x,k)=>{
   const open=isUnlocked(k),complete=!!done[k];
-  const label=(complete?'✓ مكتملة — ':open?'● مفتوحة — ':'🔒 مقفولة — ')+x.n+'، '+x.age+': '+x.why;
-  const b=btn(label,()=>start(k));b.disabled=!open;b.setAttribute('aria-disabled',String(!open));
+  const label=(complete?'✓ خلصتيها — ':open?'ابدئي من هنا — ':'🔒 هتتفتح بعدين — ')+x.n+' · '+x.why;
+  const b=btn(label,()=>start(k));b.disabled=!open;b.setAttribute('aria-disabled',String(!open));b.classList.add('level-choice');
  });
- if(count){
-  const b=btn(freeMode?'إيقاف اللعب الحر والعودة للمسار':'🎮 تفعيل اللعب الحر — جرّبي نهايات واختيارات مختلفة',()=>{freeMode=!freeMode;lobby()});
-  b.setAttribute('aria-pressed',String(freeMode));
- }
- btn('🏅 شوفي إنجازاتي',openAchievements);
- btn('مبادئ استخدام المحاكاة',principles);
- if(count)btn('مسح سجل الإنجاز من هذا الجهاز',clearProgress);
+ if(count)btn(freeMode?'إيقاف اللعب الحر':'اللعب الحر — جرّبي اختيارات مختلفة',()=>{freeMode=!freeMode;lobby()});
+ btn('إزاي ألعب؟',intro);btn('🏅 إنجازاتي',openAchievements);btn('مبادئ المحاكاة',principles);
+ if(count)btn('مسح سجل الإنجاز',clearProgress);
  updateJourney();
 }
-
 function principles(){screen('مبادئ العمل داخل المحاكاة',`١) افصلي بين الملاحظة والتفسير.
 ٢) استخدمي أسئلة مفتوحة ولغة تناسب عمر الطفل.
 ٣) اقبلي الصمت والإشارة واللعب كطرق للتواصل.
