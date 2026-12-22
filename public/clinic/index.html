@@ -1691,7 +1691,7 @@ const shirts=[];body.traverse(o=>{if(o.material&&o.material.color.equals(new T.C
 let i=0,trust=.25,talk=0,cur=0,log=[],mood=0,done={},sound=false,ac,c;
 let observations=[],sessionNotes=[],freeAnswers=[],lastReport='';
 let freeMode=false,selectedTool=null,toolMode=false,observationSelections=[],observationCorrect=0,observationMistakes=0,planCorrect=0,caseXP=0,sortedPlan=[];
-let currentStreak=0,bestStreak=0,lastDecisionLevel='neutral';
+let currentStreak=0,bestStreak=0,lastDecisionLevel='neutral',activeSpeaker='none';
 let dialogueToken=0,dialogueQueue=[],dialogueTimer=null,dialogueRunning=false;
 const BADGES=[
  {id:'eyes',icon:'👁️',title:'عين الملاحظة',desc:'ميّزتِ بين الوصف والتفسير.'},
@@ -1781,8 +1781,9 @@ function screen(small,text){
 }
 function runPatientTypewriter(){
  const job=dialogueQueue[0];
- if(!job){dialogueRunning=false;dialogueTimer=null;return}
+ if(!job){dialogueRunning=false;dialogueTimer=null;activeSpeaker='none';return}
  if(job.token!==dialogueToken||!job.body.isConnected){dialogueQueue.shift();runPatientTypewriter();return}
+ if(job.index===0){activeSpeaker=job.actor;talk=Math.max(talk,Math.min(2.6,job.chars.length*.025))}
  if(job.index>=job.chars.length){dialogueQueue.shift();dialogueTimer=setTimeout(runPatientTypewriter,55);return}
  job.body.textContent+=job.chars[job.index++];
  dialogueTimer=setTimeout(runPatientTypewriter,job.chars.length>150?11:17);
@@ -1792,11 +1793,11 @@ function bubble(who,text,kind='patient'){
  const label=document.createElement('span');label.className='who';label.textContent=who;
  const body=document.createElement('div');b.append(label,body);say.append(b);
  const value=String(text??'');
+ const actor=kind==='patient'?(/(ماما|الأم|بابا|الأب|ولي الأمر|الأسرة|الأهل)/.test(who)?'adult':'child'):kind==='doctor'?'roro':'none';
  if((kind==='patient'||kind==='doctor')&&value.length>28&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
-  talk=Math.max(talk,Math.min(2.6,value.length*.025));
-  body.textContent='';dialogueQueue.push({body,chars:Array.from(value),index:0,token:dialogueToken});
+  body.textContent='';dialogueQueue.push({body,chars:Array.from(value),index:0,token:dialogueToken,actor});
   if(!dialogueRunning){dialogueRunning=true;runPatientTypewriter()}
- }else body.textContent=value;
+ }else{body.textContent=value;if(actor!=='none'){activeSpeaker=actor;talk=Math.max(talk,Math.min(2.6,value.length*.025))}}
  const ui=document.getElementById('ui');if(ui)ui.scrollTop=ui.scrollHeight;
  return b;
 }
@@ -1811,7 +1812,7 @@ function choiceFeedback(choices,selected,reward=0,streakBonus=0){
  const detail=document.createElement('p');detail.textContent=selected.coach||'راجعي أثر الرد على شعور الطفل أو ولي الأمر.';
  panel.append(title,detail);
  const xp=document.createElement('div');xp.className='decision-xp';
- xp.textContent=reward>0?'⭐ +'+reward+' XP'+(streakBonus?' · سلسلة اختيارات موفقة +'+streakBonus:''):'المهم تتعلمي من أثر القرار؛ تقدري تعيدي المحاولة.';
+ xp.textContent=reward>0?'⭐ +'+reward+' XP'+(streakBonus?' · منها '+streakBonus+' مكافأة سلسلة':''):'المهم تتعلمي من أثر القرار؛ تقدري تعيدي المحاولة.';
  panel.append(xp);
  if(level!=='best'){
   const bestLabel=document.createElement('strong');bestLabel.className='decision-best-label';bestLabel.textContent='الرد الأفضل في الموقف ده:';
@@ -1845,7 +1846,7 @@ function awardDecisionPoints(level,attempt=1,improved=false){
  if(attempt===1){
   if(level==='best'){
    points=12;currentStreak++;
-   if(currentStreak>=3){streakBonus=5;points+=streakBonus}
+   if(currentStreak%3===0){streakBonus=5;points+=streakBonus}
    bestStreak=Math.max(bestStreak,currentStreak);
   }else{points=level==='partial'?6:0;currentStreak=0}
  }else if(improved)points=level==='best'?4:level==='partial'?2:0;
@@ -2183,7 +2184,7 @@ function liveHumans(t){const name=c?c.n:'سليم',kidKey=c?.model||(name=='مر
  kid.visible=!H[kidKey];caregiver.visible=!H[adult];
  for(const n in H){const h=H[n],isKid=['selim','mariam','youssef'].includes(n);h.root.visible=n=='roro'||n==kidKey||n==adult;if(!h.root.visible)continue;
   for(const b in h.base){h.B[b].quaternion.copy(h.base[b].q);h.B[b].position.copy(h.base[b].p)}
-  const ph=n.length,speaking=isKid?talk>0:(n==='roro'||n===adult)&&(talk>0||Math.sin(t*.45)>.6),shy=isKid&&mood<0?1:0;
+  const ph=n.length,speaking=talk>0&&((isKid&&activeSpeaker==='child')||(n==='roro'&&activeSpeaker==='roro')||(n===adult&&activeSpeaker==='adult')),shy=isKid&&mood<0?1:0;
   const focusYaw=selectedTool===null?0:(selectedTool-1.5)*.12;
   turnBone(h,'Spine1',AX,Math.sin(t*1.7+ph)*.012+shy*.08);
   turnBone(h,'Head',AY,(isKid?(shy?-.45:.25+focusYaw):-.3)+Math.sin(t*.55+ph)*.07);turnBone(h,'Head',AX,shy*.3+Math.sin(t*.8+ph)*.025+(mood>0&&n==='roro'?Math.sin(t*3)*.04:0));
