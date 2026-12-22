@@ -1,0 +1,467 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>عيادة د. رورو | محاكاة مقابلات نفسية للأطفال — الإصدار المتقدم</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="description" content="محاكاة تعليمية خيالية للتدرب على الحوار مع الأطفال والأسر، وليست أداة تشخيص أو علاج.">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet"><style>
+*{box-sizing:border-box}body{margin:0;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;font-family:Tajawal,system-ui,sans-serif;background:#f7f2e8;color:#26332e}
+header{background:#23423a;color:#f7f2e8;padding:12px 52px;text-align:center;font-weight:700;position:relative;border-bottom:2px solid #c9b07a}
+#v{flex:1;min-height:0;min-width:0;overflow:hidden}canvas{display:block;touch-action:manipulation}
+#ui{background:#f7f2e8;padding:12px 16px calc(12px + env(safe-area-inset-bottom));height:52%;overflow:auto;border-top:1px solid #c9b07a}
+#say{font-size:17px;line-height:1.8;margin:8px 0;white-space:pre-line}small{color:#62756a}
+button{display:block;width:100%;min-height:48px;margin:8px 0;padding:10px 14px;border:1px solid #d9c9ac;border-radius:14px;background:#fffdf8;color:inherit;font:inherit;line-height:1.6;cursor:pointer;transition:.25s}
+button:hover,button:focus-visible{border-color:#23423a;outline:2px solid #9aae9c}
+#snd{position:absolute;left:6px;top:2px;width:44px;margin:0;background:none;border:0;color:inherit}
+#bar{height:6px;border-radius:9px;background:#e6d8c3}#bar i{display:block;height:100%;width:0;border-radius:9px;background:#c4785c;transition:width .8s}
+@media(orientation:landscape){body{display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) minmax(280px,42%)}header{grid-column:1/-1}#ui{height:auto}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+#ui{height:48%;padding:14px clamp(14px,3vw,28px) calc(14px + env(safe-area-inset-bottom));background:linear-gradient(180deg,#fbf7ef,#f5eddf);border-top:1px solid #d6c4a0}
+#info{display:inline-flex;align-items:center;min-height:25px;padding:3px 10px;border-radius:999px;background:#e9e0d0;color:#35564a;font-size:12px;font-weight:700}
+#say{font-size:16px;line-height:1.9;margin:10px 0 12px;white-space:pre-line;color:#293a33}
+.bubble{margin:9px 0;padding:11px 14px;border-radius:16px;border:1px solid #e7ddca;background:#fffdf8;box-shadow:0 2px 10px #46331a0a}
+.bubble .who{display:block;margin-bottom:3px;font-size:12px;font-weight:700;color:#66796d}
+.bubble.patient{border-right:4px solid #bd8e54;background:#fffaf1}
+.bubble.doctor{border-right:4px solid #5b8879;background:#f4faf5}
+.bubble.context{background:transparent;border:0;box-shadow:none;padding:2px 3px;color:#5f6e64}
+.coach{margin:12px 0 4px;padding:10px 12px;border-radius:12px;background:#e9efe8;color:#385447;font-size:14px;line-height:1.8}
+button{min-height:50px;text-align:right;background:#fffefa;border-color:#e1d4bd;border-radius:13px}
+button:active{transform:scale(.99)}
+#opts{padding-bottom:4px}
+@media(max-width:600px){header{padding:10px 48px;font-size:15px}#ui{height:54%;padding:10px 12px calc(10px + env(safe-area-inset-bottom))}#say{font-size:15px;line-height:1.8}button{font-size:14px;min-height:46px;margin:7px 0}}
+@media(max-height:650px) and (orientation:portrait){#ui{height:58%;padding-top:8px}#v{min-height:150px}}
+@media(orientation:landscape){#ui{height:auto;padding:12px 14px;max-height:100%;}#say{font-size:14px}button{min-height:42px;padding:7px 11px}}
+
+.statusline{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 6px;color:#607168;font-size:11px}
+#stepNo{font-weight:700;color:#315447;text-align:left;white-space:nowrap}
+#bar{height:5px;background:#e8dfd0;overflow:hidden}
+#bar i{background:linear-gradient(90deg,#789989,#bd8e54)}
+#info{margin-top:8px}
+#say{max-width:920px;margin-inline:auto}
+#opts{max-width:920px;margin-inline:auto}
+.bubble{line-height:1.85}
+.bubble.patient{background:#fff9ef;border-color:#eadcc5}
+.bubble.doctor{background:#eff7f1;border-color:#d7e5da}
+.bubble.context{background:#f4efe5;color:#596a60}
+.coach{border:1px solid #dce7dc;background:#edf4ed}
+button{transition:background .18s,border-color .18s,transform .18s,box-shadow .18s}
+button:hover{background:#f3f7f1;box-shadow:0 3px 12px #24433712}
+button:focus-visible,textarea:focus-visible{outline:3px solid #9bb7a2;outline-offset:2px}
+textarea{display:block;width:100%;min-height:104px;resize:vertical;border:1px solid #d8c9ae;border-radius:13px;background:#fffefa;color:#293a33;padding:12px;font:inherit;line-height:1.7}
+.notePanel,.reflectionPanel{margin:12px 0;padding:12px;border:1px solid #e2d5c0;border-radius:15px;background:#fffdf8}
+.notePanel label,.reflectionPanel label{display:block;margin:0 0 8px;font-size:13px;font-weight:700;color:#42594d}
+.noteHint{font-size:12px;color:#718077;line-height:1.7;margin:6px 0 10px}
+.checkline{display:flex;align-items:flex-start;gap:9px;padding:9px 3px;border-bottom:1px solid #eee6d8;font-size:14px;line-height:1.7}
+.checkline input{margin-top:5px;accent-color:#557966}
+.noteSaved{color:#426a50;font-size:13px;font-weight:700}
+@media(max-width:600px){.statusline{font-size:10px;gap:6px}#info{font-size:11px}textarea{font-size:14px}}
+@media(orientation:landscape){#ui{min-width:280px}.statusline{font-size:10px}}
+@media print{body{height:auto;overflow:visible;background:#fff}header,#v,#snd,#bar,#opts{display:none!important}#ui{height:auto;overflow:visible;border:0;background:#fff;padding:0}#say{font-size:12pt;color:#000}.bubble,.coach{break-inside:avoid;box-shadow:none}}
+
+
+/* طبقة عرض أكثر هدوءًا ووضوحًا */
+.rapport{display:block;max-width:920px;margin:6px auto 8px;padding:6px 10px;border-radius:10px;background:#f1ebdf;color:#6a665a;font-size:11px;line-height:1.6}
+.voiceHint{font-size:12px;color:#65746b;margin:7px 0;line-height:1.7}
+.dialogueEngine{margin:10px 0;padding:12px;border:1px solid #d9cbb5;border-radius:16px;background:linear-gradient(140deg,#fffdf8,#f4f6ef)}
+.dialogueEngine strong{display:block;margin-bottom:6px;color:#355447}
+.dialogueEngine .noteHint{margin-top:7px}
+.typingCue{color:#7b786d;font-size:13px;font-style:italic;padding:7px 12px}
+@media(max-width:600px){.rapport{font-size:10px;margin:4px auto 6px;padding:5px 8px}}
+/* تحسين واقعية الحوار وتمايز أدوار الجلسة */
+.bubble.patient{position:relative;animation:arrive .28s ease-out}
+.bubble.doctor{animation:arrive .22s ease-out}
+.bubble.context{font-size:13px;border-right:3px solid #b8a37d}
+.bubble .who{letter-spacing:.1px}
+#info{font-weight:700}
+@keyframes arrive{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.bubble.patient,.bubble.doctor{animation:none}}
+</style>
+<script type="importmap">{"imports":{"three":"./assets/vendor/three.module.js","three/addons/":"./assets/vendor/"}}</script>
+</head><body><header>🧠 عيادة د. رورو لنفسية الطفل<button id="snd" aria-label="تشغيل الصوت">🔇</button></header><div id="v"></div><div id="ui"><div class="statusline"><small>تفاعل تمثيلي داخل المشهد — ليس مقياسًا نفسيًا</small><small id="stepNo">الاستقبال</small></div><div id="bar" aria-hidden="true"><i></i></div><small id="info"></small><div id="rapport" class="rapport" aria-live="polite">تفاعل الشخصية داخل السيناريو: متحفّظة</div><div id="say" aria-live="polite"></div><div id="opts"></div></div>
+<script type="module">
+import * as T from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+const PHOTO='';
+const v=document.getElementById('v'),R=new T.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.toneMapping=T.ACESFilmicToneMapping;v.append(R.domElement);
+const S=new T.Scene();S.background=new T.Color('#d8cbb5');const C=new T.PerspectiveCamera(40,1,.1,50);
+new ResizeObserver(()=>{const w=v.clientWidth,h=v.clientHeight;R.setSize(w,h);C.aspect=w/h;C.updateProjectionMatrix()}).observe(v);
+S.add(new T.HemisphereLight('#fff4ea','#8a6a5a',1.4));const L=new T.DirectionalLight('#ffe2bd',2.2);L.position.set(3,5,4);L.castShadow=true;L.shadow.mapSize.set(2048,2048);S.add(L);
+const ball=new T.SphereGeometry(1,48,32),box=new T.BoxGeometry(1,1,1);
+function add(p,g,c,x,y,z,sx,sy,sz){const m=new T.Mesh(g,new T.MeshStandardMaterial({color:c,roughness:.75}));m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=m.receiveShadow=true;p.add(m);return m}
+const limb=(p,c,x,y,z,r,l,rx=0,rz=0)=>{const m=add(p,new T.CapsuleGeometry(r,l,8,20),c,x,y,z,1,1,1);m.rotation.set(rx,0,rz);return m};
+add(S,box,'#a97c5b',0,-.05,0,9,.1,7);add(S,box,'#e9dfcc',0,2.5,-1.6,9,5,.1);
+// تفاصيل غرفة أكثر دفئًا وواقعية: سجادة، مكتبة، نافذة ونبات
+add(S,new T.CylinderGeometry(1,1,.025,64),'#c9b99f',-.45,.018,.55,2.25,1,1.35);
+add(S,box,'#765844',-3.45,1.05,-1.37,.72,2.1,.22);
+for(const y of[.42,1.03,1.64])add(S,box,'#b18b65',-3.45,y,-1.22,.78,.065,.34);
+['#c77b63','#688c7d','#d2a84f','#8b789b','#6e8da6'].forEach((col,k)=>add(S,box,col,-3.72+k*.14,.72+(k%2)*.04,-1.12,.09,.48+(k%3)*.08,.12));
+add(S,box,'#f5f0e7',3.35,2.42,-1.48,1.35,1.48,.07);add(S,box,'#9fc3cb',3.35,2.42,-1.43,1.22,1.34,.025);
+add(S,box,'#f4ede0',3.35,2.42,-1.39,.055,1.42,.045);add(S,box,'#f4ede0',3.35,2.42,-1.39,1.3,.055,.045);
+add(S,box,'#f4ede0',3.35,2.42,-1.38,.045,1.35,.045);add(S,box,'#f4ede0',3.35,2.42,-1.38,1.3,.045,.045);
+add(S,new T.CylinderGeometry(.22,.28,.34,24),'#b46f57',3.5,.17,-.35,1,1,1);
+add(S,new T.CylinderGeometry(.055,.075,.65,12),'#73533d',3.5,.62,-.35,1,1,1);
+for(const [x,y,z,sc] of[[3.25,1.04,-.35,.25],[3.62,1.12,-.42,.28],[3.48,1.3,-.3,.25],[3.32,1.24,-.55,.22]])add(S,ball,'#789477',x,y,z,sc,sc*1.2,sc);
+const warmLight=new T.PointLight('#fff0d6',.65,10);warmLight.position.set(0,3.8,1.5);S.add(warmLight);
+// patient chair
+add(S,box,'#8a9c85',-.8,.4,-.5,1,.45,.9);add(S,box,'#8a9c85',-.8,1.05,-.95,1,1,.25);for(const x of[-1.35,-.25])add(S,box,'#2f4f43',x,.65,-.5,.18,.65,.9);
+add(S,box,'#fff',-2,2.3,-1.5,1.2,1.1,.05);add(S,box,'#bfe0f5',-2,2.3,-1.47,1.05,.95,.02);
+['#e56b6f','#f2b544','#4f86c6','#7bb274'].forEach((c,k)=>add(S,box,c,-.15+(k%2)*.3,.12+(k>1)*.25,.7,.24,.24,.24));
+// child
+const kid=new T.Group(),body=new T.Group(),head=new T.Group();S.add(kid);kid.add(body);
+const skin='#d9a27c',hair='#2e1c14',shirt='#e9b44c',jeans='#3f5c7a';
+limb(body,shirt,0,1.05,-.4,.27,.3);head.position.set(0,1.72,-.36);body.add(head);limb(body,skin,0,1.42,-.39,.09,.1);
+add(head,ball,skin,0,0,0,.33,.37,.32);add(head,ball,hair,0,.12,-.05,.36,.32,.35);for(const x of[-.18,0,.18])add(head,ball,hair,x,.28,.2,.15,.1,.13);
+const eyes=[-.115,.115].map(x=>{add(head,ball,'#fff',x,.01,.29,.065,.047,.035);const e=add(head,ball,'#3a2317',x,.005,.32,.032,.035,.015);limb(head,hair,x,.09,.31,.012,.08,0,1.57);return e});
+for(const x of[-.33,.33])add(head,ball,skin,x,-.02,0,.05,.09,.06);add(head,ball,skin,0,-.07,.32,.04,.045,.04);
+const mouth=add(head,ball,'#8c3b3b',0,-.17,.29,.075,.014,.02);
+for(const s of[-1,1]){limb(body,shirt,s*.34,1.08,-.32,.085,.22,-.3,s*.3);limb(body,skin,s*.3,.8,-.13,.065,.25,-1.1,-s*.4);add(body,ball,skin,s*.17,.74,.03,.08,.06,.09);
+ limb(kid,jeans,s*.16,.72,-.13,.12,.4,1.57);limb(kid,jeans,s*.16,.45,.2,.1,.36);add(kid,ball,'#c94b4b',s*.16,.17,.28,.13,.09,.2)}
+kid.position.x=-.8;
+// doctor office: desk, chair, nameplate, and a cartoon Dr. Roro
+add(S,box,'#4a2f3a',.85,1.05,-1,.8,1.2,.18);
+const doc=new T.Group();doc.position.set(.85,0,-.65);S.add(doc);
+limb(doc,'#6e1f2e',0,1.1,0,.27,.35);add(doc,box,'#fff',0,1.45,.25,.22,.08,.04);add(doc,ball,'#6f7178',0,1.79,-.02,.31,.36,.29);add(doc,ball,'#e0ab86',0,1.78,.14,.23,.27,.19);
+for(const x of[-.08,.08])add(doc,ball,'#2a1810',x,1.82,.325,.025,.03,.012);add(doc,new T.TorusGeometry(.07,.012,8,20,Math.PI),'#a5383f',0,1.72,.32,1,1,1).rotation.z=Math.PI;
+limb(doc,'#6f7178',0,1.5,.08,.15,.12);for(const x of[-.3,.3]){limb(doc,'#6e1f2e',x,1.1,.16,.08,.3,-.9);add(doc,ball,'#e0ab86',x,.97,.4,.07,.05,.08)}
+add(S,box,'#8a5a3b',.85,.89,-.1,1.5,.09,.75);add(S,box,'#70472e',.85,.43,.2,1.4,.85,.07);add(S,box,'#f4f0ea',.55,.95,-.1,.34,.02,.44);
+function plate(w,h,x,y,z,lines){const c=document.createElement('canvas');c.width=512;c.height=Math.round(512*h/w);const g=c.getContext('2d');g.fillStyle='#fffaf0';g.fillRect(0,0,c.width,c.height);g.strokeStyle='#b8903f';g.lineWidth=18;g.strokeRect(12,12,c.width-24,c.height-24);
+ g.fillStyle='#4a2f3a';g.textAlign='center';g.textBaseline='middle';g.direction='rtl';lines.forEach((l,k)=>{g.font=`bold ${k==1?58:34}px system-ui`;g.fillText(l,256,c.height*(k+1)/(lines.length+1),460)});
+ const tx=new T.CanvasTexture(c);tx.colorSpace=T.SRGBColorSpace;const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:tx}));m.position.set(x,y,z);S.add(m)}
+plate(.85,.2,.85,.62,.24,['عيادة نفسية الطفل','د. رورو']);
+[['خدي وقتك','مفيش إجابة مستعجلة'],['اللعب وسيلة تواصل','كل إشارة لها معنى'],['الأمان أولًا','المشاعر مرحب بيها'],['نفهم قبل ما نفسّر','الملاحظة مش تشخيص']].forEach((l,k)=>plate(.72,.5,[-.55,1.35][k%2],k<2?2.85:2.28,-1.53,l));
+// مرافق/ولي أمر جالس في الغرفة: مجسّم مبسّط منفصل عن الطفل والطبيبة.
+const caregiver=new T.Group();caregiver.position.set(-1.72,0,-.72);caregiver.scale.setScalar(.82);S.add(caregiver);
+add(caregiver,box,'#b8a58e',0,.42,0,.88,.16,.72);
+add(caregiver,box,'#9d8b76',0,.91,-.28,.88,.95,.16);
+limb(caregiver,'#718d86',0,1.12,.04,.28,.42);
+limb(caregiver,'#3f5960',-.17,.39,.28,.13,.43,1.45,-.08);
+limb(caregiver,'#3f5960',.17,.39,.28,.13,.43,1.45,.08);
+const caregiverHead=new T.Group();caregiverHead.position.set(0,1.73,.1);caregiver.add(caregiverHead);
+add(caregiverHead,ball,'#c98f70',0,0,0,.29,.34,.27);
+add(caregiverHead,ball,'#49352d',0,.14,-.055,.31,.27,.28);
+add(caregiverHead,ball,'#49352d',-.23,-.05,-.005,.09,.22,.16);
+add(caregiverHead,ball,'#49352d',.23,-.05,-.005,.09,.22,.16);
+for(const x of[-.1,.1]){add(caregiverHead,ball,'#fff',x,.015,.235,.045,.035,.025);add(caregiverHead,ball,'#39281e',x,.01,.257,.02,.025,.012)}
+add(caregiverHead,ball,'#9d5b50',0,-.13,.244,.055,.012,.012);
+limb(caregiver,'#718d86',-.31,1.05,.17,.075,.3,-1.05,-.25);
+limb(caregiver,'#718d86',.31,1.05,.17,.075,.3,-1.05,.25);
+for(const x of[-.31,.31])add(caregiver,ball,'#c98f70',x,.83,.38,.07,.055,.07);
+// her original photo, framed and unchanged
+new T.TextureLoader().load(PHOTO,tx=>{tx.colorSpace=T.SRGBColorSpace;const h=1.15,w=h*tx.image.width/tx.image.height;add(S,box,'#b8903f',.4,2.55,-1.53,w+.1,h+.1,.03);const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:tx}));m.position.set(.4,2.55,-1.5);S.add(m)});
+// optional realistic model: put child.glb beside this file
+let mixer;
+// session: [question/option, feedback]; option 0 is the best one
+const CASES=[
+ {n:'سليم',age:'٥ سنين',why:'متوتر من الحضانة',c:'#b98b4e',story:'سليم داخل ماسك في إيد ماما. من أول ما عرف إنهم جايين العيادة وهو بيسأل: «هنرجع إمتى؟». ماما بتقول إن بطنه بتوجعه قبل الحضانة، وإنه بقى يعيط عند الباب.',watch:['ماسك في هدوم ماما وبيبص على الباب','بيتكلم بصوت واطي وبيتحرك ناحية الكرسي القريب من أمه','بيحط إيده على بطنه كل شوية'],scenes:[
+  {title:'بداية المقابلة — الأمان قبل الأسئلة',domain:'بناء الأمان',from:'سليم',intro:'سليم واقف جنب ماما، ماسك طرف هدومها. يبصلك ويسأل بصوت واطي: «ماما هتسيبني هنا؟»',prompt:'هتفتحي الكلام معاه إزاي؟',reflect:'ابدئي بإحساس الأمان والاختيار، من غير وعود مش مضمونة أو ضغط.',options:[
+   {text:'«واضح إنك محتاج تطمّن. تحب ماما تقعد جنبك شوية وإحنا نختار لعبة؟»',reply:'«آه… بس تفضل شايفاني.»',coach:'كويس: اعترفتي باحتياجه وقدّمتي اختيار بسيط، وما استعجلتيش الانفصال.',score:1,trust:.15},
+   {text:'«ماما هترجع بسرعة، متقلقش.»',reply:'«وعد؟ طب لو اتأخرت؟»',coach:'الطمأنة العامة ممكن ما تقنعوش، خصوصًا لو حصل تأخير قبل كده. قولي بس اللي متأكدين منه.',score:.45,trust:-.02},
+   {text:'«إنت كبير، مفيش داعي للخوف.»',reply:'«أنا مش خايف… أنا عايز أمشي.»',coach:'تقليل الخوف ممكن يخليه يخبي مشاعره بدل ما يحكيها. مش مطلوب منه يثبت إنه شجاع.',score:0,trust:-.14}],repair:{text:'«أنا استعجلت في الكلام. خد وقتك، وماما هتفضل معانا دلوقتي لحد ما نتفق سوا على الخطوة الجاية.»',reply:'سليم يرخّي إيده شوية، لكنه يفضل قاعد قريب من ماما.',coach:'الإصلاح هنا مش إننا نمسح خوفه؛ إننا نرجّع له الإحساس إن صوته مسموع.'}},
+  {title:'اللعب بيحكي',domain:'الاستماع والاستكشاف',from:'سليم',intro:'بعد شوية سليم اختار مكعبات وبنى بيت صغير. حط عربية جوه البيت وقال: «دي ماما… ودي أنا».',prompt:'هتعلّقي على لعبه بإيه؟',reflect:'خلي الطفل هو صاحب معنى اللعب؛ ما تفسريش الرموز بدلًا منه.',options:[
+   {text:'«البيت ده باين مهم عندك. تحب تحكيلي مين جواه؟»',reply:'«أنا وماما… بس الباب لازم يفضل مفتوح.»',coach:'سؤال مفتوح مرتبط بما عمله، وبيسمح له يضيف المعنى بنفسه.',score:1,trust:.13},
+   {text:'«إنت عامل البيت عشان خايف ماما تسيبك؟»',reply:'«مش عارف… إنتِ ليه بتقولي كده؟»',coach:'السؤال فيه تفسير جاهز. ارجعي لوصف اللي شايفاه وسيبيه يشرح.',score:.35,trust:-.08},
+   {text:'«يلا نعمل بيت أكبر وأحلى!»',reply:'«لأ، أنا عايز ده زي ما هو.»',coach:'تغيير النشاط بسرعة ممكن يضيّع فرصة فهم اللي بيعبّر عنه.',score:.3,trust:-.04}],repair:{text:'«أنا خمنت بدل ما أسمعك. احكيلي إنت عايز البيت يبقى عامل إزاي، أو نكمل لعب من غير كلام.»',reply:'«الباب يفضل مفتوح… عشان أشوف ماما.»',coach:'التصحيح الجيد بيرجع فضولنا للطفل بدل ما نفرض عليه معنى.'}},
+  {title:'وجع البطن — ناخد الشكوى بجد',domain:'فهم الأعراض والسياق',from:'سليم',intro:'سليم يقول: «قبل ما نلبس وننزل، بطني بتوجعني. ساعات مش بعرف أفطر».',prompt:'إيه أنسب سؤال في اللحظة دي؟',reflect:'ما تفترضيـش إن الوجع نفسي لمجرد إنه مرتبط بالحضانة؛ اجمعي تفاصيل وخدي الشكوى بجد.',options:[
+   {text:'«الوجع بيبدأ إمتى؟ وبيحصل في أيام تانية ولا غالبًا قبل الحضانة؟»',reply:'«غالبًا قبل ما نلبس… بس امبارح بالليل كمان حسيت بيه.»',coach:'ده استكشاف مفيد للتوقيت والنمط، مع ضرورة متابعة أي ألم متكرر طبيًا.',score:1,trust:.1},
+   {text:'«ده من الخوف، مش وجع حقيقي.»',reply:'«بس أنا موجوع بجد!»',coach:'الألم تجربة حقيقية حتى لو القلق له دور. ما تنفيهوش ولا تشخّصيه من الحوار.',score:0,trust:-.13},
+   {text:'«خلاص، ما تروحش الحضانة تاني.»',reply:'«يعني هفضل في البيت بكرة كمان؟»',coach:'القرار السريع ممكن يريح اللحظة لكنه ما بيساعدش نفهم المشكلة أو نخطط لها.',score:.2,trust:-.06}],repair:{text:'«أنا آسفة إني قلت إنه مش حقيقي. الوجع مهم ونفهمه سوا، وماما تقدر تحكيلي إمتى بيحصل.»',reply:'«طيب… هو بييجي لما أفكر في باب الحضانة.»',coach:'الاستماع لا يغني عن تقييم طبيب أطفال، خصوصًا مع استمرار الألم أو شدته.'}},
+  {title:'الخوف اللي ورا الوداع',domain:'استكشاف الفكرة والموقف',from:'سليم',intro:'بعد ما حس إنك بتسمعيه، سليم يقول: «أنا بخاف ماما تمشي ومتعرفش ترجع».',prompt:'هتستكشفي الفكرة من غير ما تستهوني بيها إزاي؟',reflect:'افهمي الصورة اللي في دماغ الطفل، وهل فيه تجربة سابقة مرتبطة بالخوف.',options:[
+   {text:'«افتكرت مرة اتأخرت عليك؟ احكيلي حصل إيه وقتها.»',reply:'«مرة خرجت من الحضانة وكل العيال مشيت… وأنا فضلت مستني.»',coach:'ربط الخوف بخبرة محددة يساعدنا نفهمه بدل ما نجادله في صحته.',score:1,trust:.12},
+   {text:'«ماما عمرها ما هتنساك، مستحيل.»',reply:'«بس هي اتأخرت مرة…»',coach:'تأكيد مطلق مش في إيدنا. الأفضل نعترف بالتجربة ونفهم إيه اللي كان صعب فيها.',score:.35,trust:-.04},
+   {text:'«ما تفكرش في الكلام ده، ركز في اللعب.»',reply:'«بييجي في دماغي لوحده.»',coach:'تشتيت الطفل من غير فهم ممكن يوقف الكلام مؤقتًا بس ما يكشفش مصدر الخوف.',score:.1,trust:-.1}],repair:{text:'«واضح إن الانتظار كان صعب ومخيف. أنا عايزة أفهم حصل إيه، ومش هقولك إنك غلطان عشان خفت.»',reply:'«كنت ببص على الباب ومش عارف مين هييجي ياخدني.»',coach:'اعترفي بالتجربة من غير ما تبالغي في الطمأنة أو تلومي الطفل.'}},
+  {title:'دقيقة مع الأم',domain:'التعاون مع الأسرة',from:'ماما سليم',intro:'بعد ما سليم انشغل بالمكعبات، ماما بتقول إنها محتارة: «هو بيعيط كل يوم، وأنا ساعات بمشي من غير ما يشوفني عشان ما يعيطش أكتر».',prompt:'هتسألي الأم عن إيه الأول؟',reflect:'اجمعي سياقًا محددًا، واسألي من غير لوم؛ كمان اسمعي ملاحظات الحضانة.',options:[
+   {text:'«بدأ من إمتى؟ وهل حصل تغيير في البيت أو الحضانة؟ وإيه اللي بيحصل بعد ما تمشي؟»',reply:'«من وقت ما اتنقل لمجموعة تانية. وفيه مُدرّسة جديدة، وهو قال إنها بتزعق لما يتأخر.»',coach:'سؤال عن البداية والتغيرات وما يحدث بعدها يفتح احتمالات بدل ما يحمّل الأم المسؤولية.',score:1,trust:.12},
+   {text:'«يمكن إنتِ مدلعاه زيادة؟»',reply:'«أنا بحاول أعمل الصح… ومش عارفة أتصرف إزاي.»',coach:'اللوم بيقفل التعاون. نتعامل مع الأم كشريكة ونفهم الظروف.',score:0,trust:-.14},
+   {text:'«سيبيه يعيط، وبعد يومين هيتعود.»',reply:'«طب لو فضل يعيط أو بطنه وجعته؟»',coach:'تجاهل الضيق مش خطة. نحتاج نفهم شدته وسياقه ونتفق مع الحضانة على انتقال آمن.',score:.1,trust:-.08}],repair:{text:'«سؤالي كان فيه لوم، وده مش قصدي. واضح إنك بتحاولي تساعديه. خلينا نفهم التغيير اللي حصل ونتواصل مع الحضانة.»',reply:'«أنا ممكن أكلم المُدرّسة وأسألها عن اللي بيحصل.»',coach:'التعاون مع الأسرة والمدرسة جزء من فهم الصورة، مش مجرد إعطاء تعليمات.'}},
+  {title:'خطة صغيرة قابلة للتجربة',domain:'خطة مشتركة وآمنة',from:'سليم',intro:'سليم رجع يسمع الكلام وقال: «طب لو رحت الحضانة، أعمل إيه لما ماما تمشي؟»',prompt:'هتتفقوا على خطوة واقعية مع الطفل والأسرة إزاي؟',reflect:'الخطة لازم تكون متوقعة ومتفق عليها، وتتراجع حسب استجابة الطفل؛ لا مفاجآت ولا إجبار.',options:[
+   {text:'«نتفق مع ماما على وداع قصير وثابت، وتاخد عربيتك، وتستقبلك مُدرّسة متفقين عليها. وهنعرفك مين هيرجع ياخدك وإمتى.»',reply:'«ممكن العربية تفضل في الشنطة؟ وماما تقولّي باي باي قبل ما تمشي؟»',coach:'خطة واضحة بالتعاون مع الأسرة والحضانة، مع غرض انتقالي وموعد مفهوم للطفل، ومن غير استعجال.',score:1,trust:.16},
+   {text:'«ماما تمشي من غير ما تحس، عشان ما تعيطش.»',reply:'«يعني ممكن تختفي فجأة تاني؟»',coach:'الاختفاء المفاجئ قد يضعف الثقة. الوداع الواضح والمتوقع أفضل من الخداع.',score:0,trust:-.15},
+   {text:'«خلاص، بلاش حضانة خالص الفترة دي.»',reply:'«طب وأنا هرجع إمتى؟»',coach:'تجنب الموقف تمامًا مش خطة متوازنة. أي تغيير في الحضور يتقرر مع الأسرة والمدرسة والمختص حسب التقييم.',score:.2,trust:-.07}],repair:{text:'«خليني أقولها بطريقة أوضح: مش هنخبي عليك. هنعمل خطة تعرف فيها مين هيسلم عليك ومين هياخدك، ونجربها خطوة خطوة.»',reply:'«كده أبقى عارف اللي هيحصل.»',coach:'القدرة على توقع الخطوة التالية تساعد الطفل، مع متابعة الخطة وتعديلها.'}}
+ ],closing:'اتفقنا مع سليم وماما على وداع واضح، وغرض صغير من البيت، وشخص محدد يستقبله في الحضانة. هنراجع مع الأسرة والمدرسة هل الخطة مناسبة، وهنستكمل تقييم أي ألم جسدي متكرر بدل افتراض إنه نفسي.',family:'متابعة ألم البطن مع طبيب أطفال عند تكراره أو شدته، وسؤال الحضانة عن المواقف التي تسبق البكاء، مع خطة انتقال متفق عليها بين الأسرة والحضانة.'},
+ {n:'مريم',age:'٦ سنين',why:'بتزق زميلتها وقت الخلاف',c:'#a96a62',story:'مريم دخلت مع ماما وهي مكشرة ومربعة إيديها. المعلمة بعتت ملاحظة إنها زقّت زميلتها لما اختلفوا على لعبة. ماما بتقول إن مريم بقت عصبية من وقت ما جه البيبي الجديد.',watch:['مربعة إيديها ومبعدة الكرسي عن ماما','بتضغط بالقلم على الورقة وهي بترسم','بتبص ناحية ماما لما الكلام ييجي عن البيبي'],scenes:[
+  {title:'أول لقاء — من غير اتهام',domain:'بناء الأمان',from:'مريم',intro:'مريم تقعد وتقول بسرعة: «أنا مش عايزة أتكلم. كل ما أعمل حاجة تقولولي إنتِ غلطانة».',prompt:'هتردي عليها بإيه؟',reflect:'ابدئي بعلاقة آمنة وخيار بسيط، مش باستجواب عن السلوك.',options:[
+   {text:'«مش لازم تحكي دلوقتي. تحبي نرسم، ولا تختاري لعبة وإحنا قاعدين؟»',reply:'«هارسم… بس مش هوريكي كل حاجة.»',coach:'احترمتي حدودها واديتيها اختيارًا مناسبًا لسنها.',score:1,trust:.15},
+   {text:'«ماما قالت إنك ضربتي صاحبتك. ليه عملتي كده؟»',reply:'«أنا مزقيتهاش! هي اللي بدأت!»',coach:'البدء بالاتهام غالبًا هيخلّيها تدافع عن نفسها بدل ما تحكي التسلسل.',score:.15,trust:-.08},
+   {text:'«عيب، لازم تسمعي الكلام وتردي عليا.»',reply:'«مش هتكلم خلاص.»',coach:'الإجبار على الكلام بيقلل إحساسها بالتحكم والأمان.',score:0,trust:-.15}],repair:{text:'«أنا بدأت بالموضوع بسرعة. مش هضغط عليك. نرسم شوية، ولما تحبي تحكي أنا هسمع.»',reply:'مريم ترجع تبص للورقة وتختار لون أحمر.',coach:'إصلاح البداية يفتح فرصة للكلام من غير فرض.'}},
+  {title:'الرسمة مش تشخيص',domain:'الاستماع والاستكشاف',from:'مريم',intro:'مريم رسمت نفسها جنب طفل صغير، وبعدين قالت: «ده أخويا… كل الناس بتقعد معاه».',prompt:'هتفتحي مساحة لحكايتها إزاي؟',reflect:'ما نفسريش الرسمة أو نفترضي الغيرة؛ خلي الطفلة تشرح تجربتها.',options:[
+   {text:'«حاسّة إن وقت كبير بقى مع البيبي؟ احكيلي إيه اللي اتغير في يومك.»',reply:'«ماما بتقعد ترضعه وتنام جنبه. وأنا لازم أستنى.»',coach:'عكستي كلامها بصيغة قابلة للتصحيح، وطلبتي وصف التغيير من وجهة نظرها.',score:1,trust:.12},
+   {text:'«إنتِ أكيد غيرانة من أخوكي.»',reply:'«لأ! أنا مش غيرانة!»',coach:'وصف الشعور نيابة عنها ممكن يخليها تنكره. اسألي عن تجربتها بدل التصنيف.',score:.2,trust:-.08},
+   {text:'«بس ده أخوكي الصغير، لازم تحبيه.»',reply:'«أنا مش عايزة أتكلم عنه.»',coach:'المطالبة بشعور معين بتلغي مشاعرها المختلطة. الحب مش معناه إنها ما تتضايقش.',score:0,trust:-.12}],repair:{text:'«مش هحدد إنتِ حاسة بإيه. ممكن تبقي بتحبيه وتتضايقي في نفس الوقت. تحبي تقوليلي إيه أكتر حاجة وحشتك؟»',reply:'«ماما كانت بتلعب معايا قبل ما ييجي.»',coach:'اسمحي بمشاعر متعارضة من غير حكم.'}},
+  {title:'نفهم اللي حصل قبل الزق',domain:'فهم السلوك والمحفزات',from:'مريم',intro:'مريم تقول: «هي خدت اللعبة من إيدي، وأنا زقيتها».',prompt:'إيه السؤال اللي يساعدنا نفهم الموقف بالتفصيل؟',reflect:'اسألي عن اللي حصل قبل السلوك وأثناءه وبعده، مش عن صفة ثابتة في الطفلة.',options:[
+   {text:'«احكيلي من أول ما كنتوا بتلعبوا. مين كان ماسك اللعبة وإيه اللي اتقال؟»',reply:'«أنا كنت مستنية دوري، وهي خطفتها. قلتلها رجعيها وما ردتش.»',coach:'جمعتي تسلسل الحدث، وده بيساعد نفهم المهارة أو الدعم اللي كان ناقص.',score:1,trust:.12},
+   {text:'«إنتِ بتضربي لما ما تاخديش اللي إنتِ عايزاه؟»',reply:'«أنا مش كده دايمًا!»',coach:'التعميم بيحوّل موقف محدد لحكم على شخصية الطفلة.',score:.15,trust:-.1},
+   {text:'«أكيد عملتي كده عشان البيبي واخد اهتمام ماما.»',reply:'«لأ! دي ملهاش دعوة!»',coach:'ما تربطيش كل سلوك بسبب واحد قبل ما تجمعي معلومات من الطفلة والأسرة والمدرسة.',score:0,trust:-.13}],repair:{text:'«خلينا نرجع للموقف نفسه من غير ما نحكم عليكي. إيه اللي حصل قبل ما إيدك تتحرك؟»',reply:'«كنت متضايقة ومحدش سمعني.»',coach:'التركيز على الحدث المحدد يفتح بابًا لفهم الاحتياج.'}},
+  {title:'نقبل الشعور ونوقف الأذى',domain:'التعاطف والحدود',from:'مريم',intro:'مريم تقول: «كنت متعصبة أوي… هي استفزتني».',prompt:'هتردي بطريقة تجمع التفهّم والحدود إزاي؟',reflect:'الشعور مسموح، لكن الضرب والزق مش مسموحين. الاتنين يتقالوا بوضوح.',options:[
+   {text:'«من حقك تتضايقي لما لعبتك تتاخد، بس الزق بيوجع ومش هنسمح بيه. نلاقي طريقة تانية توصلي بيها حقك.»',reply:'«ممكن أقولها: أنا كنت بلعب، رجعيها لما تخلصي؟»',coach:'اعترفتي بالشعور وحددتي السلوك غير المقبول وقدّمتي بديلًا.',score:1,trust:.12},
+   {text:'«البنات الشاطرة ما بتتعصبش.»',reply:'«يعني أنا وحشة عشان اتعصبت؟»',coach:'ربط الغضب بالأخلاق بيزود الخجل، ومش بيعلم مهارة بديلة.',score:0,trust:-.13},
+   {text:'«لو زقيتي حد تاني هتتعاقبي.»',reply:'«مش هحكيلك تاني.»',coach:'التهديد وحده لا يعلّمها إزاي تتصرف وقت الخلاف. حطي حدًا واضحًا مع تدريب على بديل.',score:.15,trust:-.08}],repair:{text:'«أنا مش بقول إنك وحشة. الغضب إحساس عادي، بس مسؤوليتنا نمنع الأذى. نجرب جملة تقدري تقوليها وقتها؟»',reply:'«أنا زعلانة، دي لعبتي ولسه دوري.»',coach:'تسمية الشعور وتدريب الجملة البديلة يحوّل الكلام لمهارة قابلة للاستخدام.'}},
+  {title:'نتدرّب على بديل عملي',domain:'حل المشكلة وتنظيم الانفعال',from:'مريم',intro:'مريم جربت الجملة وقالت: «طب لو هي ما سمعتنيش؟».',prompt:'هتساعديها تختار خطوة آمنة بعدها؟',reflect:'قدمي بدائل قصيرة قابلة للتطبيق، وحددي دور الشخص الكبير وقت الخلاف.',options:[
+   {text:'«تقولي الجملة مرة، ولو ما استجابتش تبعدي خطوة وتنادي المُدرّسة تساعدكم تتفقوا على الدور.»',reply:'«يعني ما أخدش اللعبة من إيدها؟» — «بالضبط، نطلب مساعدة بدل ما نستخدم إيدينا.»',coach:'البديل واضح: كلام، مسافة آمنة، ثم طلب مساعدة من شخص بالغ.',score:1,trust:.1},
+   {text:'«خدي اللعبة منها بسرعة قبل ما تسبقك.»',reply:'«طب لو زقتها تاني؟»',coach:'ده بيشجع نفس الصراع ومش بيعلم حلًا آمنًا.',score:0,trust:-.12},
+   {text:'«سيبي كل الألعاب وما تلعبيش معاها.»',reply:'«بس أنا عايزة ألعب معاهم.»',coach:'الانسحاب الدائم قد يحرمها من المشاركة؛ الأفضل دعم حل الخلاف ومراقبة اللعب.',score:.2,trust:-.05}],repair:{text:'«خلينا نختار حل يخليكي تكملي لعب بأمان. تنادي المُدرّسة مش معناه إنك ضعيفة؛ ده طلب مساعدة.»',reply:'«ماشي، أقول للمُدرّسة تساعدنا نقسم الوقت.»',coach:'طلب المساعدة مهارة، مش عقوبة.'}},
+  {title:'كلام مع ماما وخطة البيت',domain:'الشراكة مع الأسرة',from:'ماما مريم',intro:'ماما تقول: «هي فعلًا اتغيرت بعد البيبي. بس أنا مش بلحق أقعد معاها لوحدنا».',prompt:'هتتفقوا مع الأم على إيه من غير لوم أو وعود سريعة؟',reflect:'قدمي دعمًا واقعيًا للأسرة، مع ملاحظة السلوك عبر أكثر من موقف ومكان.',options:[
+   {text:'«نجرب وقت قصير ثابت لمريم معاكِ لوحدها، حتى لو عشر دقايق، ونسجل إمتى الخلافات بتحصل وإيه اللي بيساعدها تهدى.»',reply:'«أقدر أعمل ده بعد ما البيبي ينام، وأقولها إن ده وقتنا إحنا.»',coach:'اقتراح محدد وواقعي، مع متابعة المواقف بدل افتراض سبب وحيد.',score:1,trust:.12},
+   {text:'«لازم تساوي بينها وبين أخوها في كل حاجة.»',reply:'«ده صعب، هو رضيع ومحتاجني.»',coach:'المساواة الحرفية مش واقعية؛ نبحث عن وقت نوعي ثابت واهتمام متوقع يناسب ظروف البيت.',score:.15,trust:-.07},
+   {text:'«تجاهليها لما تعمل كده، وهتبطل.»',reply:'«بس أنا خايفة تأذي طفل تاني.»',coach:'تجاهل السلوك المؤذي مش مناسب. لازم خطة إشراف وحدود وتعليم بديل، مع فهم ما يسبقه.',score:0,trust:-.12}],repair:{text:'«خلينا نختار حاجة صغيرة تقدري تلتزمي بيها، ونحط خطة أمان وقت اللعب. مش مطلوب منك تعملي كل حاجة مرة واحدة.»',reply:'«كده أقدر أبدأ من بكرة.»',coach:'الخطة الأفضل قابلة للتطبيق والمتابعة، وليست مثالية على الورق فقط.'}}
+ ],closing:'مريم محتاجة تعرف إن الغضب والضيق مسموحين، لكن الأذى له حدود واضحة. اتفقنا على جملة تطلب بها دورها، والابتعاد وطلب مساعدة المُدرّسة، ووقت قصير ثابت مع ماما. نتابع هل السلوك بيتكرر وفي أي مواقف، ونراجع خطة الأمان.',family:'تعاون مع المدرسة لملاحظة ما يسبق الزق وما يتبعه، والإشراف وقت الخلاف، وتعليم بدائل عملية. تخصيص وقت فردي ثابت ممكن يساعد العلاقة، من غير افتراض أن الغيرة هي السبب الوحيد.'},
+ {n:'يوسف',age:'٤ سنين',why:'مش بيتكلم في الفصل',c:'#66857a',story:'يوسف دخل ورا باباه واستخبى ورا الكرسي. باباه بيقول إنه بيتكلم ويلعب في البيت، لكن في الحضانة بقاله فترة مش بيرد على المعلمة أو الأطفال.',watch:['بيبص من ورا الكرسي من غير ما يقرب','بيمسك لعبة صغيرة وبيحركها في إيده','بيتابع كلام الكبار بعينه لكنه ما بيطلعش صوت'],scenes:[
+  {title:'بداية هادئة — مش لازم يرد',domain:'تقليل ضغط التواصل',from:'يوسف',intro:'يوسف مستخبي ورا الكرسي. لما تبصي ناحيته، يثبت مكانه ويمسك اللعبة بقوة.',prompt:'هتفتحي مساحة تواصل من غير ما تطلبي منه يتكلم؟',reflect:'ابدئي بتعليق هادئ ونشاط مشترك، من غير سؤال مباشر أو توقع رد.',options:[
+   {text:'«أنا هحط العربية هنا جنب الطريق… ينفع ألعب بيها شوية؟ مش لازم ترد.»',reply:'يوسف يطلع نص خطوة، ويبص للعربية، وبعدها يزقها ناحيتك بهدوء.',coach:'تعليق من غير طلب إجابة بيقلل ضغط التواصل ويفتح باب المشاركة.',score:1,trust:.16},
+   {text:'«قولّي اسمك يا يوسف، أنا مستنياك.»',reply:'يوسف يرجع ورا الكرسي ويغطي بقه بإيده.',coach:'توجيه الكلام له مباشرة ممكن يزود التجمّد. اقبلي وجوده ومشاركته من غير إجابة لفظية.',score:0,trust:-.15},
+   {text:'«إنت مكسوف؟ مفيش حاجة تخوف.»',reply:'يوسف يبص للأرض وما يتحركش.',coach:'تسمية الشعور بدل الطفل مش مفيدة، وعبارة «مفيش حاجة تخوف» ما بتقللش الإحساس بالضغط.',score:.1,trust:-.08}],repair:{text:'«مش هطلب منك تقول حاجة. أنا هكمل أركّب الطريق، ولو حبيت تقرب أو تشاور براحتك.»',reply:'يوسف يقرب العربية من الطريق من غير كلام.',coach:'قبول التواصل غير اللفظي مشاركة حقيقية، مش فشل.'}},
+  {title:'نفتح طرق تواصل مختلفة',domain:'التواصل غير اللفظي',from:'يوسف',intro:'يوسف قرب من صندوق اللعب ووقف قدامه، لكنه ما طلبش أي لعبة.',prompt:'هتقدمي له اختيار إزاي؟',reflect:'استخدمي الاختيار بالإشارة أو الصور أو الحركة، من غير جعل الكلام شرطًا للعب.',options:[
+   {text:'«فيه أرنب وعربية. ممكن تختار بإيدك أو تبص على اللي تحبه.»',reply:'يوسف يشاور على الأرنب، ويمسكه من ودنه.',coach:'وفرتي وسيلة تواصل مناسبة من غير إجبار على الكلام.',score:1,trust:.13},
+   {text:'«اطلب اللعبة بصوتك عشان أديهالك.»',reply:'يوسف يسحب إيده ويرجع خطوة.',coach:'ربط حصوله على اللعبة بالكلام بيزود الضغط وممكن يمنع المشاركة.',score:0,trust:-.15},
+   {text:'«مش هعرف إنت عايز إيه لو ما اتكلمتش.»',reply:'يوسف يسيب الصندوق ويمسك في باباه.',coach:'الرسالة دي بتخليه مسؤول عن صعوبة الموقف بدل ما نسهّل التواصل.',score:0,trust:-.14}],repair:{text:'«أنا فهمت إنك اخترت الأرنب. شكرًا إنك وريتهولي. تقدر تشاور أو تهز راسك، وأنا هفهم.»',reply:'يوسف يهز راسه لما تسأليه إذا كان عايز الأرنب جنبه.',coach:'استجيبي طبيعيًا للإشارة، من غير احتفال كبير يلفت الانتباه.'}},
+  {title:'اللعب جنب بعض',domain:'بناء العلاقة دون ضغط',from:'يوسف',intro:'يوسف يحرك الأرنب جنب العربية، وبعد شوية يهمس: «الأرنب مش بيتكلم في الفصل».',prompt:'هتردي على كلامه القليل إزاي؟',reflect:'ما تحوّليش الهمس إلى اختبار أو تطلبي منه يكرر الكلام قدام حد.',options:[
+   {text:'«الأرنب بيحب يلعب هنا. ممكن نخليه يختار مكان يقعد فيه.»',reply:'يوسف يهمس: «ورا الشجرة… عشان محدش يبصله.»',coach:'كملتي اللعب من غير ما تسلطي الضوء على صوته أو تطلبي تكرار الكلام.',score:1,trust:.12},
+   {text:'«إنت كمان مش بتتكلم في الفصل، صح؟»',reply:'يوسف يحط الأرنب على الأرض ويسكت.',coach:'ربط اللعبة به مباشرة ممكن يحسسه إنه اتكشف أو تحت الملاحظة.',score:.2,trust:-.08},
+   {text:'«برافو! قول الجملة تاني بصوت أعلى.»',reply:'يوسف يبص ناحية باباه ويبعد اللعبة.',coach:'الاحتفال العلني أو طلب التكرار ممكن يزود الضغط حتى لو نيتك التشجيع.',score:0,trust:-.14}],repair:{text:'«أنا سمعتك، ومش محتاج تعيدها. نكمل لعب الأرنب بالطريقة اللي تريحه.»',reply:'يوسف يرجع يمسك الأرنب ويكمل اللعب بصوت همس.',coach:'رد فعل هادئ وطبيعي أفضل من جعل الكلام حدثًا كبيرًا.'}},
+  {title:'نفهم الصورة من الأب',domain:'جمع المعلومات من الأسرة',from:'بابا يوسف',intro:'بعد ما يوسف انشغل باللعب، باباه يقول: «في البيت بيتكلم كتير، لكن في الحضانة ولا كلمة. بقاله حوالي شهرين».',prompt:'هتستوضح من الأب إيه؟',reflect:'افهمي السياقات والمدة والتأثير والتطور اللغوي والسمعي؛ ما نثبتش تشخيص من معلومة واحدة.',options:[
+   {text:'«في البيت بيتكلم مع مين؟ وهل بيحصل نفس الشيء مع الأقارب أو في أماكن تانية؟ وإيه اللي بيحصل لما حد يطلب منه يرد؟»',reply:'«بيتكلم معانا ومع جدته. أول ما المعلمة تسأله قدام الأطفال بيبص في الأرض ومش بيتحرك.»',coach:'سألتي عن اختلاف المواقف، والمحفزات، وطريقة استجابة الكبار، وده يساعد في التقييم.',score:1,trust:.12},
+   {text:'«هو بس خجول، وهيكبر وينسى.»',reply:'«بس ده مأثر على مشاركته ومش عارف يطلب يدخل الحمام.»',coach:'ما نقللش من الأثر الوظيفي أو نفترض إنه هيختفي وحده؛ نحتاج نفهم المدة والاحتياجات.',score:0,trust:-.1},
+   {text:'«أكيد المعلمة بتخوفه.»',reply:'«أنا مش عارف… هو بيحب المدرسة بس مش بيرد.»',coach:'ما ننسبش السبب لشخص قبل جمع تفاصيل من الأسرة والمدرسة والطفل.',score:.2,trust:-.06}],repair:{text:'«خلينا ما نستعجلش في السبب. عايزة أعرف كمان عن تطور كلامه وسمعه، ومواقف تانية بيكون فيها مرتاح.»',reply:'«تمام، أقدر أجيب ملاحظات المعلمة ونراجعها سوا.»',coach:'جمع المعلومات من أكثر من مصدر يمنع القفز لاستنتاج واحد.'}},
+  {title:'نتفق مع الحضانة على دعم آمن',domain:'التعاون مع المدرسة',from:'بابا يوسف',intro:'الأب يقول إن المعلمة ساعات تسأله فجأة أمام الفصل، ولما ما يردش بتعيد السؤال بصوت أعلى.',prompt:'هتوصي المدرسة بإيه كخطوة أولى؟',reflect:'خلي المشاركة ممكنة من غير ضغط لفظي، واتفقوا على شخص مألوف وطرق رد بديلة.',options:[
+   {text:'«نتفق مع المعلمة على شخص مألوف يستقبله، وتعليقات هادئة، واختيارات بالإشارة؛ ومن غير مناداته فجأة أو مطالبته بالكلام أمام الفصل.»',reply:'«هكلمها. هو ممكن يشاور أو يختار صورة بدل ما يرد.»',coach:'خطة منخفضة الضغط وتقبل التواصل غير اللفظي تساعده يشارك من غير إجبار.',score:1,trust:.13},
+   {text:'«خليها تسأله كل يوم لحد ما يتعود يرد.»',reply:'«هو بيتجمد لما كل العيال تبصله.»',coach:'التكرار تحت الضغط مش تدريب مناسب؛ ممكن يزيد الخوف من الكلام.',score:0,trust:-.15},
+   {text:'«ما حدش يكلمه في الحضانة خالص.»',reply:'«طب هيشارك في اللعب إزاي؟»',coach:'تقليل الضغط لا يعني عزله؛ نضمن المشاركة والاندماج بوسائل مناسبة.',score:.1,trust:-.06}],repair:{text:'«قصدي نقلل طلب الكلام، مش نعزله. نخليه يشارك في اللعب والاختيارات، ونقبل الإشارة أو الهز بالرأس.»',reply:'«كده المعلمة تقدر تفهمه من غير ما تحرجه.»',coach:'الهدف مشاركة آمنة، مش إسكات الطفل أو عزله.'}},
+  {title:'الخطوة التالية — من غير تشخيص سريع',domain:'التقييم والمتابعة',from:'بابا يوسف',intro:'الأب يسأل: «يعني ابني عنده إيه؟ وهل أضغط عليه يتكلم شوية كل يوم؟»',prompt:'هتجاوبي بمسؤولية إزاي؟',reflect:'اشرح حدود المحاكاة، ووجهي لتقييم متخصص إذا استمر الصمت وأثر على حياته؛ لا تضغطي على الكلام.',options:[
+   {text:'«ما نقدرش نشخّص من مقابلة واحدة. بما إن ده مستمر ومأثر على مشاركته، الأفضل تقييم عند مختص أطفال/تواصل، مع استمرار دعم المدرسة من غير ضغط.»',reply:'«تمام، المهم ما نخليهوش يحس إنه غلطان.»',coach:'إجابة مسؤولة: لا تشخيص متسرع، ولا انتظار سلبي؛ تقييم مهني ودعم متعاون.',score:1,trust:.14},
+   {text:'«ده اسمه صمت اختياري، ولازم نخلّيه يتكلم.»',reply:'«هو مش بيرفض، هو كأنه مش قادر يرد.»',coach:'تسمية الحالة من غير تقييم والقول إنه اختيار منه غير دقيق وقد يحمّله ذنبًا.',score:0,trust:-.16},
+   {text:'«خليه يتكلم في البيت قدام ناس أكتر وخلاص.»',reply:'«حتى قدام قرايبنا ساعات بيسكت.»',coach:'توسيع الضغط في مواقف جديدة ليس بديلًا عن تقييم وفهم نمط التواصل.',score:.15,trust:-.07}],repair:{text:'«أنا استعجلت في التفسير. مش هسمي الحالة دلوقتي. هنطلب تقييم مناسب ونخلي التواصل متاح بالكلام أو الإشارة من غير ضغط.»',reply:'«ده يطمني. هنسأل المختص ونتكلم مع المدرسة.»',coach:'التقييم يحدد الاحتياجات؛ المحاكاة لا تقدر تشخّص أو تصف علاجًا.'}}
+ ],closing:'يوسف شارك بالإشارة واللعب، وده تواصل يُحترم. اتفقنا إن المدرسة تقلل أسئلة الأداء المفاجئة، وتوفر شخصًا مألوفًا وطرق تواصل غير لفظية. وبما إن الصعوبة مستمرة ومؤثرة على المشاركة، فالخطوة المسؤولة تقييم متخصص يجمع معلومات الأسرة والمدرسة والتواصل والسمع واللغة.',family:'لا تضغطوا عليه للكلام ولا تطلبوا منه يكرر صوته أمام الناس. اقبلوا الإشارة والاختيار واللعب كوسائل تواصل، ونسقوا تقييمًا متخصصًا مع الأسرة والمدرسة لأن الصعوبة مستمرة ومؤثرة على حياته اليومية.'}
+ ];
+const FOLLOWUPS=[
+ // سليم
+ {prompt:'سليم يسكت لحظة، ويبص لماما قبل ما يرد. بعدين يسأل: «طب لو عيطت لما تمشي؟»',cue:'ينقل نظره بينك وبين أمه، ويمسك المكعب بإيده الاتنين.',options:[
+  {text:'«ممكن تعيط، ومش هنعاقبك على ده. نجهز سوا حاجة تساعدك وقت الوداع؟»',reply:'«أحط العربية الصغيرة في جيبي؟»',coach:'استقبلتِ احتمال البكاء من غير تهديد أو وعد، وساعدتيه يشارك في حل بسيط.' ,score:1,trust:.07},
+  {text:'«طب إيه أكتر حاجة بتحبها في الحضانة؟»',reply:'«مش عارف… يمكن الملعب.»',coach:'سؤال لطيف، لكنه نقل الحوار بعيدًا عن خوفه قبل ما نفهمه أو نعترف به. ارجعي لموضوع الوداع بعد الإجابة.',score:.55,trust:.01},
+  {text:'«لو عيطت يبقى مش هتدخل الحضانة.»',reply:'«خلاص مش هعيط…» ويشد كتفه.',coach:'قد يحوّل البكاء إلى شيء يخجل منه ويشجعه على إخفاء الضيق بدل طلب الدعم.',score:0,trust:-.08}]},
+ {prompt:'سليم يحرك العربية عند باب البيت اللي بناه ويقول: «هي لازم تخرج من هنا؟»',cue:'يركز على الباب ويعيد فتحه وإغلاقه أكثر من مرة.',options:[
+  {text:'«إنت عايز تعرف إمتى ماما تخرج وإمتى ترجع. تحب توريني بالعربية إيه اللي بيحصل؟»',reply:'«ماما تروح الشغل… وبعدين ترجع من الباب ده.»',coach:'اتبعتِ لعبه بدل تفسيره، وفتحتِ فرصة لفهم التسلسل من منظوره.',score:1,trust:.07},
+  {text:'«البيت جميل. نرسم شجرة جنبه؟»',reply:'«لأ، خلينا في الباب.»',coach:'احترمي إشارته للموضوع المهم؛ لا تغيّري النشاط لمجرد أن المشاعر ظهرت.',score:.45,trust:0},
+  {text:'«إنت بترسم بيت عشان عندك قلق انفصال.»',reply:'«يعني إيه قلق؟» ويبطل لعب.',coach:'استخدام تسمية تشخيصية مبكرًا لا يفيد الطفل وقد يوقف التواصل. وصفي ما ترينه فقط.',score:0,trust:-.08}]},
+ {prompt:'بعد السؤال عن التوقيت، سليم يقول: «مرات بطني توجعني وأنا في البيت كمان».',cue:'يضع يده على بطنه، ثم يرجع يلعب. لا يمكن استنتاج سبب الألم من المشهد وحده.',options:[
+  {text:'«شكرًا إنك قلتلي. الوجع محتاج نفهمه كويس؛ هنقول لماما ونسأل طبيب الأطفال عن تفاصيله.»',reply:'«يعني هتصدقيني؟»',coach:'صدّقتِ الشكوى ولم تنسبيها تلقائيًا للقلق. الألم المتكرر أو الشديد يحتاج تقييمًا طبيًا مناسبًا.',score:1,trust:.06},
+  {text:'«بيزيد لما تكون زعلان؟»',reply:'«مش دايمًا… ساعات فجأة.»',coach:'قد يكون سؤالًا مساعدًا، لكنه لا يكفي. استكملي التوقيت والشدة والأعراض المصاحبة، ولا تحصري السبب نفسيًا.',score:.65,trust:.01},
+  {text:'«يبقى أكيد عشان الحضانة.»',reply:'«بس قلتلك وأنا في البيت كمان.»',coach:'ده استنتاج سابق لأوانه ويتجاهل معلومة جديدة. ارجعي للاستكشاف والتقييم الطبي.',score:0,trust:-.08}]},
+ {prompt:'سليم يضيف: «أنا فضلت لوحدي عند الباب مرة وماما اتأخرت».',cue:'صوته يوطى وهو بيحكي، ويوقف حركة العربية.',options:[
+  {text:'«ده كان موقف صعب. فاكر مين كان معاك؟ وإيه اللي حصل لحد ما ماما وصلت؟»',reply:'«الميس كانت جنبي… بس أنا ماكنتش عارف هي هترجع ولا لأ.»',coach:'استكشاف الحدث كما يتذكره الطفل، خطوة خطوة، من غير تلقين أو تضخيم.',score:1,trust:.08},
+  {text:'«أكيد الميس كانت مسؤولة عنك، صح؟»',reply:'«مش فاكر…»',coach:'السؤال يقترح إجابة. استخدمي سؤالًا مفتوحًا واتركي مساحة لعدم التذكر.',score:.45,trust:0},
+  {text:'«مامتك غلطانة إنها اتأخرت.»',reply:'«هي كانت في الشغل…»',coach:'اللوم قد يضع الطفل في صراع ولاء. ركزي على تجربته وما كان يحتاجه وقتها.',score:0,trust:-.07}]},
+ {prompt:'ماما تقول: «أنا بخاف لو فضلت أودعه يعيط أكتر، فبمشي بسرعة من غير ما يشوفني».',cue:'الأم تتكلم بسرعة وتبدو مرهقة، وسليم يسمع من مكانه.',options:[
+  {text:'«واضح إن الوداع مرهق ليكي وله. احكيلي بيحصل إيه عادة من أول الوصول لحد ما تمشي؟»',reply:'«بوصله، أقول له هاجي بعدين، ولما يمسك فيا بتوتر وبمشي.»',coach:'بدأتِ بفهم النمط من غير لوم الأم، وجمعتِ تسلسلًا يمكن بناء خطة مشتركة عليه.',score:1,trust:.06},
+  {text:'«محتاجين نكون حازمين وخلاص.»',reply:'«أنا حاولت، بس الموضوع مش سهل.»',coach:'النصيحة العامة لا تكشف ما يحدث فعليًا ولا تراعي ظروف الأسرة والحضانة.',score:.35,trust:-.01},
+  {text:'«ماينفعش تمشي من غير ما يشوفك، ده سبب المشكلة.»',reply:'«أنا كده وحشة؟»',coach:'اللوم يقلل أمان الأم ويجعل التعاون أصعب. ناقشي السلوك وأثره من دون إصدار حكم عليها.',score:0,trust:-.08}]},
+ {prompt:'سليم يسأل: «طب مين هيستقبلني لما أوصل؟»',cue:'بدأ يسأل عن تفاصيل عملية بدل تكرار سؤال الرجوع.',options:[
+  {text:'«نقدر نتفق مع ماما والميس على شخص محدد يستقبلك. ونرسم خطوات الوداع سوا، ونجربها ونراجعها.»',reply:'«والميس هتعرف إني جاي؟»',coach:'خطة صغيرة قابلة للملاحظة بالتعاون مع الأسرة والحضانة، وليست وعدًا بأن القلق سيختفي فورًا.',score:1,trust:.08},
+  {text:'«هتتعود مع الوقت.»',reply:'«إمتى؟»',coach:'قد يكون صحيحًا أن التكيف يحتاج وقتًا، لكن الجملة لا تعطيه خطوة عملية ولا موعدًا مضمونًا.',score:.35,trust:0},
+  {text:'«لازم تدخل لوحدك من بكرة.»',reply:'«مش هاجي.»',coach:'القفز لخطوة كبيرة قد يزيد الإحساس بفقدان السيطرة. اتفقوا على التدرج وفق تقييم الأسرة والحضانة والمختص.',score:0,trust:-.08}]},
+ // مريم
+ {prompt:'مريم تسكت وتبص للأرض، ثم تقول: «مش عايزة حد يقول إني وحشة».',cue:'تضم إيديها لبعض وتبعد نظرها عنك.',options:[
+  {text:'«مش دوري أحكم عليكي. دوري أفهم اللي حصل، ونقدر نتكلم أو نبدأ بلعبة.»',reply:'«ممكن ألعب الأول؟»',coach:'قللتِ الخوف من الحكم ووفرتِ اختيارًا مناسبًا بدل الضغط على الكلام.',score:1,trust:.07},
+  {text:'«أنا مش هقول إنك وحشة، بس لازم تحكي الحقيقة.»',reply:'«مش فاكرة.»',coach:'الطمأنة يتبعها ضغط مباشر؛ ممكن تخليها تشعر أنها في استجواب.',score:.45,trust:0},
+  {text:'«لو اتكلمتي هنعرف نساعدك، غير كده مش هنعرف.»',reply:'«خلاص مش عايزة.»',coach:'ربط المساعدة بالإفصاح الفوري قد يزيد الانسحاب. ابدئي بعلاقة آمنة واختيارات بسيطة.',score:0,trust:-.08}]},
+ {prompt:'مريم تشير للرسم وتقول: «ماما شايلة أخويا طول الوقت».',cue:'ضغطت بالقلم على شكل الأم في الرسم، ثم تركت القلم.',options:[
+  {text:'«إنتِ ملاحظة إن وقت ماما مع أخوكي كتير. إمتى بتحسي إنك محتاجاها ومش لاقياها؟»',reply:'«لما أرجع من المدرسة… هي بتكون بترضعه.»',coach:'ربطتِ المعنى بكلامها وطلبتِ مثالًا محددًا بدل تفسير الرسم وحده.',score:1,trust:.07},
+  {text:'«إنتِ غيرانة من أخوكي؟»',reply:'«لأ…» وتضم الرسم.',coach:'التسمية قد تكون صحيحة أو لا؛ الأفضل أن تصفي ما قالته وتسألي عن مواقف محددة.',score:.4,trust:0},
+  {text:'«بس هو صغير ومحتاج ماما أكتر.»',reply:'«وأنا كمان صغيرة!»',coach:'المقارنة تقلل من احتياجها. يمكن الاعتراف باحتياج الطفلين من غير منافسة.',score:0,trust:-.08}]},
+ {prompt:'مريم تقول: «هي خدت اللعبة بسرعة، وأنا زقيتها، وبعد كده الميس زعقتلي».',cue:'تحكي الحدث في جملة واحدة؛ ترتيب التفاصيل ما زال ناقصًا.',options:[
+  {text:'«خلينا نمشيها واحدة واحدة: كنتوا فين؟ حصل إيه قبل ما تمدي إيدك؟ وبعدها إيه اللي حصل؟»',reply:'«كنا بنلعب، وهي شدت اللعبة من إيدي، وأنا اتعصبت.»',coach:'جمعتِ تسلسل الحدث قبل تفسير السلوك، وده يساعد على تحديد المثيرات والبدائل.',score:1,trust:.06},
+  {text:'«إنتِ زقيتيها جامد؟»',reply:'«مش عارفة…»',coach:'سؤال مغلق وموجّه وقد يؤثر في وصفها. ابدئي بسرد مفتوح ومحايد.',score:.45,trust:0},
+  {text:'«الضرب غلط، كان لازم تسيبي اللعبة.»',reply:'«هي اللي بدأت!»',coach:'الحدود مهمة لكن إصدار الحكم قبل فهم الموقف يوقف جمع المعلومات. افصلي الفهم عن وضع الحد.',score:0,trust:-.07}]},
+ {prompt:'مريم تقول بصوت أعلى: «أنا كنت متعصبة ومحدش سمعني».',cue:'نبرة صوتها ارتفعت، لكنها ما زالت في مكانها وتكمل الحديث.',options:[
+  {text:'«الغضب مفهوم، والزق مش آمن. نقدر نفهم غضبك ونلاقي طريقة تحميكي وتحمي صاحبتك.»',reply:'«يعني ينفع أكون زعلانة بس ما أزقش؟»',coach:'فصلتِ بين قبول الشعور ووضع حد واضح للسلوك المؤذي.',score:1,trust:.07},
+  {text:'«كلنا بنتعصب.»',reply:'«بس محدش بيسمعني.»',coach:'تطبيع الشعور قد يخفف العزلة، لكنه لا يكفي وحده؛ ارجعي لما كانت تحتاجه في الموقف.',score:.55,trust:0},
+  {text:'«مافيش مبرر للزق.»',reply:'«إنتِ كمان مش سامعاني.»',coach:'الحد صحيح، لكن من دون تعاطف واستكشاف قد يبدو كأنه تجاهل لتجربتها.',score:0,trust:-.06}]},
+ {prompt:'بعد ما تتدرب على قول «دي لعبتي، ممكن آخد دوري؟»، تسأل: «ولو ما سمعتنيش؟»',cue:'تجرب الجملة بصوت منخفض، وتنتظر ردك.',options:[
+  {text:'«ساعتها ترجعي خطوة، تقولي للميس بهدوء، ونطلب مساعدة بدل ما نستخدم إيدينا.»',reply:'«يعني أقدر أطلب حد كبير؟»',coach:'قدمتِ بديلًا عمليًا مناسبًا للعمر مع خطة أمان واضحة.',score:1,trust:.07},
+  {text:'«قوليها بصوت أعلى.»',reply:'«ولو فضلت مش سامعة؟»',coach:'رفع الصوت ليس دائمًا حلًا، وقد يصعّد الموقف. أضيفي خيار الانسحاب وطلب مساعدة بالغ.',score:.45,trust:0},
+  {text:'«خدي اللعبة منها زي ما عملت.»',reply:'«بس كده هنتخانق تاني.»',coach:'ده يعيد السلوك المؤذي ولا يعلّم حل النزاع. اختاري بديلًا آمنًا.',score:0,trust:-.08}]},
+ {prompt:'ماما مريم تقول: «بعد البيبي بقيت فعلًا مش بلحق أقعد معاها لوحدنا».',cue:'الأم تبدو متأثرة، ومريم تتابع رد فعلها.',options:[
+  {text:'«ده تغيير كبير على البيت كله. إيه وقت قصير واقعي ممكن يبقى لمريم معاكِ بانتظام؟»',reply:'«ممكن عشر دقايق قبل النوم، من غير موبايل.»',coach:'حوّلتِ الشعور بالذنب لخطة صغيرة قابلة للتنفيذ من غير لوم.',score:1,trust:.07},
+  {text:'«لازم تساوي بين الاتنين.»',reply:'«بحاول، بس مش دايمًا بعرف.»',coach:'التوازن مهم، لكن النصيحة العامة لا تراعي احتياجات الرضيع والظروف اليومية.',score:.4,trust:0},
+  {text:'«ده سبب تصرف مريم.»',reply:'«يعني أنا السبب؟»',coach:'اختزال سلوك الطفلة في سبب واحد يحمّل الأم مسؤولية مبسطة ويتجاهل عوامل أخرى.',score:0,trust:-.08}]},
+ // يوسف
+ {prompt:'يوسف يثبت مكانه لما تلتفتي ناحيته. أبوه يقول: «هو بس مكسوف، خليه يرد».',cue:'يوسف لا يجيب، لكنه يتابع اللعبة بعينيه. الصمت وحده لا يوضح السبب.',options:[
+  {text:'«مش لازم يرد دلوقتي. هسيب اللعبة هنا، وممكن يختار أو يشاور لما يحب.»',reply:'يوسف يمد إيده ناحية العربية من غير كلام.',coach:'خففتِ الضغط واعتبرتِ الإشارة مشاركة وتواصلًا، من غير افتراض تشخيص.',score:1,trust:.06},
+  {text:'«يوسف، تحب العربية ولا المكعب؟»',reply:'لا يرد، لكنه ينظر للعربية.',coach:'الاختيار قد يساعد، لكن اتركي وقتًا ولا تكرري السؤال. اقبلي النظر أو الإشارة كإجابة محتملة.',score:.65,trust:0},
+  {text:'«قول بابا أنا عايز العربية.»',reply:'يوسف يخفي وجهه خلف الكرسي.',coach:'طلب تكرار الكلام قد يزيد الضغط ويحوّل التفاعل لاختبار أداء.',score:0,trust:-.08}]},
+ {prompt:'يوسف واقف أمام الصندوق، وينظر إلى الأرنب ثم إلى يدك.',cue:'يبدو مهتمًا باللعب، لكنه لم يطلب شيئًا بالكلام.',options:[
+  {text:'حطي الأرنب والعربية قريبين وقولي: «أنا هبدأ ألعب، وإنت ممكن تنضم بأي طريقة تحبها».',reply:'يوسف يأخذ الأرنب ويضعه بجوار العربية.',coach:'نمذجة اللعب من غير طلب استجابة لفظية تتيح المشاركة التدريجية.',score:1,trust:.07},
+  {text:'«وريني بإيدك عايز إيه» مع انتظار هادئ.',reply:'يوسف يشير للأرنب.',coach:'الإشارة وسيلة تواصل معتبرة. تأكدي من عدم تحويلها لاختبار متكرر.',score:.9,trust:.06},
+  {text:'«مش هديك اللعبة غير لما تطلبها.»',reply:'يوسف يرجع خطوتين للخلف.',coach:'حجب اللعب لفرض الكلام يجعل التواصل شرطًا للحصول على شيء وقد يزيد التوتر.',score:0,trust:-.09}]},
+ {prompt:'يوسف يحرّك الأرنب ويهمس: «الأرنب مش بيتكلم في الفصل».',cue:'همس بصوت منخفض من خلال اللعب، ولم يوجّه كلامه مباشرة إليك.',options:[
+  {text:'«الأرنب بيلاقي الكلام صعب في الفصل. تحب نلعب ونشوف إيه اللي بيساعده يحس بالأمان؟»',reply:'«لما أبقى مع صاحبي بس، بيبقى أسهل.»',coach:'استخدمتِ اللعب لمتابعة ما يشاركه من غير إجباره على الكلام المباشر أو تسمية حالته.',score:1,trust:.08},
+  {text:'«وإنت كمان مش بتتكلم في الفصل؟»',reply:'يوسف يوقف الأرنب ويبص للأرض.',coach:'السؤال المباشر قد يشعره بأنه مكشوف. يمكن متابعة كلامه عن الأرنب أولًا.',score:.35,trust:-.01},
+  {text:'«طب قول للأرنب بصوت عالي.»',reply:'يوسف يبعد الأرنب عنك.',coach:'رفع مستوى الصوت أو تحويل الهمس إلى اختبار قد يقطع التواصل.',score:0,trust:-.09}]},
+ {prompt:'بابا يوسف يقول: «في البيت بيتكلم كتير، لكن في الحضانة ولا كلمة من حوالي شهرين».',cue:'الأب يصف اختلافًا بين بيئتين. نحتاج معلومات من أكثر من مصدر، ولا يكفي ذلك لتشخيص.',options:[
+  {text:'«إمتى لاحظتوا الفرق أول مرة؟ وهل بيحصل مع كل الناس والأماكن، ولا مواقف معينة؟»',reply:'«مع أهله بيتكلم، ومع ناس جديدة بياخد وقت طويل.»',coach:'استكشاف البداية والسياقات والاختلافات، مع جمع معلومات من الأسرة والمدرسة دون قفز لاستنتاج.',score:1,trust:.07},
+  {text:'«هل حصل موقف خوّفه في الحضانة؟»',reply:'«مش عارف، محدش قالنا.»',coach:'سؤال ممكن نسأله لاحقًا، لكنه يقترح سببًا واحدًا. ابدأي بوصف النمط المفتوح.',score:.5,trust:0},
+  {text:'«ده غالبًا انتقائي.»',reply:'«يعني عنده مرض؟»',coach:'لا يمكن تشخيص طفل من مشهد قصير. التشخيص يحتاج تقييمًا متخصصًا وتاريخًا وسياقات متعددة.',score:0,trust:-.08}]},
+ {prompt:'الأب يقول إن المعلمة تسأله فجأة أمام الفصل وتعيد السؤال بصوت أعلى.',cue:'الأب يصف موقفًا متكررًا قد يزيد شعور الطفل بأنه تحت الملاحظة.',options:[
+  {text:'«نتفق مع المدرسة على عدم استدعائه للكلام أمام المجموعة، وإتاحة إجابة بالإشارة أو مع شخص مألوف، ثم نراجع أثر التغييرات.»',reply:'«المعلمة ممكن تتعاون، لو فهمت نعمل إيه.»',coach:'خطة بيئية بالتعاون مع المدرسة، قابلة للمراجعة، من غير جعل الكلام هدفًا فوريًا.',score:1,trust:.07},
+  {text:'«خليها تسأله بس لما يكون لوحده.»',reply:'«حتى لوحده ساعات ما بيردش.»',coach:'تقليل الجمهور قد يساعد أحيانًا، لكنه ليس حلًا كافيًا أو موحدًا لكل طفل. يلزم تقييم سياقي.',score:.5,trust:0},
+  {text:'«خليها تفضل تسأله لحد ما يرد.»',reply:'«هو بيقفل أكتر لما تعمل كده.»',coach:'تكرار الطلب والضغط أمام الآخرين قد يزيد الصعوبة. أوقفي أسلوب الاختبار واطلبي توجيهًا متخصصًا.',score:0,trust:-.09}]},
+ {prompt:'الأب يسأل: «يعني ابني عنده إيه؟ وهل أضغط عليه يتكلم كل يوم؟»',cue:'الأب يريد إجابة واضحة وخطة، ومن المهم توضيح حدود هذه المقابلة.',options:[
+  {text:'«مش هقدر أشخّص من المعلومات دي. الأفضل تقييم متخصص يجمع كلام الأسرة والمدرسة والنمو واللغة والسمع، ومن غير ضغط على الكلام في البيت.»',reply:'«تمام، نبدأ نجمع معلومات المدرسة ونحجز تقييم.»',coach:'وضحتِ حدود المحاكاة، وحددتِ إحالة مسؤولة، ونصحتِ بعدم تحويل الكلام لتدريب قسري.',score:1,trust:.08},
+  {text:'«ممكن نجرب نشجعه بجوايز لما يتكلم.»',reply:'«جربنا، وبقى يتوتر أكتر.»',coach:'المكافأة المشروطة قد تزيد إحساس الأداء والضغط. يلزم خطة يحددها المختص مع الأسرة والمدرسة.',score:.25,trust:-.02},
+  {text:'«أيوه، لازم تضغطوا شوية عشان يتعود.»',reply:'الأب يتردد: «بس هو بيتوتر جدًا…»',coach:'الضغط أو إجبار الطفل على الكلام غير مناسب. الأولوية للأمان والتقييم والدعم المتخصص.',score:0,trust:-.1}]}
+];
+const $=id=>document.getElementById(id),info=$('info'),say=$('say'),opts=$('opts'),bar=document.querySelector('#bar i');
+const shirts=[];body.traverse(o=>{if(o.material&&o.material.color.equals(new T.Color(shirt)))shirts.push(o)});
+let i=0,trust=.25,talk=0,cur=0,log=[],mood=0,done={},sound=false,ac,c;
+let observations=[],sessionNotes=[],freeAnswers=[],lastReport='';
+try{const saved=JSON.parse(localStorage.getItem('clinic3')||'{}');if(saved&&typeof saved==='object'&&!Array.isArray(saved))done=saved}catch{}
+function tone(f,at=0,len=.25){if(!sound)return;try{const AudioCtx=window.AudioContext||window.webkitAudioContext;if(!AudioCtx)return;ac||=new AudioCtx();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+at;o.frequency.value=f;g.gain.setValueAtTime(.045,t);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+len)}catch{}}
+$('snd').onclick=e=>{sound=!sound;e.target.textContent=sound?'🔊':'🔇';tone(523)};
+function speakText(text){
+ if(!('speechSynthesis' in window)||!('SpeechSynthesisUtterance' in window)){coach('ميزة القراءة الصوتية غير متاحة في هذا المتصفح.');return}
+ try{window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(text||''));u.lang='ar-EG';u.rate=.9;u.pitch=1;window.speechSynthesis.speak(u)}catch{coach('تعذرت القراءة الصوتية على هذا الجهاز.');}
+}
+function btn(t,f){const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=f;opts.append(b);return b}
+function screen(small,text){if('speechSynthesis' in window)window.speechSynthesis.cancel();info.textContent=small;const step=document.getElementById('stepNo');if(step)step.textContent=c?`المرحلة ${Math.min(i+1,c.scenes.length)} / ${c.scenes.length}`:'الاستقبال';say.innerHTML='';if(text){const p=document.createElement('div');p.className='bubble context';p.textContent=text;say.append(p)}opts.innerHTML='';$('ui').scrollTop=0}
+function bubble(who,text,kind='patient'){const b=document.createElement('div');b.className='bubble '+kind;const label=document.createElement('span');label.className='who';label.textContent=who;const body=document.createElement('div');body.textContent=text;b.append(label,body);say.append(b)}
+function coach(text){const p=document.createElement('div');p.className='coach';p.textContent='ملاحظة تدريبية: '+text;say.append(p)}
+function setTrust(v){
+ trust=Math.max(0,Math.min(1,v));
+ const el=$('rapport');
+ if(el){const state=trust<.28?'الشخصية متحفّظة وتحتاج وقتًا':trust<.62?'بدأ يظهر ارتياح تدريجي':'تفاعل أكثر انفتاحًا داخل هذا السيناريو';el.textContent='مؤشر تفاعل تمثيلي فقط — '+state;}
+}
+function setProgress(){bar.style.width=(c?Math.min(100,((i+1)/c.scenes.length)*100):0)+'%'}
+function addNote(stage='ملاحظة عامة'){
+ const panel=document.createElement('div');panel.className='notePanel';
+ const label=document.createElement('label');label.textContent='ملاحظة وصفية — اكتبي ما قيل أو ما لوحظ، من غير تفسير أو تشخيص.';
+ const ta=document.createElement('textarea');ta.placeholder='مثال: قال الطفل: «بطني بتوجعني قبل الحضانة»…';ta.setAttribute('aria-label','ملاحظة وصفية للجلسة');
+ const hint=document.createElement('div');hint.className='noteHint';hint.textContent='تجنبي كتابة اسم كامل أو بيانات تعريفية حقيقية. الملاحظات تظل في هذه الجلسة حتى تصدير التقرير.';
+ const save=document.createElement('button');save.type='button';save.textContent='حفظ الملاحظة';save.onclick=()=>{const value=ta.value.trim();if(!value){ta.focus();return}sessionNotes.push({stage,text:value});panel.innerHTML='<div class="noteSaved">✓ تم حفظ الملاحظة ضمن تقرير هذه الجلسة.</div>';};
+ panel.append(label,ta,hint,save);say.append(panel);ta.focus();
+}
+function notesButton(){btn('＋ إضافة ملاحظة للجلسة',()=>addNote(c?c.scenes[i]?.title||'ملاحظة عامة':'ملاحظة عامة'))}
+function downloadText(name,content){const blob=new Blob(['\ufeff',content],{type:'text/plain;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500)}
+function intro(){screen('محاكاة تدريبية',`أهلًا يا دكتورة رورو.
+
+دي مساحة تدريب على الحوار مع الطفل والأسرة: تسمعي، تلاحظي، تستوضحي، وتراجعي أثر كلامك. هتقابلي ثلاث حالات خيالية، ولكل حالة ست مراحل، وفي كل مرحلة رد أول ثم متابعة إضافية تتغير حسب اختيارك، مع مواقف صمت وتردد وتدخلات الأسرة وقراءة صوتية اختيارية من المتصفح.
+
+مهم: المحاكاة لا تشخّص ولا تعالج ولا تقيس كفاءتك المهنية. لا تدخلي بيانات شخصية حقيقية. أي حالة واقعية تحتاج تقييمًا كاملًا ومراجعة مختص مؤهل.`);btn('ادخلي الاستقبال',()=>{enter=1;tone(392);tone(523,.2);lobby()})}
+function lobby(){setTrust(0);bar.style.width='0%';mood=0;c=null;const count=CASES.filter((x,k)=>done[k]!=null).length;screen('الاستقبال',`أهلًا بيكي في عيادة د. رورو.
+
+تمت مراجعة ${count} من ٣ حالات على هذا الجهاز. اختاري الحالة اللي هتبدئي بيها.
+
+كل حالة فيها ست مراحل، ولكل مرحلة جولتان حواريتان، وملاحظات سلوكية، ومساحة لحوار حر يستجيب لاتجاه صياغتك عبر قواعد محلية بسيطة، مع تقرير تعلّم قابل للتصدير. القراءة اللغوية تقريبية وليست فهمًا آليًا كاملًا.`);CASES.forEach((x,k)=>btn(`${done[k]!=null?'✓ تمت مراجعتها — ':'● '}${x.n}، ${x.age}: ${x.why}`,()=>start(k)));btn('مبادئ استخدام المحاكاة',principles);if(count)btn('مسح سجل الإنجاز من هذا الجهاز',clearProgress)}
+function principles(){screen('مبادئ العمل داخل المحاكاة',`١) افصلي بين الملاحظة والتفسير.
+٢) استخدمي أسئلة مفتوحة ولغة تناسب عمر الطفل.
+٣) اقبلي الصمت والإشارة واللعب كطرق للتواصل.
+٤) افهمي السياق من الطفل والأسرة والمدرسة قبل أي استنتاج.
+٥) عند ظهور خطر أو احتياج طبي/نمائي، أوقفي المحاكاة واتبعي مسار الأمان والإحالة المناسب في الواقع.
+
+الحالات افتراضية، ومحتواها ليس بروتوكولًا علاجيًا.`);btn('مرجع NHS: التعامل مع الصمت في مواقف محددة',()=>window.open('https://www.nhs.uk/mental-health/conditions/selective-mutism/','_blank','noopener'));btn('مرجع Alder Hey: دعم التواصل دون ضغط',()=>window.open('https://www.alderhey.nhs.uk/conditions/patient-information-leaflets/what-is-selective-mutism/','_blank','noopener'));btn('رجوع للاستقبال',lobby)}
+function clearProgress(){if(!window.confirm('هتمسحي سجل إنجاز الحالات من هذا المتصفح؟'))return;done={};try{localStorage.removeItem('clinic3')}catch{}lobby()}
+function start(k){cur=k;c=CASES[k];i=0;log=[];observations=[];sessionNotes=[];freeAnswers=[];setTrust(.25);setProgress();mood=-.25;shirts.forEach(o=>o.material.color.set(c.c));screen('مقدمة الحالة',c.story+'\n\nخلي بالك: دي معلومات أولية من الأسرة، مش تفسير نهائي للي بيحصل.');btn('ابدئي بالملاحظة',observe);notesButton()}
+function observe(){screen('ملاحظة قبل الكلام','خدي لحظة ولاحظي السلوك الظاهر. تقدري تختاري أكتر من ملاحظة، أو تضيفي وصفًا من عندك. ما نحوّلش الملاحظة لوحدها لتشخيص.');c.watch.forEach(w=>btn(`${observations.includes(w)?'✓ ':'＋ '}${w}`,()=>{observations=observations.includes(w)?observations.filter(x=>x!==w):[...observations,w];observe()}));btn('اعتمدي الملاحظات وابدئي الحوار',ask);notesButton()}
+function ask(){const s=c.scenes[i];setProgress();screen(`${c.n} — ${s.title}`,'');bubble(s.from||c.n,s.intro,'patient');bubble('سؤال المقابلة',s.prompt,'doctor');if('speechSynthesis' in window)btn('🔊 اسمعي الحوار بصوت الجهاز',()=>speakText(`${s.from||c.n}. ${s.intro} ${s.prompt}`));const shuffled=s.options.map((o,k)=>({o,k}));for(let x=shuffled.length-1;x>0;x--){const y=Math.floor(Math.random()*(x+1));[shuffled[x],shuffled[y]]=[shuffled[y],shuffled[x]]}shuffled.forEach(({o,k})=>btn(o.text,()=>pick(k)));btn('✍️ أجرب صياغة من عندي',()=>freePractice());notesButton();}
+function normalizeArabic(value){
+ return String(value||'').toLowerCase().normalize('NFKC')
+  .replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي')
+  .replace(/[ـ،؛؟!.,:()\[\]{}"']/g,' ').replace(/\s+/g,' ').trim();
+}
+function phraseCount(text,phrases){const padded=' '+text+' ';return phrases.reduce((n,p)=>{const q=normalizeArabic(p);return n+(q.includes(' ')?(text.includes(q)?1:0):(padded.includes(' '+q+' ')?1:0))},0)}
+function analyzeTypedReply(value){
+ const t=normalizeArabic(value);
+ const empathy=phraseCount(t,['فاهم','حاسس','واضح ان','باين ان','صعب عليك','مخيف','مضايقك','زعلك','خايف','زعلان','غضبان','من حقك','شكرا انك','مقدر شعورك','شايف ان']);
+ const open=phraseCount(t,['احكيلي','ممكن تحكي','ايه اللي','ايه حصل','امتي','ازاي','مين','فين','تحب','تفتكر','ممكن نفهم','عايز افهم','ايه رايك','ايه اكتر','حصل بعد كده']);
+ const autonomy=phraseCount(t,['خد وقتك','براحتك','مش لازم','مش هنضغط','اختار','ممكن تشاور','ممكن نرسم','لو تحب','تحب نبدأ','ماما تقعد','نقدر نستني']);
+ const pressureText=t.replace(/مش لازم(?:\s+\S+)?/g,' ');
+ const pressure=phraseCount(pressureText,['لازم','قول','اتكلم','يلا','بطل','اسكت','غصب','مش هديك','متعيطش','عيب','انت كبير','رد عليا','جاوب']);
+ const minimizing=phraseCount(t,['متقلقش','ما تخافش','مفيش حاجة','مش مشكلة','مش حقيقي','بسيطة','كبر دماغك','هترجع بسرعة','مفيش داعي للخوف','مافيش سبب']);
+ const leading=phraseCount(t,['انت عندك','ده بسبب','انت غيران','انتي غيرانة','انت خايف من','ده قلق','انتقائي','توحد','تشخيصك','انت بتعمل كده عشان']);
+ const blame=phraseCount(t,['مدلع','بتدلعي','غلطان','غلطانة','انت السبب','انتي السبب','ماما السبب']);
+ const positive=empathy*1.15+open*1.15+autonomy*.9;
+ const negative=pressure*1.45+minimizing*1.25+leading*1.15+blame*1.5;
+ let kind='neutral',label='رد غير واضح الاتجاه',delta=0,coachText='الجملة لا تحتوي على مؤشرات لغوية كافية لتحديد اتجاه واضح. حاولي إضافة ملاحظة محايدة أو سؤال مفتوح واحد.';
+ if(pressure>0||leading>0||blame>0){kind='risky';label='ضغط أو تفسير مسبق أو لوم';delta=-.14;coachText='ظهر في الصياغة توجيه أو افتراض أو لوم قد يجعل الطرف الآخر يدافع عن نفسه أو ينسحب. ابدئي بالاعتراف بالتجربة، ثم اطرحي سؤالًا غير موجّه.';}
+ else if(positive>=.85){kind='supportive';label='تعاطف أو استكشاف أو إتاحة اختيار';delta=.12;coachText='الصياغة تتضمن إشارات داعمة. اتركي وقتًا للإجابة، واتبعي ما يقوله الطفل أو ولي الأمر بدل الانتقال السريع لسؤال جديد.';}
+ else if(minimizing>0){kind='reassurance';label='طمأنة عامة دون استكشاف';delta=-.035;coachText='الطمأنة وحدها قد لا تعالج ما يحاول الطرف الآخر قوله. اعترفي بما يشعر به، واسألي عن موقف محدد من غير وعد لا تملكين ضمانه.';}
+ else if(open>0){kind='exploratory';label='استكشاف أولي';delta=.045;coachText='في الجملة سؤال استكشافي، لكنه يحتاج مساحة آمنة أو اعترافًا بما سمعتيه حتى لا يبدو كاستجواب.';}
+ const options=c.scenes[i].options.slice().sort((a,b)=>a.score-b.score);
+ const selected=kind==='risky'?options[0]:kind==='supportive'?options[options.length-1]:options[Math.floor(options.length/2)];
+ return {kind,label,delta,coachText,selected,signals:{empathy,open,autonomy,pressure,minimizing,leading,blame}};
+}
+function freePractice(){
+ const s=c.scenes[i];
+ screen('حوار مفتوح — دورك إنتِ',`اكتبي ردك كأنك قاعدة في الجلسة فعلًا مع ${s.from||c.n}. ممكن تسألي أو تعكسي الشعور أو تدي اختيارًا بسيطًا. بعد الإرسال، هيتفاعل السيناريو مع الاتجاه العام لصياغتك.`);
+ bubble(s.from||c.n,s.intro,'patient');bubble('الموقف الحالي',s.prompt,'doctor');
+ const panel=document.createElement('div');panel.className='dialogueEngine';
+ const label=document.createElement('strong');label.textContent='اكتبي ردك الطبيعي';
+ const ta=document.createElement('textarea');ta.placeholder='مثال: واضح إن الانتظار كان صعب عليك… تحب تحكيلي إيه اللي حصل؟';ta.setAttribute('aria-label','ردك الحر داخل المحاكاة');ta.value=freeAnswers[i]||'';
+ const hint=document.createElement('div');hint.className='noteHint';hint.textContent='المحاكاة تستخدم قراءة محلية مبسطة تعتمد على كلمات مفتاحية لاستخراج اتجاه عام، ثم تختار ردًا مكتوبًا مسبقًا للحالة. ليست ذكاءً اصطناعيًا يفهم المعنى أو اللهجة بالكامل، وقد يخطئ.';
+ const send=document.createElement('button');send.type='button';send.textContent='إرسال الرد ومشاهدة استجابة الشخصية';send.onclick=()=>{const value=ta.value.trim();if(!value){ta.focus();return}freeAnswers[i]=value;send.disabled=true;send.textContent='الشخصية بتفكر…';setTimeout(()=>runTypedDialogue(value),650)};
+ panel.append(label,ta,hint,send);say.append(panel);notesButton();ta.focus();
+ if('speechSynthesis' in window)btn('🔊 اسمعي كلام الشخصية مرة تانية',()=>speakText(s.intro));
+}
+function runTypedDialogue(value){
+ const s=c.scenes[i],result=analyzeTypedReply(value),previous=log[i]||{};
+ log[i]={...previous,domain:s.domain,typedText:value,typedLabel:result.label,typedScore:result.selected.score,typedReply:result.selected.reply,typedCoach:result.coachText};
+ setTrust(trust+result.delta);mood=result.delta<-.05?-1:result.delta>.06?.75:0;talk=2.5;tone(result.delta>.06?520:result.delta<-.05?220:360);
+ screen('رد فعل الشخصية داخل المحاكاة','');bubble('إنتِ',value,'doctor');
+ const cue=result.kind==='risky'?'الشخصية تتوقف لحظة، وتقلل التواصل البصري قبل الرد.':result.kind==='supportive'?'الشخصية تنظر لك مرة أخرى وتمنحك وقتًا أطول للاستجابة.':'الشخصية تنتظر قليلًا قبل أن تكمل.';
+ bubble('لغة الجسد',cue,'context');
+ const waiting=document.createElement('div');waiting.className='typingCue';waiting.textContent='… لحظة صمت قصيرة';say.append(waiting);
+ setTimeout(()=>{
+  if(!document.body.contains(waiting))return;
+  waiting.remove();bubble(s.from||c.n,result.selected.reply,'patient');
+  bubble('قراءة المحاكاة',`الاتجاه اللغوي التقريبي: ${result.label}. هذه قراءة كلمات مفتاحية وليست فهمًا كاملًا للمعنى أو تقييمًا مهنيًا.`,'context');coach(result.coachText);
+  if(result.kind==='risky'&&s.repair)btn('أحاول إصلاح التواصل',repair);
+  btn('أعيد صياغة ردي',freePractice);btn('أكمل الجولة التالية من الحوار',followUp);notesButton();
+ },720);
+}
+function pick(k){const s=c.scenes[i],o=s.options[k];if(!log[i])log[i]={score:o.score,choice:o.text,repair:false,domain:s.domain};else{log[i].choice=o.text;log[i].score=o.score}mood=o.trust>=.08?1:o.trust<-.07?-1:0;talk=2.2;setTrust(trust+o.trust);tone(o.trust>=.08?520:220);screen('رد فعل '+(s.from||c.n),'');bubble('إنتِ',o.text,'doctor');bubble(s.from,o.reply,'patient');coach(o.coach);if(o.trust<-.07&&s.repair)btn('أراجع ردي وأحاول أصلّح الموقف',repair);btn('أسمع أكتر وأكمل الحوار',followUp);notesButton()}
+function repair(){const s=c.scenes[i],r=s.repair;if(log[i])log[i].repair=true;setTrust(trust+.05);mood=.45;talk=1.8;screen('محاولة إصلاح العلاقة','');bubble('إنتِ',r.text,'doctor');bubble(s.from,r.reply,'patient');coach(r.coach);btn('أكمل الاستكشاف بهدوء',followUp);notesButton()}
+function followUp(){const f=FOLLOWUPS[cur*6+i],s=c.scenes[i];screen('متابعة الحوار — دور إضافي','');if(f.cue)bubble('ملاحظة أثناء المقابلة',f.cue,'context');const speaker=/(ماما|الأم|بابا|الأب|الأسرة|الأهل)/.test(f.prompt)?'ولي الأمر':(s.from||c.n);bubble(speaker,f.prompt,'patient');if('speechSynthesis' in window)btn('🔊 اسمعي المتابعة بصوت الجهاز',()=>speakText(f.prompt));f.options.forEach((o,k)=>btn(o.text,()=>finishFollowUp(k)));notesButton()}
+function finishFollowUp(k){const f=FOLLOWUPS[cur*6+i],o=f.options[k],s=c.scenes[i];log[i]=log[i]||{domain:s.domain};log[i].followupChoice=o.text;log[i].followupReply=o.reply;log[i].followupScore=o.score;log[i].followupCoach=o.coach;mood=o.trust>=.06?1:o.trust<-.07?-1:0;talk=2.4;setTrust(trust+o.trust);screen('استجابة الطرف الآخر','');bubble('إنتِ',o.text,'doctor');bubble(s.from||c.n,o.reply,'patient');coach(o.coach);btn('ننتقل للمرحلة التالية',next);notesButton()}
+function next(){mood=0;if(++i<c.scenes.length)ask();else closeCase()}
+function closeCase(){bar.style.width='100%';screen('ملخص المقابلة',c.closing);bubble('متابعة مع الأسرة',c.family,'doctor');coach('الخطة هنا فرضيات وأسئلة للمتابعة، وليست وصفة علاجية جاهزة. اتفقي على خطوات قابلة للمراجعة، وارجعي لمختص مؤهل عند الحاجة.');notesButton();btn('إنهاء الجلسة ومراجعة التعلّم',end)}
+function printReport(){screen('التقرير الكامل — '+c.n,lastReport);btn('رجوع إلى مراجعة التعلّم',end);window.print()}
+function end(){mood=0;const supportive=log.filter(x=>x&&x.score>=.85).length+log.filter(x=>x&&x.followupScore>=.85).length;const repairs=log.filter(x=>x&&x.repair).length;const review=c.scenes.map((scene,j)=>log[j]&&((log[j].score!=null&&log[j].score<.85)||(log[j].typedScore!=null&&log[j].typedScore<.85))?`• ${scene.domain}: ${scene.reflect}`:null).filter(Boolean);const decisions=c.scenes.map((scene,j)=>`${j+1}. ${scene.title}\nالاختيار الأول: ${log[j]?.choice||'لم يسجل'}\nالرد الحر: ${log[j]?.typedText||'لم يكتب رد حر'}\nقراءة الرد الحر: ${log[j]?.typedLabel||'—'}\nرد الشخصية بعد الرد الحر: ${log[j]?.typedReply||'—'}\n${log[j]?.repair?'تمت محاولة إصلاح الحوار.':'لم تُسجل محاولة إصلاح.'}\nمتابعة الحوار: ${log[j]?.followupChoice||'لم تسجل'}\nرد الطرف الآخر: ${log[j]?.followupReply||'—'}`).join('\n\n');const observationText=observations.length?observations.map(x=>'• '+x).join('\n'):'لم تُسجل ملاحظات محددة.';const noteText=sessionNotes.length?sessionNotes.map(n=>`[${n.stage}] ${n.text}`).join('\n'):'لا توجد ملاحظات إضافية.';const freeText=freeAnswers.map((x,j)=>x?`الموقف ${j+1}: ${x}`:null).filter(Boolean).join('\n');const date=new Date().toLocaleString('ar-EG');lastReport=`عيادة د. رورو — تقرير تعلّم لمحاكاة تعليمية\nالحالة: ${c.n}، ${c.age}\nالتاريخ: ${date}\n\nتنبيه: هذا التقرير لا يشخّص ولا يقيس الكفاءة المهنية ولا يمثل سجلًا طبيًا. الحالة خيالية.\n\nالملاحظات المختارة:\n${observationText}\n\nمراجعة القرارات:\n${decisions}\n\nعدد الاستجابات الداعمة في اختيارات المحاكاة: ${supportive} من ${c.scenes.length*2} اختيارًا (فرصتان في كل مرحلة). المؤشر للتأمل فقط، وليس درجة نجاح.\nعدد مرات إصلاح الحوار: ${repairs}\nعدد الردود الحرة المكتوبة: ${freeAnswers.filter(Boolean).length}\n\nمحاور للمراجعة:\n${review.length?review.join('\n'): 'راجعي ما إذا كان جمع المعلومات كافيًا، وما الذي ما زال غير معروف.'}\n\nالصياغات الحرة:\n${freeText||'لا توجد صياغات حرة مسجلة.'}\n\nملاحظات الجلسة:\n${noteText}\n\nالخلاصة التعليمية:\n${c.closing}\n\nمتابعة الأسرة/المدرسة:\n${c.family}`;done[cur]={reviewedAt:new Date().toISOString(),supportiveChoices:supportive,repairs};try{localStorage.setItem('clinic3',JSON.stringify(done))}catch{}
+ screen('مراجعة التعلّم — '+c.n,`خلصتِ محاكاة الحالة.\n\nاللي اتسجل: ${observations.length} ملاحظات سلوكية، ${sessionNotes.length} ملاحظات مكتوبة، ${freeAnswers.filter(Boolean).length} ردود حرة تفاعلت معها المحاكاة.\n\nعدد الاستجابات الداعمة وفق قواعد المحاكاة: ${supportive} من ${c.scenes.length*2} اختيارًا. ده مؤشر للتأمل داخل السيناريو فقط، ومش تقييمًا لمهارتك المهنية.\n\n${review.length?'نقاط تستحق المراجعة:\n'+review.join('\n\n'):'خطوة مفيدة: اسألي نفسك إيه المعلومات اللي لسه ناقصة قبل وضع أي تصور.'}`);btn('⬇ تحميل تقرير الجلسة TXT',()=>downloadText(`clinic-case-${cur+1}-learning-report.txt`,lastReport));btn('طباعة / حفظ PDF',printReport);btn('الاستقبال والحالة التالية',lobby);btn('إعادة الحالة من البداية',()=>start(cur))}
+// toys react to touch
+const ray=new T.Raycaster(),toys=S.children.filter(o=>o.isMesh&&o.scale.x==.24);
+R.domElement.onpointerdown=e=>{const r=R.domElement.getBoundingClientRect();ray.setFromCamera(new T.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),C);const h=ray.intersectObjects(toys)[0];if(h){h.object.userData.hop=1;mood=.6;tone(587)}};
+let enter=0,walk=0,breath=0;const clock=new T.Clock();
+// يظل مشهد Three.js ظاهرًا طوال المحاكاة؛ لا يتم تبديله بصور خارجية غير مرفقة.
+intro();
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+// realistic humans (Microsoft Rocketbox, MIT). The simple figures stay only if a model fails to load.
+const H={},V3=(x,y,z)=>new T.Vector3(x,y,z),WQ=o=>o.getWorldQuaternion(new T.Quaternion());
+function aim(a,b,dir){a.updateWorldMatrix(true,true);const d=b.getWorldPosition(V3()).sub(a.getWorldPosition(V3())).normalize(),q=new T.Quaternion().setFromUnitVectors(d,dir.normalize());a.quaternion.copy(WQ(a.parent).invert().multiply(q.multiply(WQ(a))))}
+function person(n,height,x,z,turn){new GLTFLoader().load(`assets/${n}.glb`,g=>{const m=g.scene,root=new T.Group(),B={};m.traverse(o=>{if(/^Bip\d\d[ _]/.test(o.name))B[o.name.slice(6).replace(/[ _]/g,'')]=o;if(o.isMesh){o.castShadow=true;o.frustumCulled=false;
+  const fix=mat=>{const part=mat.name.split('_').pop(),alpha=part=='opacity',tx=new T.TextureLoader().load(`assets/${n}_${part}.${alpha?'png':'jpg'}`);tx.flipY=false;tx.colorSpace=T.SRGBColorSpace;return new T.MeshStandardMaterial({name:mat.name,map:tx,roughness:.8,transparent:alpha,alphaTest:alpha?.4:0})};o.material=Array.isArray(o.material)?o.material.map(fix):fix(o.material)}});
+ root.add(m);m.updateWorldMatrix(true,true);const y=k=>B[k].getWorldPosition(V3()).y,k=height/((y('Head')-y('LFoot'))*1.17);m.scale.multiplyScalar(k);
+ for(const [S_,sx] of [['L',1],['R',-1]]){const side=Math.sign(B[S_+'Thigh'].getWorldPosition(V3()).x)||sx;aim(B[S_+'Thigh'],B[S_+'Calf'],V3(side*.08,-.08,1));aim(B[S_+'Calf'],B[S_+'Foot'],V3(0,-1,.08));aim(B[S_+'UpperArm'],B[S_+'Forearm'],V3(side*.18,-1,.15));aim(B[S_+'Forearm'],B[S_+'Hand'],V3(-side*.25,-.45,.85))}
+ m.updateWorldMatrix(true,true);const p=B.Pelvis.getWorldPosition(V3());m.position.add(V3(-p.x,.78-p.y,-p.z));root.position.set(x,0,z);root.rotation.y=turn;S.add(root);
+ const base={};for(const b in B)base[b]={q:B[b].quaternion.clone(),p:B[b].position.clone()};H[n]={root,B,base,k};
+ if(n=='roro')S.remove(doc);
+},undefined,()=>coach('تعذر تحميل مجسم '+n+' — افتحي المشروع من خادم محلي.'))}
+person('selim',2.05,-.7,-.5,.25);person('mariam',2.15,-.7,-.5,.25);person('youssef',1.9,-.7,-.5,.25);person('roro',2.65,.9,-.72,-.3);person('parent',2.65,-1.75,-.55,.45);person('father',2.75,-1.75,-.55,.45);
+add(S,box,'#8a9c85',-1.75,.55,-.6,.7,.3,.7);
+function turnBone(h,n,axis,a){const b=h.B[n];if(!b)return;const ax=axis.clone().applyQuaternion(WQ(b.parent).invert()).normalize();b.quaternion.premultiply(new T.Quaternion().setFromAxisAngle(ax,a))}
+const AX=V3(1,0,0),AY=V3(0,1,0),AZ=V3(0,0,1);
+function liveHumans(t){const name=c?c.n:'سليم',kidKey=name=='مريم'?'mariam':name=='يوسف'?'youssef':'selim',adult=name=='يوسف'?'father':'parent';
+ kid.visible=!H[kidKey];caregiver.visible=!H[adult];
+ for(const n in H){const h=H[n],isKid=['selim','mariam','youssef'].includes(n);h.root.visible=n=='roro'||n==kidKey||n==adult;if(!h.root.visible)continue;
+  for(const b in h.base){h.B[b].quaternion.copy(h.base[b].q);h.B[b].position.copy(h.base[b].p)}
+  const ph=n.length,speaking=isKid?talk>0:n=='roro'&&talk<=0&&Math.sin(t*.45)>.6,shy=isKid&&mood<0?1:0;
+  turnBone(h,'Spine1',AX,Math.sin(t*1.7+ph)*.012+shy*.08);
+  turnBone(h,'Head',AY,(isKid?(shy?-.45:.25):-.3)+Math.sin(t*.55+ph)*.07);turnBone(h,'Head',AX,shy*.3+Math.sin(t*.8+ph)*.025+(mood>0&&n=='roro'?Math.sin(t*3)*.04:0));
+  if(speaking){turnBone(h,'MJaw',V3(1,0,0).applyQuaternion(h.root.quaternion),(1+Math.sin(t*13))*.04);turnBone(h,'RForearm',AX,-.18-Math.sin(t*3)*.12);turnBone(h,'RHand',AZ,Math.sin(t*4)*.15)}
+  if((t+ph*.7)%3.9<.13)for(const s of['L','R']){const b=h.B[s+'EyeBlinkTop'];if(b){const w=b.getWorldPosition(V3());w.y-=.011*(h.root.visible?1:0);b.position.copy(b.parent.worldToLocal(w))}}}}
+R.setAnimationLoop(()=>{const d=Math.min(clock.getDelta(),.05),t=clock.elapsedTime,e=Math.min(d*3,1);mixer?.update(d);talk-=d;
+ L.intensity=2+Math.sin(t*.1)*.3;
+ head.rotation.x+=((mood<0?-mood*.4:(1-trust)*.15)+(mood>0&&talk>0&&!calm?Math.sin(t*6)*.07:0)-head.rotation.x)*e;
+ head.rotation.y+=((mood<0?-.7*-mood:.25*trust)-head.rotation.y)*e;
+ caregiverHead.rotation.x+=((mood<0?.035:mood>0?-.018:0)-caregiverHead.rotation.x)*e;
+ caregiverHead.rotation.y+=((mood<0?-.04:mood>0?.03:0)-caregiverHead.rotation.y)*e;
+ body.rotation.x+=((mood<0?.1:0)-body.rotation.x)*e;body.scale.y+=(1+breath*.05+Math.sin(t*2)*.005-body.scale.y)*e;
+ eyes.forEach(x=>x.scale.y=t%3.6<.12?.004:.035);mouth.scale.y=talk>0?.015+Math.abs(Math.sin(t*14))*.03:.014;mouth.scale.x=mood>0?.11:mood<0?.045:.075;
+ toys.forEach(o=>{const u=o.userData;u.y??=o.position.y;u.hop=Math.max(0,(u.hop||0)-d);o.position.y=u.y+Math.sin(u.hop*Math.PI)*.3});
+ S.children.forEach(o=>{if(o.userData.fall){o.position.y-=o.userData.fall*d;if(o.position.y<0)o.visible=false}});
+ walk+=(enter-walk)*Math.min(d*1.2,1);const far=Math.max(5,4.4/C.aspect)+(calm?0:(1-walk)*3);
+ C.position.set(calm?0:Math.sin(t*.2)*.15,2,far);C.lookAt(0,1.6,-.3);liveHumans(t);R.render(S,C)});
+</script></body></html>
