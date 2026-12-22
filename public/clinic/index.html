@@ -1125,6 +1125,33 @@ header button:focus-visible,header a:focus-visible{outline:3px solid #e6ad91;out
 #ui .decision-feedback.best .decision-feedback-title{color:#176447!important}
 #ui .decision-feedback.best>p{color:#335b4c!important}
 @media(max-width:430px){#ui #gameHud{margin-bottom:9px;padding:10px 11px 9px;border-radius:13px}#ui .game-hud-title strong{font-size:13px!important}#ui .game-hud-stage{margin:8px 0 7px}#ui #hudGoal{max-width:56%;font-size:10px!important}#ui .game-hud-trust-track{width:38px}#ui .game-hud-trust b{min-width:36px}#ui #opts .answer-option{padding-right:43px!important}}
+
+/* Multi-informant case file and separate relationship indicators */
+#ui .game-hud-trusts{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:center;flex:0 0 auto}
+#ui .game-hud-trusts .game-hud-trust{display:grid;grid-template-columns:auto 44px auto;align-items:center;gap:5px;min-width:0}
+#ui .game-hud-trusts .game-hud-trust small{white-space:nowrap}
+#ui .game-hud-trusts .game-hud-trust b{min-width:36px;white-space:nowrap}
+#ui .game-hud-trusts .game-hud-trust-track{width:44px}
+#ui .case-dossier,#ui .case-formulation{
+ margin:11px 0;padding:13px 14px;border:1px solid #CDBB98;border-radius:15px;background:#FFFDF8;color:#1C2B25;line-height:1.75;
+}
+#ui .case-dossier>strong,#ui .case-formulation>strong{display:block;margin-bottom:8px;color:#173D33;font-size:14px;font-weight:800}
+#ui .case-dossier-source{margin:7px 0;padding:8px 10px;border:1px solid #E7DDCA;border-radius:11px;background:#FFFFFF}
+#ui .case-dossier-source b{display:block;color:#23423A;font-size:12px}
+#ui .case-dossier-source p{margin:3px 0 0;color:#4A5C53;font-size:12px;line-height:1.7}
+#ui .case-dossier-difference{margin-top:8px;padding:9px 10px;border-right:4px solid #B5603F;border-radius:9px;background:#F6E8DE;color:#713C2A;font-size:12px}
+#ui .case-formulation{border-color:#B9CDC1;background:#F2F8F3}
+#ui .case-formulation p{margin:0;color:#355548;font-size:13px;white-space:pre-line}
+#ui .decision-feedback{line-height:1.8}
+#ui .decision-feedback .decision-best-why{color:#4A5C53}
+@media(max-width:430px){
+ #ui .game-hud-bottom{align-items:flex-start;flex-direction:column;gap:7px}
+ #ui .game-hud-trusts{width:100%;grid-template-columns:1fr 1fr}
+ #ui .game-hud-trusts .game-hud-trust{grid-template-columns:auto minmax(26px,1fr) auto;gap:4px}
+ #ui .game-hud-trusts .game-hud-trust-track{width:100%}
+ #ui .case-dossier,#ui .case-formulation{padding:10px 11px;margin:8px 0}
+ #ui .case-dossier-source p,#ui .case-dossier-difference{font-size:11px}
+}
 </style>
 <script type="importmap">{"imports":{"three":"./assets/vendor/three.module.js","three/addons/":"./assets/vendor/"}}</script>
 </head><body><header><span class="clinic-brand">🧠 عيادة د. رورو لنفسية الطفل</span><button id="snd" type="button" aria-label="تشغيل الصوت">🔇</button><button id="achievementsBtn" type="button" aria-haspopup="dialog">🏅 الإنجازات</button><a class="birthday-return" href="/">ارجعي لهدية عيد ميلادك</a></header><div id="v"></div><div id="ui">
