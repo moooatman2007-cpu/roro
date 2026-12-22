@@ -654,6 +654,7 @@ function end(){mood=0;const supportive=log.filter(x=>x&&x.score>=.85).length+log
  btn('الاستقبال وخريطة الرحلة',lobby);
  btn('إعادة الحالة من البداية',()=>start(cur));
  updateJourney();
+}
 // toys react to touch
 const ray=new T.Raycaster(),toys=S.children.filter(o=>o.isMesh&&o.scale.x==.24);
 toys.forEach((o,k)=>{o.userData.toolIndex=k});
