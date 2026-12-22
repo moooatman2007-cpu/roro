@@ -719,9 +719,10 @@ function liveHumans(t){const name=c?c.n:'سليم',kidKey=name=='مريم'?'mari
  kid.visible=!H[kidKey];caregiver.visible=!H[adult];
  for(const n in H){const h=H[n],isKid=['selim','mariam','youssef'].includes(n);h.root.visible=n=='roro'||n==kidKey||n==adult;if(!h.root.visible)continue;
   for(const b in h.base){h.B[b].quaternion.copy(h.base[b].q);h.B[b].position.copy(h.base[b].p)}
-  const ph=n.length,speaking=isKid?talk>0:n=='roro'&&talk<=0&&Math.sin(t*.45)>.6,shy=isKid&&mood<0?1:0;
+  const ph=n.length,speaking=isKid?talk>0:(n==='roro'||n===adult)&&(talk>0||Math.sin(t*.45)>.6),shy=isKid&&mood<0?1:0;
+  const focusYaw=selectedTool===null?0:(selectedTool-1.5)*.12;
   turnBone(h,'Spine1',AX,Math.sin(t*1.7+ph)*.012+shy*.08);
-  turnBone(h,'Head',AY,(isKid?(shy?-.45:.25):-.3)+Math.sin(t*.55+ph)*.07);turnBone(h,'Head',AX,shy*.3+Math.sin(t*.8+ph)*.025+(mood>0&&n=='roro'?Math.sin(t*3)*.04:0));
+  turnBone(h,'Head',AY,(isKid?(shy?-.45:.25+focusYaw):-.3)+Math.sin(t*.55+ph)*.07);turnBone(h,'Head',AX,shy*.3+Math.sin(t*.8+ph)*.025+(mood>0&&n==='roro'?Math.sin(t*3)*.04:0));
   if(speaking){turnBone(h,'MJaw',V3(1,0,0).applyQuaternion(h.root.quaternion),(1+Math.sin(t*13))*.04);turnBone(h,'RForearm',AX,-.18-Math.sin(t*3)*.12);turnBone(h,'RHand',AZ,Math.sin(t*4)*.15)}
   if((t+ph*.7)%3.9<.13)for(const s of['L','R']){const b=h.B[s+'EyeBlinkTop'];if(b){const w=b.getWorldPosition(V3());w.y-=.011*(h.root.visible?1:0);b.position.copy(b.parent.worldToLocal(w))}}}}
 R.setAnimationLoop(()=>{const d=Math.min(clock.getDelta(),.05),t=clock.elapsedTime,e=Math.min(d*3,1);mixer?.update(d);talk-=d;
