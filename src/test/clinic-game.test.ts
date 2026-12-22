@@ -55,9 +55,9 @@ describe("Roro clinic learning game", () => {
   });
 
   it("verifies every case is complete and self-contained", () => {
-    const scriptMatch = html.match(/<script type="module">([\\s\\S]*?)<\\/script>/);
+    const scriptMatch = html.match(/<script type="module">([\s\S]*?)<\/script>/);
     expect(scriptMatch).not.toBeNull();
-    const script = (scriptMatch?.[1] ?? "").replace(/^import\\s+.*?;\\s*/gm, "");
+    const script = (scriptMatch?.[1] ?? "").replace(/^import\s+.*?;\s*/gm, "");
     const start = script.indexOf("function clinicOption(");
     const end = script.indexOf("const $=id=>");
     expect(start).toBeGreaterThanOrEqual(0);
