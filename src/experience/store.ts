@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { createJSONStorage, persist } from "zustand/middleware";
 import { audio } from "@/lib/audio";
 import { haptic } from "@/lib/haptics";
 import { CHAPTERS } from "./chapters";
@@ -66,7 +67,7 @@ const initialInteraction: Interaction = {
 const now = () => (typeof performance === "undefined" ? 0 : performance.now());
 export const LAST = CHAPTERS.length - 1;
 
-export const useStory = create<State>()((set, get) => ({
+export const useStory = create<State>()(persist((set, get) => ({
   ...initialInteraction,
   chapter: 0,
   chapterChangedAt: 0,
@@ -168,6 +169,24 @@ export const useStory = create<State>()((set, get) => ({
 
   setMode: (mode) => set({ mode }),
   setQuality: (quality) => set({ quality }),
+}), {
+  name: "roqaya-birthday-progress-v1",
+  version: 1,
+  storage: createJSONStorage(() => localStorage),
+  // Keep the visitor's place and completed interactions, not transient UI/audio state.
+  partialize: (state) => ({
+    chapter: state.chapter,
+    maxVisited: state.maxVisited,
+    found: state.found,
+    heartTouched: state.heartTouched,
+    envelopeOpen: state.envelopeOpen,
+    letterPage: state.letterPage,
+    photoMsg: state.photoMsg,
+    giftOpen: state.giftOpen,
+    candlesLit: state.candlesLit,
+    blownCount: state.blownCount,
+    heartFormed: state.heartFormed,
+  }),
 }));
 
 /** Seconds since the current chapter began (camera flights and reveals are timed from it). */
