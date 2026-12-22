@@ -1095,9 +1095,51 @@ header button:focus-visible,header a:focus-visible{outline:3px solid #e6ad91;out
  #ui .decision-feedback-title{font-size:14px}
  #ui .decision-feedback p{font-size:13px}
 }
+/* Immersive mission HUD, character dialogue, and branching feedback */
+#ui #gameHud{position:relative;display:block;margin:0 0 12px;padding:12px 13px 10px;border:1px solid #5ee0c147;border-radius:16px;background:linear-gradient(125deg,#10283a,#18364a 58%,#1c3a4b);color:#f5fafc;box-shadow:0 8px 20px #07132132}
+#ui .game-hud-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#ui .game-hud-title{display:grid;gap:2px;min-width:0}
+#ui .game-hud-title small,#ui .game-hud-xp small{color:#9eb7c5!important;font-size:10px!important;line-height:1.4}
+#ui .game-hud-title strong{overflow:hidden;color:#f5fafc!important;font-size:14px!important;line-height:1.4;text-overflow:ellipsis;white-space:nowrap}
+#ui .game-hud-xp{flex:0 0 auto;min-width:74px;padding:5px 9px;border:1px solid #f5d58b47;border-radius:11px;background:#eebd5d16;text-align:center}
+#ui .game-hud-xp strong{display:block;color:#ffdc91!important;font-size:15px!important;font-variant-numeric:tabular-nums}
+#ui .game-hud-stage{height:6px;margin:10px 0 8px;overflow:hidden;border-radius:10px;background:#ffffff20}
+#ui .game-hud-stage i{display:block;width:0;height:100%;border-radius:10px;background:linear-gradient(90deg,#59d8bf,#f4cb79);box-shadow:0 0 12px #59d8bf60;transition:width .35s ease}
+#ui .game-hud-bottom{display:flex;align-items:center;justify-content:space-between;gap:9px}
+#ui #hudGoal{color:#c8d9e2!important;font-size:11px!important;line-height:1.45}
+#ui .game-hud-trust{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+#ui .game-hud-trust small{color:#b7c9d2!important;font-size:10px!important}
+#ui .game-hud-trust b{min-width:42px;color:#b9f2e4!important;font-size:10px!important}
+#ui .game-hud-trust-track{display:block;width:48px;height:5px;overflow:hidden;border-radius:9px;background:#ffffff25}
+#ui .game-hud-trust-track i{display:block;width:25%;height:100%;border-radius:9px;background:linear-gradient(90deg,#d08b70,#72ddbc);transition:width .35s ease}
+#ui .bubble.patient{position:relative;animation:character-line-in .35s ease both}
+#ui .bubble.patient .who{color:#ffd19f!important}
+#ui .bubble.doctor .who{color:#86ead5!important}
+#ui .bubble.context{animation:context-line-in .28s ease both}
+@keyframes character-line-in{from{opacity:0;transform:translateY(7px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes context-line-in{from{opacity:0;transform:translateX(5px)}to{opacity:1;transform:translateX(0)}}
+#ui #opts .answer-option{position:relative;padding-right:48px!important;text-align:right}
+#ui #opts .answer-option::before{content:attr(data-choice);position:absolute;right:11px;top:50%;display:grid;place-items:center;width:25px;height:25px;transform:translateY(-50%);border:1px solid #ffffff50;border-radius:8px;background:#ffffff18;color:#ffffff!important;font-size:11px;font-weight:800}
+#ui .decision-xp{margin-top:9px;padding:7px 10px;border:1px solid #bc914c55;border-radius:10px;background:#f2c66a18;color:#ffdc91!important;font-size:12px;font-weight:800}
+#ui .decision-feedback.best{border-right-color:#2f9b79;background:#f0faf4}
+#ui .decision-feedback.best .decision-feedback-title{color:#176447!important}
+#ui .decision-feedback.best>p{color:#335b4c!important}
+@media(max-width:430px){#ui #gameHud{margin-bottom:9px;padding:10px 11px 9px;border-radius:13px}#ui .game-hud-title strong{font-size:13px!important}#ui .game-hud-stage{margin:8px 0 7px}#ui #hudGoal{max-width:56%;font-size:10px!important}#ui .game-hud-trust-track{width:38px}#ui .game-hud-trust b{min-width:36px}#ui #opts .answer-option{padding-right:43px!important}}
 </style>
 <script type="importmap">{"imports":{"three":"./assets/vendor/three.module.js","three/addons/":"./assets/vendor/"}}</script>
-</head><body><header><span class="clinic-brand">🧠 عيادة د. رورو لنفسية الطفل</span><button id="snd" type="button" aria-label="تشغيل الصوت">🔇</button><button id="achievementsBtn" type="button" aria-haspopup="dialog">🏅 الإنجازات</button><a class="birthday-return" href="/">ارجعي لهدية عيد ميلادك</a></header><div id="v"></div><div id="ui"><details id="sessionInfo"><summary>ⓘ معلومات</summary><div class="info-content"><div class="statusline"><small>تفاعل تمثيلي داخل المشهد — ليس مقياسًا نفسيًا</small><small id="stepNo">الاستقبال</small></div><div id="journeyMeta" class="journey-meta"><div class="journey-meta-head"><strong>رحلة د. رورو</strong><span id="journeyLabel">0 / 36 مرحلة</span></div><div id="journeyTrack" aria-hidden="true"><i id="journeyFill"></i></div><small id="stageGoal">ابدئي الحالة الأولى وافتحي بقية المستويات بالتدريج.</small></div><div id="bar" aria-hidden="true"><i></i></div><small id="info"></small><div id="rapport" class="rapport" aria-live="polite">تفاعل الشخصية داخل السيناريو: متحفّظة</div></div></details><div id="say" aria-live="polite"></div><small class="training-note">محاكاة تدريبية خيالية فقط — ليست تشخيصًا أو علاجًا.</small><div id="opts"></div></div><dialog id="achievementsDialog" aria-labelledby="achievementsTitle"><div class="achievement-dialog-head"><div><small>إنجازات اللعب فقط</small><h2 id="achievementsTitle">إنجازاتي</h2></div><button id="closeAchievements" type="button" aria-label="إغلاق الإنجازات">×</button></div><p>الشارات دي تذكارات مرحة لتقدمك داخل اللعبة، وليست شهادات مهنية.</p><div id="badgeList" class="badge-list"></div><div class="achievement-total" id="xpTotal">0 نقطة تعلم</div><button id="resetProgress" type="button" class="reset-progress">إعادة ضبط تقدم اللعبة</button></dialog>
+</head><body><header><span class="clinic-brand">🧠 عيادة د. رورو لنفسية الطفل</span><button id="snd" type="button" aria-label="تشغيل الصوت">🔇</button><button id="achievementsBtn" type="button" aria-haspopup="dialog">🏅 الإنجازات</button><a class="birthday-return" href="/">ارجعي لهدية عيد ميلادك</a></header><div id="v"></div><div id="ui">
+<section id="gameHud" aria-label="حالة اللعبة">
+ <div class="game-hud-top">
+  <div class="game-hud-title"><small id="hudCaseLabel">رحلة العيادة</small><strong id="hudStageLabel">اختاري حالة لبدء اللعب</strong></div>
+  <div class="game-hud-xp"><small>نقاط الجولة</small><strong><span id="hudXp">0</span> XP</strong></div>
+ </div>
+ <div class="game-hud-stage"><i id="hudStageFill"></i></div>
+ <div class="game-hud-bottom">
+  <span id="hudGoal">ابدئي أول حكاية واكتشفي فروعها.</span>
+  <span class="game-hud-trust"><small>الارتياح</small><span class="game-hud-trust-track"><i id="hudTrustFill"></i></span><b id="hudTrustLabel">جاهزة</b></span>
+ </div>
+</section>
+<details id="sessionInfo"><summary>ⓘ معلومات</summary><div class="info-content"><div class="statusline"><small>تفاعل تمثيلي داخل المشهد — ليس مقياسًا نفسيًا</small><small id="stepNo">الاستقبال</small></div><div id="journeyMeta" class="journey-meta"><div class="journey-meta-head"><strong>رحلة د. رورو</strong><span id="journeyLabel">0 / 36 مرحلة</span></div><div id="journeyTrack" aria-hidden="true"><i id="journeyFill"></i></div><small id="stageGoal">ابدئي الحالة الأولى وافتحي بقية المستويات بالتدريج.</small></div><div id="bar" aria-hidden="true"><i></i></div><small id="info"></small><div id="rapport" class="rapport" aria-live="polite">تفاعل الشخصية داخل السيناريو: متحفّظة</div></div></details><div id="say" aria-live="polite"></div><small class="training-note">محاكاة تدريبية خيالية فقط — ليست تشخيصًا أو علاجًا.</small><div id="opts"></div></div><dialog id="achievementsDialog" aria-labelledby="achievementsTitle"><div class="achievement-dialog-head"><div><small>إنجازات اللعب فقط</small><h2 id="achievementsTitle">إنجازاتي</h2></div><button id="closeAchievements" type="button" aria-label="إغلاق الإنجازات">×</button></div><p>الشارات دي تذكارات مرحة لتقدمك داخل اللعبة، وليست شهادات مهنية.</p><div id="badgeList" class="badge-list"></div><div class="achievement-total" id="xpTotal">0 نقطة تعلم</div><button id="resetProgress" type="button" class="reset-progress">إعادة ضبط تقدم اللعبة</button></dialog>
 <script type="module">
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
@@ -1649,6 +1691,8 @@ const shirts=[];body.traverse(o=>{if(o.material&&o.material.color.equals(new T.C
 let i=0,trust=.25,talk=0,cur=0,log=[],mood=0,done={},sound=false,ac,c;
 let observations=[],sessionNotes=[],freeAnswers=[],lastReport='';
 let freeMode=false,selectedTool=null,toolMode=false,observationSelections=[],observationCorrect=0,observationMistakes=0,planCorrect=0,caseXP=0,sortedPlan=[];
+let currentStreak=0,bestStreak=0,lastDecisionLevel='neutral';
+let dialogueToken=0,dialogueQueue=[],dialogueTimer=null,dialogueRunning=false;
 const BADGES=[
  {id:'eyes',icon:'👁️',title:'عين الملاحظة',desc:'ميّزتِ بين الوصف والتفسير.'},
  {id:'listening',icon:'👂',title:'أذن الاستماع',desc:'أعطيتِ مساحة للطفل والأسرة.'},
@@ -1727,15 +1771,36 @@ function speakText(text){
 function btn(t,f){const b=document.createElement('button');b.type='button';b.className='choice-button';if(t.startsWith('🔊')||t.startsWith('＋ إضافة ملاحظة'))b.classList.add('auxiliary-choice');if(t.startsWith('✍️'))b.classList.add('free-text-choice');b.textContent=t;b.style.setProperty('--choice-delay',Math.min(opts.children.length,8)*45+'ms');b.onclick=f;opts.append(b);return b}
 function screen(small,text){
  if('speechSynthesis' in window)window.speechSynthesis.cancel();
+ dialogueToken++;dialogueQueue=[];dialogueRunning=false;
+ if(dialogueTimer!==null){clearTimeout(dialogueTimer);dialogueTimer=null}
  info.textContent=small;const step=document.getElementById('stepNo');
  if(step)step.textContent=c?'المرحلة '+Math.min(i+1,c.scenes.length)+' / '+c.scenes.length:'الاستقبال';
  say.innerHTML='';
  if(text){const p=document.createElement('div');p.className='bubble context';p.textContent=text;say.append(p)}
- opts.innerHTML='';$('ui').scrollTop=0;say.classList.remove('screen-enter');opts.classList.remove('screen-enter');void say.offsetWidth;say.classList.add('screen-enter');opts.classList.add('screen-enter');updateJourney();
+ opts.innerHTML='';$('ui').scrollTop=0;say.classList.remove('screen-enter');opts.classList.remove('screen-enter');void say.offsetWidth;say.classList.add('screen-enter');opts.classList.add('screen-enter');updateJourney();updateGameHud();
 }
-function bubble(who,text,kind='patient'){const b=document.createElement('div');b.className='bubble '+kind;const label=document.createElement('span');label.className='who';label.textContent=who;const body=document.createElement('div');body.textContent=text;b.append(label,body);say.append(b)}
+function runPatientTypewriter(){
+ const job=dialogueQueue[0];
+ if(!job){dialogueRunning=false;dialogueTimer=null;return}
+ if(job.token!==dialogueToken||!job.body.isConnected){dialogueQueue.shift();runPatientTypewriter();return}
+ if(job.index>=job.chars.length){dialogueQueue.shift();dialogueTimer=setTimeout(runPatientTypewriter,55);return}
+ job.body.textContent+=job.chars[job.index++];
+ dialogueTimer=setTimeout(runPatientTypewriter,job.chars.length>150?11:17);
+}
+function bubble(who,text,kind='patient'){
+ const b=document.createElement('div');b.className='bubble '+kind;
+ const label=document.createElement('span');label.className='who';label.textContent=who;
+ const body=document.createElement('div');b.append(label,body);say.append(b);
+ const value=String(text??'');
+ if(kind==='patient'&&value.length>28&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  body.textContent='';dialogueQueue.push({body,chars:Array.from(value),index:0,token:dialogueToken});
+  if(!dialogueRunning){dialogueRunning=true;runPatientTypewriter()}
+ }else body.textContent=value;
+ const ui=document.getElementById('ui');if(ui)ui.scrollTop=ui.scrollHeight;
+ return b;
+}
 function coach(text){const p=document.createElement('div');p.className='coach';p.textContent=String(text||'');say.append(p)}
-function choiceFeedback(choices,selected){
+function choiceFeedback(choices,selected,reward=0,streakBonus=0){
  const best=choices.reduce((top,item)=>Number(item.score)>Number(top.score)?item:top,choices[0]);
  const chosenScore=Number(selected.score)||0,bestScore=Number(best.score)||0;
  const level=chosenScore>=bestScore-0.0001?'best':chosenScore>=.3?'partial':'wrong';
@@ -1744,6 +1809,9 @@ function choiceFeedback(choices,selected){
  title.textContent=level==='best'?'✓ اختيار مناسب للموقف':level==='partial'?'△ اختيار فيه جزء مناسب، لكنه محتاج تطوير':'✕ الاختيار ده غير مناسب للموقف';
  const detail=document.createElement('p');detail.textContent=selected.coach||'راجعي أثر الرد على شعور الطفل أو ولي الأمر.';
  panel.append(title,detail);
+ const xp=document.createElement('div');xp.className='decision-xp';
+ xp.textContent=reward>0?'⭐ +'+reward+' XP'+(streakBonus?' · سلسلة اختيارات موفقة +'+streakBonus:''):'المهم تتعلمي من أثر القرار؛ تقدري تعيدي المحاولة.';
+ panel.append(xp);
  if(level!=='best'){
   const bestLabel=document.createElement('strong');bestLabel.className='decision-best-label';bestLabel.textContent='الرد الأفضل في الموقف ده:';
   const bestText=document.createElement('blockquote');bestText.textContent='«'+best.text+'»';
@@ -1753,13 +1821,38 @@ function choiceFeedback(choices,selected){
  say.append(panel);
  return {level,best};
 }
-
 function setTrust(v){
  trust=Math.max(0,Math.min(1,v));
  const el=$('rapport');
  if(el){const state=trust<.28?'الشخصية متحفّظة وتحتاج وقتًا':trust<.62?'بدأ يظهر ارتياح تدريجي':'تفاعل أكثر انفتاحًا داخل هذا السيناريو';el.textContent='مؤشر تفاعل تمثيلي فقط — '+state;}
+ updateGameHud();
 }
-function setProgress(){bar.style.width=(c?Math.min(100,((i+1)/c.scenes.length)*100):0)+'%';updateJourney()}
+function updateGameHud(){
+ const caseLabel=document.getElementById('hudCaseLabel'),stageLabel=document.getElementById('hudStageLabel');
+ const xp=document.getElementById('hudXp'),goal=document.getElementById('hudGoal');
+ const stageFill=document.getElementById('hudStageFill'),trustFill=document.getElementById('hudTrustFill'),trustLabel=document.getElementById('hudTrustLabel');
+ if(caseLabel)caseLabel.textContent=c?'الحالة '+(cur+1)+' / '+CASES.length+' · '+c.n:'رحلة العيادة';
+ if(stageLabel)stageLabel.textContent=c?'المرحلة '+Math.min(i+1,c.scenes.length)+' من '+c.scenes.length+' · '+(c.scenes[i]?.title||'مراجعة الحالة'):'اختاري حالة لبدء اللعب';
+ if(xp)xp.textContent=String(caseXP);
+ if(goal)goal.textContent=c?(STAGE_GOALS[cur]?.[i]||'واصلي الاستكشاف بهدوء'):'ابدئي أول حكاية واكتشفي فروعها.';
+ if(stageFill)stageFill.style.width=(c?Math.max(4,Math.min(100,(i/c.scenes.length)*100)):0)+'%';
+ if(trustFill)trustFill.style.width=Math.round(trust*100)+'%';
+ if(trustLabel)trustLabel.textContent=!c?'جاهزة':trust<.28?'متحفّظ':trust<.62?'بيتجاوب':'مرتاح';
+}
+function awardDecisionPoints(level,attempt=1,improved=false){
+ let points=0,streakBonus=0;
+ if(attempt===1){
+  if(level==='best'){
+   points=12;currentStreak++;
+   if(currentStreak>=3){streakBonus=5;points+=streakBonus}
+   bestStreak=Math.max(bestStreak,currentStreak);
+  }else{points=level==='partial'?6:0;currentStreak=0}
+ }else if(improved)points=level==='best'?4:level==='partial'?2:0;
+ caseXP+=points;updateGameHud();
+ return {points,streakBonus};
+}
+function setProgress(){bar.style.width=(c?Math.min(100,((i+1)/c.scenes.length)*100):0)+'%';updateJourney();updateGameHud()}
+
 function addNote(stage='ملاحظة عامة'){
  const panel=document.createElement('div');panel.className='notePanel';
  const label=document.createElement('label');label.textContent='ملاحظة وصفية — اكتبي ما قيل أو ما لوحظ، من غير تفسير أو تشخيص.';
@@ -1775,8 +1868,8 @@ function intro(){
  const guide=document.createElement('div');guide.className='how-to-play';
  const steps=[
   ['01','ابدئي بحالة','اختاري سليم أولًا. بعد ما تكمّلي أي حالة هتتفتح الحالة اللي بعدها بالتدريج.'],
-  ['02','لاحظي واختاري','اختاري اللي شفتيه، وبعدها لعبة مناسبة وردّك في الحوار.'],
-  ['03','كمّلي الرحلة','كل اختيار له استجابة، وفي النهاية هتشوفي ملخص تقدمك.']
+  ['02','لاحظي واختاري','كل قرار يغيّر ارتياح الشخصيات، والحوار اللي هتسمعيه بعده.'],
+  ['03','كمّلي الرحلة','افتحي فروعًا جديدة، اجمعي نقاط الجولة، وراجعي أثر قراراتك.']
  ];
  steps.forEach(([n,title,desc])=>{
   const card=document.createElement('div');card.className='how-step';
@@ -1813,12 +1906,11 @@ function principles(){screen('مبادئ العمل داخل المحاكاة',`
 function clearProgress(){if(!window.confirm('هتمسحي سجل إنجاز الحالات والشارات من هذا المتصفح؟'))return;done={};gameProfile={xp:0,badges:[],caseBest:{}};try{localStorage.removeItem('clinic3');localStorage.removeItem('clinicGameProfileV1')}catch{}lobby()}
 function start(k){
  if(!isUnlocked(k)){coach('الحالة دي هتتفتح بعد إكمال الحالة السابقة.');return}
- cur=k;c=CASES[k];i=0;log=[];observations=[];observationSelections=[];observationCorrect=0;observationMistakes=0;selectedTool=null;toolMode=false;planCorrect=0;caseXP=0;sortedPlan=[];sessionNotes=[];freeAnswers=[];
+ cur=k;c=CASES[k];i=0;log=[];observations=[];observationSelections=[];observationCorrect=0;observationMistakes=0;selectedTool=null;toolMode=false;planCorrect=0;caseXP=0;sortedPlan=[];sessionNotes=[];freeAnswers=[];currentStreak=0;bestStreak=0;lastDecisionLevel='neutral';
  setTrust(.25);setProgress();mood=-.25;shirts.forEach(o=>o.material.color.set(c.c));
  screen('مقدمة الحالة',c.story+'\n\nخلي بالك: دي معلومات أولية من الأسرة، مش تفسير نهائي للي بيحصل. اختاري الملاحظة قبل ما تستنتجي معناها، ومفيش مؤقت أو إجابة بتقيس مهارتك المهنية.');
  btn('ابدئي تحدي الملاحظة',observe);notesButton();
 }
-
 function observe(){
  const decoys=c.decoys|| (c.n==='سليم'?['سليم عنده حتمًا قلق انفصال','ماما هي سبب المشكلة']:c.n==='مريم'?['مريم غيورة من أخوها بالتأكيد','رسمها يثبت وجود مشكلة محددة']:['يوسف عنده تشخيص محدد من صمته','هو لا يريد التواصل مع أحد']);
  const options=c.watch.concat(decoys);
@@ -1864,7 +1956,30 @@ function selectPlayTool(k){
  bubble('اللعبة المختارة',details[k],'doctor');bubble(c.n,response[k],'patient');
  btn('نبدأ الحوار',ask);notesButton();
 }
-function ask(){const s=c.scenes[i];setProgress();screen(`${c.n} — ${s.title}`,'');bubble(s.from||c.n,s.intro,'patient');bubble('سؤال المقابلة',s.prompt,'doctor');if('speechSynthesis' in window)btn('🔊 اسمعي الحوار بصوت الجهاز',()=>speakText(`${s.from||c.n}. ${s.intro} ${s.prompt}`));const shuffled=s.options.map((o,k)=>({o,k}));for(let x=shuffled.length-1;x>0;x--){const y=Math.floor(Math.random()*(x+1));[shuffled[x],shuffled[y]]=[shuffled[y],shuffled[x]]}shuffled.forEach(({o,k})=>btn(o.text,()=>pick(k)));btn('✍️ أجرب صياغة من عندي',()=>freePractice());notesButton();}
+function ask(){
+ const s=c.scenes[i];setProgress();screen(c.n+' — '+s.title,'');
+ if(i>0){
+  const previous=log[i-1]||{};
+  const priorScore=previous.followupScore??previous.score??0;
+  const priorBest=Math.max(...(c.scenes[i-1]?.followup?.options||[]).map(o=>Number(o.score)||0),0);
+  const line=trust<.28
+   ?c.n+' لسه متحفّظ شوية، وبيبص ناحية ولي أمره قبل ما يكمل الكلام.'
+   :trust>=.62
+    ?c.n+' بدأ يحس إنك بتسمعيه، فبيشارك تفاصيل أكتر من غير استعجال.'
+    :c.n+' بيتابع رد فعلك وبيختبر إذا كان يقدر يحكي براحة.';
+  bubble('تطور العلاقة',line,'context');
+  if(priorScore<priorBest*.3&&priorBest>0)bubble('أثر القرار السابق','الرد السابق خلّى المشاركة أصعب؛ المرحلة دي فرصة ترجعي تبني الأمان خطوة خطوة.','context');
+ }
+ const attempts=log[i]?.choiceAttempts||0;
+ if(attempts>0)bubble('إعادة المحاولة','شفتي أثر الاختيار الأول. جرّبي صياغة مختلفة وخدي بالك من استجابة الشخصية.','context');
+ bubble(s.from||c.n,s.intro,'patient');bubble('سؤال المقابلة',s.prompt,'doctor');
+ if('speechSynthesis' in window)btn('🔊 اسمعي الحوار بصوت الجهاز',()=>speakText((s.from||c.n)+'. '+s.intro+' '+s.prompt));
+ const shuffled=s.options.map((o,k)=>({o,k}));
+ for(let x=shuffled.length-1;x>0;x--){const y=Math.floor(Math.random()*(x+1));[shuffled[x],shuffled[y]]=[shuffled[y],shuffled[x]]}
+ shuffled.forEach(({o,k},index)=>{const b=btn(o.text,()=>pick(k));b.classList.add('answer-option');b.dataset.choice=String(index+1)});
+ btn('✍️ أجرب صياغة من عندي',()=>freePractice());notesButton();
+}
+
 function normalizeArabic(value){
  return String(value||'').toLowerCase().normalize('NFKC')
   .replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي')
@@ -1921,20 +2036,31 @@ function runTypedDialogue(value){
  },720);
 }
 function pick(k){
- const s=c.scenes[i],o=s.options[k];
- if(!log[i])log[i]={score:o.score,choice:o.text,repair:false,domain:s.domain};
- else{log[i].choice=o.text;log[i].score=o.score}
- mood=o.trust>=.08?1:o.trust<-.07?-1:0;talk=o.trust<-.07?1.7:2.8;setTrust(trust+o.trust);tone(o.trust>=.08?520:220);
+ const s=c.scenes[i],o=s.options[k],previous=log[i]||{};
+ const attempt=(previous.choiceAttempts||0)+1,oldBest=Number.isFinite(previous.bestChoiceScore)?previous.bestChoiceScore:-Infinity;
+ const improved=Number(o.score)>oldBest,bestScore=Math.max(...s.options.map(option=>Number(option.score)||0));
+ const level=Number(o.score)>=bestScore-.0001?'best':Number(o.score)>=.3?'partial':'wrong';
+ const reward=awardDecisionPoints(level,attempt,improved);
+ const history=(previous.choiceHistory||[]).concat([{text:o.text,score:o.score}]);
+ log[i]={...previous,score:Math.max(Number(previous.score??-Infinity),Number(o.score)||0),choice:improved||!previous.choice?o.text:previous.choice,lastChoice:o.text,bestChoiceScore:Math.max(oldBest,Number(o.score)||0),choiceAttempts:attempt,choiceHistory:history,domain:s.domain,repair:previous.repair||false};
+ lastDecisionLevel=level;
+ mood=o.trust>=.08?.9:o.trust<-.07?-1:0;talk=o.trust<-.07?1.8:3.2;setTrust(trust+o.trust);tone(o.trust>=.08?520:220);
  screen('رد فعل '+(s.from||c.n),'');bubble('إنتِ',o.text,'doctor');bubble(s.from,o.reply,'patient');
- const result=choiceFeedback(s.options,o);
+ if(level==='best')bubble('لغة الجسد',(s.from||c.n)+' يرفع عينه ناحيتك ويكمل كلامه بثقة أكبر.','context');
+ else if(level==='partial')bubble('لغة الجسد',(s.from||c.n)+' بيتردد لحظة، لكنه لسه مستعد يكمل لو سمع سؤال أوضح.','context');
+ else bubble('لغة الجسد',(s.from||c.n)+' يسكت ويبص بعيد شوية. محتاجين نرجع للأمان قبل ما نطلب منه تفاصيل أكتر.','context');
+ const result=choiceFeedback(s.options,o,reward.points,reward.streakBonus);
  if((result.level==='wrong'||o.trust<-.07)&&s.repair)btn('أراجع ردي وأحاول أصلّح الموقف',repair);
  if(result.level!=='best')btn('أعيد المحاولة وأختار ردًا آخر',ask);
  btn('أكمل الحوار وأشوف أثر اختياري',followUp);notesButton();
 }
+
 function repair(){const s=c.scenes[i],r=s.repair;if(log[i])log[i].repair=true;setTrust(trust+.05);mood=.45;talk=1.8;screen('محاولة إصلاح العلاقة','');bubble('إنتِ',r.text,'doctor');bubble(s.from,r.reply,'patient');coach(r.coach);btn('أكمل الاستكشاف بهدوء',followUp);notesButton()}
 function followUp(){
  const s=c.scenes[i],f=s.followup,previous=log[i];
  screen('متابعة الحوار — دور إضافي','');
+ if(trust<.28)bubble('تفاعل الطفل',(s.from||c.n)+' يرجع يقرب من ولي أمره، وبيجاوب بحذر قبل ما يكمّل.','context');
+ else if(trust>=.62)bubble('تفاعل الطفل',(s.from||c.n)+' بدأ يحكي بتلقائية أكتر، ومستعد يشارك تفصيلة جديدة.','context');
  if(previous?.score!=null){
   const bestScore=Math.max(...s.options.map(o=>Number(o.score)||0));
   const msg=previous.score>=bestScore-.0001?'الرد السابق فتح مساحة آمنة نسبيًا. تابعي الاستكشاف من غير استعجال.':previous.score>=.3?'الرد السابق لمس جزءًا من المشكلة، لكن لسه محتاجين توضيحًا.':'الرد السابق ضيّق مساحة المشاركة. خدي بالك من أثره وحاولي استعادة الأمان قبل التعمق.';
@@ -1944,17 +2070,24 @@ function followUp(){
  const speaker=/(ماما|الأم|بابا|الأب|الأسرة|الأهل)/.test(f.prompt)?'ولي الأمر':(s.from||c.n);
  bubble(speaker,f.prompt,'patient');
  if('speechSynthesis' in window)btn('🔊 اسمعي المتابعة بصوت الجهاز',()=>speakText(f.prompt));
- f.options.forEach((o,k)=>btn(o.text,()=>finishFollowUp(k)));notesButton();
+ f.options.forEach((o,k)=>{const b=btn(o.text,()=>finishFollowUp(k));b.classList.add('answer-option')});notesButton();
 }
 function finishFollowUp(k){
- const s=c.scenes[i],f=s.followup,o=f.options[k];
- log[i]=log[i]||{domain:s.domain};log[i].followupChoice=o.text;log[i].followupReply=o.reply;log[i].followupScore=o.score;log[i].followupCoach=o.coach;
- mood=o.trust>=.06?1:o.trust<-.07?-1:0;talk=o.trust<-.07?1.7:2.8;setTrust(trust+o.trust);
- screen('استجابة الطرف الآخر','');bubble('إنتِ',o.text,'doctor');bubble(s.from||c.n,o.reply,'patient');choiceFeedback(f.options,o);
+ const s=c.scenes[i],f=s.followup,o=f.options[k],previous=log[i]||{};
+ const attempt=(previous.followupAttempts||0)+1,oldBest=Number.isFinite(previous.bestFollowupScore)?previous.bestFollowupScore:-Infinity;
+ const improved=Number(o.score)>oldBest,bestScore=Math.max(...f.options.map(option=>Number(option.score)||0));
+ const level=Number(o.score)>=bestScore-.0001?'best':Number(o.score)>=.3?'partial':'wrong';
+ const reward=awardDecisionPoints(level,attempt,improved);
+ log[i]={...previous,followupChoice:improved||!previous.followupChoice?o.text:previous.followupChoice,lastFollowupChoice:o.text,followupReply:o.reply,followupScore:Math.max(Number(previous.followupScore??-Infinity),Number(o.score)||0),bestFollowupScore:Math.max(oldBest,Number(o.score)||0),followupAttempts:attempt,followupHistory:(previous.followupHistory||[]).concat([{text:o.text,score:o.score,reply:o.reply}]),followupCoach:o.coach};
+ mood=o.trust>=.06?.9:o.trust<-.07?-1:0;talk=o.trust<-.07?1.8:3.2;setTrust(trust+o.trust);
+ screen('استجابة الطرف الآخر','');bubble('إنتِ',o.text,'doctor');
+ const speaker=/(ماما|الأم|بابا|الأب|الأسرة|الأهل)/.test(f.prompt)?'ولي الأمر':(s.from||c.n);
+ bubble(speaker,o.reply,'patient');choiceFeedback(f.options,o,reward.points,reward.streakBonus);
  if(o.score<.3&&s.repair)btn('أراجع الموقف وأصلّح التواصل',repair);
  if(o.score<.85)btn('أعيد اختيار رد المتابعة',followUp);
  btn('ننتقل للمرحلة التالية',next);notesButton();
 }
+
 function next(){mood=0;if(++i<c.scenes.length)ask();else closeCase()}
 function closeCase(){
  bar.style.width='100%';
