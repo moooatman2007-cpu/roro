@@ -38,6 +38,7 @@ use the editor.
 - Audio is a self-contained Web Audio engine (`src/lib/audio.ts`) with separate music, tune and sfx buses, observable switches and tracked sources; mute stops sources and scheduling so future notes cannot escape it.
 - Mount only the current 3D chapter after a camera flight; temporarily retain neighbours during travel and gate animation with `useSceneFrame`, so idle chapters do not render or consume GPU resources.
 - Share final-scene timing through pure `finalSequence.ts` in both renderers so fallback users always reach the final letter and signature.
+- Reveal the clinic CTA through CosmicPanel's existing `end` gate and use native same-origin links to the static clinic and back; both renderers share the reveal without requiring secret stars.
 - Object drag handlers start only on object meshes and feed a spring; keep canvas vertical gestures available so HTML letters and panels scroll normally.
 - Dev hooks: `window.__story` (store), `__audio.debug()` (live sources), `__spins` (drag refs), `__render` (renderer counts and mounted chapters), plus URL params `?chapter=N`, `?quality=low|mid|high`, `?css` for testing.
 - The opening jewel uses its own closed quartz geometry and pure double-beat/reveal functions; never change the shared cosmic-heart geometry to restyle the opening, so other chapters keep their appearance.

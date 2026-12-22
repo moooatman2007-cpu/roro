@@ -71,9 +71,11 @@ textarea{display:block;width:100%;min-height:104px;resize:vertical;border:1px so
 #info{font-weight:700}
 @keyframes arrive{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){.bubble.patient,.bubble.doctor{animation:none}}
+.birthday-return{display:flex;align-items:center;justify-content:center;width:fit-content;max-width:100%;min-height:44px;margin:4px auto 0;padding:4px 10px;color:inherit;font-size:13px;font-weight:500;line-height:1.6;text-decoration:underline;text-underline-offset:4px;border-radius:6px}
+.birthday-return:hover{text-decoration-thickness:2px}.birthday-return:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 </style>
 <script type="importmap">{"imports":{"three":"./assets/vendor/three.module.js","three/addons/":"./assets/vendor/"}}</script>
-</head><body><header>🧠 عيادة د. رورو لنفسية الطفل<button id="snd" aria-label="تشغيل الصوت">🔇</button></header><div id="v"></div><div id="ui"><div class="statusline"><small>تفاعل تمثيلي داخل المشهد — ليس مقياسًا نفسيًا</small><small id="stepNo">الاستقبال</small></div><div id="bar" aria-hidden="true"><i></i></div><small id="info"></small><div id="rapport" class="rapport" aria-live="polite">تفاعل الشخصية داخل السيناريو: متحفّظة</div><div id="say" aria-live="polite"></div><div id="opts"></div></div>
+</head><body><header>🧠 عيادة د. رورو لنفسية الطفل<button id="snd" aria-label="تشغيل الصوت">🔇</button><a class="birthday-return" href="/">ارجعي لهدية عيد ميلادك</a></header><div id="v"></div><div id="ui"><div class="statusline"><small>تفاعل تمثيلي داخل المشهد — ليس مقياسًا نفسيًا</small><small id="stepNo">الاستقبال</small></div><div id="bar" aria-hidden="true"><i></i></div><small id="info"></small><div id="rapport" class="rapport" aria-live="polite">تفاعل الشخصية داخل السيناريو: متحفّظة</div><div id="say" aria-live="polite"></div><div id="opts"></div></div>
 <script type="module">
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';

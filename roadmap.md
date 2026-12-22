@@ -1,5 +1,10 @@
 # Roadmap — final polish round
 
+## Clinic gift connection
+- [x] Add warm gift copy and a primary same-origin clinic link only at the existing final `end` gate; preserve story, stars and secondary restart
+- [x] Add a keyboard-accessible birthday return link without rebuilding the static clinic
+- [x] Verify actual Typed completion and end timing, reduced motion, zero stars, 360/390px CSS and desktop 3D, keyboard round-trip navigation and restart; 37 tests passed, lint has no errors (7 existing warnings), automatic preview build OK; not published
+
 - [x] Weighted object-local drag; heart drag verified, other objects use the same tested input path
 - [x] Envelope seal/flap/slide and gift tremble/ribbon/lid arc/light
 - [x] Cinematic camera flights and staggered scene motion

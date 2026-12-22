@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { ChevronLeft, ChevronRight, Mic, MicOff, Pause, RotateCcw, Sparkles } from "lucide-react";
-import { birthday, finalLetter, giftMessage, letterPages, opening, photoMessages, secrets, ui } from "@/content/messages";
+import { ChevronLeft, ChevronRight, Gift, Mic, MicOff, Pause, RotateCcw, Sparkles } from "lucide-react";
+import { birthday, clinicGift, finalLetter, giftMessage, letterPages, opening, photoMessages, secrets, ui } from "@/content/messages";
 import { audio } from "@/lib/audio";
 import { fireConfetti } from "@/lib/confetti";
 import { REVEAL_DELAY } from "../chapters";
@@ -424,6 +424,16 @@ export function CosmicPanel() {
       </div>
       {end && (
         <div className="animate-fade-up space-y-2">
+          <section aria-labelledby="clinic-gift-title" className="luxe-card mb-4 space-y-3 rounded-lg px-5 py-5">
+            <Gift aria-hidden="true" className="mx-auto size-6 text-champagne" />
+            <div className="space-y-2 font-letter text-lg leading-relaxed text-warm-white">
+              {clinicGift.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+            </div>
+            <h2 id="clinic-gift-title" className="font-display text-xl leading-relaxed text-champagne">{clinicGift.title}</h2>
+            <Button asChild className="bg-rose-gradient h-auto min-h-13 w-full whitespace-normal rounded-full px-5 py-3.5 font-display text-base font-semibold text-primary-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-champagne">
+              <a href={clinicGift.href}><Gift aria-hidden="true" />{clinicGift.open}</a>
+            </Button>
+          </section>
           <p className="font-display text-sm text-champagne">{ui.secretsQuestion}</p>
           <p className="flex items-center justify-center gap-2 text-xs text-muted-foreground">
             <StarProgress size="sm" />
@@ -433,7 +443,7 @@ export function CosmicPanel() {
           </p>
           <p className="text-xs text-muted-foreground">{found < secrets.length ? ui.secretsLeft : ui.secretsAll}</p>
           <div className="flex justify-center pt-1">
-            <GhostButton onClick={restart}>
+            <GhostButton onClick={restart} className="min-h-11 px-4 py-2 text-sm">
               <RotateCcw size={16} /> {ui.restart}
             </GhostButton>
           </div>

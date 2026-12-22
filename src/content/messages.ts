@@ -89,6 +89,17 @@ export const finalLetter = {
   signature: "من شخص مبسوط جدًا إنه عرفك.",
 };
 
+/** The real gift, revealed only after the final letter and signature. */
+export const clinicGift = {
+  title: "دي هديتك: عيادة د. رورو لنفسية الطفل ❤️",
+  paragraphs: [
+    "كنتِ مستنية تورتة وهدية عادية؟ المرة دي أنا مش جايبلك تورتة وبس…",
+    "أنا جايبلك حاجة أتمنى تكون خطوة حقيقية في مستقبلك، وتقرّبك من حلمك.",
+  ],
+  open: "افتحي هديتك وشوفي عيادتك",
+  href: "/clinic/index.html",
+};
+
 /** Five hidden stars, one per chapter (dream, envelope, photo, gift, cake). */
 export const secrets = [
   "ضحكتك من التفاصيل اللي بتخلي اليوم أحلى.",
