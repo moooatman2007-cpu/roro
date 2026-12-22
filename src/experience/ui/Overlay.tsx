@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { AudioLines, ChevronLeft, ChevronRight, Music, Music2, Volume2, VolumeX, X } from "lucide-react";
+import { AudioLines, ChevronLeft, ChevronRight, Music, Music2, Play, Volume2, VolumeX, X } from "lucide-react";
 import { secrets, ui } from "@/content/messages";
 import { audio } from "@/lib/audio";
 import { CHAPTER_LABELS, CHAPTERS, REVEAL_DELAY } from "../chapters";
@@ -152,12 +152,14 @@ function SecretCard() {
 
 function Nav() {
   const chapter = useStory((s) => s.chapter);
+  const maxVisited = useStory((s) => s.maxVisited);
   const { prev, goTo } = useStory.getState();
   return (
     <nav
       aria-label="اختاري أي مشهد من الهدية"
-      className="flex items-center justify-center gap-3 px-3 pt-2 pb-[max(env(safe-area-inset-bottom),14px)]"
+      className="flex flex-col items-center justify-center gap-2 px-3 pt-2 pb-[max(env(safe-area-inset-bottom),14px)]"
     >
+      <div className="flex items-center justify-center gap-3">
       <Button
         variant="ghost"
         type="button"
@@ -189,6 +191,16 @@ function Nav() {
           </Button>
         ))}
       </div>
+      {maxVisited > chapter && (
+        <Button
+          variant="ghost"
+          type="button"
+          onClick={() => goTo(maxVisited)}
+          className="veil flex min-h-9 items-center gap-2 rounded-full border border-champagne/25 px-4 py-1 text-xs text-champagne shadow-[0_0_18px_rgba(242,208,144,0.08)]"
+        >
+          <Play size={14} fill="currentColor" /> استكمال من آخر مكان
+        </Button>
+      )}
     </nav>
   );
 }
