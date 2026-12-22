@@ -664,6 +664,11 @@ header button:focus-visible,header a:focus-visible{outline:3px solid #e6ad91;out
   /* On older browsers the layout and details disclosure remain usable. */
   #say .bubble.context,#say .coach{display:block}
 }
+
+/* Keep each interview question focused on its three defined answers. */
+#ui:has(#say>.bubble.patient:first-child):has(#say>.bubble.doctor:last-child) #say>.bubble.patient:first-child{display:none}
+#ui:has(#say>.bubble.patient:first-child):has(#say>.bubble.doctor:last-child) #opts .auxiliary-choice,
+#ui:has(#say>.bubble.patient:first-child):has(#say>.bubble.doctor:last-child) #opts .free-text-choice{display:none!important}
 </style>
 <script type="importmap">{"imports":{"three":"./assets/vendor/three.module.js","three/addons/":"./assets/vendor/"}}</script>
 </head><body><header><span class="clinic-brand">🧠 عيادة د. رورو لنفسية الطفل</span><button id="snd" type="button" aria-label="تشغيل الصوت">🔇</button><button id="achievementsBtn" type="button" aria-haspopup="dialog">🏅 الإنجازات</button><a class="birthday-return" href="/" aria-label="الرجوع إلى هدية عيد الميلاد"><span class="back-long">الرجوع للهدية</span><span class="back-short">الهدية</span></a></header><div id="v"></div><div id="ui"><details id="sessionInfo"><summary>ⓘ معلومات</summary><div class="info-content"><div class="statusline"><small>تفاعل تمثيلي داخل المشهد — ليس مقياسًا نفسيًا</small><small id="stepNo">الاستقبال</small></div><div id="journeyMeta" class="journey-meta"><div class="journey-meta-head"><strong>رحلة د. رورو</strong><span id="journeyLabel">0 / 36 مرحلة</span></div><div id="journeyTrack" aria-hidden="true"><i id="journeyFill"></i></div><small id="stageGoal">ابدئي الحالة الأولى وافتحي بقية المستويات بالتدريج.</small></div><div id="bar" aria-hidden="true"><i></i></div><small id="info"></small><div id="rapport" class="rapport" aria-live="polite">تفاعل الشخصية داخل السيناريو: متحفّظة</div></div></details><div id="say" aria-live="polite"></div><small class="training-note">محاكاة تدريبية خيالية فقط — ليست تشخيصًا أو علاجًا.</small><div id="opts"></div></div><dialog id="achievementsDialog" aria-labelledby="achievementsTitle"><div class="achievement-dialog-head"><div><small>إنجازات اللعب فقط</small><h2 id="achievementsTitle">إنجازاتي</h2></div><button id="closeAchievements" type="button" aria-label="إغلاق الإنجازات">×</button></div><p>الشارات دي تذكارات مرحة لتقدمك داخل اللعبة، وليست شهادات مهنية.</p><div id="badgeList" class="badge-list"></div><div class="achievement-total" id="xpTotal">0 نقطة تعلم</div><button id="resetProgress" type="button" class="reset-progress">إعادة ضبط تقدم اللعبة</button></dialog>
@@ -1292,7 +1297,7 @@ function speakText(text){
  if(!('speechSynthesis' in window)||!('SpeechSynthesisUtterance' in window)){coach('ميزة القراءة الصوتية غير متاحة في هذا المتصفح.');return}
  try{window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(text||''));u.lang='ar-EG';u.rate=.9;u.pitch=1;window.speechSynthesis.speak(u)}catch{coach('تعذرت القراءة الصوتية على هذا الجهاز.');}
 }
-function btn(t,f){const b=document.createElement('button');b.type='button';b.className='choice-button';b.textContent=t;b.style.setProperty('--choice-delay',Math.min(opts.children.length,8)*45+'ms');b.onclick=f;opts.append(b);return b}
+function btn(t,f){const b=document.createElement('button');b.type='button';b.className='choice-button';if(t.startsWith('🔊')||t.startsWith('＋ إضافة ملاحظة'))b.classList.add('auxiliary-choice');if(t.startsWith('✍️'))b.classList.add('free-text-choice');b.textContent=t;b.style.setProperty('--choice-delay',Math.min(opts.children.length,8)*45+'ms');b.onclick=f;opts.append(b);return b}
 function screen(small,text){
  if('speechSynthesis' in window)window.speechSynthesis.cancel();
  info.textContent=small;const step=document.getElementById('stepNo');
