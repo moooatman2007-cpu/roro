@@ -183,7 +183,7 @@ textarea{display:block;width:100%;min-height:94px;resize:vertical;border:1px sol
 #opts .level-choice:disabled{border-right-color:#8291a3;background:#ffffff06}
 </style>
 <script type="importmap">{"imports":{"three":"./assets/vendor/three.module.js","three/addons/":"./assets/vendor/"}}</script>
-</head><body><header>🧠 عيادة د. رورو لنفسية الطفل<button id="snd" aria-label="تشغيل الصوت">🔇</button><button id="achievementsBtn" type="button" aria-haspopup="dialog">🏅 إنجازاتي</button><a class="birthday-return" href="/">ارجعي لهدية عيد ميلادك</a></header><div id="v"></div><div id="ui"><div class="statusline"><small>تفاعل تمثيلي داخل المشهد — ليس مقياسًا نفسيًا</small><small id="stepNo">الاستقبال</small></div><div id="journeyMeta" class="journey-meta"><div class="journey-meta-head"><strong>رحلة د. رورو</strong><span id="journeyLabel">0 / 18 مرحلة</span></div><div id="journeyTrack" aria-hidden="true"><i id="journeyFill"></i></div><small id="stageGoal">ابدئي الحالة الأولى وافتحي بقية المستويات بالتدريج.</small></div><div id="bar" aria-hidden="true"><i></i></div><small id="info"></small><div id="rapport" class="rapport" aria-live="polite">تفاعل الشخصية داخل السيناريو: متحفّظة</div><div id="say" aria-live="polite"></div><div id="opts"></div></div><dialog id="achievementsDialog" aria-labelledby="achievementsTitle"><div class="achievement-dialog-head"><div><small>إنجازات اللعب فقط</small><h2 id="achievementsTitle">إنجازاتي</h2></div><button id="closeAchievements" type="button" aria-label="إغلاق الإنجازات">×</button></div><p>الشارات دي تذكارات مرحة لتقدمك داخل اللعبة، وليست شهادات مهنية.</p><div id="badgeList" class="badge-list"></div><div class="achievement-total" id="xpTotal">0 نقطة تعلم</div><button id="resetProgress" type="button" class="reset-progress">إعادة ضبط تقدم اللعبة</button></dialog>
+</head><body><header>🧠 عيادة د. رورو لنفسية الطفل<button id="snd" aria-label="تشغيل الصوت">🔇</button><button id="achievementsBtn" type="button" aria-haspopup="dialog">🏅 إنجازاتي</button><a class="birthday-return" href="/">ارجعي لهدية عيد ميلادك</a></header><div id="v"></div><div id="ui"><div class="statusline"><small>تفاعل تمثيلي داخل المشهد — ليس مقياسًا نفسيًا</small><small id="stepNo">الاستقبال</small></div><div id="journeyMeta" class="journey-meta"><div class="journey-meta-head"><strong>رحلة د. رورو</strong><span id="journeyLabel">0 / 36 مرحلة</span></div><div id="journeyTrack" aria-hidden="true"><i id="journeyFill"></i></div><small id="stageGoal">ابدئي الحالة الأولى وافتحي بقية المستويات بالتدريج.</small></div><div id="bar" aria-hidden="true"><i></i></div><small id="info"></small><div id="rapport" class="rapport" aria-live="polite">تفاعل الشخصية داخل السيناريو: متحفّظة</div><div id="say" aria-live="polite"></div><div id="opts"></div></div><dialog id="achievementsDialog" aria-labelledby="achievementsTitle"><div class="achievement-dialog-head"><div><small>إنجازات اللعب فقط</small><h2 id="achievementsTitle">إنجازاتي</h2></div><button id="closeAchievements" type="button" aria-label="إغلاق الإنجازات">×</button></div><p>الشارات دي تذكارات مرحة لتقدمك داخل اللعبة، وليست شهادات مهنية.</p><div id="badgeList" class="badge-list"></div><div class="achievement-total" id="xpTotal">0 نقطة تعلم</div><button id="resetProgress" type="button" class="reset-progress">إعادة ضبط تقدم اللعبة</button></dialog>
 <script type="module">
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
@@ -745,8 +745,20 @@ const BADGES=[
 const STAGE_GOALS=[
  ['لاحظي من غير ما تفسري','اختاري مدخلًا آمنًا','اتبعي معنى اللعب','افهمي الشكوى والسياق','اسمعي وجهة نظر الأسرة','رتبي خطوة متابعة قابلة للمراجعة'],
  ['صفي السلوك كما هو','افتحي مساحة من غير حكم','اسألي عن الموقف المحدد','افصلي الشعور عن السلوك','اسمعي احتياج الأم والطفلة','اختاري دعمًا واقعيًا'],
- ['اقبلي الصمت والإشارة','اختاري وسيلة تواصل مريحة','اتبعي اهتمام الطفل','افهمي اختلاف السياقات','اجمعي معلومات من أكثر من مصدر','راجعي خطة دعم غير ضاغطة']
+ ['اقبلي الصمت والإشارة','اختاري وسيلة تواصل مريحة','اتبعي اهتمام الطفل','افهمي اختلاف السياقات','اجمعي معلومات من أكثر من مصدر','راجعي خطة دعم غير ضاغطة'],
+ ['ابدئي من نقاط القوة','قسّمي المهمة لخطوات','قارني بين المواقف','اسألي عن النوم والصحة','اجمعي ملاحظات الأسرة والمدرسة','جربي دعمًا يمكن مراجعته'],
+ ['استقبلي الخوف باحترام','تحققي من البيئة بهدوء','افهمي روتين النوم','استكشفي أحداث النهار','اسمعي الأسرة وأثر المشكلة','اتفقي على خطوة آمنة'],
+ ['افهمي معنى الخطأ','استكشفي معيار الإجابة','خدي الشكوى الجسدية بجد','وازني المذاكرة والراحة','افهمي رسائل الأسرة','خططي للامتحان دون ضغط']
 ];
+const CASE_PLANS=[
+ ['نوثّق توقيت الشكوى ونستكمل التقييم الطبي عند الحاجة.','نتفق مع الأسرة والحضانة على وداع واضح وشخص استقبال ثابت.','نراجع التجربة بعد فترة ونسأل عن الخطوة اللي ساعدت.'],
+ ['نفهم المواقف التي تحتاج فيها مريم وقتًا خاصًا مع أمها.','نتفق على وقت قصير ثابت يجمع مريم وأمها من غير لوم.','نراجع احتياج الأسرة وما تغيّر في الروتين.'],
+ ['نجمع وصف التواصل من البيت والحضانة ومن أكثر من مصدر.','نتفق على بدائل تواصل لا تضغط على يوسف ليتكلم أمام الجميع.','نراجع أثر التغييرات مع مختص مؤهل ومن غير تشخيص مسبق.'],
+ ['نجرب ورقة تعليمات قصيرة ومقسمة، مع راحة حركة متفق عليها.','نجمع أمثلة من البيت والمدرسة عن الأوقات التي تسهل فيها المهمة أو تصعب.','نراجع النوم والصحة ونتفق على تقييم متخصص إذا استمرت الصعوبات.'],
+ ['نسجل أوقات النوم والاستيقاظ والأثر على نشاط ليلى نهارًا.','نجرب روتينًا مسائيًا تختاره ليلى مع دعم الأسرة وفحص البيئة.','نراجع الاستجابة ونطلب تقييمًا طبيًا/متخصصًا إذا استمر اضطراب النوم.'],
+ ['نجهز أدوات الامتحان ونقسم المراجعة إلى فترات مناسبة.','نتفق على طريقة للتعامل مع السؤال الصعب ورسائل أسرية تشجع المحاولة.','نراجع التوتر والألم بعد الامتحان ونطلب تقييمًا إذا استمر الأثر.']
+];
+const PLAN_MIXES=[[2,0,1],[1,2,0],[2,1,0],[1,0,2],[2,0,1],[1,2,0]];
 let gameProfile={xp:0,badges:[],caseBest:{}};
 try{
  const saved=JSON.parse(localStorage.getItem('clinic3')||'{}');
@@ -761,12 +773,13 @@ try{
 function saveGame(){try{localStorage.setItem('clinic3',JSON.stringify(done));localStorage.setItem('clinicGameProfileV1',JSON.stringify(gameProfile))}catch{}}
 function isUnlocked(k){return k===0||!!done[k-1]||freeMode}
 function updateJourney(){
- const completed=CASES.reduce((n,_,k)=>n+(done[k]?6:0),0);
- const current=c&&!done[cur]?Math.min(i+1,6):0;
- const total=Math.min(18,completed+current);
+ const totalStages=CASES.reduce((n,item)=>n+item.scenes.length,0);
+ const completed=CASES.reduce((n,item,k)=>n+(done[k]?item.scenes.length:0),0);
+ const current=c&&!done[cur]?Math.min(i+1,c.scenes.length):0;
+ const total=Math.min(totalStages,completed+current);
  const label=$('journeyLabel'),fill=$('journeyFill'),goal=$('stageGoal');
- if(label)label.textContent=total+' / 18 مرحلة';
- if(fill)fill.style.width=(total/18*100)+'%';
+ if(label)label.textContent=total+' / '+totalStages+' مرحلة';
+ if(fill)fill.style.width=(totalStages?total/totalStages*100:0)+'%';
  if(goal)goal.textContent=c?'هدف المرحلة: '+(STAGE_GOALS[cur]?.[i]||'واصلي الاستكشاف بهدوء'):(freeMode?'وضع اللعب الحر مفتوح — اختاري حالة وجرّبي فروعًا مختلفة.':'كل حالة فيها ست مراحل. إكمالها يفتح الحالة التالية.');
 }
 function renderAchievements(){
@@ -827,7 +840,7 @@ function intro(){
  screen('أهلًا بيكي في عيادة د. رورو','إنتِ هنا بدور د. رورو. هتقابلي طفلًا وأسرته في مواقف خيالية، وهتختاري تتعاملي معاهم إزاي. مفيش وقت محدد، ومفيش رسوب. مهم: المحاكاة لا تشخّص ولا تعالج ولا تقيس كفاءتك المهنية. التقدم والشارات بيتحفظوا على الجهاز ده فقط، وما تدخليش بيانات حقيقية.');
  const guide=document.createElement('div');guide.className='how-to-play';
  const steps=[
-  ['01','ابدئي بحالة','اختاري سليم أولًا. باقي الحالات هتتفتح بعد ما تكمّلي.'],
+  ['01','ابدئي بحالة','اختاري سليم أولًا. بعد ما تكمّلي أي حالة هتتفتح الحالة اللي بعدها بالتدريج.'],
   ['02','لاحظي واختاري','اختاري اللي شفتيه، وبعدها لعبة مناسبة وردّك في الحوار.'],
   ['03','كمّلي الرحلة','كل اختيار له استجابة، وفي النهاية هتشوفي ملخص تقدمك.']
  ];
@@ -845,7 +858,7 @@ function intro(){
 function lobby(){
  setTrust(0);bar.style.width='0%';mood=0;c=null;toolMode=false;
  const count=CASES.filter((x,k)=>done[k]!=null).length;
- screen('اختاري أول حكاية','ابدئي بسليم. بعد إكمال حكايته هتلاقي مريم ويوسف اتفتحوا تلقائيًا. تقدري ترجعي لأي حالة خلصتيها أو تلعبيها تاني.');
+ screen('اختاري أول حكاية','ابدئي بسليم. كل ما تكمّلي حكاية هتتفتح اللي بعدها، لحد ما تكمّلي الست حالات. تقدري ترجعي لأي حالة مفتوحة وتلعبيها تاني.');
  CASES.forEach((x,k)=>{
   const open=isUnlocked(k),complete=!!done[k];
   const label=(complete?'✓ خلصتيها — ':open?'ابدئي من هنا — ':'🔒 هتتفتح بعدين — ')+x.n+' · '+x.why;
@@ -873,7 +886,7 @@ function start(k){
 }
 
 function observe(){
- const decoys=c.n==='سليم'?['سليم عنده حتمًا قلق انفصال','ماما هي سبب المشكلة']:c.n==='مريم'?['مريم غيورة من أخوها بالتأكيد','رسمها يثبت وجود مشكلة محددة']:['يوسف عنده تشخيص محدد من صمته','هو لا يريد التواصل مع أحد'];
+ const decoys=c.decoys|| (c.n==='سليم'?['سليم عنده حتمًا قلق انفصال','ماما هي سبب المشكلة']:c.n==='مريم'?['مريم غيورة من أخوها بالتأكيد','رسمها يثبت وجود مشكلة محددة']:['يوسف عنده تشخيص محدد من صمته','هو لا يريد التواصل مع أحد']);
  const options=c.watch.concat(decoys);
  screen('تحدي الملاحظة — اختاري ما شاهدتيه فعلًا','المسي كل وصف ينقل سلوكًا ظاهرًا في المشهد. تجنبي التشخيص أو افتراض السبب؛ التفسير محتاج معلومات أكتر.');
  bubble('ملاحظة من المشهد',c.story,'context');
@@ -980,13 +993,9 @@ function finishFollowUp(k){const f=FOLLOWUPS[cur*6+i],o=f.options[k],s=c.scenes[
 function next(){mood=0;if(++i<c.scenes.length)ask();else closeCase()}
 function closeCase(){
  bar.style.width='100%';
- const plans=[
-  ['نوثّق توقيت الشكوى ونستكمل التقييم الطبي عند الحاجة.','نتفق مع الأسرة والحضانة على وداع واضح وشخص استقبال ثابت.','نراجع التجربة بعد فترة ونسأل عن الخطوة اللي ساعدت.'],
-  ['نفهم المواقف التي تحتاج فيها مريم وقتًا خاصًا مع أمها.','نتفق على وقت قصير ثابت يجمع مريم وأمها من غير لوم.','نراجع احتياج الأسرة وما تغيّر في الروتين.'],
-  ['نجمع وصف التواصل من البيت والحضانة ومن أكثر من مصدر.','نتفق على بدائل تواصل لا تضغط على يوسف ليتكلم أمام الجميع.','نراجع أثر التغييرات مع مختص مؤهل ومن غير تشخيص مسبق.']
- ];
- const mix=cur===0?[2,0,1]:cur===1?[1,2,0]:[2,1,0];
- sortedPlan=mix.map(k=>plans[cur][k]);
+ const plans=CASE_PLANS[cur]||CASE_PLANS[0];
+ const mix=PLAN_MIXES[cur]||[0,1,2];
+ sortedPlan=mix.map(k=>plans[k]);
  screen('لعبة ترتيب خطة المتابعة',c.closing+'\n\nرتبي الخطوات الثلاث بالترتيب اللي يخلي الخطة آمنة وقابلة للمراجعة. استخدمي أسهم فوق وتحت؛ مفيش مؤقت.');
  bubble('متابعة مع الأسرة',c.family,'doctor');
  const wrap=document.createElement('div');wrap.className='plan-sort';
@@ -1005,11 +1014,7 @@ function closeCase(){
  };
  paint();say.append(wrap);
  btn('اعتمدي ترتيب الخطة',()=>{
-  const plansCorrect=[
-   ['نوثّق توقيت الشكوى ونستكمل التقييم الطبي عند الحاجة.','نتفق مع الأسرة والحضانة على وداع واضح وشخص استقبال ثابت.','نراجع التجربة بعد فترة ونسأل عن الخطوة اللي ساعدت.'],
-   ['نفهم المواقف التي تحتاج فيها مريم وقتًا خاصًا مع أمها.','نتفق على وقت قصير ثابت يجمع مريم وأمها من غير لوم.','نراجع احتياج الأسرة وما تغيّر في الروتين.'],
-   ['نجمع وصف التواصل من البيت والحضانة ومن أكثر من مصدر.','نتفق على بدائل تواصل لا تضغط على يوسف ليتكلم أمام الجميع.','نراجع أثر التغييرات مع مختص مؤهل ومن غير تشخيص مسبق.']
-  ][cur];
+  const plansCorrect=CASE_PLANS[cur]||CASE_PLANS[0];
   planCorrect=sortedPlan.reduce((n,step,k)=>n+(step===plansCorrect[k]?1:0),0);
   caseXP+=planCorrect*3;
   coach('ترتيب الخطوات مجرد تمرين تعليمي. أي خطة واقعية تحتاج مراجعة الأسرة والمختصين والسياق الكامل.');
@@ -1075,7 +1080,7 @@ person('selim',2.05,-.7,-.5,.25);person('mariam',2.15,-.7,-.5,.25);person('youss
 // Seating is built into the room set above.
 function turnBone(h,n,axis,a){const b=h.B[n];if(!b)return;const ax=axis.clone().applyQuaternion(WQ(b.parent).invert()).normalize();b.quaternion.premultiply(new T.Quaternion().setFromAxisAngle(ax,a))}
 const AX=V3(1,0,0),AY=V3(0,1,0),AZ=V3(0,0,1);
-function liveHumans(t){const name=c?c.n:'سليم',kidKey=name=='مريم'?'mariam':name=='يوسف'?'youssef':'selim',adult=name=='يوسف'?'father':'parent';
+function liveHumans(t){const name=c?c.n:'سليم',kidKey=c?.model||(name=='مريم'?'mariam':name=='يوسف'?'youssef':'selim'),adult=c?.adultModel||(name=='يوسف'?'father':'parent');
  kid.visible=!H[kidKey];caregiver.visible=!H[adult];
  for(const n in H){const h=H[n],isKid=['selim','mariam','youssef'].includes(n);h.root.visible=n=='roro'||n==kidKey||n==adult;if(!h.root.visible)continue;
   for(const b in h.base){h.B[b].quaternion.copy(h.base[b].q);h.B[b].position.copy(h.base[b].p)}
