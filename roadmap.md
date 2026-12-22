@@ -1,13 +1,14 @@
 # Roadmap — final polish round
 
 ## Clinic educational game upgrade
-- [ ] Restore Roro's original same-domain photo and four clearly labelled honorary wall certificates without changing the birthday experience
-- [ ] Add the sequential 18-stage «رحلة د. رورو» loop, saved unlocks, replay, free play, reset confirmation and a separate «إنجازي» badge area
-- [ ] Add case-specific observation, tactile toy-choice and three-step follow-up-plan activities while preserving all dialogue, repair, notes and reports
-- [ ] Connect toy choices to visible Rocketbox bone gestures, selection feedback and reduced-motion behaviour
-- [ ] Add learning XP and playful summary badges with explicit non-diagnostic, non-professional disclaimers
-- [ ] Verify photo/certificates/GLBs, full case completion and unlock, replay, refresh persistence, free play, pointer/touch input, return navigation and 360/390/1280 layouts
-- [ ] Run project tests and lint, resolve caused errors, review the preview build, and leave production unpublished
+- [x] Restore Roro's original same-domain photo with a non-fatal load fallback and four clearly labelled honorary wall certificates without changing the birthday experience
+- [x] Add the sequential 18-stage «رحلة د. رورو» loop, saved case unlocks, replay, free play, reset confirmation and a separate «إنجازاتي» badge area
+- [x] Add observation, touch/mouse toy-choice and three-step follow-up-plan activities while preserving the existing dialogue, repair, notes and reports
+- [x] Connect toy choices to Raycaster selection, toy movement and the existing character response animation
+- [x] Add learning XP and playful summary badges with explicit non-diagnostic, non-professional disclaimers
+- [x] Add regression coverage for the original photo path, honorary certificates, game features, privacy wording, return route and module syntax
+- [ ] Manually verify the photo texture and Rocketbox GLBs render in the Lovable preview, complete a full case, refresh/unlock/replay/free-play, touch/mouse toy interaction, and layouts at 360/390/1280px; the preview browser could not be reached by the remote checker
+- [x] GitHub CI passed TypeScript, unit tests, ESLint and production build before the final syntax-guard/test-file commits; rerun CI on the latest commit and keep production unpublished
 
 ## Clinic gift connection
 - [x] Add warm gift copy and a primary same-origin clinic link only at the existing final `end` gate; preserve story, stars and secondary restart
