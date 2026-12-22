@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { AudioLines, ChevronLeft, ChevronRight, Music, Music2, Play, Volume2, VolumeX, X } from "lucide-react";
+import { AudioLines, ChevronLeft, ChevronRight, HeartPulse, Music, Music2, Play, Volume2, VolumeX, X } from "lucide-react";
 import { secrets, ui } from "@/content/messages";
 import { audio } from "@/lib/audio";
 import { CHAPTER_LABELS, CHAPTERS, REVEAL_DELAY } from "../chapters";
@@ -219,7 +219,19 @@ export function Overlay() {
   return (
     <div data-story-chapter={chapter} className="pointer-events-none fixed inset-0 z-20 flex flex-col">
       <header className="pointer-events-auto flex flex-wrap items-start justify-between gap-x-2 px-4 pt-[max(env(safe-area-inset-top),14px)]">
-        <SoundControls />
+        <div className="flex flex-wrap items-center gap-2">
+          <SoundControls />
+          <Button
+            asChild
+            variant="ghost"
+            className="veil flex h-11 items-center gap-2 rounded-full border border-champagne/30 bg-background/55 px-3 text-xs font-semibold text-champagne shadow-[0_5px_22px_#0004] transition-all hover:border-champagne/65 hover:bg-champagne/10 sm:px-4 sm:text-sm"
+          >
+            <a href="/clinic/index.html" aria-label="ادخلي عيادة د. رورو مباشرة">
+              <HeartPulse size={17} />
+              <span>عيادة د. رورو</span>
+            </a>
+          </Button>
+        </div>
         <p key={chapter} dir="ltr" className="chapter-label animate-fade-up mt-3.5 font-latin text-[0.62rem] text-champagne/75 uppercase italic">
           {ROMAN[chapter]} · {CHAPTER_LABELS[CHAPTERS[chapter]!]}
         </p>
