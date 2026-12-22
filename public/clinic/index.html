@@ -2711,7 +2711,7 @@ function end(){
  gameProfile.xp+=addedXP;gameProfile.caseBest[cur]=Math.max(previousBest,earnedXP);
  done[cur]={reviewedAt:new Date().toISOString(),supportiveChoices:supportive,repairs,xp:Math.max(previousBest,earnedXP),badges:newBadges,ending:ending.type};
  saveGame();renderAchievements();
- screen('ملخص المسار — '+c.n,'انتهت الجولة، لكن النتيجة مش تشخيص ولا حكم على الطفل. دي خلاصة لما عرفناه وما زال محتاجين نعرفه.');
+ screen('ملخص اللعبة — '+c.n,'انتهت الجولة، لكن النتيجة مش تشخيص ولا حكم على الطفل. دي خلاصة لما عرفناه وما زال محتاجين نعرفه.');
  bubble(ending.title,ending.body,'context');
  renderCaseDossier();
  const form=document.createElement('section');form.className='case-formulation';
