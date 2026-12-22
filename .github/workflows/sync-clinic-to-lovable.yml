@@ -128,3 +128,5 @@ jobs:
           fi
           git commit -m "Add child psychology clinic at /clinic"
           git push origin HEAD:main
+
+# Trigger the initial Lovable clinic sync.
