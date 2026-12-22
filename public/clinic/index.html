@@ -1792,7 +1792,8 @@ function bubble(who,text,kind='patient'){
  const label=document.createElement('span');label.className='who';label.textContent=who;
  const body=document.createElement('div');b.append(label,body);say.append(b);
  const value=String(text??'');
- if(kind==='patient'&&value.length>28&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+ if((kind==='patient'||kind==='doctor')&&value.length>28&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  talk=Math.max(talk,Math.min(2.6,value.length*.025));
   body.textContent='';dialogueQueue.push({body,chars:Array.from(value),index:0,token:dialogueToken});
   if(!dialogueRunning){dialogueRunning=true;runPatientTypewriter()}
  }else body.textContent=value;
@@ -1835,7 +1836,7 @@ function updateGameHud(){
  if(stageLabel)stageLabel.textContent=c?'المرحلة '+Math.min(i+1,c.scenes.length)+' من '+c.scenes.length+' · '+(c.scenes[i]?.title||'مراجعة الحالة'):'اختاري حالة لبدء اللعب';
  if(xp)xp.textContent=String(caseXP);
  if(goal)goal.textContent=c?(STAGE_GOALS[cur]?.[i]||'واصلي الاستكشاف بهدوء'):'ابدئي أول حكاية واكتشفي فروعها.';
- if(stageFill)stageFill.style.width=(c?Math.max(4,Math.min(100,(i/c.scenes.length)*100)):0)+'%';
+ if(stageFill)stageFill.style.width=(c?Math.max(4,Math.min(100,((i+1)/c.scenes.length)*100)):0)+'%';
  if(trustFill)trustFill.style.width=Math.round(trust*100)+'%';
  if(trustLabel)trustLabel.textContent=!c?'جاهزة':trust<.28?'متحفّظ':trust<.62?'بيتجاوب':'مرتاح';
 }
