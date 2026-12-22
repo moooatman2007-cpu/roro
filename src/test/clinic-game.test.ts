@@ -1,0 +1,66 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { describe, expect, it } from "vitest";
+
+const html = readFileSync(resolve(process.cwd(), "public/clinic/index.html"), "utf8");
+
+describe("Roro clinic learning game", () => {
+  it("loads the original birthday photo from the same Lovable site and handles failure", () => {
+    expect(html).toContain(
+      "const PHOTO='/__l5e/assets-v1/da2ff9aa-8e8e-49fb-bbfb-151db84ca0e8/her-photo.jpg';",
+    );
+    expect(html).toContain("photoStatus.classList.add('asset-error')");
+    expect(html).not.toContain("const PHOTO='';");
+  });
+
+  it("keeps the four birthday certificates explicitly honorary", () => {
+    for (const wording of [
+      "شهادة تقدير",
+      "أحسن دكتورة أطفال",
+      "شهادة حب",
+      "أطيب قلب",
+      "دبلومة الصبر",
+      "من عيادة الهدية",
+      "شهادة شرف",
+      "أحسن أبلة",
+    ]) {
+      expect(html).toContain(wording);
+    }
+    expect(html).toContain("شهادات فخرية داخل اللعبة — ليست اعتمادًا مهنيًا");
+  });
+
+  it("includes observation, touch-play, follow-up planning and the 18-stage journey", () => {
+    for (const wording of [
+      "0 / 18 مرحلة",
+      "تحدي الملاحظة",
+      "ركن اللعب",
+      "اختاري أداة من الغرفة",
+      "لعبة ترتيب خطة المتابعة",
+      "ملخص اللعبة",
+      "أذن الاستماع",
+      "شجاعة الإصلاح",
+    ]) {
+      expect(html).toContain(wording);
+    }
+  });
+
+  it("stores only game progression locally and provides a confirmed reset", () => {
+    expect(html).toContain("clinicGameProfileV1");
+    expect(html).toContain("localStorage.setItem('clinic3'");
+    expect(html).toContain("هتمسحي كل الحالات المفتوحة والشارات ونقاط اللعب من هذا الجهاز؟");
+    expect(html).toContain("التقدم والشارات بيتحفظوا على الجهاز ده فقط");
+  });
+
+  it("keeps the birthday return route and the non-diagnostic safety disclaimer", () => {
+    expect(html).toContain('<a class="birthday-return" href="/">ارجعي لهدية عيد ميلادك</a>');
+    expect(html).toContain("المحاكاة لا تشخّص ولا تعالج ولا تقيس كفاءتك المهنية");
+    expect(html).toContain("لا يمكن تشخيص طفل من مشهد قصير");
+  });
+
+  it("contains syntactically valid clinic module JavaScript", () => {
+    const match = html.match(/<script type="module">([\s\S]*?)<\/script>/);
+    expect(match).not.toBeNull();
+    const script = (match?.[1] ?? "").replace(/^import\s+.*?;\s*/gm, "");
+    expect(() => new Function(script)).not.toThrow();
+  });
+});
