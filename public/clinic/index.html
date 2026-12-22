@@ -356,7 +356,63 @@ const $=id=>document.getElementById(id),info=$('info'),say=$('say'),opts=$('opts
 const shirts=[];body.traverse(o=>{if(o.material&&o.material.color.equals(new T.Color(shirt)))shirts.push(o)});
 let i=0,trust=.25,talk=0,cur=0,log=[],mood=0,done={},sound=false,ac,c;
 let observations=[],sessionNotes=[],freeAnswers=[],lastReport='';
-try{const saved=JSON.parse(localStorage.getItem('clinic3')||'{}');if(saved&&typeof saved==='object'&&!Array.isArray(saved))done=saved}catch{}
+let freeMode=false,selectedTool=null,toolMode=false,observationSelections=[],observationCorrect=0,observationMistakes=0,planCorrect=0,caseXP=0,sortedPlan=[];
+const BADGES=[
+ {id:'eyes',icon:'👁️',title:'عين الملاحظة',desc:'ميّزتِ بين الوصف والتفسير.'},
+ {id:'listening',icon:'👂',title:'أذن الاستماع',desc:'أعطيتِ مساحة للطفل والأسرة.'},
+ {id:'safe',icon:'💚',title:'مساحة آمنة',desc:'حافظتِ على الاختيار والهدوء.'},
+ {id:'repair',icon:'🧩',title:'شجاعة الإصلاح',desc:'حاولتِ إصلاح تواصل صعب.'},
+ {id:'play',icon:'🧸',title:'اختيار اللعب',desc:'استخدمتِ اللعب كمدخل للتواصل.'},
+ {id:'plan',icon:'🗺️',title:'خطة قابلة للمراجعة',desc:'رتبتِ خطوات متابعة واضحة.'}
+];
+const STAGE_GOALS=[
+ ['لاحظي من غير ما تفسري','اختاري مدخلًا آمنًا','اتبعي معنى اللعب','افهمي الشكوى والسياق','اسمعي وجهة نظر الأسرة','رتبي خطوة متابعة قابلة للمراجعة'],
+ ['صفي السلوك كما هو','افتحي مساحة من غير حكم','اسألي عن الموقف المحدد','افصلي الشعور عن السلوك','اسمعي احتياج الأم والطفلة','اختاري دعمًا واقعيًا'],
+ ['اقبلي الصمت والإشارة','اختاري وسيلة تواصل مريحة','اتبعي اهتمام الطفل','افهمي اختلاف السياقات','اجمعي معلومات من أكثر من مصدر','راجعي خطة دعم غير ضاغطة']
+];
+let gameProfile={xp:0,badges:[],caseBest:{}};
+try{
+ const saved=JSON.parse(localStorage.getItem('clinic3')||'{}');
+ if(saved&&typeof saved==='object'&&!Array.isArray(saved))done=saved;
+ const profile=JSON.parse(localStorage.getItem('clinicGameProfileV1')||'{}');
+ if(profile&&typeof profile==='object')gameProfile={
+  xp:Number.isFinite(profile.xp)?Math.max(0,profile.xp):0,
+  badges:Array.isArray(profile.badges)?profile.badges.filter(id=>BADGES.some(b=>b.id===id)):[],
+  caseBest:profile.caseBest&&typeof profile.caseBest==='object'?profile.caseBest:{}
+ };
+}catch{}
+function saveGame(){try{localStorage.setItem('clinic3',JSON.stringify(done));localStorage.setItem('clinicGameProfileV1',JSON.stringify(gameProfile))}catch{}}
+function isUnlocked(k){return k===0||!!done[k-1]||freeMode}
+function updateJourney(){
+ const completed=CASES.reduce((n,_,k)=>n+(done[k]?6:0),0);
+ const current=c&&!done[cur]?Math.min(i+1,6):0;
+ const total=Math.min(18,completed+current);
+ const label=$('journeyLabel'),fill=$('journeyFill'),goal=$('stageGoal');
+ if(label)label.textContent=total+' / 18 مرحلة';
+ if(fill)fill.style.width=(total/18*100)+'%';
+ if(goal)goal.textContent=c?'هدف المرحلة: '+(STAGE_GOALS[cur]?.[i]||'واصلي الاستكشاف بهدوء'):(freeMode?'وضع اللعب الحر مفتوح — اختاري حالة وجرّبي فروعًا مختلفة.':'كل حالة فيها ست مراحل. إكمالها يفتح الحالة التالية.');
+}
+function renderAchievements(){
+ const list=$('badgeList');if(!list)return;list.innerHTML='';
+ BADGES.forEach(b=>{
+  const earned=gameProfile.badges.includes(b.id),card=document.createElement('div');
+  card.className='game-badge'+(earned?'':' locked');
+  const icon=document.createElement('span');icon.textContent=earned?b.icon:'🔒';
+  const title=document.createElement('strong');title.textContent=b.title;
+  const desc=document.createElement('small');desc.textContent=earned?b.desc:'تُفتح مع التقدم في اللعبة';
+  card.append(icon,title,desc);list.append(card);
+ });
+ const total=$('xpTotal');if(total)total.textContent=gameProfile.xp+' نقطة تعلم — للعب فقط';
+}
+function openAchievements(){renderAchievements();const dialog=$('achievementsDialog');if(dialog&&typeof dialog.showModal==='function')dialog.showModal()}
+$('achievementsBtn').addEventListener('click',openAchievements);
+$('closeAchievements').addEventListener('click',()=> $('achievementsDialog').close());
+$('resetProgress').addEventListener('click',()=>{
+ if(!window.confirm('هتمسحي كل الحالات المفتوحة والشارات ونقاط اللعب من هذا الجهاز؟'))return;
+ done={};gameProfile={xp:0,badges:[],caseBest:{}};freeMode=false;
+ try{localStorage.removeItem('clinic3');localStorage.removeItem('clinicGameProfileV1')}catch{}
+ $('achievementsDialog').close();lobby();
+});
 function tone(f,at=0,len=.25){if(!sound)return;try{const AudioCtx=window.AudioContext||window.webkitAudioContext;if(!AudioCtx)return;ac||=new AudioCtx();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+at;o.frequency.value=f;g.gain.setValueAtTime(.045,t);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+len)}catch{}}
 $('snd').onclick=e=>{sound=!sound;e.target.textContent=sound?'🔊':'🔇';tone(523)};
 function speakText(text){
@@ -364,7 +420,14 @@ function speakText(text){
  try{window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(text||''));u.lang='ar-EG';u.rate=.9;u.pitch=1;window.speechSynthesis.speak(u)}catch{coach('تعذرت القراءة الصوتية على هذا الجهاز.');}
 }
 function btn(t,f){const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=f;opts.append(b);return b}
-function screen(small,text){if('speechSynthesis' in window)window.speechSynthesis.cancel();info.textContent=small;const step=document.getElementById('stepNo');if(step)step.textContent=c?`المرحلة ${Math.min(i+1,c.scenes.length)} / ${c.scenes.length}`:'الاستقبال';say.innerHTML='';if(text){const p=document.createElement('div');p.className='bubble context';p.textContent=text;say.append(p)}opts.innerHTML='';$('ui').scrollTop=0}
+function screen(small,text){
+ if('speechSynthesis' in window)window.speechSynthesis.cancel();
+ info.textContent=small;const step=document.getElementById('stepNo');
+ if(step)step.textContent=c?'المرحلة '+Math.min(i+1,c.scenes.length)+' / '+c.scenes.length:'الاستقبال';
+ say.innerHTML='';
+ if(text){const p=document.createElement('div');p.className='bubble context';p.textContent=text;say.append(p)}
+ opts.innerHTML='';$('ui').scrollTop=0;updateJourney();
+}
 function bubble(who,text,kind='patient'){const b=document.createElement('div');b.className='bubble '+kind;const label=document.createElement('span');label.className='who';label.textContent=who;const body=document.createElement('div');body.textContent=text;b.append(label,body);say.append(b)}
 function coach(text){const p=document.createElement('div');p.className='coach';p.textContent='ملاحظة تدريبية: '+text;say.append(p)}
 function setTrust(v){
@@ -372,7 +435,7 @@ function setTrust(v){
  const el=$('rapport');
  if(el){const state=trust<.28?'الشخصية متحفّظة وتحتاج وقتًا':trust<.62?'بدأ يظهر ارتياح تدريجي':'تفاعل أكثر انفتاحًا داخل هذا السيناريو';el.textContent='مؤشر تفاعل تمثيلي فقط — '+state;}
 }
-function setProgress(){bar.style.width=(c?Math.min(100,((i+1)/c.scenes.length)*100):0)+'%'}
+function setProgress(){bar.style.width=(c?Math.min(100,((i+1)/c.scenes.length)*100):0)+'%';updateJourney()}
 function addNote(stage='ملاحظة عامة'){
  const panel=document.createElement('div');panel.className='notePanel';
  const label=document.createElement('label');label.textContent='ملاحظة وصفية — اكتبي ما قيل أو ما لوحظ، من غير تفسير أو تشخيص.';
@@ -388,11 +451,25 @@ function intro(){screen('محاكاة تدريبية',`أهلًا يا دكتو�
 دي مساحة تدريب على الحوار مع الطفل والأسرة: تسمعي، تلاحظي، تستوضحي، وتراجعي أثر كلامك. هتقابلي ثلاث حالات خيالية، ولكل حالة ست مراحل، وفي كل مرحلة رد أول ثم متابعة إضافية تتغير حسب اختيارك، مع مواقف صمت وتردد وتدخلات الأسرة وقراءة صوتية اختيارية من المتصفح.
 
 مهم: المحاكاة لا تشخّص ولا تعالج ولا تقيس كفاءتك المهنية. لا تدخلي بيانات شخصية حقيقية. أي حالة واقعية تحتاج تقييمًا كاملًا ومراجعة مختص مؤهل.`);btn('ادخلي الاستقبال',()=>{enter=1;tone(392);tone(523,.2);lobby()})}
-function lobby(){setTrust(0);bar.style.width='0%';mood=0;c=null;const count=CASES.filter((x,k)=>done[k]!=null).length;screen('الاستقبال',`أهلًا بيكي في عيادة د. رورو.
+function lobby(){
+ setTrust(0);bar.style.width='0%';mood=0;c=null;toolMode=false;
+ const count=CASES.filter((x,k)=>done[k]!=null).length;
+ screen('خريطة رحلة د. رورو','أهلًا بيكي في رحلة د. رورو.\n\nقدامك ٣ حالات خيالية، كل واحدة فيها ٦ مراحل حوارية وأنشطة قصيرة. ابدئي بسليم، وبعد إكمال الحالة هتتفتح الحالة اللي بعدها. تقدري تعيدي أي حالة مفتوحة أو تفعّلي اللعب الحر لتجربة فروع مختلفة.\n\nالتقدم والشارات بيتحفظوا على الجهاز ده فقط. الحالات للتدريب التخيلي وليست تشخيصًا أو علاجًا.');
+ CASES.forEach((x,k)=>{
+  const open=isUnlocked(k),complete=!!done[k];
+  const label=(complete?'✓ مكتملة — ':open?'● مفتوحة — ':'🔒 مقفولة — ')+x.n+'، '+x.age+': '+x.why;
+  const b=btn(label,()=>start(k));b.disabled=!open;b.setAttribute('aria-disabled',String(!open));
+ });
+ if(count){
+  const b=btn(freeMode?'إيقاف اللعب الحر والعودة للمسار':'🎮 تفعيل اللعب الحر — جرّبي نهايات واختيارات مختلفة',()=>{freeMode=!freeMode;lobby()});
+  b.setAttribute('aria-pressed',String(freeMode));
+ }
+ btn('🏅 شوفي إنجازاتي',openAchievements);
+ btn('مبادئ استخدام المحاكاة',principles);
+ if(count)btn('مسح سجل الإنجاز من هذا الجهاز',clearProgress);
+ updateJourney();
+}
 
-تمت مراجعة ${count} من ٣ حالات على هذا الجهاز. اختاري الحالة اللي هتبدئي بيها.
-
-كل حالة فيها ست مراحل، ولكل مرحلة جولتان حواريتان، وملاحظات سلوكية، ومساحة لحوار حر يستجيب لاتجاه صياغتك عبر قواعد محلية بسيطة، مع تقرير تعلّم قابل للتصدير. القراءة اللغوية تقريبية وليست فهمًا آليًا كاملًا.`);CASES.forEach((x,k)=>btn(`${done[k]!=null?'✓ تمت مراجعتها — ':'● '}${x.n}، ${x.age}: ${x.why}`,()=>start(k)));btn('مبادئ استخدام المحاكاة',principles);if(count)btn('مسح سجل الإنجاز من هذا الجهاز',clearProgress)}
 function principles(){screen('مبادئ العمل داخل المحاكاة',`١) افصلي بين الملاحظة والتفسير.
 ٢) استخدمي أسئلة مفتوحة ولغة تناسب عمر الطفل.
 ٣) اقبلي الصمت والإشارة واللعب كطرق للتواصل.
@@ -400,9 +477,57 @@ function principles(){screen('مبادئ العمل داخل المحاكاة',`
 ٥) عند ظهور خطر أو احتياج طبي/نمائي، أوقفي المحاكاة واتبعي مسار الأمان والإحالة المناسب في الواقع.
 
 الحالات افتراضية، ومحتواها ليس بروتوكولًا علاجيًا.`);btn('مرجع NHS: التعامل مع الصمت في مواقف محددة',()=>window.open('https://www.nhs.uk/mental-health/conditions/selective-mutism/','_blank','noopener'));btn('مرجع Alder Hey: دعم التواصل دون ضغط',()=>window.open('https://www.alderhey.nhs.uk/conditions/patient-information-leaflets/what-is-selective-mutism/','_blank','noopener'));btn('رجوع للاستقبال',lobby)}
-function clearProgress(){if(!window.confirm('هتمسحي سجل إنجاز الحالات من هذا المتصفح؟'))return;done={};try{localStorage.removeItem('clinic3')}catch{}lobby()}
-function start(k){cur=k;c=CASES[k];i=0;log=[];observations=[];sessionNotes=[];freeAnswers=[];setTrust(.25);setProgress();mood=-.25;shirts.forEach(o=>o.material.color.set(c.c));screen('مقدمة الحالة',c.story+'\n\nخلي بالك: دي معلومات أولية من الأسرة، مش تفسير نهائي للي بيحصل.');btn('ابدئي بالملاحظة',observe);notesButton()}
-function observe(){screen('ملاحظة قبل الكلام','خدي لحظة ولاحظي السلوك الظاهر. تقدري تختاري أكتر من ملاحظة، أو تضيفي وصفًا من عندك. ما نحوّلش الملاحظة لوحدها لتشخيص.');c.watch.forEach(w=>btn(`${observations.includes(w)?'✓ ':'＋ '}${w}`,()=>{observations=observations.includes(w)?observations.filter(x=>x!==w):[...observations,w];observe()}));btn('اعتمدي الملاحظات وابدئي الحوار',ask);notesButton()}
+function clearProgress(){if(!window.confirm('هتمسحي سجل إنجاز الحالات والشارات من هذا المتصفح؟'))return;done={};gameProfile={xp:0,badges:[],caseBest:{}};try{localStorage.removeItem('clinic3');localStorage.removeItem('clinicGameProfileV1')}catch{}lobby()}
+function start(k){
+ if(!isUnlocked(k)){coach('الحالة دي هتتفتح بعد إكمال الحالة السابقة.');return}
+ cur=k;c=CASES[k];i=0;log=[];observations=[];observationSelections=[];observationCorrect=0;observationMistakes=0;selectedTool=null;toolMode=false;planCorrect=0;caseXP=0;sortedPlan=[];sessionNotes=[];freeAnswers=[];
+ setTrust(.25);setProgress();mood=-.25;shirts.forEach(o=>o.material.color.set(c.c));
+ screen('مقدمة الحالة',c.story+'\n\nخلي بالك: دي معلومات أولية من الأسرة، مش تفسير نهائي للي بيحصل. اختاري الملاحظة قبل ما تستنتجي معناها، ومفيش مؤقت أو إجابة بتقيس مهارتك المهنية.');
+ btn('ابدئي تحدي الملاحظة',observe);notesButton();
+}
+
+function observe(){
+ const decoys=c.n==='سليم'?['سليم عنده حتمًا قلق انفصال','ماما هي سبب المشكلة']:c.n==='مريم'?['مريم غيورة من أخوها بالتأكيد','رسمها يثبت وجود مشكلة محددة']:['يوسف عنده تشخيص محدد من صمته','هو لا يريد التواصل مع أحد'];
+ const options=c.watch.concat(decoys);
+ screen('تحدي الملاحظة — اختاري ما شاهدتيه فعلًا','المسي كل وصف ينقل سلوكًا ظاهرًا في المشهد. تجنبي التشخيص أو افتراض السبب؛ التفسير محتاج معلومات أكتر.');
+ bubble('ملاحظة من المشهد',c.story,'context');
+ options.forEach(w=>{
+  const chosen=observationSelections.includes(w);
+  const b=btn((chosen?'✓ ':'＋ ')+w,()=>{
+   observationSelections=chosen?observationSelections.filter(x=>x!==w):observationSelections.concat(w);
+   observe();
+  });
+  b.setAttribute('aria-pressed',String(chosen));
+  if(chosen)b.classList.add('selected-choice');
+ });
+ btn('اعتمدي الملاحظات وابدئي الحوار',()=>{
+  observations=observationSelections.filter(x=>c.watch.includes(x));
+  observationCorrect=observations.length;
+  observationMistakes=observationSelections.length-observations.length;
+  caseXP+=Math.max(0,observationCorrect*2-observationMistakes);
+  coach('اختيار الملاحظات الظاهرة يساعدنا نجمع معلومات. وصف السلوك لا يساوي تشخيصًا، والقرائن وحدها لا تكفي لتحديد السبب.');
+  choosePlayTool();
+ });
+ notesButton();
+}
+
+function choosePlayTool(){
+ toolMode=true;selectedTool=null;
+ const names=['مكعبات البناء','الرسم والألوان','دمية أو أرنب','بطاقات المشاعر'];
+ const details=['اعملي مساحة لعب يختار الطفل منها بنفسه.','خلي الرسم مدخلًا لوصف ما يراه الطفل، من غير تفسير الرموز عنه.','استخدمي الدمية لفتح حوار غير مباشر من غير ضغط.','ساعدي الطفل يختار كلمة أو صورة تعبّر عن إحساسه.'];
+ screen('ركن اللعب — اختاري أداة من الغرفة','اختاري لعبة من الأزرار أو المسي إحدى القطع الملونة في المشهد ثلاثي الأبعاد. كل اختيار يفتح استجابة مختلفة داخل السيناريو.');
+ names.forEach((name,k)=>btn(name+' — '+details[k],()=>selectPlayTool(k)));
+ notesButton();
+}
+function selectPlayTool(k){
+ toolMode=false;selectedTool=k;caseXP+=4;mood=.45;talk=1.7;setTrust(trust+.06);
+ const target=toys[k%Math.max(1,toys.length)];
+ if(target){target.userData.hop=1;toys.forEach((o,n)=>{if(o.material&&o.material.emissive)o.material.emissive.set(n===k?'#8b6a28':'#000000')})}
+ const response=c.n==='سليم'?['سليم يبدأ يبني بيتًا ويترك الباب مفتوحًا.','سليم يختار لونًا ويرسم بابًا قريبًا من ماما.','سليم يحرك الدمية ناحية الكرسي اللي جنب أمه.','سليم يشير لبطاقة تعبّر عن التردد.']:c.n==='مريم'?['مريم ترتب المكعبات وتشرح هي عايزة إيه.','مريم تختار لونًا وتحكي عن يومها.','مريم تبدأ تحكي من خلال الدمية بدل ما تتكلم عن نفسها مباشرة.','مريم تختار بطاقة وتقول إمتى بتحس بكده.']:['يوسف يمد إيده ناحية المكعبات ويختار واحدًا.','يوسف يرسم إشارة بدل الكلام.','يوسف يحرك الدمية ويشارك بطريقته.','يوسف يشير لبطاقة من غير إجبار على الكلام.'];
+ screen('اختيار اللعب — '+['المكعبات','الألوان','الدمية','بطاقات المشاعر'][k],'اختيارك وسيلة تواصل، مش اختبار للطفل. سيبي له حرية يرفض أو يغيّر النشاط.');
+ bubble('اللعبة المختارة',details[k],'doctor');bubble(c.n,response[k],'patient');
+ btn('نبدأ الحوار',ask);notesButton();
+}
 function ask(){const s=c.scenes[i];setProgress();screen(`${c.n} — ${s.title}`,'');bubble(s.from||c.n,s.intro,'patient');bubble('سؤال المقابلة',s.prompt,'doctor');if('speechSynthesis' in window)btn('🔊 اسمعي الحوار بصوت الجهاز',()=>speakText(`${s.from||c.n}. ${s.intro} ${s.prompt}`));const shuffled=s.options.map((o,k)=>({o,k}));for(let x=shuffled.length-1;x>0;x--){const y=Math.floor(Math.random()*(x+1));[shuffled[x],shuffled[y]]=[shuffled[y],shuffled[x]]}shuffled.forEach(({o,k})=>btn(o.text,()=>pick(k)));btn('✍️ أجرب صياغة من عندي',()=>freePractice());notesButton();}
 function normalizeArabic(value){
  return String(value||'').toLowerCase().normalize('NFKC')
@@ -464,13 +589,83 @@ function repair(){const s=c.scenes[i],r=s.repair;if(log[i])log[i].repair=true;se
 function followUp(){const f=FOLLOWUPS[cur*6+i],s=c.scenes[i];screen('متابعة الحوار — دور إضافي','');if(f.cue)bubble('ملاحظة أثناء المقابلة',f.cue,'context');const speaker=/(ماما|الأم|بابا|الأب|الأسرة|الأهل)/.test(f.prompt)?'ولي الأمر':(s.from||c.n);bubble(speaker,f.prompt,'patient');if('speechSynthesis' in window)btn('🔊 اسمعي المتابعة بصوت الجهاز',()=>speakText(f.prompt));f.options.forEach((o,k)=>btn(o.text,()=>finishFollowUp(k)));notesButton()}
 function finishFollowUp(k){const f=FOLLOWUPS[cur*6+i],o=f.options[k],s=c.scenes[i];log[i]=log[i]||{domain:s.domain};log[i].followupChoice=o.text;log[i].followupReply=o.reply;log[i].followupScore=o.score;log[i].followupCoach=o.coach;mood=o.trust>=.06?1:o.trust<-.07?-1:0;talk=2.4;setTrust(trust+o.trust);screen('استجابة الطرف الآخر','');bubble('إنتِ',o.text,'doctor');bubble(s.from||c.n,o.reply,'patient');coach(o.coach);btn('ننتقل للمرحلة التالية',next);notesButton()}
 function next(){mood=0;if(++i<c.scenes.length)ask();else closeCase()}
-function closeCase(){bar.style.width='100%';screen('ملخص المقابلة',c.closing);bubble('متابعة مع الأسرة',c.family,'doctor');coach('الخطة هنا فرضيات وأسئلة للمتابعة، وليست وصفة علاجية جاهزة. اتفقي على خطوات قابلة للمراجعة، وارجعي لمختص مؤهل عند الحاجة.');notesButton();btn('إنهاء الجلسة ومراجعة التعلّم',end)}
+function closeCase(){
+ bar.style.width='100%';
+ const plans=[
+  ['نوثّق توقيت الشكوى ونستكمل التقييم الطبي عند الحاجة.','نتفق مع الأسرة والحضانة على وداع واضح وشخص استقبال ثابت.','نراجع التجربة بعد فترة ونسأل عن الخطوة اللي ساعدت.'],
+  ['نفهم المواقف التي تحتاج فيها مريم وقتًا خاصًا مع أمها.','نتفق على وقت قصير ثابت يجمع مريم وأمها من غير لوم.','نراجع احتياج الأسرة وما تغيّر في الروتين.'],
+  ['نجمع وصف التواصل من البيت والحضانة ومن أكثر من مصدر.','نتفق على بدائل تواصل لا تضغط على يوسف ليتكلم أمام الجميع.','نراجع أثر التغييرات مع مختص مؤهل ومن غير تشخيص مسبق.']
+ ];
+ const mix=cur===0?[2,0,1]:cur===1?[1,2,0]:[2,1,0];
+ sortedPlan=mix.map(k=>plans[cur][k]);
+ screen('لعبة ترتيب خطة المتابعة',c.closing+'\n\nرتبي الخطوات الثلاث بالترتيب اللي يخلي الخطة آمنة وقابلة للمراجعة. استخدمي أسهم فوق وتحت؛ مفيش مؤقت.');
+ bubble('متابعة مع الأسرة',c.family,'doctor');
+ const wrap=document.createElement('div');wrap.className='plan-sort';
+ const paint=()=>{
+  wrap.innerHTML='';
+  sortedPlan.forEach((step,k)=>{
+   const row=document.createElement('div');row.className='plan-sort-row';
+   const label=document.createElement('span');label.textContent=(k+1)+'. '+step;
+   const controls=document.createElement('div');
+   const up=document.createElement('button');up.type='button';up.textContent='↑';up.disabled=k===0;up.setAttribute('aria-label','تحريك الخطوة لأعلى');
+   up.onclick=()=>{[sortedPlan[k-1],sortedPlan[k]]=[sortedPlan[k],sortedPlan[k-1]];paint()};
+   const down=document.createElement('button');down.type='button';down.textContent='↓';down.disabled=k===sortedPlan.length-1;down.setAttribute('aria-label','تحريك الخطوة لأسفل');
+   down.onclick=()=>{[sortedPlan[k+1],sortedPlan[k]]=[sortedPlan[k],sortedPlan[k+1]];paint()};
+   controls.append(up,down);row.append(label,controls);wrap.append(row);
+  });
+ };
+ paint();say.append(wrap);
+ btn('اعتمدي ترتيب الخطة',()=>{
+  const plansCorrect=[
+   ['نوثّق توقيت الشكوى ونستكمل التقييم الطبي عند الحاجة.','نتفق مع الأسرة والحضانة على وداع واضح وشخص استقبال ثابت.','نراجع التجربة بعد فترة ونسأل عن الخطوة اللي ساعدت.'],
+   ['نفهم المواقف التي تحتاج فيها مريم وقتًا خاصًا مع أمها.','نتفق على وقت قصير ثابت يجمع مريم وأمها من غير لوم.','نراجع احتياج الأسرة وما تغيّر في الروتين.'],
+   ['نجمع وصف التواصل من البيت والحضانة ومن أكثر من مصدر.','نتفق على بدائل تواصل لا تضغط على يوسف ليتكلم أمام الجميع.','نراجع أثر التغييرات مع مختص مؤهل ومن غير تشخيص مسبق.']
+  ][cur];
+  planCorrect=sortedPlan.reduce((n,step,k)=>n+(step===plansCorrect[k]?1:0),0);
+  caseXP+=planCorrect*3;
+  coach('ترتيب الخطوات مجرد تمرين تعليمي. أي خطة واقعية تحتاج مراجعة الأسرة والمختصين والسياق الكامل.');
+  end();
+ });
+ notesButton();
+}
+
 function printReport(){screen('التقرير الكامل — '+c.n,lastReport);btn('رجوع إلى مراجعة التعلّم',end);window.print()}
-function end(){mood=0;const supportive=log.filter(x=>x&&x.score>=.85).length+log.filter(x=>x&&x.followupScore>=.85).length;const repairs=log.filter(x=>x&&x.repair).length;const review=c.scenes.map((scene,j)=>log[j]&&((log[j].score!=null&&log[j].score<.85)||(log[j].typedScore!=null&&log[j].typedScore<.85))?`• ${scene.domain}: ${scene.reflect}`:null).filter(Boolean);const decisions=c.scenes.map((scene,j)=>`${j+1}. ${scene.title}\nالاختيار الأول: ${log[j]?.choice||'لم يسجل'}\nالرد الحر: ${log[j]?.typedText||'لم يكتب رد حر'}\nقراءة الرد الحر: ${log[j]?.typedLabel||'—'}\nرد الشخصية بعد الرد الحر: ${log[j]?.typedReply||'—'}\n${log[j]?.repair?'تمت محاولة إصلاح الحوار.':'لم تُسجل محاولة إصلاح.'}\nمتابعة الحوار: ${log[j]?.followupChoice||'لم تسجل'}\nرد الطرف الآخر: ${log[j]?.followupReply||'—'}`).join('\n\n');const observationText=observations.length?observations.map(x=>'• '+x).join('\n'):'لم تُسجل ملاحظات محددة.';const noteText=sessionNotes.length?sessionNotes.map(n=>`[${n.stage}] ${n.text}`).join('\n'):'لا توجد ملاحظات إضافية.';const freeText=freeAnswers.map((x,j)=>x?`الموقف ${j+1}: ${x}`:null).filter(Boolean).join('\n');const date=new Date().toLocaleString('ar-EG');lastReport=`عيادة د. رورو — تقرير تعلّم لمحاكاة تعليمية\nالحالة: ${c.n}، ${c.age}\nالتاريخ: ${date}\n\nتنبيه: هذا التقرير لا يشخّص ولا يقيس الكفاءة المهنية ولا يمثل سجلًا طبيًا. الحالة خيالية.\n\nالملاحظات المختارة:\n${observationText}\n\nمراجعة القرارات:\n${decisions}\n\nعدد الاستجابات الداعمة في اختيارات المحاكاة: ${supportive} من ${c.scenes.length*2} اختيارًا (فرصتان في كل مرحلة). المؤشر للتأمل فقط، وليس درجة نجاح.\nعدد مرات إصلاح الحوار: ${repairs}\nعدد الردود الحرة المكتوبة: ${freeAnswers.filter(Boolean).length}\n\nمحاور للمراجعة:\n${review.length?review.join('\n'): 'راجعي ما إذا كان جمع المعلومات كافيًا، وما الذي ما زال غير معروف.'}\n\nالصياغات الحرة:\n${freeText||'لا توجد صياغات حرة مسجلة.'}\n\nملاحظات الجلسة:\n${noteText}\n\nالخلاصة التعليمية:\n${c.closing}\n\nمتابعة الأسرة/المدرسة:\n${c.family}`;done[cur]={reviewedAt:new Date().toISOString(),supportiveChoices:supportive,repairs};try{localStorage.setItem('clinic3',JSON.stringify(done))}catch{}
- screen('مراجعة التعلّم — '+c.n,`خلصتِ محاكاة الحالة.\n\nاللي اتسجل: ${observations.length} ملاحظات سلوكية، ${sessionNotes.length} ملاحظات مكتوبة، ${freeAnswers.filter(Boolean).length} ردود حرة تفاعلت معها المحاكاة.\n\nعدد الاستجابات الداعمة وفق قواعد المحاكاة: ${supportive} من ${c.scenes.length*2} اختيارًا. ده مؤشر للتأمل داخل السيناريو فقط، ومش تقييمًا لمهارتك المهنية.\n\n${review.length?'نقاط تستحق المراجعة:\n'+review.join('\n\n'):'خطوة مفيدة: اسألي نفسك إيه المعلومات اللي لسه ناقصة قبل وضع أي تصور.'}`);btn('⬇ تحميل تقرير الجلسة TXT',()=>downloadText(`clinic-case-${cur+1}-learning-report.txt`,lastReport));btn('طباعة / حفظ PDF',printReport);btn('الاستقبال والحالة التالية',lobby);btn('إعادة الحالة من البداية',()=>start(cur))}
+function end(){mood=0;const supportive=log.filter(x=>x&&x.score>=.85).length+log.filter(x=>x&&x.followupScore>=.85).length;const repairs=log.filter(x=>x&&x.repair).length;const review=c.scenes.map((scene,j)=>log[j]&&((log[j].score!=null&&log[j].score<.85)||(log[j].typedScore!=null&&log[j].typedScore<.85))?`• ${scene.domain}: ${scene.reflect}`:null).filter(Boolean);const decisions=c.scenes.map((scene,j)=>`${j+1}. ${scene.title}\nالاختيار الأول: ${log[j]?.choice||'لم يسجل'}\nالرد الحر: ${log[j]?.typedText||'لم يكتب رد حر'}\nقراءة الرد الحر: ${log[j]?.typedLabel||'—'}\nرد الشخصية بعد الرد الحر: ${log[j]?.typedReply||'—'}\n${log[j]?.repair?'تمت محاولة إصلاح الحوار.':'لم تُسجل محاولة إصلاح.'}\nمتابعة الحوار: ${log[j]?.followupChoice||'لم تسجل'}\nرد الطرف الآخر: ${log[j]?.followupReply||'—'}`).join('\n\n');const observationText=observations.length?observations.map(x=>'• '+x).join('\n'):'لم تُسجل ملاحظات محددة.';const noteText=sessionNotes.length?sessionNotes.map(n=>`[${n.stage}] ${n.text}`).join('\n'):'لا توجد ملاحظات إضافية.';const freeText=freeAnswers.map((x,j)=>x?`الموقف ${j+1}: ${x}`:null).filter(Boolean).join('\n');const date=new Date().toLocaleString('ar-EG');lastReport=`عيادة د. رورو — تقرير تعلّم لمحاكاة تعليمية\nالحالة: ${c.n}، ${c.age}\nالتاريخ: ${date}\n\nتنبيه: هذا التقرير لا يشخّص ولا يقيس الكفاءة المهنية ولا يمثل سجلًا طبيًا. الحالة خيالية.\n\nالملاحظات المختارة:\n${observationText}\n\nمراجعة القرارات:\n${decisions}\n\nعدد الاستجابات الداعمة في اختيارات المحاكاة: ${supportive} من ${c.scenes.length*2} اختيارًا (فرصتان في كل مرحلة). المؤشر للتأمل فقط، وليس درجة نجاح.\nعدد مرات إصلاح الحوار: ${repairs}\nعدد الردود الحرة المكتوبة: ${freeAnswers.filter(Boolean).length}\n\nمحاور للمراجعة:\n${review.length?review.join('\n'): 'راجعي ما إذا كان جمع المعلومات كافيًا، وما الذي ما زال غير معروف.'}\n\nالصياغات الحرة:\n${freeText||'لا توجد صياغات حرة مسجلة.'}\n\nملاحظات الجلسة:\n${noteText}\n\nالخلاصة التعليمية:\n${c.closing}\n\nمتابعة الأسرة/المدرسة:\n${c.family}`;const earnedXP=caseXP+supportive*2+repairs*2;
+ const previousBest=Number(gameProfile.caseBest[cur]||0);
+ const addedXP=Math.max(0,earnedXP-previousBest);
+ const newBadges=[];
+ const award=id=>{if(!gameProfile.badges.includes(id)){gameProfile.badges.push(id);newBadges.push(id)}};
+ if(observationCorrect>=2)award('eyes');
+ if(supportive>=3)award('listening');
+ if(trust>=.55)award('safe');
+ if(repairs>0)award('repair');
+ if(selectedTool!==null)award('play');
+ if(planCorrect===3)award('plan');
+ gameProfile.xp+=addedXP;gameProfile.caseBest[cur]=Math.max(previousBest,earnedXP);
+ done[cur]={reviewedAt:new Date().toISOString(),supportiveChoices:supportive,repairs,xp:Math.max(previousBest,earnedXP),badges:newBadges};
+ saveGame();renderAchievements();
+ screen('ملخص اللعبة — '+c.n,'خلصتِ رحلة الحالة.\n\nنقاط التعلم في الجولة: '+earnedXP+' XP.\nالنقاط دي للتقدم داخل اللعبة فقط، مش تقييمًا مهنيًا.\n\nالملاحظات الصحيحة: '+observationCorrect+' — ترتيب خطة المتابعة: '+planCorrect+'/3.\nالاستجابات الداعمة في الحوار: '+supportive+' من '+(c.scenes.length*2)+' فرصة.\n\n'+(review.length?'نقطة تستحق المراجعة:\n'+review.join('\n\n'):'نقطة قوة: جمع المعلومات وترك مساحة للطفل والأسرة.')) ;
+ if(newBadges.length)coach('فتحتِ شارات جديدة: '+newBadges.map(id=>BADGES.find(b=>b.id===id)?.title).filter(Boolean).join('، ')+'. دي شارات لعب فقط.');
+ bubble('ملاحظة مهمة','النتائج والشارات ترفيهية وتعليمية داخل اللعبة فقط، ولا تمثل شهادة مهنية أو تشخيصًا أو قياسًا للكفاءة.','context');
+ btn('🏅 شوفي إنجازاتي',openAchievements);
+ btn('⬇ تحميل تقرير الجلسة TXT',()=>downloadText('clinic-case-'+(cur+1)+'-learning-report.txt',lastReport));
+ btn('طباعة / حفظ PDF',printReport);
+ if(cur<CASES.length-1&&isUnlocked(cur+1))btn('ابدئي الحالة التالية',()=>{freeMode=false;start(cur+1)});
+ btn('الاستقبال وخريطة الرحلة',lobby);
+ btn('إعادة الحالة من البداية',()=>start(cur));
+ updateJourney();
 // toys react to touch
 const ray=new T.Raycaster(),toys=S.children.filter(o=>o.isMesh&&o.scale.x==.24);
-R.domElement.onpointerdown=e=>{const r=R.domElement.getBoundingClientRect();ray.setFromCamera(new T.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),C);const h=ray.intersectObjects(toys)[0];if(h){h.object.userData.hop=1;mood=.6;tone(587)}};
+toys.forEach((o,k)=>{o.userData.toolIndex=k});
+R.domElement.onpointerdown=e=>{
+ const r=R.domElement.getBoundingClientRect();
+ ray.setFromCamera(new T.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),C);
+ const h=ray.intersectObjects(toys)[0];
+ if(h){
+  if(toolMode){selectPlayTool(h.object.userData.toolIndex||0);return}
+  h.object.userData.hop=1;mood=.6;tone(587);
+ }
+};
 let enter=0,walk=0,breath=0;const clock=new T.Clock();
 // يظل مشهد Three.js ظاهرًا طوال المحاكاة؛ لا يتم تبديله بصور خارجية غير مرفقة.
 intro();
