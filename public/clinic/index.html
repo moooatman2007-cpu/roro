@@ -993,16 +993,99 @@ header button:focus-visible,header a:focus-visible{outline:3px solid #e6ad91;out
   #ui .how-to-play{grid-template-columns:1fr!important}
   #ui .how-step{grid-template-columns:34px minmax(0,1fr)!important}
 }
+
+/* Mobile-only clinic header and framing refinements */
+@media(max-width:430px){
+  body{
+    grid-template-rows:108px 45dvh minmax(0,1fr)!important;
+  }
+  header{
+    top:0!important;
+    left:0!important;
+    right:0!important;
+    width:100%!important;
+    height:108px!important;
+    min-height:108px!important;
+    max-height:108px!important;
+    display:grid!important;
+    grid-template-columns:repeat(3,minmax(0,1fr))!important;
+    grid-template-rows:26px 48px!important;
+    align-content:center!important;
+    align-items:center!important;
+    justify-items:stretch!important;
+    gap:5px 7px!important;
+    padding:5px 9px 6px!important;
+    overflow:hidden!important;
+    text-align:center!important;
+  }
+  .clinic-brand{
+    grid-column:1/-1!important;
+    grid-row:1!important;
+    order:0!important;
+    display:flex!important;
+    align-items:center!important;
+    justify-content:center!important;
+    width:100%!important;
+    height:26px!important;
+    min-width:0!important;
+    margin:0!important;
+    font-size:14px!important;
+    line-height:1.25!important;
+    white-space:nowrap!important;
+  }
+  header #snd,
+  header #achievementsBtn,
+  header .birthday-return{
+    position:static!important;
+    inset:auto!important;
+    transform:none!important;
+    grid-row:2!important;
+    width:100%!important;
+    min-width:0!important;
+    max-width:none!important;
+    height:48px!important;
+    min-height:48px!important;
+    max-height:48px!important;
+    margin:0!important;
+    padding:0 4px!important;
+    border-radius:11px!important;
+    white-space:nowrap!important;
+    overflow:hidden!important;
+  }
+  header #snd{
+    grid-column:1!important;
+    order:1!important;
+    font-size:18px!important;
+  }
+  header #achievementsBtn{
+    grid-column:2!important;
+    order:2!important;
+    display:grid!important;
+    place-items:center!important;
+    font-size:12px!important;
+    line-height:1.2!important;
+  }
+  header .birthday-return{
+    grid-column:3!important;
+    order:3!important;
+    display:flex!important;
+    align-items:center!important;
+    justify-content:center!important;
+    font-size:12px!important;
+    line-height:1.2!important;
+    text-decoration:none!important;
+  }
+}
 </style>
 <script type="importmap">{"imports":{"three":"./assets/vendor/three.module.js","three/addons/":"./assets/vendor/"}}</script>
-</head><body><header><span class="clinic-brand">🧠 عيادة د. رورو لنفسية الطفل</span><button id="snd" type="button" aria-label="تشغيل الصوت">🔇</button><button id="achievementsBtn" type="button" aria-haspopup="dialog">🏅 الإنجازات</button><a class="birthday-return" href="/">ارجعي لهدية عيد ميلادك</a></header><div id="v"></div><div id="ui"><details id="sessionInfo"><summary>ⓘ معلومات</summary><div class="info-content"><div class="statusline"><small>تفاعل تمثيلي داخل المشهد — ليس مقياسًا نفسيًا</small><small id="stepNo">الاستقبال</small></div><div id="journeyMeta" class="journey-meta"><div class="journey-meta-head"><strong>رحلة د. رورو</strong><span id="journeyLabel">0 / 36 مرحلة</span></div><div id="journeyTrack" aria-hidden="true"><i id="journeyFill"></i></div><small id="stageGoal">ابدئي الحالة الأولى وافتحي بقية المستويات بالتدريج.</small></div><div id="bar" aria-hidden="true"><i></i></div><small id="info"></small><div id="rapport" class="rapport" aria-live="polite">تفاعل الشخصية داخل السيناريو: متحفّظة</div></div></details><div id="say" aria-live="polite"></div><small class="training-note">محاكاة تدريبية خيالية فقط — ليست تشخيصًا أو علاجًا.</small><div id="opts"></div></div><dialog id="achievementsDialog" aria-labelledby="achievementsTitle"><div class="achievement-dialog-head"><div><small>إنجازات اللعب فقط</small><h2 id="achievementsTitle">إنجازاتي</h2></div><button id="closeAchievements" type="button" aria-label="إغلاق الإنجازات">×</button></div><p>الشارات دي تذكارات مرحة لتقدمك داخل اللعبة، وليست شهادات مهنية.</p><div id="badgeList" class="badge-list"></div><div class="achievement-total" id="xpTotal">0 نقطة تعلم</div><button id="resetProgress" type="button" class="reset-progress">إعادة ضبط تقدم اللعبة</button></dialog>
+</head><body><header><span class="clinic-brand">🧠 عيادة د. رورو لنفسية الطفل</span><button id="snd" type="button" aria-label="تشغيل الصوت">🔇</button><button id="achievementsBtn" type="button" aria-haspopup="dialog">🏅 الإنجازات</button><a class="birthday-return" href="/">الهدية 🎁</a></header><div id="v"></div><div id="ui"><details id="sessionInfo"><summary>ⓘ معلومات</summary><div class="info-content"><div class="statusline"><small>تفاعل تمثيلي داخل المشهد — ليس مقياسًا نفسيًا</small><small id="stepNo">الاستقبال</small></div><div id="journeyMeta" class="journey-meta"><div class="journey-meta-head"><strong>رحلة د. رورو</strong><span id="journeyLabel">0 / 36 مرحلة</span></div><div id="journeyTrack" aria-hidden="true"><i id="journeyFill"></i></div><small id="stageGoal">ابدئي الحالة الأولى وافتحي بقية المستويات بالتدريج.</small></div><div id="bar" aria-hidden="true"><i></i></div><small id="info"></small><div id="rapport" class="rapport" aria-live="polite">تفاعل الشخصية داخل السيناريو: متحفّظة</div></div></details><div id="say" aria-live="polite"></div><small class="training-note">محاكاة تدريبية خيالية فقط — ليست تشخيصًا أو علاجًا.</small><div id="opts"></div></div><dialog id="achievementsDialog" aria-labelledby="achievementsTitle"><div class="achievement-dialog-head"><div><small>إنجازات اللعب فقط</small><h2 id="achievementsTitle">إنجازاتي</h2></div><button id="closeAchievements" type="button" aria-label="إغلاق الإنجازات">×</button></div><p>الشارات دي تذكارات مرحة لتقدمك داخل اللعبة، وليست شهادات مهنية.</p><div id="badgeList" class="badge-list"></div><div class="achievement-total" id="xpTotal">0 نقطة تعلم</div><button id="resetProgress" type="button" class="reset-progress">إعادة ضبط تقدم اللعبة</button></dialog>
 <script type="module">
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 const PHOTO='/__l5e/assets-v1/da2ff9aa-8e8e-49fb-bbfb-151db84ca0e8/her-photo.jpg';
 const mobileGraphics=matchMedia('(max-width: 600px)').matches;
-const v=document.getElementById('v'),R=new T.WebGLRenderer({antialias:!mobileGraphics,powerPreference:'high-performance'});
-R.setPixelRatio(Math.min(devicePixelRatio,mobileGraphics?1:1.55));R.shadowMap.enabled=!mobileGraphics;R.shadowMap.type=T.PCFSoftShadowMap;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.08;R.outputColorSpace=T.SRGBColorSpace;v.append(R.domElement);
+const v=document.getElementById('v'),R=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+R.setPixelRatio(Math.min(devicePixelRatio,mobileGraphics?2:1.55));R.shadowMap.enabled=!mobileGraphics;R.shadowMap.type=T.PCFSoftShadowMap;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.08;R.outputColorSpace=T.SRGBColorSpace;v.append(R.domElement);
 const S=new T.Scene();S.background=new T.Color('#e8e1d6');S.fog=new T.Fog('#e8e1d6',20,38);const C=new T.PerspectiveCamera(40,1,.1,60);
 new ResizeObserver(()=>{const w=v.clientWidth,h=v.clientHeight;R.setSize(w,h);C.aspect=w/h;C.updateProjectionMatrix()}).observe(v);
 S.add(new T.HemisphereLight('#fff8ed','#8b927e',1.48));
@@ -1912,6 +1995,6 @@ R.setAnimationLoop(()=>{const d=Math.min(clock.getDelta(),.05),t=clock.elapsedTi
  eyes.forEach(x=>x.scale.y=t%3.6<.12?.004:.035);mouth.scale.y=talk>0?.015+Math.abs(Math.sin(t*14))*.03:.014;mouth.scale.x=mood>0?.11:mood<0?.045:.075;
  toys.forEach(o=>{const u=o.userData;u.y??=o.position.y;u.hop=Math.max(0,(u.hop||0)-d);o.position.y=u.y+Math.sin(u.hop*Math.PI)*.3});
  S.children.forEach(o=>{if(o.userData.fall){o.position.y-=o.userData.fall*d;if(o.position.y<0)o.visible=false}});
- walk+=(enter-walk)*Math.min(d*1.2,1);const narrowViewport=matchMedia('(max-width: 430px)').matches;const far=narrowViewport?Math.max(6.15,5.8/C.aspect):Math.max(4.85,5.1/C.aspect)+(calm?0:(1-walk)*.45);
+ walk+=(enter-walk)*Math.min(d*1.2,1);const narrowViewport=matchMedia('(max-width: 430px)').matches;const fitDistance=5.2/Math.max(C.aspect,.1);const mobileFar=Math.sqrt(Math.max(.1,fitDistance*fitDistance-.94*.94))-.5;const far=narrowViewport?Math.max(4,mobileFar):Math.max(4.85,5.1/C.aspect)+(calm?0:(1-walk)*.45);
  C.position.set(-.42+Math.sin(t*.12)*.025,narrowViewport?2.12:2.05,far);C.lookAt(-.42,1.18,-.5);liveHumans(t);R.render(S,C)});
 </script></body></html>
