@@ -129,7 +129,33 @@ const warmLight=new T.PointLight('#fff0d6',.65,10);warmLight.position.set(0,3.8,
 // patient chair
 add(S,box,'#8a9c85',-.8,.4,-.5,1,.45,.9);add(S,box,'#8a9c85',-.8,1.05,-.95,1,1,.25);for(const x of[-1.35,-.25])add(S,box,'#2f4f43',x,.65,-.5,.18,.65,.9);
 add(S,box,'#fff',-2,2.3,-1.5,1.2,1.1,.05);add(S,box,'#bfe0f5',-2,2.3,-1.47,1.05,.95,.02);
-['#e56b6f','#f2b544','#4f86c6','#7bb274'].forEach((c,k)=>add(S,box,c,-.15+(k%2)*.3,.12+(k>1)*.25,.7,.24,.24,.24));
+// Four distinct, touchable 3D play props: blocks, drawing board, plush rabbit and emotion cards.
+const toys=[];
+function registerToy(group,index){group.userData.toolIndex=index;group.traverse(o=>{if(o.isMesh)o.userData.toolIndex=index});toys.push(group)}
+const blockToy=new T.Group();blockToy.position.set(-1.35,.04,.82);S.add(blockToy);
+add(blockToy,box,'#d66d65',-.12,.14,0,.26,.28,.24);
+add(blockToy,box,'#e3b65e',.15,.14,0,.26,.28,.24);
+add(blockToy,new T.CylinderGeometry(.13,.13,.25,6),'#6e9e8c',0,.39,0,1,1,1);
+registerToy(blockToy,0);
+const drawingToy=new T.Group();drawingToy.position.set(-.42,.05,.82);S.add(drawingToy);
+add(drawingToy,box,'#f0e6d3',0,.24,0,.48,.48,.045);
+add(drawingToy,box,'#bd8a54',0,-.015,-.015,.5,.055,.07);
+const pencil=add(drawingToy,new T.CylinderGeometry(.018,.018,.42,10),'#cc6559',.28,.18,.07,1,1,1);pencil.rotation.z=-.42;
+registerToy(drawingToy,1);
+const rabbitToy=new T.Group();rabbitToy.position.set(.48,.05,.82);S.add(rabbitToy);
+add(rabbitToy,ball,'#e7e0d3',0,.2,0,.2,.24,.16);
+add(rabbitToy,ball,'#eee8dc',0,.48,.02,.19,.18,.16);
+for(const x of[-.09,.09]){
+ const ear=add(rabbitToy,new T.CapsuleGeometry(.045,.18,8,16),'#e7e0d3',x*.9,.68,.025,1,1,1);ear.rotation.z=x<0?-.13:.13;
+ add(rabbitToy,ball,'#b96c68',x,.49,.17,.018,.025,.012);
+}
+add(rabbitToy,ball,'#b96c68',0,.43,.17,.028,.022,.02);
+registerToy(rabbitToy,2);
+const emotionToy=new T.Group();emotionToy.position.set(1.35,.06,.82);S.add(emotionToy);
+['#e6ba66','#7ea99a','#9b89a9'].forEach((color,k)=>{
+ const card=add(emotionToy,box,color,(k-1)*.18,.2,0,.17,.32,.035);card.rotation.z=(k-1)*-.08;
+});
+registerToy(emotionToy,3);
 // child
 const kid=new T.Group(),body=new T.Group(),head=new T.Group();S.add(kid);kid.add(body);
 const skin='#d9a27c',hair='#2e1c14',shirt='#e9b44c',jeans='#3f5c7a';
@@ -522,7 +548,10 @@ function choosePlayTool(){
 function selectPlayTool(k){
  toolMode=false;selectedTool=k;caseXP+=4;mood=.45;talk=1.7;setTrust(trust+.06);
  const target=toys[k%Math.max(1,toys.length)];
- if(target){target.userData.hop=1;toys.forEach((o,n)=>{if(o.material&&o.material.emissive)o.material.emissive.set(n===k?'#8b6a28':'#000000')})}
+ if(target){
+  target.userData.hop=1;
+  toys.forEach((group,n)=>group.traverse(o=>{if(o.material&&o.material.emissive)o.material.emissive.set(n===k?'#8b6a28':'#000000')}));
+ }
  const response=c.n==='سليم'?['سليم يبدأ يبني بيتًا ويترك الباب مفتوحًا.','سليم يختار لونًا ويرسم بابًا قريبًا من ماما.','سليم يحرك الدمية ناحية الكرسي اللي جنب أمه.','سليم يشير لبطاقة تعبّر عن التردد.']:c.n==='مريم'?['مريم ترتب المكعبات وتشرح هي عايزة إيه.','مريم تختار لونًا وتحكي عن يومها.','مريم تبدأ تحكي من خلال الدمية بدل ما تتكلم عن نفسها مباشرة.','مريم تختار بطاقة وتقول إمتى بتحس بكده.']:['يوسف يمد إيده ناحية المكعبات ويختار واحدًا.','يوسف يرسم إشارة بدل الكلام.','يوسف يحرك الدمية ويشارك بطريقته.','يوسف يشير لبطاقة من غير إجبار على الكلام.'];
  screen('اختيار اللعب — '+['المكعبات','الألوان','الدمية','بطاقات المشاعر'][k],'اختيارك وسيلة تواصل، مش اختبار للطفل. سيبي له حرية يرفض أو يغيّر النشاط.');
  bubble('اللعبة المختارة',details[k],'doctor');bubble(c.n,response[k],'patient');
@@ -656,14 +685,13 @@ function end(){mood=0;const supportive=log.filter(x=>x&&x.score>=.85).length+log
  updateJourney();
 }
 // toys react to touch
-const ray=new T.Raycaster(),toys=S.children.filter(o=>o.isMesh&&o.scale.x==.24);
-toys.forEach((o,k)=>{o.userData.toolIndex=k});
+const ray=new T.Raycaster();
 R.domElement.onpointerdown=e=>{
  const r=R.domElement.getBoundingClientRect();
  ray.setFromCamera(new T.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),C);
- const h=ray.intersectObjects(toys)[0];
+ const h=ray.intersectObjects(toys,true)[0];
  if(h){
-  if(toolMode){selectPlayTool(h.object.userData.toolIndex||0);return}
+  if(toolMode){selectPlayTool(h.object.userData.toolIndex??0);return}
   h.object.userData.hop=1;mood=.6;tone(587);
  }
 };
