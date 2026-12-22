@@ -29,9 +29,9 @@ describe("Roro clinic learning game", () => {
     expect(html).toContain("شهادات فخرية داخل اللعبة — ليست اعتمادًا مهنيًا");
   });
 
-  it("includes observation, touch-play, follow-up planning and the 18-stage journey", () => {
+  it("includes observation, touch-play, follow-up planning and the 36-stage journey", () => {
     for (const wording of [
-      "0 / 18 مرحلة",
+      "0 / 36 مرحلة",
       "تحدي الملاحظة",
       "ركن اللعب",
       "اختاري أداة من الغرفة",
@@ -42,6 +42,16 @@ describe("Roro clinic learning game", () => {
     ]) {
       expect(html).toContain(wording);
     }
+  });
+
+  it("contains six distinct child scenarios with six scenes and follow-ups each", () => {
+    for (const name of ["سليم", "مريم", "يوسف", "آدم", "ليلى", "نور"]) {
+      expect(html).toContain(`n:'${name}'`);
+    }
+    expect(html).toContain("FOLLOWUPS.push(...CASES.slice(3).flatMap(x=>x.scenes.map(s=>s.followup)))");
+    expect(html).toContain("const totalStages=CASES.reduce((n,item)=>n+item.scenes.length,0)");
+    expect(html).toContain("const CASE_PLANS=[");
+    expect(html).toContain("kidKey=c?.model");
   });
 
   it("stores only game progression locally and provides a confirmed reset", () => {
