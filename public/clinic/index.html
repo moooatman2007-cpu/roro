@@ -2120,13 +2120,14 @@ function caseFormulation(){
 function chooseCaseEnding(){
  const cfg=CASE_REALISM[cur],childLow=trust<.3,parentLow=parentTrust<.3;
  if(childLow||parentLow)return {type:"repair",...cfg.endings.repair};
- if(caseMemory.differences.length)return {type:"mixed",...cfg.endings.mixed};
  if(!caseMemory.interviews.school)return {type:"cautious",...cfg.endings.cautious};
  if(trust>=.55&&parentTrust>=.55&&caseMemory.interviews.school)return {type:"collaborative",...cfg.endings.collaborative};
+ if(caseMemory.differences.length)return {type:"mixed",...cfg.endings.mixed};
  return {type:"cautious",...cfg.endings.cautious};
 }
 function setTrust(v){
  trust=Math.max(0,Math.min(1,v));
+ if(caseMemory)caseMemory.childTrust=trust;
  const el=$('rapport');
  if(el){const state=trust<.28?'الشخصية متحفّظة وتحتاج وقتًا':trust<.62?'بدأ يظهر ارتياح تدريجي':'تفاعل أكثر انفتاحًا داخل هذا السيناريو';el.textContent='مؤشر تفاعل تمثيلي فقط — '+state;}
  updateGameHud();
@@ -2418,6 +2419,7 @@ function finishSchoolPhase(){
 
 function ask(){
  const s=c.scenes[i];setProgress();screen(c.n+' — '+s.title,'');
+ if(i>0&&caseMemory?.lastMemoryLine){bubble('الطفل فاكر اللي حصل',caseMemory.lastMemoryLine,'context');caseMemory.lastMemoryLine=''}
  if(i>0){
   const previous=log[i-1]||{};
   const priorScore=previous.followupScore??previous.score??0;
@@ -2504,7 +2506,13 @@ function pick(k){
  const history=(previous.choiceHistory||[]).concat([{text:o.text,score:o.score}]);
  log[i]={...previous,score:Math.max(Number(previous.score??-Infinity),Number(o.score)||0),choice:improved||!previous.choice?o.text:previous.choice,lastChoice:o.text,bestChoiceScore:Math.max(oldBest,Number(o.score)||0),choiceAttempts:attempt,choiceHistory:history,domain:s.domain,repair:previous.repair||false};
  lastDecisionLevel=level;
- mood=o.trust>=.08?.9:o.trust<-.07?-1:0;talk=o.trust<-.07?1.8:3.2;setTrust(trust+o.trust);tone(o.trust>=.08?520:220);
+ const parentSpeaking=/(ماما|بابا|الأم|الأب|ولي الأمر)/.test(s.from||'');
+ if(parentSpeaking)setParentTrust(parentTrust+o.trust);else setTrust(trust+o.trust);
+ caseMemory.decisions.push({stage:i+1,source:parentSpeaking?'family':'child',choice:o.text,score:o.score,level});
+ addCaseEvidence(parentSpeaking?'family':'child',o.reply);
+ addCaseEvent(parentSpeaking?'family':'child',o.text);
+ caseMemory.lastMemoryLine=level==='wrong'?CASE_REALISM[cur].childLow:level==='best'?CASE_REALISM[cur].childHigh:CASE_REALISM[cur].childRecall;
+ mood=o.trust>=.08?.9:o.trust<-.07?-1:0;talk=o.trust<-.07?1.8:3.2;tone(o.trust>=.08?520:220);
  screen('رد فعل '+(s.from||c.n),'');bubble('إنتِ',o.text,'doctor');bubble(s.from,o.reply,'patient');
  if(level==='best')bubble('لغة الجسد',(s.from||c.n)+' يرفع عينه ناحيتك ويكمل كلامه بثقة أكبر.','context');
  else if(level==='partial')bubble('لغة الجسد',(s.from||c.n)+' بيتردد لحظة، لكنه لسه مستعد يكمل لو سمع سؤال أوضح.','context');
@@ -2515,16 +2523,18 @@ function pick(k){
  btn('أكمل الحوار وأشوف أثر اختياري',followUp);notesButton();
 }
 
-function repair(){const s=c.scenes[i],r=s.repair;if(log[i])log[i].repair=true;setTrust(trust+.05);mood=.45;talk=1.8;screen('محاولة إصلاح العلاقة','');bubble('إنتِ',r.text,'doctor');bubble(s.from,r.reply,'patient');coach(r.coach);btn('أكمل الاستكشاف بهدوء',followUp);notesButton()}
+function repair(){const s=c.scenes[i],r=s.repair;if(log[i])log[i].repair=true;const parentSpeaking=/(ماما|بابا|الأم|الأب|ولي الأمر)/.test(s.from||'');if(parentSpeaking)setParentTrust(parentTrust+.07);else setTrust(trust+.07);if(caseMemory)caseMemory.lastMemoryLine='فاكر إنك رجعتي واعتذرتي وسمعتيه من غير لوم.';addCaseEvent('repair',r.text);mood=.45;talk=1.8;screen('محاولة إصلاح العلاقة','');bubble('إنتِ',r.text,'doctor');bubble(s.from,r.reply,'patient');coach(r.coach);btn('أكمل الاستكشاف بهدوء',followUp);notesButton()}
 function followUp(){
  const s=c.scenes[i],f=s.followup,previous=log[i];
  screen('متابعة الحوار — دور إضافي','');
- if(trust<.28)bubble('تفاعل الطفل',(s.from||c.n)+' يرجع يقرب من ولي أمره، وبيجاوب بحذر قبل ما يكمّل.','context');
- else if(trust>=.62)bubble('تفاعل الطفل',(s.from||c.n)+' بدأ يحكي بتلقائية أكتر، ومستعد يشارك تفصيلة جديدة.','context');
+ const cfg=CASE_REALISM[cur];
  if(previous?.score!=null){
   const bestScore=Math.max(...s.options.map(o=>Number(o.score)||0));
-  const msg=previous.score>=bestScore-.0001?'الرد السابق فتح مساحة آمنة نسبيًا. تابعي الاستكشاف من غير استعجال.':previous.score>=.3?'الرد السابق لمس جزءًا من المشكلة، لكن لسه محتاجين توضيحًا.':'الرد السابق ضيّق مساحة المشاركة. خدي بالك من أثره وحاولي استعادة الأمان قبل التعمق.';
-  bubble('تطور الحالة',msg,'context');
+  const msg=previous.score>=bestScore-.0001?'الرد السابق فتح مساحة آمنة نسبيًا؛ الطفل مستعد يضيف تفصيلة من وجهة نظره.':previous.score>=.3?'الرد السابق لمس جزءًا من المشكلة؛ محتاجين نوضح نقطة واحدة قبل النصيحة.':'الرد السابق ضيّق مساحة المشاركة؛ نحتاج إصلاح العلاقة قبل طلب تفاصيل جديدة.';
+  bubble('تطور العلاقة',msg,'context');
+  if(trust<.28)bubble('الطفل',cfg.childLow,'patient');
+  else if(trust>=.62)bubble('الطفل',cfg.childHigh,'patient');
+  else bubble('ذاكرة الجلسة',cfg.childRecall,'context');
  }
  if(f.cue)bubble('ملاحظة أثناء المقابلة',f.cue,'context');
  const speaker=/(ماما|الأم|بابا|الأب|الأسرة|الأهل)/.test(f.prompt)?'ولي الأمر':(s.from||c.n);
@@ -2538,10 +2548,14 @@ function finishFollowUp(k){
  const improved=Number(o.score)>oldBest,bestScore=Math.max(...f.options.map(option=>Number(option.score)||0));
  const level=Number(o.score)>=bestScore-.0001?'best':Number(o.score)>=.3?'partial':'wrong';
  const reward=awardDecisionPoints(level,attempt,improved);
+ const parentSpeaking=/(ماما|الأم|بابا|الأب|الأسرة|الأهل)/.test(f.prompt);
  log[i]={...previous,followupChoice:improved||!previous.followupChoice?o.text:previous.followupChoice,lastFollowupChoice:o.text,followupReply:o.reply,followupScore:Math.max(Number(previous.followupScore??-Infinity),Number(o.score)||0),bestFollowupScore:Math.max(oldBest,Number(o.score)||0),followupAttempts:attempt,followupHistory:(previous.followupHistory||[]).concat([{text:o.text,score:o.score,reply:o.reply}]),followupCoach:o.coach};
- mood=o.trust>=.06?.9:o.trust<-.07?-1:0;talk=o.trust<-.07?1.8:3.2;setTrust(trust+o.trust);
+ if(parentSpeaking)setParentTrust(parentTrust+o.trust);else setTrust(trust+o.trust);
+ caseMemory.decisions.push({stage:i+1,source:parentSpeaking?'family':'child-followup',choice:o.text,score:o.score,level});
+ addCaseEvidence(parentSpeaking?'family':'child',o.reply);addCaseEvent(parentSpeaking?'family':'child-followup',o.text);
+ mood=o.trust>=.06?.9:o.trust<-.07?-1:0;talk=o.trust<-.07?1.8:3.2;
  screen('استجابة الطرف الآخر','');bubble('إنتِ',o.text,'doctor');
- const speaker=/(ماما|الأم|بابا|الأب|الأسرة|الأهل)/.test(f.prompt)?'ولي الأمر':(s.from||c.n);
+ const speaker=parentSpeaking?'ولي الأمر':(s.from||c.n);
  bubble(speaker,o.reply,'patient');choiceFeedback(f.options,o,reward.points,reward.streakBonus);
  if(o.score<.3&&s.repair)btn('أراجع الموقف وأصلّح التواصل',repair);
  if(o.score<.85)btn('أعيد اختيار رد المتابعة',followUp);
