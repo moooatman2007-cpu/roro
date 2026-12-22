@@ -1771,7 +1771,7 @@ function speakText(text){
 function btn(t,f){const b=document.createElement('button');b.type='button';b.className='choice-button';if(t.startsWith('🔊')||t.startsWith('＋ إضافة ملاحظة'))b.classList.add('auxiliary-choice');if(t.startsWith('✍️'))b.classList.add('free-text-choice');b.textContent=t;b.style.setProperty('--choice-delay',Math.min(opts.children.length,8)*45+'ms');b.onclick=f;opts.append(b);return b}
 function screen(small,text){
  if('speechSynthesis' in window)window.speechSynthesis.cancel();
- dialogueToken++;dialogueQueue=[];dialogueRunning=false;
+ dialogueToken++;dialogueQueue=[];dialogueRunning=false;activeSpeaker='none';talk=0;
  if(dialogueTimer!==null){clearTimeout(dialogueTimer);dialogueTimer=null}
  info.textContent=small;const step=document.getElementById('stepNo');
  if(step)step.textContent=c?'المرحلة '+Math.min(i+1,c.scenes.length)+' / '+c.scenes.length:'الاستقبال';
