@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { ChevronLeft, ChevronRight, Gift, Mic, MicOff, Pause, RotateCcw, Sparkles } from "lucide-react";
 import { birthday, clinicGift, finalLetter, giftMessage, letterPages, opening, photoMessages, secrets, ui } from "@/content/messages";
 import { audio } from "@/lib/audio";
@@ -416,7 +417,7 @@ export function CosmicPanel() {
   const lines = [...finalLetter.paragraphs, finalLetter.closing];
 
   if (showClinicScreen) {
-    return (
+    return createPortal(
       <main
         role="dialog"
         aria-modal="true"
@@ -458,7 +459,8 @@ export function CosmicPanel() {
             <span className="font-latin lining-nums" dir="ltr">{found} / {secrets.length}</span>
           </div>
         </div>
-      </main>
+      </main>,
+      document.body,
     );
   }
 
