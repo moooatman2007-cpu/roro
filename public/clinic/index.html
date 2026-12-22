@@ -2213,8 +2213,8 @@ function principles(){screen('مبادئ العمل داخل المحاكاة',`
 function clearProgress(){if(!window.confirm('هتمسحي سجل إنجاز الحالات والشارات من هذا المتصفح؟'))return;done={};gameProfile={xp:0,badges:[],caseBest:{}};try{localStorage.removeItem('clinic3');localStorage.removeItem('clinicGameProfileV1')}catch{}lobby()}
 function start(k){
  if(!isUnlocked(k)){coach('الحالة دي هتتفتح بعد إكمال الحالة السابقة.');return}
- cur=k;c=CASES[k];i=0;log=[];observations=[];observationSelections=[];observationCorrect=0;observationMistakes=0;selectedTool=null;toolMode=false;planCorrect=0;caseXP=0;sortedPlan=[];sessionNotes=[];freeAnswers=[];currentStreak=0;bestStreak=0;lastDecisionLevel='neutral';
- setTrust(.25);setProgress();mood=-.25;shirts.forEach(o=>o.material.color.set(c.c));
+ cur=k;c=CASES[k];i=0;log=[];observations=[];observationSelections=[];observationCorrect=0;observationMistakes=0;selectedTool=null;toolMode=false;planCorrect=0;caseXP=0;sortedPlan=[];sessionNotes=[];freeAnswers=[];currentStreak=0;bestStreak=0;lastDecisionLevel='neutral';caseMemory=freshCaseMemory();parentTrust=.35;schoolTrust=.2;interviewResumeStage=0;
+ setTrust(.25);setParentTrust(.35);setSchoolTrust(.2);setProgress();mood=-.25;shirts.forEach(o=>o.material.color.set(c.c));
  screen('مقدمة الحالة',c.story+'\n\nخلي بالك: دي معلومات أولية من الأسرة، مش تفسير نهائي للي بيحصل. اختاري الملاحظة قبل ما تستنتجي معناها، ومفيش مؤقت أو إجابة بتقيس مهارتك المهنية.');
  btn('ابدئي تحدي الملاحظة',observe);notesButton();
 }
@@ -2261,8 +2261,161 @@ function selectPlayTool(k){
  const response=c.n==='سليم'?['سليم يبدأ يبني بيتًا ويترك الباب مفتوحًا.','سليم يختار لونًا ويرسم بابًا قريبًا من ماما.','سليم يحرك الدمية ناحية الكرسي اللي جنب أمه.','سليم يشير لبطاقة تعبّر عن التردد.']:c.n==='مريم'?['مريم ترتب المكعبات وتشرح هي عايزة إيه.','مريم تختار لونًا وتحكي عن يومها.','مريم تبدأ تحكي من خلال الدمية بدل ما تتكلم عن نفسها مباشرة.','مريم تختار بطاقة وتقول إمتى بتحس بكده.']:['يوسف يمد إيده ناحية المكعبات ويختار واحدًا.','يوسف يرسم إشارة بدل الكلام.','يوسف يحرك الدمية ويشارك بطريقته.','يوسف يشير لبطاقة من غير إجبار على الكلام.'];
  screen('اختيار اللعب — '+['المكعبات','الألوان','الدمية','بطاقات المشاعر'][k],'اختيارك وسيلة تواصل، مش اختبار للطفل. سيبي له حرية يرفض أو يغيّر النشاط.');
  bubble('اللعبة المختارة',details[k],'doctor');bubble(c.n,response[k],'patient');
- btn('نبدأ الحوار',ask);notesButton();
+ btn('نبدأ باتفاق المقابلة',beginOpeningAgreement);notesButton();
 }
+function beginOpeningAgreement(){
+ const cfg=CASE_REALISM[cur];
+ screen('اتفاق البداية — نفهم الهدف والخصوصية','قبل الأسئلة، لازم الأسرة والطفل يعرفوا ليه بنتكلم، وإيه حدود الخصوصية، وإن الطفل يقدر يطلب استراحة أو يرفض سؤالًا.');
+ bubble('ولي الأمر',cfg.parentOpening,'patient');
+ bubble('دور الأخصائية','هتشرحي المقابلة إزاي؟','doctor');
+ const choices=[
+  {text:'«هنتكلم عشان نفهم اللي بيمر بيه طفلك، مش عشان نحكم عليه. هنسمع رأيه ورأيك، وهنحافظ على خصوصيته، ولو ظهر خطر يستدعي حماية هنوضح الخطوة اللازمة. ينفع نبدأ؟»',reply:'الأم تهز رأسها: «كده فهمت. المهم ما نحسّسوش إنه متهم».',score:1,trust:.13,coach:'شرحتي الهدف وحدود السرية وأشركتِ الأسرة بدل افتراض موافقتها.'},
+  {text:'«كل اللي يتقال هنا هيفضل سر مهما حصل، ومش هقول لأي حد أبدًا».',reply:'الأم تسأل: «حتى لو فيه حاجة تخص سلامته؟»',score:0,trust:-.13,coach:'الوعد بسرية مطلقة غير دقيق؛ يجب شرح الاستثناءات المتعلقة بالحماية والسلامة.'},
+  {text:'«خلينا نبدأ الأسئلة بسرعة، وبعدها أبقى أشرح لكم».',reply:'الأم تبدو مترددة: «طب إحنا جايين عشان إيه بالضبط؟»',score:.2,trust:-.05,coach:'تجاوز الشرح والموافقة قد يجعل الطفل والأسرة يشعران بأن المقابلة مفروضة.'}
+ ];
+ choices.forEach((o,k)=>btn(o.text,()=>finishOpeningAgreement(o,choices)));
+ notesButton();
+}
+function finishOpeningAgreement(option,choices){
+ const level=option.score>=.85?'best':option.score>=.3?'partial':'wrong';
+ setParentTrust(parentTrust+option.trust);
+ caseMemory.interviews.opening=true;
+ addCaseEvidence('family',CASE_REALISM[cur].parentOpening);
+ addCaseEvent('opening',option.text);
+ screen('رد الأسرة على شرح المقابلة','');
+ bubble('إنتِ',option.text,'doctor');bubble('ولي الأمر',option.reply,'patient');
+ choiceFeedback(choices,option);
+ btn('نسمع الطفل بالطريقة اللي تناسبه',ask);
+ notesButton();
+}
+function beginFamilyInterview(){
+ const cfg=CASE_REALISM[cur];
+ screen('مقابلة ولي الأمر — رواية الأسرة','بعد ما سمعنا جزءًا من الطفل، هنتكلم مع ولي الأمر بشكل منفصل نسبيًا. هنسمع تجربته من غير لوم، وهنفصل بين اللي شاهده بنفسه واللي استنتجه.');
+ bubble('ولي الأمر',cfg.parentOpening,'patient');
+ bubble('هدف المقابلة','عايزة أفهم بداية المشكلة، المواقف اللي بتظهر فيها، وإيه اللي بيحصل قبلها وبعدها.','doctor');
+ cfg.parentOptions.forEach((o,k)=>btn(o.text,()=>finishFamilyOpening(k)));
+ notesButton();
+}
+function finishFamilyOpening(k){
+ const cfg=CASE_REALISM[cur],o=cfg.parentOptions[k];
+ setParentTrust(parentTrust+o.trust);
+ caseMemory.branch=o.score>=.85?'family-open':o.score>=.3?'family-limited':'family-defensive';
+ caseMemory.parentOpeningChoice=o.text;
+ addCaseEvidence('family',o.fact);
+ addCaseEvent('family',o.text);
+ screen('استجابة ولي الأمر','');
+ bubble('إنتِ',o.text,'doctor');bubble('ولي الأمر',o.reply,'patient');choiceFeedback(cfg.parentOptions,o);
+ if(o.score<.3)bubble('ملاحظة المقابلة','ولي الأمر بقى أكثر تحفظًا. محتاجين نرجع للاعتراف بمشاعره ونسأل سؤالًا أهدأ قبل استكمال التفاصيل.','context');
+ btn('نكمل فهم أثر المشكلة على الأسرة',beginFamilyFeeling);
+ notesButton();
+}
+function beginFamilyFeeling(){
+ const cfg=CASE_REALISM[cur];
+ screen('مقابلة الأسرة — أثر المشكلة على البيت','مش كفاية نعرف سلوك الطفل؛ لازم نفهم ضغط الرعاية، نقاط قوة الأسرة، وإيه اللي تقدر الأسرة تجربه بالفعل.');
+ bubble('ولي الأمر',cfg.parentFeelingPrompt,'patient');
+ cfg.parentFeelingOptions.forEach((o,k)=>btn(o.text,()=>finishFamilyFeeling(k)));
+ notesButton();
+}
+function finishFamilyFeeling(k){
+ const cfg=CASE_REALISM[cur],o=cfg.parentFeelingOptions[k];
+ setParentTrust(parentTrust+o.trust);
+ caseMemory.parentFeelingChoice=o.text;
+ addCaseEvidence('family',o.fact);
+ addCaseEvent('family-feeling',o.text);
+ screen('استجابة الأسرة','');bubble('إنتِ',o.text,'doctor');bubble('ولي الأمر',o.reply,'patient');choiceFeedback(cfg.parentFeelingOptions,o);
+ btn('نتفق مع الطفل على شكل المقابلة',beginChildAssent);
+ notesButton();
+}
+function beginChildAssent(){
+ const age=parseInt(String(c.age).replace(/[^0-9]/g,''),10)||6;
+ const preference=age>=7?'«ممكن نتكلم شوية لوحدنا، بس ماما تبقى مستنياني قريبة».':'«ماما تفضل قريبة مني دلوقتي، وممكن أوريكي باللعب».';
+ screen('وقت خاص مع الطفل — بموافقته','الحديث الفردي قد يساعد بعض الأطفال، لكنه مش شرط ولا يتفرض. هنشرح للطفل حدود الخصوصية، ونسأله عن راحته، ونحترم اختياره.');
+ bubble('ولي الأمر','«هتتكلموا لوحدكم؟ أنا عايزة أطمن إنه فاهم اللي بيحصل».','patient');
+ bubble(c.n,preference,'patient');
+ const choices=[
+  {text:'«هشرح له إن من حقه يختار ماما قريبة أو وقت قصير لوحده، وإننا مش هنخبي عنه حدود الخصوصية، وممكن يوقف في أي وقت».',reply:preference+' ويبدو إنه فهم إن الاختيار في إيده.',score:1,trust:.12,coach:'أخذتِ موافقة مناسبة وشرحتِ الحدود واحترمتِ تفضيل الطفل بدل فرض الانفراد.'},
+  {text:'«هقول له إن كل حاجة سر ومش هتطلع بره الأوضة أبدًا».',reply:'الطفل يسأل: «حتى لو أنا أو حد تاني مش آمن؟»',score:0,trust:-.1,coach:'لا ينبغي الوعد بسرية مطلقة؛ يجب شرح متى نحتاج مشاركة معلومة لحماية الطفل.'},
+  {text:'«هطلب من ماما تخرج، والطفل هيتكلم لما يلاقي نفسه لوحده».',reply:'الطفل يمسك إيد ماما ويقول: «أنا مش عايزها تمشي دلوقتي».',score:0,trust:-.14,coach:'الانفراد لا يُفرض. نحتاج موافقة الطفل ومراعاة العمر والسياق، ويمكن إجراء جزء من المقابلة بوجود مقدم الرعاية.'}
+ ];
+ choices.forEach((o,k)=>btn(o.text,()=>finishChildAssent(o,choices,age)));
+ notesButton();
+}
+function finishChildAssent(option,choices,age){
+ const cfg=CASE_REALISM[cur],best=option.score>=.85;
+ caseMemory.interviews.childAssent=best;
+ caseMemory.interviews.childPrivate=best&&age>=7;
+ caseMemory.interviews.family=true;
+ caseMemory.childPreference=age>=7?'وافق على وقت قصير منفرد مع بقاء ولي الأمر قريبًا':'فضّل بقاء ولي الأمر قريبًا أثناء اللعب';
+ addCaseEvidence('child',age>=7?'اختار وقتًا قصيرًا للحديث منفردًا مع معرفة أن ولي الأمر قريب.':'فضّل أن يبقى ولي الأمر قريبًا أثناء نشاط اللعب؛ تم احترام اختياره.');
+ addCaseDifference(cfg.perspectiveDifference);
+ addCaseEvent('child-assent',option.text);
+ screen('اتفاق المقابلة مع الطفل والأسرة','');
+ bubble('إنتِ',option.text,'doctor');bubble(c.n,option.reply,'patient');choiceFeedback(choices,option);
+ bubble('ملحوظة مهنية',caseMemory.interviews.childPrivate?'الطفل وافق على وقت قصير منفرد، مع توضيح أن له حق التوقف.':'الطفل فضّل وجود ولي الأمر قريبًا؛ ده اختيار محترم ومش معناه رفض التعاون.','context');
+ renderCaseDossier();
+ btn('نرجع للطفل ونكمل الحالة',()=>{i=2;ask()});
+ notesButton();
+}
+function beginSchoolInterview(){
+ const cfg=CASE_REALISM[cur];
+ screen('التواصل مع المدرسة — موافقة وحدود','معلومات المدرسة مصدر إضافي، وليست بديلًا عن كلام الطفل والأسرة. قبل التواصل نحدد الغرض والمعلومات الضرورية ونطلب موافقة ولي الأمر.');
+ bubble('ولي الأمر',cfg.schoolConsentPrompt,'patient');
+ cfg.schoolPermissionOptions.forEach((o,k)=>btn(o.text,()=>finishSchoolPermission(k)));
+ notesButton();
+}
+function finishSchoolPermission(k){
+ const cfg=CASE_REALISM[cur],o=cfg.schoolPermissionOptions[k];
+ caseMemory.interviews.schoolConsent=!!o.consent;
+ addCaseEvidence('family',o.fact);
+ addCaseEvent('school-permission',o.text);
+ setParentTrust(parentTrust+o.trust);
+ screen('قرار التواصل مع المدرسة','');
+ bubble('إنتِ',o.text,'doctor');bubble('ولي الأمر',o.reply,'patient');choiceFeedback(cfg.schoolPermissionOptions,o);
+ if(o.consent){setSchoolTrust(.48);btn('نجهز سؤالًا محددًا للمعلمة',beginTeacherInterview)}
+ else{
+  addCaseEvent('school','لم تُجمع معلومات من المدرسة احترامًا لعدم وجود موافقة واضحة.');
+  caseMemory.unknowns.push('ملاحظات المدرسة عن السلوك في البيئة التعليمية');
+  bubble('قرار الخصوصية','هنحترم عدم الموافقة. نقدر نكمل بالمعلومات الحالية ونوضح للأسرة إن ده سؤال مفتوح لو قررت تشارك لاحقًا.','context');
+  btn('نكمل الحالة بالمعلومات المتاحة',finishSchoolPhase);
+ }
+ notesButton();
+}
+function beginTeacherInterview(){
+ const cfg=CASE_REALISM[cur];
+ screen('مقابلة المدرسة — ملاحظة لا تشخيص','هنسأل عن أمثلة قابلة للملاحظة، السياق، نقاط القوة، وما الذي يساعد الطفل. دور المدرسة وصف ما تراه، وليس وضع تشخيص.');
+ bubble('المعلمة',cfg.teacherPrompt,'patient');
+ cfg.teacherOptions.forEach((o,k)=>btn(o.text,()=>finishTeacherInterview(k)));
+ notesButton();
+}
+function finishTeacherInterview(k){
+ const cfg=CASE_REALISM[cur],o=cfg.teacherOptions[k];
+ setSchoolTrust(schoolTrust+o.trust);
+ caseMemory.interviews.school=o.score>=.6;
+ addCaseEvent('teacher',o.text);
+ if(o.score>=.6){
+  addCaseEvidence('school',o.fact);
+  addCaseEvidence('school',cfg.schoolReport);
+  caseMemory.unknowns=caseMemory.unknowns.filter(x=>x!=="ملاحظات المدرسة عن السلوك في البيئة التعليمية");
+ }else{
+  addCaseEvidence('school',o.fact);
+  caseMemory.unknowns.push("أمثلة مدرسية أكثر تحديدًا عبر أيام ومواقف متعددة");
+ }
+ screen('رد المعلمة','');bubble('إنتِ',o.text,'doctor');bubble('المعلمة',o.reply,'patient');choiceFeedback(cfg.teacherOptions,o);
+ if(o.score<.6)btn('أعيد صياغة السؤال للمعلمة',beginTeacherInterview);
+ btn('نقفل مقابلة المدرسة ونراجع الملف',finishSchoolPhase);
+ notesButton();
+}
+function finishSchoolPhase(){
+ caseMemory.interviews.schoolDone=true;
+ if(!caseMemory.interviews.schoolConsent)addCaseEvent('school','لم تُجرَ مقابلة مدرسية دون موافقة؛ المعلومة تظل غير متاحة.');
+ if(caseMemory.interviews.schoolConsent&&!caseMemory.interviews.school)caseMemory.unknowns.push("لم تكتمل ملاحظات المدرسة بعد؛ نحتاج سؤالًا وصفيًا غير تشخيصي");
+ renderCaseDossier();
+ screen('تجميع المعلومات — الطفل والأسرة والمدرسة','كل مصدر بيحكي جزءًا من الصورة. اختلاف الملاحظات مش معناه إن حد بيبالغ؛ ممكن السلوك يتغير حسب المكان والناس والمهمة.');
+ renderCaseDossier();
+ btn('نرجع للطفل ونكمل',()=>{i=4;ask()});
+ notesButton();
+}
+
 function ask(){
  const s=c.scenes[i];setProgress();screen(c.n+' — '+s.title,'');
  if(i>0){
@@ -2395,7 +2548,12 @@ function finishFollowUp(k){
  btn('ننتقل للمرحلة التالية',next);notesButton();
 }
 
-function next(){mood=0;if(++i<c.scenes.length)ask();else closeCase()}
+function next(){
+ mood=0;
+ if(i===1&&!caseMemory?.interviews.family){beginFamilyInterview();return}
+ if(i===3&&!caseMemory?.interviews.schoolDone){beginSchoolInterview();return}
+ if(++i<c.scenes.length)ask();else closeCase();
+}
 function closeCase(){
  bar.style.width='100%';
  const plans=CASE_PLANS[cur]||CASE_PLANS[0];
