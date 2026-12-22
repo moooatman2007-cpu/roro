@@ -188,118 +188,186 @@ textarea{display:block;width:100%;min-height:94px;resize:vertical;border:1px sol
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 const PHOTO='/__l5e/assets-v1/da2ff9aa-8e8e-49fb-bbfb-151db84ca0e8/her-photo.jpg';
-const v=document.getElementById('v'),R=new T.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.toneMapping=T.ACESFilmicToneMapping;v.append(R.domElement);
-const S=new T.Scene();S.background=new T.Color('#d8cbb5');const C=new T.PerspectiveCamera(40,1,.1,50);
+const v=document.getElementById('v'),R=new T.WebGLRenderer({antialias:matchMedia('(min-width: 760px)').matches,powerPreference:'high-performance'});
+R.setPixelRatio(Math.min(devicePixelRatio,1.65));R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.16;R.outputColorSpace=T.SRGBColorSpace;v.append(R.domElement);
+const S=new T.Scene();S.background=new T.Color('#d8d2c7');S.fog=new T.Fog('#d8d2c7',15,30);const C=new T.PerspectiveCamera(38,1,.1,60);
 new ResizeObserver(()=>{const w=v.clientWidth,h=v.clientHeight;R.setSize(w,h);C.aspect=w/h;C.updateProjectionMatrix()}).observe(v);
-S.add(new T.HemisphereLight('#fff4ea','#8a6a5a',1.4));const L=new T.DirectionalLight('#ffe2bd',2.2);L.position.set(3,5,4);L.castShadow=true;L.shadow.mapSize.set(2048,2048);S.add(L);
-const ball=new T.SphereGeometry(1,48,32),box=new T.BoxGeometry(1,1,1);
-function add(p,g,c,x,y,z,sx,sy,sz){const m=new T.Mesh(g,new T.MeshStandardMaterial({color:c,roughness:.75}));m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=m.receiveShadow=true;p.add(m);return m}
-const limb=(p,c,x,y,z,r,l,rx=0,rz=0)=>{const m=add(p,new T.CapsuleGeometry(r,l,8,20),c,x,y,z,1,1,1);m.rotation.set(rx,0,rz);return m};
-add(S,box,'#a97c5b',0,-.05,0,9,.1,7);add(S,box,'#e9dfcc',0,2.5,-1.6,9,5,.1);
-// تفاصيل غرفة أكثر دفئًا وواقعية: سجادة، مكتبة، نافذة ونبات
-add(S,new T.CylinderGeometry(1,1,.025,64),'#c9b99f',-.45,.018,.55,2.25,1,1.35);
-add(S,box,'#765844',-3.45,1.05,-1.37,.72,2.1,.22);
-for(const y of[.42,1.03,1.64])add(S,box,'#b18b65',-3.45,y,-1.22,.78,.065,.34);
-['#c77b63','#688c7d','#d2a84f','#8b789b','#6e8da6'].forEach((col,k)=>add(S,box,col,-3.72+k*.14,.72+(k%2)*.04,-1.12,.09,.48+(k%3)*.08,.12));
-add(S,box,'#f5f0e7',3.35,2.42,-1.48,1.35,1.48,.07);add(S,box,'#9fc3cb',3.35,2.42,-1.43,1.22,1.34,.025);
-add(S,box,'#f4ede0',3.35,2.42,-1.39,.055,1.42,.045);add(S,box,'#f4ede0',3.35,2.42,-1.39,1.3,.055,.045);
-add(S,box,'#f4ede0',3.35,2.42,-1.38,.045,1.35,.045);add(S,box,'#f4ede0',3.35,2.42,-1.38,1.3,.045,.045);
-add(S,new T.CylinderGeometry(.22,.28,.34,24),'#b46f57',3.5,.17,-.35,1,1,1);
-add(S,new T.CylinderGeometry(.055,.075,.65,12),'#73533d',3.5,.62,-.35,1,1,1);
-for(const [x,y,z,sc] of[[3.25,1.04,-.35,.25],[3.62,1.12,-.42,.28],[3.48,1.3,-.3,.25],[3.32,1.24,-.55,.22]])add(S,ball,'#789477',x,y,z,sc,sc*1.2,sc);
-const warmLight=new T.PointLight('#fff0d6',.65,10);warmLight.position.set(0,3.8,1.5);S.add(warmLight);
-// patient chair
-add(S,box,'#8a9c85',-.8,.4,-.5,1,.45,.9);add(S,box,'#8a9c85',-.8,1.05,-.95,1,1,.25);for(const x of[-1.35,-.25])add(S,box,'#2f4f43',x,.65,-.5,.18,.65,.9);
-add(S,box,'#fff',-2,2.3,-1.5,1.2,1.1,.05);add(S,box,'#bfe0f5',-2,2.3,-1.47,1.05,.95,.02);
-// Four distinct, touchable 3D play props: blocks, drawing board, plush rabbit and emotion cards.
+S.add(new T.HemisphereLight('#fff6eb','#6b645d',1.35));
+const L=new T.DirectionalLight('#ffe5c8',2.35);L.position.set(-3.8,7,5.5);L.castShadow=true;L.shadow.mapSize.set(2048,2048);L.shadow.camera.left=-7;L.shadow.camera.right=7;L.shadow.camera.top=7;L.shadow.camera.bottom=-7;L.shadow.bias=-.00018;L.shadow.normalBias=.025;L.shadow.radius=4;S.add(L);
+const fillLight=new T.DirectionalLight('#d9e7ee',.48);fillLight.position.set(4,3,-2);S.add(fillLight);
+const windowLight=new T.PointLight('#e0efff',1.15,9,2);windowLight.position.set(2.5,3,-2.5);S.add(windowLight);
+const warmLight=new T.PointLight('#ffe4bd',.58,11,2);warmLight.position.set(-.3,3.6,.2);S.add(warmLight);
+const ball=new T.SphereGeometry(1,40,28),box=new T.BoxGeometry(1,1,1);
+const matCache=new Map();
+function mat(color,rough=.78,metal=0){const key=color+'|'+rough+'|'+metal;if(!matCache.has(key))matCache.set(key,new T.MeshStandardMaterial({color,roughness:rough,metalness:metal}));return matCache.get(key)}
+function add(p,g,c,x,y,z,sx,sy,sz,material=null){const m=new T.Mesh(g,material||mat(c));m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;m.receiveShadow=true;p.add(m);return m}
+const limb=(p,c,x,y,z,r,l,rx=0,rz=0)=>{const m=add(p,new T.CapsuleGeometry(r,l,8,16),c,x,y,z,1,1,1);m.rotation.set(rx,0,rz);return m};
+function rounded(p,w,d,h,c,x,y,z,r=.08,material=null){
+ const s=new T.Shape(),a=Math.min(r,w*.22,d*.22);
+ s.moveTo(-w/2+a,-d/2);s.lineTo(w/2-a,-d/2);s.absarc(w/2-a,-d/2+a,a,-Math.PI/2,0,false);s.lineTo(w/2,d/2-a);s.absarc(w/2-a,d/2-a,a,0,Math.PI/2,false);s.lineTo(-w/2+a,d/2);s.absarc(-w/2+a,d/2-a,a,Math.PI/2,Math.PI,false);s.lineTo(-w/2,-d/2+a);s.absarc(-w/2+a,-d/2+a,a,Math.PI,Math.PI*1.5,false);s.closePath();
+ const geo=new T.ExtrudeGeometry(s,{depth:h,steps:1,bevelEnabled:true,bevelSegments:3,bevelSize:Math.min(.025,a*.35),bevelThickness:Math.min(.025,h*.18),curveSegments:5});geo.computeVertexNormals();
+ const m=new T.Mesh(geo,material||mat(c,.76));m.rotation.x=-Math.PI/2;m.position.set(x,y-h/2,z);m.castShadow=true;m.receiveShadow=true;p.add(m);return m;
+}
+function texCanvas(kind){
+ const c=document.createElement('canvas');c.width=512;c.height=512;const g=c.getContext('2d');
+ if(kind==='wood'){
+  g.fillStyle='#b78b62';g.fillRect(0,0,512,512);
+  for(let i=0;i<150;i++){const y=(i*47)%512;g.strokeStyle=i%4===0?'rgba(76,44,26,.12)':'rgba(255,236,207,.10)';g.lineWidth=i%5===0?2:1;g.beginPath();g.moveTo(0,y);for(let x=0;x<=512;x+=32)g.lineTo(x,y+Math.sin((x+i*13)*.025)*2.4);g.stroke()}
+  for(let i=0;i<14;i++){g.strokeStyle='rgba(67,43,29,.08)';g.beginPath();g.ellipse((i*71)%512,(i*97)%512,18+(i%4)*8,3,0,0,Math.PI*2);g.stroke()}
+ }else if(kind==='fabric'){
+  g.fillStyle='#b8a58e';g.fillRect(0,0,512,512);
+  for(let y=0;y<512;y+=4){g.fillStyle='rgba(255,255,255,.055)';g.fillRect(0,y,512,1)}
+  for(let x=0;x<512;x+=4){g.fillStyle='rgba(58,49,40,.045)';g.fillRect(x,0,1,512)}
+ }else{
+  g.fillStyle='#d8d0c2';g.fillRect(0,0,512,512);
+  for(let i=0;i<1700;i++){const x=(i*73)%512,y=(i*139)%512,a=.018+(i%5)*.006;g.fillStyle='rgba(90,76,61,'+a+')';g.fillRect(x,y,1+(i%3),1+(i%2))}
+ }
+ const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy());return t;
+}
+const woodTex=texCanvas('wood'),fabricTex=texCanvas('fabric'),plasterTex=texCanvas('plaster');
+const wood=new T.MeshStandardMaterial({color:'#c59b70',map:woodTex,roughness:.72});
+const wallMat=new T.MeshStandardMaterial({color:'#ded6c9',map:plasterTex,roughness:.94});
+const panelMat=new T.MeshStandardMaterial({color:'#9e795d',map:woodTex,roughness:.78});
+const fabric=new T.MeshStandardMaterial({color:'#d4c8b7',map:fabricTex,roughness:.96});
+const upholstery=new T.MeshStandardMaterial({color:'#8fa69a',map:fabricTex,roughness:.95});
+const darkWood=mat('#563e30',.62),brass=mat('#b28a4d',.34,.72),metal=mat('#6c7779',.36,.68);
+const carpet=mat('#b7aa96',.98),glass=new T.MeshPhysicalMaterial({color:'#c8e0e5',roughness:.13,metalness:.08,transparent:true,opacity:.36,transmission:.16,thickness:.05});
+const backZ=-3.47;
+function wall(x,y,z,w,h,d,material=wallMat){return add(S,box,'#ded6c9',x,y,z,w,h,d,material)}
+// A complete room shell: plaster, side returns, a recessed window opening and a dropped ceiling.
+wall(-1.525,2.55,backZ,5.95,5.1,.18);wall(4.025,2.55,backZ,.95,5.1,.18);
+wall(2.5,4.475,backZ,2.1,1.25,.18);wall(2.5,.775,backZ,2.1,1.55,.18);
+wall(-4.42,2.55,0,.16,5.1,7.02);wall(4.42,2.55,0,.16,5.1,7.02);
+add(S,box,'#eee6d9',0,5.12,0,9,.18,7.05,mat('#e6dfd4',.9));
+add(S,box,'#947457',0,4.98,-3.35,8.9,.16,.23,panelMat);
+add(S,box,'#947457',-4.29,4.98,0,.22,.16,6.9,panelMat);add(S,box,'#947457',4.29,4.98,0,.22,.16,6.9,panelMat);
+// Warm oak floor with real board seams and staggered joints.
+add(S,box,'#74543d',0,-.13,0,9,.22,7.05,darkWood);
+const plankGeo=new T.BoxGeometry(2.98,.035,.292),plankMats=['#bd936b','#b38760','#c39a72','#ae805a','#c8a17a'].map(c=>new T.MeshStandardMaterial({color:c,map:woodTex,roughness:.74}));
+for(let row=0;row<23;row++){const z=-3.35+row*.305,centers=row%2===0?[-3,0,3]:[-4.5,-1.5,1.5,4.5];for(let j=0;j<centers.length;j++){const m=new T.Mesh(plankGeo,plankMats[(row+j*2)%plankMats.length]);m.position.set(centers[j],-.012,z);m.castShadow=false;m.receiveShadow=true;S.add(m)}}
+for(let z=-3.28;z<=3.3;z+=.305)add(S,box,'#75563f',0,.006,z,8.98,.008,.012,mat('#75563f',.94));
+// Skirting, framed lower wall panels and restrained architectural moulding.
+add(S,box,'#654a38',0,.13,-3.31,8.9,.2,.16,darkWood);add(S,box,'#c7a783',0,.255,-3.29,8.9,.035,.18,brass);
+for(let x=-4.05;x<=1.05;x+=.82){rounded(S,.66,.055,.78,'#9a7559',x,.72,-3.285,.035,panelMat);add(S,box,'#c2a17e',x-.34,.72,-3.25,.025,.78,.045,mat('#c2a17e',.7));add(S,box,'#c2a17e',x+.34,.72,-3.25,.025,.78,.045,mat('#c2a17e',.7))}
+add(S,box,'#c7a783',-1.15,1.17,-3.29,5.8,.045,.12,brass);add(S,box,'#c7a783',0,1.25,-3.29,8.85,.035,.1,brass);
+// Window view: a soft daylight sky, distant trees, deep timber reveals, glass and linen curtains.
+const sky=document.createElement('canvas');sky.width=512;sky.height=512;const sg=sky.getContext('2d');const grad=sg.createLinearGradient(0,0,0,512);grad.addColorStop(0,'#a8c7d2');grad.addColorStop(.58,'#d9e0d3');grad.addColorStop(1,'#849a7c');sg.fillStyle=grad;sg.fillRect(0,0,512,512);sg.fillStyle='#708b73';sg.beginPath();sg.moveTo(0,350);for(let x=0;x<=512;x+=32)sg.lineTo(x,315+Math.sin(x*.028)*24+Math.cos(x*.013)*18);sg.lineTo(512,512);sg.lineTo(0,512);sg.closePath();sg.fill();for(let i=0;i<22;i++){const x=(i*83)%512,y=280+(i*41)%115;sg.fillStyle=i%2?'#607c67':'#81977a';sg.beginPath();sg.arc(x,y,20+(i%4)*6,0,Math.PI*2);sg.fill()}
+const skyTex=new T.CanvasTexture(sky);skyTex.colorSpace=T.SRGBColorSpace;add(S,new T.PlaneGeometry(2.08,2.26),'#fff',2.5,2.7,-3.59,1,1,1,new T.MeshBasicMaterial({map:skyTex}));
+const winFrame=mat('#5c4637',.48);for(const x of[1.38,3.62])add(S,box,'#5c4637',x,2.7,-3.31,.095,2.42,.22,winFrame);for(const y of[1.49,3.91])add(S,box,'#5c4637',2.5,y,-3.31,2.32,.105,.22,winFrame);
+add(S,box,'#c7a783',2.5,2.68,-3.17,.055,2.18,.08,brass);add(S,box,'#5c4637',2.5,2.7,-3.25,.055,2.28,.12,winFrame);add(S,box,'#5c4637',2.5,2.7,-3.245,2.18,.055,.12,winFrame);
+add(S,new T.PlaneGeometry(1.04,2.19),'#fff',1.97,2.7,-3.34,1,1,1,glass);add(S,new T.PlaneGeometry(1.04,2.19),'#fff',3.03,2.7,-3.34,1,1,1,glass);
+rounded(S,2.52,.34,.13,'#c5a27b',2.5,1.48,-3.19,.04,mat('#c5a27b',.56));
+add(S,new T.CylinderGeometry(.035,.035,2.55,16),'#9f7e5b',2.5,4.07,-3.23,1,1,1,darkWood);
+function curtain(x,side){const verts=[],idx=[],uN=12,vN=16;for(let j=0;j<=vN;j++){const v0=j/vN;for(let i=0;i<=uN;i++){const u=i/uN,fold=Math.sin(u*9*Math.PI)*.035;verts.push(x+side*u*.56+fold,3.98-v0*2.25,-3.18+Math.sin(u*9*Math.PI)*.035+v0*.045)}}for(let j=0;j<vN;j++)for(let i=0;i<uN;i++){const a=j*(uN+1)+i,b=a+uN+1;idx.push(a,b,a+1,b,b+1,a+1)}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(verts,3));g.setIndex(idx);g.computeVertexNormals();const m=new T.Mesh(g,new T.MeshStandardMaterial({color:'#e8dfd0',roughness:.96,side:T.DoubleSide}));m.castShadow=true;m.receiveShadow=true;S.add(m)}
+curtain(1.34,-1);curtain(3.66,1);
+for(const x of[1.43,3.57]){add(S,new T.CylinderGeometry(.055,.055,.14,16),'#b28a4d',x,2.9,-3.12,1,1,1,brass)}
+// Reception and waiting lounge: an upholstered sofa, proper coffee table, lamp and a slatted privacy screen.
+function sofa(x,z,scale=1){
+ rounded(S,1.88*scale,.88*scale,.24,'#8a9e92',x,.49,z,.14,upholstery);
+ rounded(S,1.88*scale,.25*scale,.84,'#81978a',x,.91,z-.34*scale,.12,upholstery);
+ for(const side of[-1,1]){rounded(S,.25*scale,.78*scale,.57,'#82998d',x+side*.82*scale,.68,z+.015,.09,upholstery);for(const xx of[-.7,.7])add(S,new T.CylinderGeometry(.047,.055,.28,12),'#624b3b',x+side*.82*scale+xx*.0,.16,z+(side*.1),1,1,1,darkWood)}
+ for(const side of[-1,1]){const p=add(S,ball,'#c5b6a2',x+side*.48*scale,.78,z-.18,.24*scale,.19*scale,.12*scale,fabric);p.rotation.z=side*.12}
+}
+sofa(-3.25,1.7,1);
+rounded(S,1.34,.82,.12,'#886b51',-3.2,.44,.47,.12,mat('#886b51',.42));
+for(const x of[-3.72,-2.68])for(const z of[.16,.78])add(S,new T.CylinderGeometry(.035,.045,.39,12),'#5d4636',x,.2,z,1,1,1,darkWood);
+rounded(S,1.1,.6,.045,'#ded2bf',-3.2,.515,.47,.08,mat('#ded2bf',.87));
+add(S,new T.CylinderGeometry(.06,.08,.34,18),'#a77c54',-3.7,1.1,.1,1,1,1,brass);add(S,new T.CylinderGeometry(.25,.34,.36,32,1,true),'#e5d8c4',-3.7,1.42,.1,1,1,1,fabric);
+rounded(S,1.5,.55,.84,'#8d684d',-3.18,.57,-.72,.11,panelMat);rounded(S,1.62,.65,.1,'#c8aa82',-3.18,1.02,-.72,.09,mat('#c8aa82',.56));
+const receptionScreen=rounded(S,.48,.08,.32,'#253b45',-3.18,1.31,-.82,.035,mat('#263b43',.34,.22));receptionScreen.rotation.x=-.16;rounded(S,.13,.1,.07,'#b88d55',-3.18,1.09,-.79,.025,brass);
+// Divider with a low upholstered base, timber posts and open slats; the opening remains walkable.
+rounded(S,.16,2.25,1.05,'#9d8061',-2.18,.56,-.45,.04,panelMat);
+for(let i=0;i<9;i++){const z=-1.48+i*.255;add(S,box,'#79563e',-2.18,1.62,z,.075,2.1,.075,darkWood);add(S,box,'#c5a27b',-2.13,1.62,z-.03,.025,2.05,.018,brass)}
+add(S,box,'#c4a17a',-2.18,2.72,-.45,.15,.08,2.4,brass);
+// A softer play rug, low table and tactile props keep the original touch interactions.
+rounded(S,3.92,2.2,.045,'#b7aa96',.05,.035,1.02,.22,carpet);
+for(let x=-1.68;x<=1.8;x+=.18)add(S,box,'#d3c3ac',x,.061,-.06,.012,.008,2.05,.3,mat('#d3c3ac',.98));
 const toys=[];
 function registerToy(group,index){group.userData.toolIndex=index;group.traverse(o=>{if(o.isMesh)o.userData.toolIndex=index});toys.push(group)}
-const blockToy=new T.Group();blockToy.position.set(-1.35,.04,.82);S.add(blockToy);
-add(blockToy,box,'#d66d65',-.12,.14,0,.26,.28,.24);
-add(blockToy,box,'#e3b65e',.15,.14,0,.26,.28,.24);
-add(blockToy,new T.CylinderGeometry(.13,.13,.25,6),'#6e9e8c',0,.39,0,1,1,1);
+const blockToy=new T.Group();blockToy.position.set(-1.35,.07,.82);S.add(blockToy);
+rounded(blockToy,.29,.24,.28,'#d66d65',-.12,.14,0,.035,mat('#d66d65',.7));rounded(blockToy,.29,.24,.28,'#e3b65e',.15,.14,0,.035,mat('#e3b65e',.7));add(blockToy,new T.CylinderGeometry(.13,.13,.25,6),'#6e9e8c',0,.39,0,1,1,1,mat('#6e9e8c',.72));
 registerToy(blockToy,0);
-const drawingToy=new T.Group();drawingToy.position.set(-.42,.05,.82);S.add(drawingToy);
-add(drawingToy,box,'#f0e6d3',0,.24,0,.48,.48,.045);
-add(drawingToy,box,'#bd8a54',0,-.015,-.015,.5,.055,.07);
-const pencil=add(drawingToy,new T.CylinderGeometry(.018,.018,.42,10),'#cc6559',.28,.18,.07,1,1,1);pencil.rotation.z=-.42;
-registerToy(drawingToy,1);
-const rabbitToy=new T.Group();rabbitToy.position.set(.48,.05,.82);S.add(rabbitToy);
-add(rabbitToy,ball,'#e7e0d3',0,.2,0,.2,.24,.16);
-add(rabbitToy,ball,'#eee8dc',0,.48,.02,.19,.18,.16);
-for(const x of[-.09,.09]){
- const ear=add(rabbitToy,new T.CapsuleGeometry(.045,.18,8,16),'#e7e0d3',x*.9,.68,.025,1,1,1);ear.rotation.z=x<0?-.13:.13;
- add(rabbitToy,ball,'#b96c68',x,.49,.17,.018,.025,.012);
+const drawingToy=new T.Group();drawingToy.position.set(-.42,.07,.82);S.add(drawingToy);
+rounded(drawingToy,.5,.07,.48,'#f0e6d3',0,.24,0,.035,mat('#f0e6d3',.8));rounded(drawingToy,.55,.09,.055,'#bd8a54',0,.0,-.015,.025,darkWood);
+const pencil=add(drawingToy,new T.CylinderGeometry(.018,.018,.42,10),'#cc6559',.28,.18,.07,1,1,1,mat('#cc6559',.7));pencil.rotation.z=-.42;registerToy(drawingToy,1);
+const rabbitToy=new T.Group();rabbitToy.position.set(.48,.07,.82);S.add(rabbitToy);
+add(rabbitToy,ball,'#e7e0d3',0,.2,0,.2,.24,.16,fabric);add(rabbitToy,ball,'#eee8dc',0,.48,.02,.19,.18,.16,fabric);
+for(const x of[-1,1]){const ear=add(rabbitToy,new T.CapsuleGeometry(.045,.18,8,14),'#e7e0d3',x*.09,.68,.025,1,1,1,fabric);ear.rotation.z=x<0?-.13:.13;add(rabbitToy,ball,'#b96c68',x*.09,.49,.17,.018,.025,.012,mat('#b96c68'))}
+add(rabbitToy,ball,'#b96c68',0,.43,.17,.028,.022,.02,mat('#b96c68'));registerToy(rabbitToy,2);
+const emotionToy=new T.Group();emotionToy.position.set(1.35,.08,.82);S.add(emotionToy);
+['#e6ba66','#7ea99a','#9b89a9'].forEach((color,k)=>{const card=rounded(emotionToy,.17,.04,.32,color,(k-1)*.18,.2,0,.025,mat(color,.68));card.rotation.z=(k-1)*-.08});registerToy(emotionToy,3);
+// A child-friendly consultation corner with two rounded lounge chairs and a shared side table.
+function armchair(x,z,color='#8fa69a'){
+ rounded(S,.94,.88,.22,color,x,.48,z,.13,upholstery);rounded(S,.94,.23,.77,color,x,.88,z-.32,.12,upholstery);
+ for(const s of[-1,1])rounded(S,.2,.78,.48,color,x+s*.39,.66,z,.08,upholstery);
+ for(const s of[-1,1])for(const q of[-1,1])add(S,new T.CylinderGeometry(.035,.045,.34,12),'#624a3a',x+s*.34,.18,z+q*.31,1,1,1,darkWood);
+ add(S,ball,'#d9c7aa',x,.73,z+.16,.24,.16,.1,fabric);
 }
-add(rabbitToy,ball,'#b96c68',0,.43,.17,.028,.022,.02);
-registerToy(rabbitToy,2);
-const emotionToy=new T.Group();emotionToy.position.set(1.35,.06,.82);S.add(emotionToy);
-['#e6ba66','#7ea99a','#9b89a9'].forEach((color,k)=>{
- const card=add(emotionToy,box,color,(k-1)*.18,.2,0,.17,.32,.035);card.rotation.z=(k-1)*-.08;
-});
-registerToy(emotionToy,3);
-// child
-const kid=new T.Group(),body=new T.Group(),head=new T.Group();S.add(kid);kid.add(body);
-const skin='#d9a27c',hair='#2e1c14',shirt='#e9b44c',jeans='#3f5c7a';
-limb(body,shirt,0,1.05,-.4,.27,.3);head.position.set(0,1.72,-.36);body.add(head);limb(body,skin,0,1.42,-.39,.09,.1);
-add(head,ball,skin,0,0,0,.33,.37,.32);add(head,ball,hair,0,.12,-.05,.36,.32,.35);for(const x of[-.18,0,.18])add(head,ball,hair,x,.28,.2,.15,.1,.13);
-const eyes=[-.115,.115].map(x=>{add(head,ball,'#fff',x,.01,.29,.065,.047,.035);const e=add(head,ball,'#3a2317',x,.005,.32,.032,.035,.015);limb(head,hair,x,.09,.31,.012,.08,0,1.57);return e});
-for(const x of[-.33,.33])add(head,ball,skin,x,-.02,0,.05,.09,.06);add(head,ball,skin,0,-.07,.32,.04,.045,.04);
-const mouth=add(head,ball,'#8c3b3b',0,-.17,.29,.075,.014,.02);
-for(const s of[-1,1]){limb(body,shirt,s*.34,1.08,-.32,.085,.22,-.3,s*.3);limb(body,skin,s*.3,.8,-.13,.065,.25,-1.1,-s*.4);add(body,ball,skin,s*.17,.74,.03,.08,.06,.09);
- limb(kid,jeans,s*.16,.72,-.13,.12,.4,1.57);limb(kid,jeans,s*.16,.45,.2,.1,.36);add(kid,ball,'#c94b4b',s*.16,.17,.28,.13,.09,.2)}
-kid.position.x=-.8;
-// doctor office: desk, chair, nameplate, and a cartoon Dr. Roro
-add(S,box,'#4a2f3a',.85,1.05,-1,.8,1.2,.18);
-const doc=new T.Group();doc.position.set(.85,0,-.65);S.add(doc);
-limb(doc,'#6e1f2e',0,1.1,0,.27,.35);add(doc,box,'#fff',0,1.45,.25,.22,.08,.04);add(doc,ball,'#6f7178',0,1.79,-.02,.31,.36,.29);add(doc,ball,'#e0ab86',0,1.78,.14,.23,.27,.19);
-for(const x of[-.08,.08])add(doc,ball,'#2a1810',x,1.82,.325,.025,.03,.012);add(doc,new T.TorusGeometry(.07,.012,8,20,Math.PI),'#a5383f',0,1.72,.32,1,1,1).rotation.z=Math.PI;
-limb(doc,'#6f7178',0,1.5,.08,.15,.12);for(const x of[-.3,.3]){limb(doc,'#6e1f2e',x,1.1,.16,.08,.3,-.9);add(doc,ball,'#e0ab86',x,.97,.4,.07,.05,.08)}
-add(S,box,'#8a5a3b',.85,.89,-.1,1.5,.09,.75);add(S,box,'#70472e',.85,.43,.2,1.4,.85,.07);add(S,box,'#f4f0ea',.55,.95,-.1,.34,.02,.44);
-function plate(w,h,x,y,z,lines){const c=document.createElement('canvas');c.width=512;c.height=Math.round(512*h/w);const g=c.getContext('2d');g.fillStyle='#fffaf0';g.fillRect(0,0,c.width,c.height);g.strokeStyle='#b8903f';g.lineWidth=18;g.strokeRect(12,12,c.width-24,c.height-24);
- g.fillStyle='#4a2f3a';g.textAlign='center';g.textBaseline='middle';g.direction='rtl';lines.forEach((l,k)=>{g.font=`bold ${k==1?58:34}px system-ui`;g.fillText(l,256,c.height*(k+1)/(lines.length+1),460)});
- const tx=new T.CanvasTexture(c);tx.colorSpace=T.SRGBColorSpace;const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:tx}));m.position.set(x,y,z);S.add(m)}
-plate(.85,.2,.85,.62,.24,['عيادة نفسية الطفل','د. رورو']);
-// Four playful birthday keepsakes — explicitly not professional credentials.
-const honoraryCertificates=[
- ['شهادة تقدير','د. رورو','أحسن دكتورة أطفال'],
- ['شهادة حب','د. رورو','أطيب قلب'],
- ['دبلومة الصبر','د. رورو','من عيادة الهدية'],
- ['شهادة شرف','د. رورو','أحسن أبلة']
-];
-honoraryCertificates.forEach((lines,k)=>plate(.86,.58,[-2.05,-1.08,-.11,.86][k],2.82,-1.53,lines));
-plate(2.55,.19,-.55,2.38,-1.5,['شهادات فخرية داخل اللعبة — ليست اعتمادًا مهنيًا']);
-// مرافق/ولي أمر جالس في الغرفة: مجسّم مبسّط منفصل عن الطفل والطبيبة.
-const caregiver=new T.Group();caregiver.position.set(-1.72,0,-.72);caregiver.scale.setScalar(.82);S.add(caregiver);
-add(caregiver,box,'#b8a58e',0,.42,0,.88,.16,.72);
-add(caregiver,box,'#9d8b76',0,.91,-.28,.88,.95,.16);
-limb(caregiver,'#718d86',0,1.12,.04,.28,.42);
-limb(caregiver,'#3f5960',-.17,.39,.28,.13,.43,1.45,-.08);
-limb(caregiver,'#3f5960',.17,.39,.28,.13,.43,1.45,.08);
-const caregiverHead=new T.Group();caregiverHead.position.set(0,1.73,.1);caregiver.add(caregiverHead);
-add(caregiverHead,ball,'#c98f70',0,0,0,.29,.34,.27);
-add(caregiverHead,ball,'#49352d',0,.14,-.055,.31,.27,.28);
-add(caregiverHead,ball,'#49352d',-.23,-.05,-.005,.09,.22,.16);
-add(caregiverHead,ball,'#49352d',.23,-.05,-.005,.09,.22,.16);
-for(const x of[-.1,.1]){add(caregiverHead,ball,'#fff',x,.015,.235,.045,.035,.025);add(caregiverHead,ball,'#39281e',x,.01,.257,.02,.025,.012)}
-add(caregiverHead,ball,'#9d5b50',0,-.13,.244,.055,.012,.012);
-limb(caregiver,'#718d86',-.31,1.05,.17,.075,.3,-1.05,-.25);
-limb(caregiver,'#718d86',.31,1.05,.17,.075,.3,-1.05,.25);
-for(const x of[-.31,.31])add(caregiver,ball,'#c98f70',x,.83,.38,.07,.055,.07);
-// Original Roro birthday photo: same-origin Lovable asset, framed without cropping.
+armchair(-1.55,-.48,'#91a69a');armchair(-.35,-.42,'#9b8b9f');
+rounded(S,.55,.55,.06,'#c6aa84',-1.02,.47,.26,.1,mat('#c6aa84',.58));add(S,new T.CylinderGeometry(.19,.24,.08,28),'#9b7859',-1.02,.39,.26,1,1,1,panelMat);
+add(S,new T.CylinderGeometry(.05,.06,.38,14),'#b28a4d',-1.02,.68,.26,1,1,1,brass);
+add(S,ball,'#7ea58a',-1.02,.92,.26,.16,.18,.16,mat('#7ea58a',.9));
+// Doctor's desk: rounded timber top, drawer pedestal, brass pulls and discreet equipment.
+rounded(S,1.95,1.05,.14,'#9b704e',.92,.99,-.28,.11,wood);
+rounded(S,.72,.9,.79,'#76523b',1.55,.54,-.34,.075,panelMat);
+rounded(S,.82,.86,.1,'#ae825d',.1,.56,-.28,.06,panelMat);
+for(let i=0;i<3;i++){rounded(S,.58,.04,.18,'#b48a60',1.55,.72+i*.22,.12,.025,mat('#b48a60',.52));add(S,box,'#d2b27e',1.55,.72+i*.22,.17,.12,.025,.025,brass)}
+for(const x of[.15,1.7])for(const z of[-.66,.12])add(S,new T.CylinderGeometry(.038,.05,.88,12),'#654b38',x,.51,z,1,1,1,darkWood);
+rounded(S,.54,.43,.035,'#263a44',.58,1.11,-.32,.025,mat('#263a44',.35,.18));rounded(S,.08,.08,.24,'#788b91',.58,.97,-.32,.02,metal);
+rounded(S,.42,.29,.035,'#eee8dc',1.22,1.08,-.32,.025,mat('#eee8dc',.94));add(S,new T.CylinderGeometry(.025,.025,.2,12),'#b28a4d',1.2,1.22,-.31,1,1,1,brass);
+// Bookcase, framed certificates and small room details.
+rounded(S,.88,.42,2.2,'#70503b',-4.02,1.17,-3.12,.055,panelMat);
+for(const x of[-4.42,-3.62])add(S,box,'#624735',x,1.2,-3.08,.08,2.3,.48,darkWood);
+for(const y of[.34,.92,1.5,2.08])rounded(S,.88,.48,.075,'#a9825d',-4.02,y,-3.0,.035,panelMat);
+const bookColors=['#a75e52','#718b7b','#d2b36d','#627b90','#967f9f','#d1c0a4'];
+for(let shelf=0;shelf<3;shelf++)for(let i=0;i<5;i++){const b=add(S,box,bookColors[(shelf*3+i)%bookColors.length],-4.34+i*.15,.55+shelf*.58,-2.94,.1,.34+(i%3)*.04,.18,mat(bookColors[(shelf*3+i)%bookColors.length],.83));b.rotation.z=(i%2?-.08:.05)}
+const honoraryCertificates=[['شهادة تقدير','د. رورو','أحسن دكتورة أطفال'],['شهادة حب','د. رورو','أطيب قلب'],['دبلومة الصبر','د. رورو','من عيادة الهدية'],['شهادة شرف','د. رورو','أحسن أبلة']];
+function plate(w,h,x,y,z,lines){
+ const c=document.createElement('canvas');c.width=512;c.height=Math.round(512*h/w);const g=c.getContext('2d');g.fillStyle='#fffaf0';g.fillRect(0,0,c.width,c.height);g.strokeStyle='#b8903f';g.lineWidth=18;g.strokeRect(12,12,c.width-24,c.height-24);
+ g.fillStyle='#4a2f3a';g.textAlign='center';g.textBaseline='middle';g.direction='rtl';lines.forEach((l,k)=>{g.font='bold '+(k===1?58:34)+'px system-ui';g.fillText(l,256,c.height*(k+1)/(lines.length+1),460)});
+ const tx=new T.CanvasTexture(c);tx.colorSpace=T.SRGBColorSpace;rounded(S,w+.1,h+.1,.045,'#b8903f',x,y,z-.035,.035,brass);const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:tx}));m.position.set(x,y,z);S.add(m);
+}
+honoraryCertificates.forEach((lines,k)=>plate(.78,.54,[-2.72,-1.86,-1.0,-.14][k],2.88,-3.31,lines));
+plate(2.15,.18,-1.42,2.43,-3.31,['شهادات فخرية داخل اللعبة — ليست اعتمادًا مهنيًا']);
+// Birthday portrait is mounted as a real framed wall photograph.
 const photoStatus=document.createElement('small');photoStatus.id='photoStatus';photoStatus.className='asset-status';photoStatus.textContent='جاري تحميل الصورة الأصلية…';document.getElementById('ui').prepend(photoStatus);
 new T.TextureLoader().load(PHOTO,tx=>{
- tx.colorSpace=T.SRGBColorSpace;
- const h=1.15,w=h*tx.image.width/tx.image.height;
- add(S,box,'#b8903f',2.0,2.55,-1.53,w+.1,h+.1,.03);
- const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:tx}));
- m.name='RoroOriginalPhoto';m.position.set(2.0,2.55,-1.5);S.add(m);
+ tx.colorSpace=T.SRGBColorSpace;const h=1.08,w=h*tx.image.width/tx.image.height;
+ rounded(S,w+.13,h+.13,.06,'#b8903f',.72,2.82,-3.29,.04,brass);
+ const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:tx}));m.name='RoroOriginalPhoto';m.position.set(.72,2.82,-3.245);S.add(m);
  document.body.dataset.photoLoaded='true';photoStatus.textContent='الصورة الأصلية جاهزة ❤️';photoStatus.classList.add('asset-loaded');
-},undefined,()=>{
- document.body.dataset.photoLoaded='error';
- photoStatus.textContent='تعذر تحميل الصورة من أصول الموقع؛ باقي اللعبة متاح.';
- photoStatus.classList.add('asset-error');
-});
+},undefined,()=>{document.body.dataset.photoLoaded='error';photoStatus.textContent='تعذر تحميل الصورة من أصول الموقع؛ باقي اللعبة متاح.';photoStatus.classList.add('asset-error')});
+// Side-wall door, brass hardware, floor plant and warm ceiling pendants complete the architecture.
+add(S,box,'#6f513c',-4.31,1.16,-1.1,.09,2.22,1.12,darkWood);add(S,box,'#a77e59',-4.255,1.16,-1.1,.035,2.08,1.0,panelMat);add(S,new T.SphereGeometry(.055,16,12),'#c79b56',-4.20,1.12,-.72,1,1,1,brass);
+function plant(x,z,scale=1){add(S,new T.CylinderGeometry(.2*scale,.26*scale,.34*scale,28),'#a96f51',x,.18*scale,z,1,1,1,mat('#a96f51',.85));add(S,new T.CylinderGeometry(.055*scale,.075*scale,.68*scale,12),'#6e523e',x,.62*scale,z,1,1,1,mat('#6e523e'));for(let i=0;i<9;i++){const a=i*2.399,r=.17+((i*7)%4)*.045;const leaf=add(S,ball,i%2?'#6f9276':'#83a184',x+Math.cos(a)*r*scale,.82*scale+(i%4)*.18*scale,z+Math.sin(a)*r*scale,.09*scale,.24*scale,.11*scale,mat(i%2?'#6f9276':'#83a184',.92));leaf.rotation.z=Math.cos(a)*.42;leaf.rotation.x=Math.sin(a)*.3}}
+plant(3.92,1.65,1.15);plant(3.92,-1.65,.86);plant(-4.0,2.55,.9);
+add(S,new T.CylinderGeometry(.32,.32,.055,32),'#bd9e72',0,4.88,-.15,1,1,1,brass);add(S,new T.CylinderGeometry(.035,.045,.48,14),'#6c5542',0,4.62,-.15,1,1,1,darkWood);add(S,new T.CylinderGeometry(.2,.34,.22,32),'#eee2cf',0,4.38,-.15,1,1,1,mat('#eee2cf',.48));add(S,new T.PointLight('#ffe8c8',.75,5,2),0,4.23,-.15,1,1,1);
+// Consultation-room fallback figures remain available if a licensed character model cannot load.
+const kid=new T.Group(),body=new T.Group(),head=new T.Group();S.add(kid);kid.add(body);
+const skin='#d9a27c',hair='#2e1c14',shirt='#d1aa66',jeans='#526c82';
+limb(body,shirt,0,1.05,-.4,.27,.3);head.position.set(0,1.72,-.36);body.add(head);add(head,ball,skin,0,0,0,.33,.37,.32);add(head,ball,hair,0,.12,-.05,.36,.32,.35);
+for(const x of[-.18,0,.18])add(head,ball,hair,x,.28,.2,.15,.1,.13);
+const eyes=[-.115,.115].map(x=>{add(head,ball,'#fff',x,.01,.29,.065,.047,.035);const e=add(head,ball,'#3a2317',x,.005,.32,.032,.035,.015);limb(head,hair,x,.09,.31,.012,.08,0,1.57);return e});
+for(const x of[-.33,.33])add(head,ball,skin,x,-.02,0,.05,.09,.06);add(head,ball,skin,0,-.07,.32,.04,.045,.04);const mouth=add(head,ball,'#8c3b3b',0,-.17,.29,.075,.014,.02);
+for(const s of[-1,1]){limb(body,shirt,s*.34,1.08,-.32,.085,.22,-.3,s*.3);limb(body,skin,s*.3,.8,-.13,.065,.25,-1.1,-s*.4);add(body,ball,skin,s*.17,.74,.03,.08,.06,.09);limb(kid,jeans,s*.16,.72,-.13,.12,.4,1.57);limb(kid,jeans,s*.16,.45,.2,.1,.36);add(kid,ball,'#b65a50',s*.16,.17,.28,.13,.09,.2)}
+kid.position.x=-.8;
+// A polished stand-in doctor's figure, removed when the Rocketbox clinician loads successfully.
+const doc=new T.Group();doc.position.set(.85,0,-.65);S.add(doc);
+limb(doc,'#6e1f2e',0,1.1,0,.27,.35);add(doc,ball,'#6f7178',0,1.79,-.02,.31,.36,.29);add(doc,ball,'#e0ab86',0,1.78,.14,.23,.27,.19);
+add(doc,ball,'#49352d',0,1.98,.08,.27,.15,.25);for(const x of[-.08,.08]){add(doc,ball,'#2a1810',x,1.82,.325,.025,.03,.012);add(doc,ball,'#fff',x-.025,1.83,.32,.012,.014,.01)}
+rounded(doc,.48,.08,.78,'#fff',0,1.45,.02,.035,mat('#fff',.88));for(const s of[-1,1]){limb(doc,'#fff',s*.3,1.1,.16,.08,.3,-.9);add(doc,ball,'#e0ab86',s*.3,.97,.4,.07,.05,.08)}
+// Caregiver fallback seat and figure are intentionally behind the real model layer.
+const caregiver=new T.Group();caregiver.position.set(-1.72,0,-.72);caregiver.scale.setScalar(.82);S.add(caregiver);
+rounded(caregiver,.9,.78,.16,'#b8a58e',0,.42,0,.09,fabric);rounded(caregiver,.9,.18,.94,'#9d8b76',0,.91,-.28,.08,upholstery);
+limb(caregiver,'#718d86',0,1.12,.04,.28,.42);
+limb(caregiver,'#3f5960',-.17,.39,.28,.13,.43,1.45,-.08);limb(caregiver,'#3f5960',.17,.39,.28,.13,.43,1.45,.08);
+const caregiverHead=new T.Group();caregiverHead.position.set(0,1.73,.1);caregiver.add(caregiverHead);
+add(caregiverHead,ball,'#c98f70',0,0,0,.29,.34,.27);add(caregiverHead,ball,'#49352d',0,.14,-.055,.31,.27,.28);
+add(caregiverHead,ball,'#49352d',-.23,-.05,-.005,.09,.22,.16);add(caregiverHead,ball,'#49352d',.23,-.05,-.005,.09,.22,.16);
+for(const x of[-.1,.1]){add(caregiverHead,ball,'#fff',x,.015,.235,.045,.035,.025);add(caregiverHead,ball,'#39281e',x,.01,.257,.02,.025,.012)}
+add(caregiverHead,ball,'#9d5b50',0,-.13,.244,.055,.012,.012);
+limb(caregiver,'#718d86',-.31,1.05,.17,.075,.3,-1.05,-.25);limb(caregiver,'#718d86',.31,1.05,.17,.075,.3,-1.05,.25);
+for(const x of[-.31,.31])add(caregiver,ball,'#c98f70',x,.83,.38,.07,.055,.07);
 // optional realistic model: put child.glb beside this file
 let mixer;
 // session: [question/option, feedback]; option 0 is the best one
@@ -803,7 +871,7 @@ function person(n,height,x,z,turn){new GLTFLoader().load(`assets/${n}.glb`,g=>{c
  if(n=='roro')S.remove(doc);
 },undefined,()=>coach('تعذر تحميل مجسم '+n+' — افتحي المشروع من خادم محلي.'))}
 person('selim',2.05,-.7,-.5,.25);person('mariam',2.15,-.7,-.5,.25);person('youssef',1.9,-.7,-.5,.25);person('roro',2.65,.9,-.72,-.3);person('parent',2.65,-1.75,-.55,.45);person('father',2.75,-1.75,-.55,.45);
-add(S,box,'#8a9c85',-1.75,.55,-.6,.7,.3,.7);
+// Seating is built into the room set above.
 function turnBone(h,n,axis,a){const b=h.B[n];if(!b)return;const ax=axis.clone().applyQuaternion(WQ(b.parent).invert()).normalize();b.quaternion.premultiply(new T.Quaternion().setFromAxisAngle(ax,a))}
 const AX=V3(1,0,0),AY=V3(0,1,0),AZ=V3(0,0,1);
 function liveHumans(t){const name=c?c.n:'سليم',kidKey=name=='مريم'?'mariam':name=='يوسف'?'youssef':'selim',adult=name=='يوسف'?'father':'parent';
