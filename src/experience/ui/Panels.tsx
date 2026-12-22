@@ -389,14 +389,18 @@ export function CakePanel() {
 export function CosmicPanel() {
   const formed = useStory((s) => s.heartFormed);
   const found = useStory((s) => s.found.length);
-  const restart = useStory((s) => s.restart);
   const start = useDelayed(formed, 0.8);
   const [typed, setTyped] = useState(false);
+  const [showClinicScreen, setShowClinicScreen] = useState(false);
   const signature = useDelayed(typed, 0.9);
   const end = useDelayed(signature, 1.8);
   const celebrated = useRef(false);
+
   useEffect(() => {
-    if (!formed) setTyped(false);
+    if (!formed) {
+      setTyped(false);
+      setShowClinicScreen(false);
+    }
   }, [formed]);
 
   useEffect(() => {
@@ -405,8 +409,61 @@ export function CosmicPanel() {
     fireConfetti(undefined, 170);
   }, [found, start]);
 
-  if (!start) return <p className="hint-pulse text-center font-latin text-sm tracking-[0.3em] text-champagne/80 italic" dir="ltr">· · ·</p>;
+  useEffect(() => {
+    if (end) setShowClinicScreen(true);
+  }, [end]);
+
   const lines = [...finalLetter.paragraphs, finalLetter.closing];
+
+  if (showClinicScreen) {
+    return (
+      <main
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="clinic-gift-title"
+        className="pointer-events-auto fixed inset-0 z-[60] flex min-h-[100dvh] items-center justify-center overflow-y-auto bg-[radial-gradient(ellipse_at_50%_0%,#293d56_0%,#111b2d_48%,#080e19_100%)] px-5 py-[max(env(safe-area-inset-top),24px)] text-center"
+      >
+        <div className="relative mx-auto w-full max-w-lg space-y-5 rounded-[2rem] border border-champagne/30 bg-[linear-gradient(145deg,#17263beF,#111b2df5)] px-6 py-8 shadow-[0_24px_90px_#0009] sm:px-9">
+          <div aria-hidden="true" className="mx-auto flex items-center justify-center gap-3 text-champagne">
+            <span className="h-px w-12 bg-gradient-to-l from-transparent to-champagne/80" />
+            <Gift className="size-7" />
+            <span className="h-px w-12 bg-gradient-to-r from-transparent to-champagne/80" />
+          </div>
+          <p className="font-latin text-[0.65rem] tracking-[0.38em] text-champagne/75" dir="ltr">
+            ONE MORE LITTLE SURPRISE
+          </p>
+          <h1 id="clinic-gift-title" className="font-display text-3xl leading-relaxed text-gold sm:text-4xl">
+            {clinicGift.title}
+          </h1>
+          <div className="space-y-3 font-letter text-lg leading-[1.95] text-warm-white/95">
+            {clinicGift.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+          </div>
+          <div className="mx-auto h-px w-24 bg-gradient-to-r from-transparent via-champagne/70 to-transparent" />
+          <Button asChild className="bg-rose-gradient h-auto min-h-14 w-full whitespace-normal rounded-full px-6 py-4 font-display text-base font-semibold text-primary-foreground shadow-[0_8px_30px_#d16b8a40] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-champagne">
+            <a href={clinicGift.href}><Gift aria-hidden="true" />{clinicGift.open}</a>
+          </Button>
+          <p className="text-xs leading-relaxed text-champagne/65">
+            مكانك في هدية رُقيّة محفوظ تلقائيًا، ولما ترجعي هتلاقي آخر مشهد وصلتي له.
+          </p>
+          <Button
+            variant="ghost"
+            type="button"
+            onClick={() => setShowClinicScreen(false)}
+            className="mx-auto min-h-10 rounded-full border border-champagne/25 px-5 text-xs text-champagne/80"
+          >
+            ارجعي للرسالة الأخيرة
+          </Button>
+          <div className="flex items-center justify-center gap-2 pt-1 text-xs text-champagne/75">
+            <StarProgress size="sm" />
+            <span className="font-latin lining-nums" dir="ltr">{found} / {secrets.length}</span>
+          </div>
+        </div>
+      </main>
+    );
+  }
+
+  if (!start) return <p className="hint-pulse text-center font-latin text-sm tracking-[0.3em] text-champagne/80 italic" dir="ltr">· · ·</p>;
+
   return (
     <div className="space-y-3 text-center">
       <div className="luxe-card animate-fade-up rounded-[1.6rem] px-5 py-5">
@@ -424,29 +481,15 @@ export function CosmicPanel() {
       </div>
       {end && (
         <div className="animate-fade-up space-y-2">
-          <section aria-labelledby="clinic-gift-title" className="luxe-card mb-4 space-y-3 rounded-lg px-5 py-5">
-            <Gift aria-hidden="true" className="mx-auto size-6 text-champagne" />
-            <div className="space-y-2 font-letter text-lg leading-relaxed text-warm-white">
-              {clinicGift.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
-            </div>
-            <h2 id="clinic-gift-title" className="font-display text-xl leading-relaxed text-champagne">{clinicGift.title}</h2>
-            <Button asChild className="bg-rose-gradient h-auto min-h-13 w-full whitespace-normal rounded-full px-5 py-3.5 font-display text-base font-semibold text-primary-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-champagne">
-              <a href={clinicGift.href}><Gift aria-hidden="true" />{clinicGift.open}</a>
-            </Button>
-          </section>
           <p className="font-display text-sm text-champagne">{ui.secretsQuestion}</p>
           <p className="flex items-center justify-center gap-2 text-xs text-muted-foreground">
             <StarProgress size="sm" />
-            <span className="font-latin lining-nums" dir="ltr">
-              {found} / {secrets.length}
-            </span>
+            <span className="font-latin lining-nums" dir="ltr">{found} / {secrets.length}</span>
           </p>
           <p className="text-xs text-muted-foreground">{found < secrets.length ? ui.secretsLeft : ui.secretsAll}</p>
-          <div className="flex justify-center pt-1">
-            <GhostButton onClick={restart} className="min-h-11 px-4 py-2 text-sm">
-              <RotateCcw size={16} /> {ui.restart}
-            </GhostButton>
-          </div>
+          <GhostButton onClick={() => setShowClinicScreen(true)} className="min-h-11 px-5 py-2 text-sm">
+            <Gift size={16} /> افتحي شاشة هدية العيادة
+          </GhostButton>
         </div>
       )}
     </div>
