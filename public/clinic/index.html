@@ -729,6 +729,7 @@ const FOLLOWUPS=[
   {text:'«أيوه، لازم تضغطوا شوية عشان يتعود.»',reply:'الأب يتردد: «بس هو بيتوتر جدًا…»',coach:'الضغط أو إجبار الطفل على الكلام غير مناسب. الأولوية للأمان والتقييم والدعم المتخصص.',score:0,trust:-.1}]}
 ];
 FOLLOWUPS.push(...CASES.slice(3).flatMap(x=>x.scenes.map(s=>s.followup)));
+CASES.forEach((item,k)=>item.scenes.forEach((scene,i)=>{scene.followup=FOLLOWUPS[k*6+i]}));
 const $=id=>document.getElementById(id),info=$('info'),say=$('say'),opts=$('opts'),bar=document.querySelector('#bar i');
 const shirts=[];body.traverse(o=>{if(o.material&&o.material.color.equals(new T.Color(shirt)))shirts.push(o)});
 let i=0,trust=.25,talk=0,cur=0,log=[],mood=0,done={},sound=false,ac,c;
@@ -988,8 +989,8 @@ function runTypedDialogue(value){
 }
 function pick(k){const s=c.scenes[i],o=s.options[k];if(!log[i])log[i]={score:o.score,choice:o.text,repair:false,domain:s.domain};else{log[i].choice=o.text;log[i].score=o.score}mood=o.trust>=.08?1:o.trust<-.07?-1:0;talk=2.2;setTrust(trust+o.trust);tone(o.trust>=.08?520:220);screen('رد فعل '+(s.from||c.n),'');bubble('إنتِ',o.text,'doctor');bubble(s.from,o.reply,'patient');coach(o.coach);if(o.trust<-.07&&s.repair)btn('أراجع ردي وأحاول أصلّح الموقف',repair);btn('أسمع أكتر وأكمل الحوار',followUp);notesButton()}
 function repair(){const s=c.scenes[i],r=s.repair;if(log[i])log[i].repair=true;setTrust(trust+.05);mood=.45;talk=1.8;screen('محاولة إصلاح العلاقة','');bubble('إنتِ',r.text,'doctor');bubble(s.from,r.reply,'patient');coach(r.coach);btn('أكمل الاستكشاف بهدوء',followUp);notesButton()}
-function followUp(){const f=FOLLOWUPS[cur*6+i],s=c.scenes[i];screen('متابعة الحوار — دور إضافي','');if(f.cue)bubble('ملاحظة أثناء المقابلة',f.cue,'context');const speaker=/(ماما|الأم|بابا|الأب|الأسرة|الأهل)/.test(f.prompt)?'ولي الأمر':(s.from||c.n);bubble(speaker,f.prompt,'patient');if('speechSynthesis' in window)btn('🔊 اسمعي المتابعة بصوت الجهاز',()=>speakText(f.prompt));f.options.forEach((o,k)=>btn(o.text,()=>finishFollowUp(k)));notesButton()}
-function finishFollowUp(k){const f=FOLLOWUPS[cur*6+i],o=f.options[k],s=c.scenes[i];log[i]=log[i]||{domain:s.domain};log[i].followupChoice=o.text;log[i].followupReply=o.reply;log[i].followupScore=o.score;log[i].followupCoach=o.coach;mood=o.trust>=.06?1:o.trust<-.07?-1:0;talk=2.4;setTrust(trust+o.trust);screen('استجابة الطرف الآخر','');bubble('إنتِ',o.text,'doctor');bubble(s.from||c.n,o.reply,'patient');coach(o.coach);btn('ننتقل للمرحلة التالية',next);notesButton()}
+function followUp(){const s=c.scenes[i],f=s.followup;screen('متابعة الحوار — دور إضافي','');if(f.cue)bubble('ملاحظة أثناء المقابلة',f.cue,'context');const speaker=/(ماما|الأم|بابا|الأب|الأسرة|الأهل)/.test(f.prompt)?'ولي الأمر':(s.from||c.n);bubble(speaker,f.prompt,'patient');if('speechSynthesis' in window)btn('🔊 اسمعي المتابعة بصوت الجهاز',()=>speakText(f.prompt));f.options.forEach((o,k)=>btn(o.text,()=>finishFollowUp(k)));notesButton()}
+function finishFollowUp(k){const s=c.scenes[i],f=s.followup,o=f.options[k];log[i]=log[i]||{domain:s.domain};log[i].followupChoice=o.text;log[i].followupReply=o.reply;log[i].followupScore=o.score;log[i].followupCoach=o.coach;mood=o.trust>=.06?1:o.trust<-.07?-1:0;talk=2.4;setTrust(trust+o.trust);screen('استجابة الطرف الآخر','');bubble('إنتِ',o.text,'doctor');bubble(s.from||c.n,o.reply,'patient');coach(o.coach);btn('ننتقل للمرحلة التالية',next);notesButton()}
 function next(){mood=0;if(++i<c.scenes.length)ask();else closeCase()}
 function closeCase(){
  bar.style.width='100%';
