@@ -54,6 +54,38 @@ describe("Roro clinic learning game", () => {
     expect(html).toContain("kidKey=c?.model");
   });
 
+  it("verifies every case is complete and self-contained", () => {
+    const scriptMatch = html.match(/<script type="module">([\\s\\S]*?)<\\/script>/);
+    expect(scriptMatch).not.toBeNull();
+    const script = (scriptMatch?.[1] ?? "").replace(/^import\\s+.*?;\\s*/gm, "");
+    const start = script.indexOf("function clinicOption(");
+    const end = script.indexOf("const $=id=>");
+    expect(start).toBeGreaterThanOrEqual(0);
+    expect(end).toBeGreaterThan(start);
+    const cases = new Function(script.slice(start, end) + `
+      return CASES.map(item => ({
+        name: item.n,
+        stages: item.scenes.length,
+        options: item.scenes.every(stage => stage.options.length === 3),
+        repairs: item.scenes.every(stage => Boolean(stage.repair?.text && stage.repair?.reply && stage.repair?.coach)),
+        followups: item.scenes.every(stage => Boolean(stage.followup?.prompt && stage.followup?.options?.length === 3)),
+        family: Boolean(item.family),
+        closing: Boolean(item.closing),
+        uniqueDomains: new Set(item.scenes.map(stage => stage.domain)).size
+      }));
+    `)();
+    expect(cases).toHaveLength(6);
+    for (const item of cases) {
+      expect(item.stages).toBe(6);
+      expect(item.options).toBe(true);
+      expect(item.repairs).toBe(true);
+      expect(item.followups).toBe(true);
+      expect(item.family).toBe(true);
+      expect(item.closing).toBe(true);
+      expect(item.uniqueDomains).toBe(6);
+    }
+  });
+
   it("stores only game progression locally and provides a confirmed reset", () => {
     expect(html).toContain("clinicGameProfileV1");
     expect(html).toContain("localStorage.setItem('clinic3'");
