@@ -181,22 +181,505 @@ textarea{display:block;width:100%;min-height:94px;resize:vertical;border:1px sol
 @media print{body{height:auto;overflow:visible;background:#fff;color:#111}header,#v,#snd,#bar,#opts,#journeyMeta{display:none!important}#ui{position:static;max-height:none;overflow:visible;width:100%;border:0;background:#fff;color:#111;box-shadow:none;padding:0}#say{font-size:12pt;color:#111}.bubble,.coach{break-inside:avoid;box-shadow:none;color:#111}}
 #opts .level-choice{min-height:60px;border-right:3px solid var(--mint);background:linear-gradient(100deg,#5ee0c114,#ffffff0b)}
 #opts .level-choice:disabled{border-right-color:#8291a3;background:#ffffff06}
+
+/* -------------------------------------------------------
+   Clinic presentation refresh — layout and visual layer
+   All dialogue, cases, reports, saves and character assets
+   remain untouched.
+-------------------------------------------------------- */
+:root{
+  color-scheme:light;
+  --clinic-paper:#F7F2E8;
+  --clinic-ink:#26332E;
+  --clinic-green:#23423A;
+  --clinic-coral:#C4785C;
+  --clinic-line:#DED4C2;
+}
+html,body{width:100%;height:100%;min-width:320px;min-height:0;max-width:100%;overflow:hidden}
+body{
+  direction:ltr;
+  position:relative;
+  display:grid;
+  grid-template-columns:minmax(0,65fr) minmax(0,35fr);
+  grid-template-rows:62px minmax(0,1fr);
+  grid-template-areas:"top top" "scene panel";
+  gap:0;
+  height:100dvh;
+  min-height:0;
+  margin:0;
+  overflow:hidden;
+  background:var(--clinic-paper);
+  color:var(--clinic-ink);
+  font-family:Tajawal,system-ui,sans-serif;
+}
+header{
+  grid-area:top;
+  position:relative;
+  inset:auto;
+  z-index:20;
+  display:flex;
+  flex-direction:row;
+  align-items:center;
+  justify-content:space-between;
+  gap:clamp(6px,1vw,14px);
+  width:100%;
+  min-width:0;
+  min-height:62px;
+  height:62px;
+  margin:0;
+  padding:8px clamp(12px,2vw,28px);
+  border:0;
+  border-bottom:1px solid #d4c5a9;
+  border-radius:0;
+  background:var(--clinic-green);
+  color:var(--clinic-paper);
+  box-shadow:0 3px 15px #26332e1c;
+  backdrop-filter:none;
+  -webkit-backdrop-filter:none;
+  text-align:right;
+  direction:rtl;
+  font-size:16px;
+  line-height:1.25;
+}
+.clinic-brand{
+  flex:1 1 auto;
+  min-width:0;
+  overflow:hidden;
+  color:var(--clinic-paper);
+  font-size:clamp(15px,1.35vw,18px);
+  font-weight:700;
+  white-space:nowrap;
+  text-overflow:ellipsis;
+}
+header #snd,
+header #achievementsBtn,
+header .birthday-return{
+  position:relative;
+  inset:auto;
+  top:auto;
+  right:auto;
+  bottom:auto;
+  left:auto;
+  transform:none;
+  flex:0 0 auto;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-width:42px;
+  width:auto;
+  height:42px;
+  min-height:42px;
+  margin:0;
+  padding:0 12px;
+  border:1px solid #ffffff3b;
+  border-radius:12px;
+  background:#ffffff12;
+  color:var(--clinic-paper);
+  box-shadow:none;
+  font:700 14px/1.35 Tajawal,system-ui,sans-serif;
+  text-align:center;
+  text-decoration:none;
+  white-space:nowrap;
+}
+header #snd{width:42px;padding:0;font-size:18px}
+header #achievementsBtn{
+  min-width:112px;
+  background:#31594c;
+  border-color:#789286;
+  color:#fffaf1;
+  font-size:14px;
+}
+header .birthday-return{
+  min-width:112px;
+  background:#F7F2E8;
+  border-color:#F7F2E8;
+  color:#23423A;
+  font-size:14px;
+  font-weight:700;
+  text-decoration:none;
+}
+header .birthday-return:hover{background:#fffdf8;color:#23423A;text-decoration:none}
+header #snd:hover,header #achievementsBtn:hover{background:#ffffff22;box-shadow:none}
+header button:focus-visible,header a:focus-visible{outline:3px solid #e6ad91;outline-offset:2px}
+.back-short{display:none}
+
+#v{
+  grid-area:scene;
+  position:relative;
+  inset:auto;
+  z-index:1;
+  display:block;
+  width:100%;
+  height:100%;
+  min-width:0;
+  min-height:0;
+  overflow:hidden;
+  background:linear-gradient(145deg,#e8e2d7,#d9d0c1);
+}
+#v canvas{
+  display:block;
+  width:100%;
+  height:100%;
+  max-width:100%;
+  touch-action:manipulation;
+  filter:saturate(1.03) contrast(1.01);
+}
+#v::after{display:none}
+
+#ui{
+  grid-area:panel;
+  position:relative;
+  inset:auto;
+  z-index:2;
+  width:100%;
+  height:100%;
+  min-width:0;
+  min-height:0;
+  max-width:100%;
+  max-height:none;
+  margin:0;
+  padding:18px clamp(14px,1.7vw,26px) calc(16px + env(safe-area-inset-bottom));
+  overflow-x:hidden;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  border:0;
+  border-left:1px solid #d8cbb5;
+  border-radius:0;
+  background:var(--clinic-paper);
+  color:var(--clinic-ink);
+  box-shadow:-5px 0 22px #3d332414;
+  backdrop-filter:none;
+  -webkit-backdrop-filter:none;
+  scrollbar-width:thin;
+  scrollbar-color:#b9aa91 transparent;
+  direction:rtl;
+  animation:none;
+}
+#ui::-webkit-scrollbar{width:6px}
+#ui::-webkit-scrollbar-thumb{border-radius:8px;background:#b9aa91}
+#ui *{min-width:0;max-width:100%;overflow-wrap:anywhere}
+#sessionInfo{margin:0 0 12px}
+#sessionInfo>summary{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  width:fit-content;
+  min-width:112px;
+  min-height:38px;
+  margin:0 0 8px;
+  padding:7px 14px;
+  border:1px solid #c9d3c8;
+  border-radius:12px;
+  background:#e9eee5;
+  color:var(--clinic-green);
+  font-size:14px;
+  font-weight:700;
+  line-height:1.4;
+  cursor:pointer;
+  list-style:none;
+}
+#sessionInfo>summary::-webkit-details-marker{display:none}
+#sessionInfo>summary::after{content:"＋";margin-right:10px;color:var(--clinic-coral);font-size:17px}
+#sessionInfo[open]>summary::after{content:"−"}
+#sessionInfo[open] .info-content{
+  display:grid;
+  gap:8px;
+  margin:0 0 10px;
+  padding:12px;
+  border:1px solid #e0d5c3;
+  border-radius:14px;
+  background:#fffaf1;
+}
+.info-content .statusline{margin:0;color:#66746b;font-size:12px}
+.info-content .statusline small{color:#66746b}
+.info-content .journey-meta{margin:0;padding:10px 12px;border-color:#e6ddcf;background:#f4eee2}
+.info-content .journey-meta-head{color:var(--clinic-green);font-size:13px}
+.info-content .journey-meta-head span{color:var(--clinic-coral)}
+#journeyTrack{height:6px;background:#e6ddcf}
+#journeyFill{background:var(--clinic-coral);box-shadow:none}
+#stageGoal{color:#66746b;font-size:12px}
+#bar{height:4px;margin:0;background:#e5dccd}
+#bar i{background:var(--clinic-coral);box-shadow:none}
+#info{
+  display:flex;
+  align-items:center;
+  gap:7px;
+  width:fit-content;
+  max-width:100%;
+  min-height:28px;
+  margin:0;
+  padding:5px 10px;
+  border:1px solid #ded2bd;
+  border-radius:9px;
+  background:#f5eee2;
+  color:#52645a;
+  font-size:13px;
+}
+#info::before{content:"المشهد";color:#8b7660;font-size:11px}
+#rapport{
+  width:100%;
+  margin:0;
+  padding:8px 10px;
+  border:1px solid #e5d9c7;
+  border-radius:10px;
+  background:#f8f2e8;
+  color:#66746b;
+  font-size:12px;
+  line-height:1.65;
+}
+#say{
+  width:100%;
+  max-width:none;
+  margin:8px 0 10px;
+  padding:0;
+  color:var(--clinic-ink);
+  font-size:17px;
+  line-height:1.7;
+  white-space:pre-line;
+  overflow-wrap:anywhere;
+}
+#say .bubble{
+  margin:8px 0;
+  padding:12px 14px;
+  border:1px solid #e3d8c6;
+  border-radius:14px;
+  background:#fffdf8;
+  color:var(--clinic-ink);
+  box-shadow:0 2px 8px #4a3e2b0b;
+  font-size:16px;
+  line-height:1.7;
+  animation:none;
+}
+#say .bubble .who{margin:0 0 4px;color:#66746b;font-size:13px;font-weight:700}
+#say .bubble.patient{border-right:4px solid #c9a16d;background:#fffaf1;color:var(--clinic-ink)}
+#say .bubble.doctor{border-right:4px solid var(--clinic-green);background:#f0f4ed;color:var(--clinic-ink)}
+#say .bubble.context{
+  border:1px solid #e5d9c7;
+  border-right:3px solid var(--clinic-coral);
+  background:#f5eee2;
+  color:#59675f;
+  font-size:14px;
+}
+#say .coach{
+  margin:9px 0 6px;
+  padding:11px 12px;
+  border:1px solid #d7e0d4;
+  border-radius:12px;
+  background:#edf2e9;
+  color:#40594b;
+  font-size:14px;
+  line-height:1.7;
+}
+#sessionInfo:not([open])~#say .bubble.context,
+#sessionInfo:not([open])~#say .coach,
+#sessionInfo:not([open])~#say .how-to-play,
+#sessionInfo:not([open])~#say .dialogueEngine .noteHint{display:none}
+#sessionInfo[open]~#say .bubble.context,
+#sessionInfo[open]~#say .coach,
+#sessionInfo[open]~#say .how-to-play,
+#sessionInfo[open]~#say .dialogueEngine .noteHint{display:block}
+.training-note{
+  display:block;
+  margin:0 0 9px;
+  padding:2px 1px;
+  color:#7d776a;
+  font-size:12px;
+  font-weight:500;
+  line-height:1.45;
+}
+#opts{
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:8px;
+  width:100%;
+  max-width:none;
+  margin:8px 0 0;
+  padding:0 0 4px;
+}
+#opts button,#opts .choice-button{
+  display:flex;
+  align-items:center;
+  justify-content:flex-start;
+  width:100%;
+  min-width:0;
+  min-height:48px;
+  margin:0;
+  padding:10px 13px;
+  border:1px solid #ded3c1;
+  border-right:3px solid #9cae9f;
+  border-radius:12px;
+  background:#fffdf8;
+  color:var(--clinic-ink);
+  box-shadow:0 2px 7px #352c1d0b;
+  font:500 16px/1.55 Tajawal,system-ui,sans-serif;
+  text-align:right;
+  white-space:normal;
+  overflow-wrap:anywhere;
+  animation:none;
+  transition:background .18s,border-color .18s,box-shadow .18s;
+}
+#opts button:hover{
+  border-color:#8ba092;
+  border-right-color:var(--clinic-green);
+  background:#f0f4ed;
+  box-shadow:0 3px 10px #26332e12;
+  transform:none;
+}
+#opts button:active{background:#e8eee5;transform:none}
+#opts button:focus-visible,#ui textarea:focus-visible{outline:3px solid #c4785c;outline-offset:2px}
+#opts button:disabled{opacity:.45}
+#opts button.selected-choice,#opts button[aria-pressed=true]{
+  border-color:var(--clinic-coral);
+  background:#fbefe8;
+  color:var(--clinic-ink);
+  box-shadow:none;
+}
+#ui textarea{
+  min-height:100px;
+  border:1px solid #d9cdb9;
+  background:#fffdf8;
+  color:var(--clinic-ink);
+  font:500 16px/1.65 Tajawal,system-ui,sans-serif;
+}
+#ui .notePanel,#ui .reflectionPanel,#ui .dialogueEngine{
+  border-color:#e0d5c3;
+  background:#fffaf1;
+  color:var(--clinic-ink);
+}
+#ui .notePanel label,#ui .reflectionPanel label,#ui .dialogueEngine strong{color:var(--clinic-green)}
+#ui .noteHint{color:#66746b;font-size:13px}
+#ui .noteSaved{color:var(--clinic-green)}
+#ui .typingCue{color:#7d776a;font-size:13px}
+#ui .plan-sort-row{border-color:#e0d5c3;background:#fffaf1;color:var(--clinic-ink)}
+#ui .plan-sort-row button{width:42px;min-width:42px;background:#edf2e9;color:var(--clinic-green);border-color:#d3ded2}
+#ui .asset-status{color:#66746b}
+#ui .asset-loaded{color:#456c53}
+#ui .asset-error{color:#9e5543}
+#achievementsDialog{
+  position:fixed;
+  inset:0;
+  width:min(92vw,480px);
+  max-height:82dvh;
+  margin:auto;
+  padding:20px;
+  border:1px solid #d7c8af;
+  border-radius:20px;
+  background:var(--clinic-paper);
+  color:var(--clinic-ink);
+  box-shadow:0 20px 70px #0004;
+  direction:rtl;
+}
+#achievementsDialog::backdrop{background:#26332e88;backdrop-filter:blur(3px)}
+.achievement-dialog-head h2{color:var(--clinic-green)}
+.achievement-dialog-head small{color:#8f745b}
+#closeAchievements{background:#fffdf8;border-color:#ded3c1;color:var(--clinic-green)}
+.game-badge{border-color:#e2d6c4;background:#fffdf8;color:var(--clinic-ink)}
+.game-badge strong{color:var(--clinic-green)}
+.game-badge small{color:#66746b}
+.achievement-total{border:1px solid #d6dfd2;background:#edf2e9;color:var(--clinic-green)}
+.reset-progress{border-color:#e1b6a5;background:#fbefe8;color:#8d4e3b}
+#achievementsDialog button{font:500 15px/1.5 Tajawal,system-ui,sans-serif}
+@media(max-width:800px){
+  body{
+    grid-template-columns:minmax(0,1fr);
+    grid-template-rows:56px minmax(0,55fr) minmax(0,45fr);
+    grid-template-areas:"top" "scene" "panel";
+  }
+  header{height:56px;min-height:56px;padding:6px 10px;gap:6px}
+  .clinic-brand{font-size:clamp(13px,3.3vw,16px);white-space:nowrap}
+  header #snd{width:36px;height:36px;min-width:36px;min-height:36px;font-size:16px}
+  header #achievementsBtn{
+    width:42px;
+    min-width:42px;
+    height:36px;
+    min-height:36px;
+    padding:0 5px;
+    font-size:12px;
+  }
+  header .birthday-return{
+    min-width:72px;
+    height:36px;
+    min-height:36px;
+    padding:4px 8px;
+    font-size:12px;
+  }
+  #v{width:100%;height:100%;min-height:0}
+  #ui{
+    width:100%;
+    height:100%;
+    min-height:0;
+    max-height:none;
+    padding:10px 12px calc(9px + env(safe-area-inset-bottom));
+    border:0;
+    border-top:1px solid #d8cbb5;
+    box-shadow:0 -3px 16px #3d332410;
+  }
+  #sessionInfo{margin-bottom:6px}
+  #sessionInfo>summary{min-height:32px;margin-bottom:5px;padding:5px 11px;font-size:13px}
+  #sessionInfo[open] .info-content{gap:6px;padding:9px}
+  #say{margin:5px 0 7px;font-size:16px;line-height:1.55}
+  #say .bubble{margin:5px 0;padding:8px 10px;font-size:15px;line-height:1.5}
+  #say .bubble .who{font-size:12px}
+  #say .bubble.context{font-size:13px}
+  #say .coach{margin:6px 0;padding:8px 10px;font-size:13px}
+  .training-note{margin-bottom:5px;font-size:11px}
+  #opts{gap:6px;margin-top:5px}
+  #opts button,#opts .choice-button{min-height:44px;padding:7px 10px;font-size:15px;line-height:1.45}
+}
+@media(max-width:500px){
+  header{gap:5px;padding-inline:8px}
+  .clinic-brand{font-size:13px}
+  header #snd{width:34px;min-width:34px;height:34px;min-height:34px}
+  header #achievementsBtn{width:36px;min-width:36px;height:34px;min-height:34px;font-size:0}
+  header #achievementsBtn::first-letter{font-size:17px}
+  header .birthday-return{min-width:62px;padding:3px 7px;font-size:11px}
+  .back-long{display:none}
+  .back-short{display:inline}
+  #ui{padding-inline:10px}
+  #opts button,#opts .choice-button{min-height:43px;font-size:15px}
+}
+@media(max-height:620px) and (max-width:800px){
+  body{grid-template-rows:50px minmax(0,52fr) minmax(0,48fr)}
+  header{height:50px;min-height:50px}
+  #ui{padding-top:7px;padding-bottom:7px}
+  #say .bubble{padding:6px 9px}
+  #opts{gap:5px}
+  #opts button,#opts .choice-button{min-height:38px;padding:5px 9px}
+}
+@media(min-width:801px) and (max-height:620px){
+  body{grid-template-rows:54px minmax(0,1fr)}
+  header{height:54px;min-height:54px}
+  #ui{padding-top:12px;padding-bottom:12px}
+}
+@media(prefers-reduced-motion:reduce){
+  #ui *,header *{transition:none!important;animation:none!important}
+}
+@media print{
+  body{display:block;height:auto;overflow:visible;background:#fff}
+  header,#v,#sessionInfo,#trainingNote,#opts{display:none!important}
+  #ui{position:static;width:100%;height:auto;overflow:visible;background:#fff;color:#111;box-shadow:none}
+  #say{color:#111}
+}
+@supports not selector(:has(*)){
+  /* On older browsers the layout and details disclosure remain usable. */
+  #say .bubble.context,#say .coach{display:block}
+}
 </style>
 <script type="importmap">{"imports":{"three":"./assets/vendor/three.module.js","three/addons/":"./assets/vendor/"}}</script>
-</head><body><header>🧠 عيادة د. رورو لنفسية الطفل<button id="snd" aria-label="تشغيل الصوت">🔇</button><button id="achievementsBtn" type="button" aria-haspopup="dialog">🏅 إنجازاتي</button><a class="birthday-return" href="/">ارجعي لهدية عيد ميلادك</a></header><div id="v"></div><div id="ui"><div class="statusline"><small>تفاعل تمثيلي داخل المشهد — ليس مقياسًا نفسيًا</small><small id="stepNo">الاستقبال</small></div><div id="journeyMeta" class="journey-meta"><div class="journey-meta-head"><strong>رحلة د. رورو</strong><span id="journeyLabel">0 / 36 مرحلة</span></div><div id="journeyTrack" aria-hidden="true"><i id="journeyFill"></i></div><small id="stageGoal">ابدئي الحالة الأولى وافتحي بقية المستويات بالتدريج.</small></div><div id="bar" aria-hidden="true"><i></i></div><small id="info"></small><div id="rapport" class="rapport" aria-live="polite">تفاعل الشخصية داخل السيناريو: متحفّظة</div><div id="say" aria-live="polite"></div><div id="opts"></div></div><dialog id="achievementsDialog" aria-labelledby="achievementsTitle"><div class="achievement-dialog-head"><div><small>إنجازات اللعب فقط</small><h2 id="achievementsTitle">إنجازاتي</h2></div><button id="closeAchievements" type="button" aria-label="إغلاق الإنجازات">×</button></div><p>الشارات دي تذكارات مرحة لتقدمك داخل اللعبة، وليست شهادات مهنية.</p><div id="badgeList" class="badge-list"></div><div class="achievement-total" id="xpTotal">0 نقطة تعلم</div><button id="resetProgress" type="button" class="reset-progress">إعادة ضبط تقدم اللعبة</button></dialog>
+</head><body><header><span class="clinic-brand">🧠 عيادة د. رورو لنفسية الطفل</span><button id="snd" type="button" aria-label="تشغيل الصوت">🔇</button><button id="achievementsBtn" type="button" aria-haspopup="dialog">🏅 الإنجازات</button><a class="birthday-return" href="/" aria-label="الرجوع إلى هدية عيد الميلاد"><span class="back-long">الرجوع للهدية</span><span class="back-short">الهدية</span></a></header><div id="v"></div><div id="ui"><details id="sessionInfo"><summary>ⓘ معلومات</summary><div class="info-content"><div class="statusline"><small>تفاعل تمثيلي داخل المشهد — ليس مقياسًا نفسيًا</small><small id="stepNo">الاستقبال</small></div><div id="journeyMeta" class="journey-meta"><div class="journey-meta-head"><strong>رحلة د. رورو</strong><span id="journeyLabel">0 / 36 مرحلة</span></div><div id="journeyTrack" aria-hidden="true"><i id="journeyFill"></i></div><small id="stageGoal">ابدئي الحالة الأولى وافتحي بقية المستويات بالتدريج.</small></div><div id="bar" aria-hidden="true"><i></i></div><small id="info"></small><div id="rapport" class="rapport" aria-live="polite">تفاعل الشخصية داخل السيناريو: متحفّظة</div></div></details><div id="say" aria-live="polite"></div><small class="training-note">محاكاة تدريبية خيالية فقط — ليست تشخيصًا أو علاجًا.</small><div id="opts"></div></div><dialog id="achievementsDialog" aria-labelledby="achievementsTitle"><div class="achievement-dialog-head"><div><small>إنجازات اللعب فقط</small><h2 id="achievementsTitle">إنجازاتي</h2></div><button id="closeAchievements" type="button" aria-label="إغلاق الإنجازات">×</button></div><p>الشارات دي تذكارات مرحة لتقدمك داخل اللعبة، وليست شهادات مهنية.</p><div id="badgeList" class="badge-list"></div><div class="achievement-total" id="xpTotal">0 نقطة تعلم</div><button id="resetProgress" type="button" class="reset-progress">إعادة ضبط تقدم اللعبة</button></dialog>
 <script type="module">
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 const PHOTO='/__l5e/assets-v1/da2ff9aa-8e8e-49fb-bbfb-151db84ca0e8/her-photo.jpg';
 const v=document.getElementById('v'),R=new T.WebGLRenderer({antialias:matchMedia('(min-width: 760px)').matches,powerPreference:'high-performance'});
 R.setPixelRatio(Math.min(devicePixelRatio,1.65));R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.16;R.outputColorSpace=T.SRGBColorSpace;v.append(R.domElement);
-const S=new T.Scene();S.background=new T.Color('#d8d2c7');S.fog=new T.Fog('#d8d2c7',15,30);const C=new T.PerspectiveCamera(40,1,.1,60);
+const S=new T.Scene();S.background=new T.Color('#e8e1d6');S.fog=new T.Fog('#e8e1d6',20,38);const C=new T.PerspectiveCamera(40,1,.1,60);
 new ResizeObserver(()=>{const w=v.clientWidth,h=v.clientHeight;R.setSize(w,h);C.aspect=w/h;C.updateProjectionMatrix()}).observe(v);
-S.add(new T.HemisphereLight('#fff6eb','#6b645d',1.35));
-const L=new T.DirectionalLight('#ffe5c8',2.35);L.position.set(-3.8,7,5.5);L.castShadow=true;L.shadow.mapSize.set(2048,2048);L.shadow.camera.left=-7;L.shadow.camera.right=7;L.shadow.camera.top=7;L.shadow.camera.bottom=-7;L.shadow.bias=-.00018;L.shadow.normalBias=.025;L.shadow.radius=4;S.add(L);
-const fillLight=new T.DirectionalLight('#d9e7ee',.48);fillLight.position.set(4,3,-2);S.add(fillLight);
-const windowLight=new T.PointLight('#e0efff',1.15,9,2);windowLight.position.set(2.5,3,-2.5);S.add(windowLight);
-const warmLight=new T.PointLight('#ffe4bd',.58,11,2);warmLight.position.set(-.3,3.6,.2);S.add(warmLight);
+S.add(new T.HemisphereLight('#fff8ed','#8b927e',1.62));
+const L=new T.DirectionalLight('#fff0d9',2.65);L.position.set(-3.8,7,5.5);L.castShadow=true;L.shadow.mapSize.set(2048,2048);L.shadow.camera.left=-7;L.shadow.camera.right=7;L.shadow.camera.top=7;L.shadow.camera.bottom=-7;L.shadow.bias=-.00018;L.shadow.normalBias=.025;L.shadow.radius=4;S.add(L);
+const fillLight=new T.DirectionalLight('#e7eee8',.72);fillLight.position.set(4,3,-2);S.add(fillLight);
+const windowLight=new T.PointLight('#f2f3e7',1.48,10,2);windowLight.position.set(2.5,3,-2.5);S.add(windowLight);
+const warmLight=new T.PointLight('#ffe8c9',.78,12,2);warmLight.position.set(-.3,3.6,.2);S.add(warmLight);
 const ball=new T.SphereGeometry(1,40,28),box=new T.BoxGeometry(1,1,1);
 const matCache=new Map();
 function mat(color,rough=.78,metal=0){const key=color+'|'+rough+'|'+metal;if(!matCache.has(key))matCache.set(key,new T.MeshStandardMaterial({color,roughness:rough,metalness:metal}));return matCache.get(key)}
@@ -232,7 +715,7 @@ function texCanvas(kind){
 }
 const woodTex=texCanvas('wood'),fabricTex=texCanvas('fabric'),plasterTex=texCanvas('plaster');
 const wood=new T.MeshStandardMaterial({color:'#c59b70',map:woodTex,roughness:.72});
-const wallMat=new T.MeshStandardMaterial({color:'#ded6c9',map:plasterTex,roughness:.94});
+const wallMat=new T.MeshStandardMaterial({color:'#e8dfd2',map:plasterTex,roughness:.94});
 const panelMat=new T.MeshStandardMaterial({color:'#9e795d',map:woodTex,roughness:.78});
 const fabric=new T.MeshStandardMaterial({color:'#d4c8b7',map:fabricTex,roughness:.96});
 const upholstery=new T.MeshStandardMaterial({color:'#8fa69a',map:fabricTex,roughness:.95});
@@ -254,8 +737,7 @@ for(let row=0;row<23;row++){const z=-3.35+row*.305,segments=row%2===0?[[-3,plank
 for(let z=-3.28;z<=3.3;z+=.305)add(S,box,'#75563f',0,.006,z,8.98,.008,.012,mat('#75563f',.94));
 // Skirting, framed lower wall panels and restrained architectural moulding.
 add(S,box,'#654a38',0,.13,-3.31,8.9,.2,.16,darkWood);add(S,box,'#c7a783',0,.255,-3.29,8.9,.035,.18,brass);
-for(let x=-4.05;x<=1.05;x+=.82){rounded(S,.66,.055,.78,'#9a7559',x,.72,-3.285,.035,panelMat);add(S,box,'#c2a17e',x-.34,.72,-3.25,.025,.78,.045,mat('#c2a17e',.7));add(S,box,'#c2a17e',x+.34,.72,-3.25,.025,.78,.045,mat('#c2a17e',.7))}
-add(S,box,'#c7a783',-1.15,1.17,-3.29,5.8,.045,.12,brass);add(S,box,'#c7a783',0,1.25,-3.29,8.85,.035,.1,brass);
+/* Removed detached lower-wall brown ornaments; the plaster wall remains clean. */
 // Window view: a soft daylight sky, distant trees, deep timber reveals, glass and linen curtains.
 const sky=document.createElement('canvas');sky.width=512;sky.height=512;const sg=sky.getContext('2d');const grad=sg.createLinearGradient(0,0,0,512);grad.addColorStop(0,'#a8c7d2');grad.addColorStop(.58,'#d9e0d3');grad.addColorStop(1,'#849a7c');sg.fillStyle=grad;sg.fillRect(0,0,512,512);sg.fillStyle='#708b73';sg.beginPath();sg.moveTo(0,350);for(let x=0;x<=512;x+=32)sg.lineTo(x,315+Math.sin(x*.028)*24+Math.cos(x*.013)*18);sg.lineTo(512,512);sg.lineTo(0,512);sg.closePath();sg.fill();for(let i=0;i<22;i++){const x=(i*83)%512,y=280+(i*41)%115;sg.fillStyle=i%2?'#607c67':'#81977a';sg.beginPath();sg.arc(x,y,20+(i%4)*6,0,Math.PI*2);sg.fill()}
 const skyTex=new T.CanvasTexture(sky);skyTex.colorSpace=T.SRGBColorSpace;add(S,new T.PlaneGeometry(2.08,2.26),'#fff',2.5,2.7,-3.59,1,1,1,new T.MeshBasicMaterial({map:skyTex}));
@@ -333,14 +815,14 @@ function plate(w,h,x,y,z,lines){
  g.fillStyle='#4a2f3a';g.textAlign='center';g.textBaseline='middle';g.direction='rtl';lines.forEach((l,k)=>{g.font='bold '+(k===1?58:34)+'px system-ui';g.fillText(l,256,c.height*(k+1)/(lines.length+1),460)});
  const tx=new T.CanvasTexture(c);tx.colorSpace=T.SRGBColorSpace;roundedPanel(S,w+.1,h+.1,.055,'#b8903f',x,y,z-.035,.035,brass);const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:tx}));m.position.set(x,y,z);S.add(m);
 }
-honoraryCertificates.forEach((lines,k)=>plate(.78,.54,[-2.72,-1.86,-1.0,-.14][k],2.88,-3.31,lines));
-plate(2.15,.18,-1.42,2.43,-3.31,['شهادات فخرية داخل اللعبة — ليست اعتمادًا مهنيًا']);
+honoraryCertificates.forEach((lines,k)=>plate(.78,.54,[-2.72,-1.86,-1.0,-.14][k],2.88,-3.37,lines));
+plate(2.15,.18,-1.42,2.43,-3.37,['شهادات فخرية داخل اللعبة — ليست اعتمادًا مهنيًا']);
 // Birthday portrait is mounted as a real framed wall photograph.
 const photoStatus=document.createElement('small');photoStatus.id='photoStatus';photoStatus.className='asset-status';photoStatus.textContent='جاري تحميل الصورة الأصلية…';document.getElementById('ui').prepend(photoStatus);
 new T.TextureLoader().load(PHOTO,tx=>{
  tx.colorSpace=T.SRGBColorSpace;const h=1.08,w=h*tx.image.width/tx.image.height;
- roundedPanel(S,w+.13,h+.13,.065,'#b8903f',.72,2.82,-3.29,.04,brass);
- const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:tx}));m.name='RoroOriginalPhoto';m.position.set(.72,2.82,-3.245);S.add(m);
+ roundedPanel(S,w+.13,h+.13,.065,'#b8903f',.72,2.82,-3.405,.04,brass);
+ const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:tx}));m.name='RoroOriginalPhoto';m.position.set(.72,2.82,-3.36);S.add(m);
  document.body.dataset.photoLoaded='true';photoStatus.textContent='الصورة الأصلية جاهزة ❤️';photoStatus.classList.add('asset-loaded');
 },undefined,()=>{document.body.dataset.photoLoaded='error';photoStatus.textContent='تعذر تحميل الصورة من أصول الموقع؛ باقي اللعبة متاح.';photoStatus.classList.add('asset-error')});
 // Side-wall door, brass hardware, floor plant and warm ceiling pendants complete the architecture.
@@ -1092,7 +1574,7 @@ function liveHumans(t){const name=c?c.n:'سليم',kidKey=c?.model||(name=='مر
   if(speaking){turnBone(h,'MJaw',V3(1,0,0).applyQuaternion(h.root.quaternion),(1+Math.sin(t*13))*.04);turnBone(h,'RForearm',AX,-.18-Math.sin(t*3)*.12);turnBone(h,'RHand',AZ,Math.sin(t*4)*.15)}
   if((t+ph*.7)%3.9<.13)for(const s of['L','R']){const b=h.B[s+'EyeBlinkTop'];if(b){const w=b.getWorldPosition(V3());w.y-=.011*(h.root.visible?1:0);b.position.copy(b.parent.worldToLocal(w))}}}}
 R.setAnimationLoop(()=>{const d=Math.min(clock.getDelta(),.05),t=clock.elapsedTime,e=Math.min(d*3,1);mixer?.update(d);talk-=d;
- L.intensity=2+Math.sin(t*.1)*.3;
+ L.intensity=2.5+Math.sin(t*.1)*.12;
  head.rotation.x+=((mood<0?-mood*.4:(1-trust)*.15)+(mood>0&&talk>0&&!calm?Math.sin(t*6)*.07:0)-head.rotation.x)*e;
  head.rotation.y+=((mood<0?-.7*-mood:.25*trust)-head.rotation.y)*e;
  caregiverHead.rotation.x+=((mood<0?.035:mood>0?-.018:0)-caregiverHead.rotation.x)*e;
@@ -1101,6 +1583,6 @@ R.setAnimationLoop(()=>{const d=Math.min(clock.getDelta(),.05),t=clock.elapsedTi
  eyes.forEach(x=>x.scale.y=t%3.6<.12?.004:.035);mouth.scale.y=talk>0?.015+Math.abs(Math.sin(t*14))*.03:.014;mouth.scale.x=mood>0?.11:mood<0?.045:.075;
  toys.forEach(o=>{const u=o.userData;u.y??=o.position.y;u.hop=Math.max(0,(u.hop||0)-d);o.position.y=u.y+Math.sin(u.hop*Math.PI)*.3});
  S.children.forEach(o=>{if(o.userData.fall){o.position.y-=o.userData.fall*d;if(o.position.y<0)o.visible=false}});
- walk+=(enter-walk)*Math.min(d*1.2,1);const far=Math.max(7.4,8.5/C.aspect)+(calm?0:(1-walk)*1.6);
- C.position.set(calm?0:Math.sin(t*.16)*.12,3.0,far);C.lookAt(0,1.65,-.42);liveHumans(t);R.render(S,C)});
+ walk+=(enter-walk)*Math.min(d*1.2,1);const far=Math.max(4.85,5.1/C.aspect)+(calm?0:(1-walk)*.45);
+ C.position.set(-.42+Math.sin(t*.12)*.035,2.05,far);C.lookAt(-.42,1.18,-.5);liveHumans(t);R.render(S,C)});
 </script></body></html>
