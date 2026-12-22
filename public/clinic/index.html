@@ -1076,6 +1076,25 @@ header button:focus-visible,header a:focus-visible{outline:3px solid #e6ad91;out
     text-decoration:none!important;
   }
 }
+
+/* Clear learning feedback after every dialogue choice */
+#ui .decision-feedback{
+ margin:12px 0 8px;padding:13px 14px;border:1px solid #CDBB98;border-right:5px solid #B5603F;border-radius:14px;background:#FFFDF8;color:#1C2B25;line-height:1.75;
+}
+#ui .decision-feedback-title{display:block;margin:0 0 6px;color:#173D33;font-size:15px;font-weight:800}
+#ui .decision-feedback p{margin:5px 0;color:#4A5C53;font-size:14px}
+#ui .decision-feedback.partial{border-right-color:#B98232;background:#FFFAEF}
+#ui .decision-feedback.wrong{border-right-color:#A94738;background:#FFF5F2}
+#ui .decision-feedback.wrong .decision-feedback-title{color:#8E3429}
+#ui .decision-feedback.partial .decision-feedback-title{color:#80551E}
+#ui .decision-best-label{display:block;margin-top:9px;color:#173D33;font-size:14px}
+#ui .decision-feedback blockquote{margin:6px 0;padding:9px 11px;border-radius:10px;background:#EDF2E9;color:#173D33;font-weight:700}
+#ui .decision-feedback .decision-best-why{padding-top:5px;border-top:1px solid #E5D9C6}
+@media(max-width:430px){
+ #ui .decision-feedback{margin:9px 0 7px;padding:11px 12px}
+ #ui .decision-feedback-title{font-size:14px}
+ #ui .decision-feedback p{font-size:13px}
+}
 </style>
 <script type="importmap">{"imports":{"three":"./assets/vendor/three.module.js","three/addons/":"./assets/vendor/"}}</script>
 </head><body><header><span class="clinic-brand">🧠 عيادة د. رورو لنفسية الطفل</span><button id="snd" type="button" aria-label="تشغيل الصوت">🔇</button><button id="achievementsBtn" type="button" aria-haspopup="dialog">🏅 الإنجازات</button><a class="birthday-return" href="/">ارجعي لهدية عيد ميلادك</a></header><div id="v"></div><div id="ui"><details id="sessionInfo"><summary>ⓘ معلومات</summary><div class="info-content"><div class="statusline"><small>تفاعل تمثيلي داخل المشهد — ليس مقياسًا نفسيًا</small><small id="stepNo">الاستقبال</small></div><div id="journeyMeta" class="journey-meta"><div class="journey-meta-head"><strong>رحلة د. رورو</strong><span id="journeyLabel">0 / 36 مرحلة</span></div><div id="journeyTrack" aria-hidden="true"><i id="journeyFill"></i></div><small id="stageGoal">ابدئي الحالة الأولى وافتحي بقية المستويات بالتدريج.</small></div><div id="bar" aria-hidden="true"><i></i></div><small id="info"></small><div id="rapport" class="rapport" aria-live="polite">تفاعل الشخصية داخل السيناريو: متحفّظة</div></div></details><div id="say" aria-live="polite"></div><small class="training-note">محاكاة تدريبية خيالية فقط — ليست تشخيصًا أو علاجًا.</small><div id="opts"></div></div><dialog id="achievementsDialog" aria-labelledby="achievementsTitle"><div class="achievement-dialog-head"><div><small>إنجازات اللعب فقط</small><h2 id="achievementsTitle">إنجازاتي</h2></div><button id="closeAchievements" type="button" aria-label="إغلاق الإنجازات">×</button></div><p>الشارات دي تذكارات مرحة لتقدمك داخل اللعبة، وليست شهادات مهنية.</p><div id="badgeList" class="badge-list"></div><div class="achievement-total" id="xpTotal">0 نقطة تعلم</div><button id="resetProgress" type="button" class="reset-progress">إعادة ضبط تقدم اللعبة</button></dialog>
@@ -1716,6 +1735,25 @@ function screen(small,text){
 }
 function bubble(who,text,kind='patient'){const b=document.createElement('div');b.className='bubble '+kind;const label=document.createElement('span');label.className='who';label.textContent=who;const body=document.createElement('div');body.textContent=text;b.append(label,body);say.append(b)}
 function coach(text){const p=document.createElement('div');p.className='coach';p.textContent=String(text||'');say.append(p)}
+function choiceFeedback(choices,selected){
+ const best=choices.reduce((top,item)=>Number(item.score)>Number(top.score)?item:top,choices[0]);
+ const chosenScore=Number(selected.score)||0,bestScore=Number(best.score)||0;
+ const level=chosenScore>=bestScore-0.0001?'best':chosenScore>=.3?'partial':'wrong';
+ const panel=document.createElement('section');panel.className='decision-feedback '+level;panel.setAttribute('role','status');panel.setAttribute('aria-live','polite');
+ const title=document.createElement('strong');title.className='decision-feedback-title';
+ title.textContent=level==='best'?'✓ اختيار مناسب للموقف':level==='partial'?'△ اختيار فيه جزء مناسب، لكنه محتاج تطوير':'✕ الاختيار ده غير مناسب للموقف';
+ const detail=document.createElement('p');detail.textContent=selected.coach||'راجعي أثر الرد على شعور الطفل أو ولي الأمر.';
+ panel.append(title,detail);
+ if(level!=='best'){
+  const bestLabel=document.createElement('strong');bestLabel.className='decision-best-label';bestLabel.textContent='الرد الأفضل في الموقف ده:';
+  const bestText=document.createElement('blockquote');bestText.textContent='«'+best.text+'»';
+  const why=document.createElement('p');why.className='decision-best-why';why.textContent='ليه هو أنسب؟ '+(best.coach||'لأنه يفتح مساحة آمنة ويجمع معلومات من غير ضغط أو افتراض.');
+  panel.append(bestLabel,bestText,why);
+ }
+ say.append(panel);
+ return {level,best};
+}
+
 function setTrust(v){
  trust=Math.max(0,Math.min(1,v));
  const el=$('rapport');
@@ -1882,10 +1920,41 @@ function runTypedDialogue(value){
   btn('أعيد صياغة ردي',freePractice);btn('أكمل الجولة التالية من الحوار',followUp);notesButton();
  },720);
 }
-function pick(k){const s=c.scenes[i],o=s.options[k];if(!log[i])log[i]={score:o.score,choice:o.text,repair:false,domain:s.domain};else{log[i].choice=o.text;log[i].score=o.score}mood=o.trust>=.08?1:o.trust<-.07?-1:0;talk=2.2;setTrust(trust+o.trust);tone(o.trust>=.08?520:220);screen('رد فعل '+(s.from||c.n),'');bubble('إنتِ',o.text,'doctor');bubble(s.from,o.reply,'patient');coach(o.coach);if(o.trust<-.07&&s.repair)btn('أراجع ردي وأحاول أصلّح الموقف',repair);btn('أسمع أكتر وأكمل الحوار',followUp);notesButton()}
+function pick(k){
+ const s=c.scenes[i],o=s.options[k];
+ if(!log[i])log[i]={score:o.score,choice:o.text,repair:false,domain:s.domain};
+ else{log[i].choice=o.text;log[i].score=o.score}
+ mood=o.trust>=.08?1:o.trust<-.07?-1:0;talk=o.trust<-.07?1.7:2.8;setTrust(trust+o.trust);tone(o.trust>=.08?520:220);
+ screen('رد فعل '+(s.from||c.n),'');bubble('إنتِ',o.text,'doctor');bubble(s.from,o.reply,'patient');
+ const result=choiceFeedback(s.options,o);
+ if((result.level==='wrong'||o.trust<-.07)&&s.repair)btn('أراجع ردي وأحاول أصلّح الموقف',repair);
+ if(result.level!=='best')btn('أعيد المحاولة وأختار ردًا آخر',ask);
+ btn('أكمل الحوار وأشوف أثر اختياري',followUp);notesButton();
+}
 function repair(){const s=c.scenes[i],r=s.repair;if(log[i])log[i].repair=true;setTrust(trust+.05);mood=.45;talk=1.8;screen('محاولة إصلاح العلاقة','');bubble('إنتِ',r.text,'doctor');bubble(s.from,r.reply,'patient');coach(r.coach);btn('أكمل الاستكشاف بهدوء',followUp);notesButton()}
-function followUp(){const s=c.scenes[i],f=s.followup;screen('متابعة الحوار — دور إضافي','');if(f.cue)bubble('ملاحظة أثناء المقابلة',f.cue,'context');const speaker=/(ماما|الأم|بابا|الأب|الأسرة|الأهل)/.test(f.prompt)?'ولي الأمر':(s.from||c.n);bubble(speaker,f.prompt,'patient');if('speechSynthesis' in window)btn('🔊 اسمعي المتابعة بصوت الجهاز',()=>speakText(f.prompt));f.options.forEach((o,k)=>btn(o.text,()=>finishFollowUp(k)));notesButton()}
-function finishFollowUp(k){const s=c.scenes[i],f=s.followup,o=f.options[k];log[i]=log[i]||{domain:s.domain};log[i].followupChoice=o.text;log[i].followupReply=o.reply;log[i].followupScore=o.score;log[i].followupCoach=o.coach;mood=o.trust>=.06?1:o.trust<-.07?-1:0;talk=2.4;setTrust(trust+o.trust);screen('استجابة الطرف الآخر','');bubble('إنتِ',o.text,'doctor');bubble(s.from||c.n,o.reply,'patient');coach(o.coach);btn('ننتقل للمرحلة التالية',next);notesButton()}
+function followUp(){
+ const s=c.scenes[i],f=s.followup,previous=log[i];
+ screen('متابعة الحوار — دور إضافي','');
+ if(previous?.score!=null){
+  const bestScore=Math.max(...s.options.map(o=>Number(o.score)||0));
+  const msg=previous.score>=bestScore-.0001?'الرد السابق فتح مساحة آمنة نسبيًا. تابعي الاستكشاف من غير استعجال.':previous.score>=.3?'الرد السابق لمس جزءًا من المشكلة، لكن لسه محتاجين توضيحًا.':'الرد السابق ضيّق مساحة المشاركة. خدي بالك من أثره وحاولي استعادة الأمان قبل التعمق.';
+  bubble('تطور الحالة',msg,'context');
+ }
+ if(f.cue)bubble('ملاحظة أثناء المقابلة',f.cue,'context');
+ const speaker=/(ماما|الأم|بابا|الأب|الأسرة|الأهل)/.test(f.prompt)?'ولي الأمر':(s.from||c.n);
+ bubble(speaker,f.prompt,'patient');
+ if('speechSynthesis' in window)btn('🔊 اسمعي المتابعة بصوت الجهاز',()=>speakText(f.prompt));
+ f.options.forEach((o,k)=>btn(o.text,()=>finishFollowUp(k)));notesButton();
+}
+function finishFollowUp(k){
+ const s=c.scenes[i],f=s.followup,o=f.options[k];
+ log[i]=log[i]||{domain:s.domain};log[i].followupChoice=o.text;log[i].followupReply=o.reply;log[i].followupScore=o.score;log[i].followupCoach=o.coach;
+ mood=o.trust>=.06?1:o.trust<-.07?-1:0;talk=o.trust<-.07?1.7:2.8;setTrust(trust+o.trust);
+ screen('استجابة الطرف الآخر','');bubble('إنتِ',o.text,'doctor');bubble(s.from||c.n,o.reply,'patient');choiceFeedback(f.options,o);
+ if(o.score<.3&&s.repair)btn('أراجع الموقف وأصلّح التواصل',repair);
+ if(o.score<.85)btn('أعيد اختيار رد المتابعة',followUp);
+ btn('ننتقل للمرحلة التالية',next);notesButton();
+}
 function next(){mood=0;if(++i<c.scenes.length)ask();else closeCase()}
 function closeCase(){
  bar.style.width='100%';
