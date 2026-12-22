@@ -57,6 +57,17 @@ describe("Roro clinic learning game", () => {
     expect(html).toContain("لا يمكن تشخيص طفل من مشهد قصير");
   });
 
+  it("opens with a guided first-play tutorial and a modern floating dialogue console", () => {
+    expect(html).toContain("ابدئي بحالة");
+    expect(html).toContain("لاحظي واختاري");
+    expect(html).toContain("كمّلي الرحلة");
+    expect(html).toContain("#ui{position:absolute;z-index:10;");
+    expect(html).toContain("@media(orientation:landscape){body{display:block;grid-template:none}}");
+    expect(html).toContain("choice-arrive");
+    expect(html).toContain("screen-enter");
+    expect(html).toContain("animation-duration:.01ms!important");
+  });
+
   it("contains syntactically valid clinic module JavaScript", () => {
     const match = html.match(/<script type="module">([\s\S]*?)<\/script>/);
     expect(match).not.toBeNull();
