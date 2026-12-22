@@ -3,9 +3,9 @@ name: Sync clinic page into the Lovable app
 on:
   push:
     branches:
-      - main
+      - clinic-upload
     paths:
-      - '.github/workflows/sync-clinic-to-lovable.yml'
+      - 'clinic-upload/clinic-roro.zip'
 
 permissions:
   contents: write
