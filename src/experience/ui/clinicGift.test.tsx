@@ -42,10 +42,16 @@ describe("final clinic gift", () => {
     advance(1);
     expect(clinicLink()).toHaveAttribute("href", "/clinic/index.html");
     expect(clinicLink()).not.toHaveAttribute("target");
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+    expect(screen.getByText(/مكانك في هدية رُقيّة محفوظ تلقائيًا/)).toBeInTheDocument();
+    expect(screen.queryByText(finalLetter.signature)).not.toBeInTheDocument();
     expect(useStory.getState().found).toEqual([]);
-    fireEvent.click(screen.getByRole("button"));
-    expect(useStory.getState().chapter).toBe(0);
+    fireEvent.click(screen.getByRole("button", { name: "ارجعي للرسالة الأخيرة" }));
+    expect(useStory.getState().chapter).toBe(5);
     expect(clinicLink()).toBeNull();
+    expect(screen.getByText(finalLetter.signature)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "افتحي شاشة هدية العيادة" }));
+    expect(clinicLink()).toHaveAttribute("href", "/clinic/index.html");
   });
 
   it("keeps the gift after signature and end with reduced motion and no stars", () => {
