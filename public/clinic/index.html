@@ -190,7 +190,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 const PHOTO='/__l5e/assets-v1/da2ff9aa-8e8e-49fb-bbfb-151db84ca0e8/her-photo.jpg';
 const v=document.getElementById('v'),R=new T.WebGLRenderer({antialias:matchMedia('(min-width: 760px)').matches,powerPreference:'high-performance'});
 R.setPixelRatio(Math.min(devicePixelRatio,1.65));R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.16;R.outputColorSpace=T.SRGBColorSpace;v.append(R.domElement);
-const S=new T.Scene();S.background=new T.Color('#d8d2c7');S.fog=new T.Fog('#d8d2c7',15,30);const C=new T.PerspectiveCamera(38,1,.1,60);
+const S=new T.Scene();S.background=new T.Color('#d8d2c7');S.fog=new T.Fog('#d8d2c7',15,30);const C=new T.PerspectiveCamera(40,1,.1,60);
 new ResizeObserver(()=>{const w=v.clientWidth,h=v.clientHeight;R.setSize(w,h);C.aspect=w/h;C.updateProjectionMatrix()}).observe(v);
 S.add(new T.HemisphereLight('#fff6eb','#6b645d',1.35));
 const L=new T.DirectionalLight('#ffe5c8',2.35);L.position.set(-3.8,7,5.5);L.castShadow=true;L.shadow.mapSize.set(2048,2048);L.shadow.camera.left=-7;L.shadow.camera.right=7;L.shadow.camera.top=7;L.shadow.camera.bottom=-7;L.shadow.bias=-.00018;L.shadow.normalBias=.025;L.shadow.radius=4;S.add(L);
@@ -249,8 +249,8 @@ add(S,box,'#947457',0,4.98,-3.35,8.9,.16,.23,panelMat);
 add(S,box,'#947457',-4.29,4.98,0,.22,.16,6.9,panelMat);add(S,box,'#947457',4.29,4.98,0,.22,.16,6.9,panelMat);
 // Warm oak floor with real board seams and staggered joints.
 add(S,box,'#74543d',0,-.13,0,9,.22,7.05,darkWood);
-const plankGeo=new T.BoxGeometry(2.98,.035,.292),plankMats=['#bd936b','#b38760','#c39a72','#ae805a','#c8a17a'].map(c=>new T.MeshStandardMaterial({color:c,map:woodTex,roughness:.74}));
-for(let row=0;row<23;row++){const z=-3.35+row*.305,centers=row%2===0?[-3,0,3]:[-4.5,-1.5,1.5,4.5];for(let j=0;j<centers.length;j++){const m=new T.Mesh(plankGeo,plankMats[(row+j*2)%plankMats.length]);m.position.set(centers[j],-.012,z);m.castShadow=false;m.receiveShadow=true;S.add(m)}}
+const plankGeo=new T.BoxGeometry(2.98,.035,.292),plankGeoShort=new T.BoxGeometry(1.48,.035,.292),plankMats=['#bd936b','#b38760','#c39a72','#ae805a','#c8a17a'].map(c=>new T.MeshStandardMaterial({color:c,map:woodTex,roughness:.74}));
+for(let row=0;row<23;row++){const z=-3.35+row*.305,segments=row%2===0?[[-3,plankGeo],[0,plankGeo],[3,plankGeo]]:[[-3.75,plankGeoShort],[-1.5,plankGeo],[1.5,plankGeo],[3.75,plankGeoShort]];for(let j=0;j<segments.length;j++){const m=new T.Mesh(segments[j][1],plankMats[(row+j*2)%plankMats.length]);m.position.set(segments[j][0],-.012,z);m.castShadow=false;m.receiveShadow=true;S.add(m)}}
 for(let z=-3.28;z<=3.3;z+=.305)add(S,box,'#75563f',0,.006,z,8.98,.008,.012,mat('#75563f',.94));
 // Skirting, framed lower wall panels and restrained architectural moulding.
 add(S,box,'#654a38',0,.13,-3.31,8.9,.2,.16,darkWood);add(S,box,'#c7a783',0,.255,-3.29,8.9,.035,.18,brass);
@@ -900,6 +900,6 @@ R.setAnimationLoop(()=>{const d=Math.min(clock.getDelta(),.05),t=clock.elapsedTi
  eyes.forEach(x=>x.scale.y=t%3.6<.12?.004:.035);mouth.scale.y=talk>0?.015+Math.abs(Math.sin(t*14))*.03:.014;mouth.scale.x=mood>0?.11:mood<0?.045:.075;
  toys.forEach(o=>{const u=o.userData;u.y??=o.position.y;u.hop=Math.max(0,(u.hop||0)-d);o.position.y=u.y+Math.sin(u.hop*Math.PI)*.3});
  S.children.forEach(o=>{if(o.userData.fall){o.position.y-=o.userData.fall*d;if(o.position.y<0)o.visible=false}});
- walk+=(enter-walk)*Math.min(d*1.2,1);const far=Math.max(6.2,7.9/C.aspect)+(calm?0:(1-walk)*1.6);
+ walk+=(enter-walk)*Math.min(d*1.2,1);const far=Math.max(7.4,8.5/C.aspect)+(calm?0:(1-walk)*1.6);
  C.position.set(calm?0:Math.sin(t*.16)*.12,3.0,far);C.lookAt(0,1.65,-.42);liveHumans(t);R.render(S,C)});
 </script></body></html>
