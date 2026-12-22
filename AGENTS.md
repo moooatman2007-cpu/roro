@@ -30,6 +30,7 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Project rules
+- The clinic game is built on three.js with the `3d-game` skill; read that skill before any change to its game, rendering or performance. Why: flicker, freezes and lag have causes that obvious fixes miss.
 - Gift copy lives only in `src/content/messages.ts`; components read from it so wording edits never touch layout code.
 - The experience is a chapter story driven by one zustand store (`src/experience/store.ts`, with tests); 3D scene, HTML overlay and CSS fallback all read the same state so interactions behave identically in every mode.
 - 3D lives in `src/experience/three/` (R3F, one persistent Canvas, camera flies between chapter anchors in `chapters.ts`); HTML text/buttons stay in `src/experience/ui/` so Arabic typography stays crisp and accessible.
