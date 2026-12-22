@@ -555,7 +555,7 @@ function addNote(stage='ملاحظة عامة'){
 function notesButton(){btn('＋ إضافة ملاحظة للجلسة',()=>addNote(c?c.scenes[i]?.title||'ملاحظة عامة':'ملاحظة عامة'))}
 function downloadText(name,content){const blob=new Blob(['\ufeff',content],{type:'text/plain;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500)}
 function intro(){
- screen('أهلًا بيكي في عيادة د. رورو','إنتِ هنا بدور د. رورو. هتقابلي طفلًا وأسرته في مواقف خيالية، وهتختاري تتعاملي معاهم إزاي. مفيش وقت محدد، ومفيش رسوب.');
+ screen('أهلًا بيكي في عيادة د. رورو','إنتِ هنا بدور د. رورو. هتقابلي طفلًا وأسرته في مواقف خيالية، وهتختاري تتعاملي معاهم إزاي. مفيش وقت محدد، ومفيش رسوب. مهم: المحاكاة لا تشخّص ولا تعالج ولا تقيس كفاءتك المهنية. التقدم والشارات بيتحفظوا على الجهاز ده فقط، وما تدخليش بيانات حقيقية.');
  const guide=document.createElement('div');guide.className='how-to-play';
  const steps=[
   ['01','ابدئي بحالة','اختاري سليم أولًا. باقي الحالات هتتفتح بعد ما تكمّلي.'],
