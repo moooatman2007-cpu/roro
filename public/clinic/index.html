@@ -2601,23 +2601,99 @@ function closeCase(){
 }
 
 function printReport(){screen('التقرير الكامل — '+c.n,lastReport);btn('رجوع إلى مراجعة التعلّم',end);window.print()}
-function end(){mood=0;const supportive=log.filter(x=>x&&x.score>=.85).length+log.filter(x=>x&&x.followupScore>=.85).length;const repairs=log.filter(x=>x&&x.repair).length;const review=c.scenes.map((scene,j)=>log[j]&&((log[j].score!=null&&log[j].score<.85)||(log[j].typedScore!=null&&log[j].typedScore<.85))?`• ${scene.domain}: ${scene.reflect}`:null).filter(Boolean);const decisions=c.scenes.map((scene,j)=>`${j+1}. ${scene.title}\nالاختيار الأول: ${log[j]?.choice||'لم يسجل'}\nالرد الحر: ${log[j]?.typedText||'لم يكتب رد حر'}\nقراءة الرد الحر: ${log[j]?.typedLabel||'—'}\nرد الشخصية بعد الرد الحر: ${log[j]?.typedReply||'—'}\n${log[j]?.repair?'تمت محاولة إصلاح الحوار.':'لم تُسجل محاولة إصلاح.'}\nمتابعة الحوار: ${log[j]?.followupChoice||'لم تسجل'}\nرد الطرف الآخر: ${log[j]?.followupReply||'—'}`).join('\n\n');const observationText=observations.length?observations.map(x=>'• '+x).join('\n'):'لم تُسجل ملاحظات محددة.';const noteText=sessionNotes.length?sessionNotes.map(n=>`[${n.stage}] ${n.text}`).join('\n'):'لا توجد ملاحظات إضافية.';const freeText=freeAnswers.map((x,j)=>x?`الموقف ${j+1}: ${x}`:null).filter(Boolean).join('\n');const date=new Date().toLocaleString('ar-EG');lastReport=`عيادة د. رورو — تقرير تعلّم لمحاكاة تعليمية\nالحالة: ${c.n}، ${c.age}\nالتاريخ: ${date}\n\nتنبيه: هذا التقرير لا يشخّص ولا يقيس الكفاءة المهنية ولا يمثل سجلًا طبيًا. الحالة خيالية.\n\nالملاحظات المختارة:\n${observationText}\n\nمراجعة القرارات:\n${decisions}\n\nعدد الاستجابات الداعمة في اختيارات المحاكاة: ${supportive} من ${c.scenes.length*2} اختيارًا (فرصتان في كل مرحلة). المؤشر للتأمل فقط، وليس درجة نجاح.\nعدد مرات إصلاح الحوار: ${repairs}\nعدد الردود الحرة المكتوبة: ${freeAnswers.filter(Boolean).length}\n\nمحاور للمراجعة:\n${review.length?review.join('\n'): 'راجعي ما إذا كان جمع المعلومات كافيًا، وما الذي ما زال غير معروف.'}\n\nالصياغات الحرة:\n${freeText||'لا توجد صياغات حرة مسجلة.'}\n\nملاحظات الجلسة:\n${noteText}\n\nالخلاصة التعليمية:\n${c.closing}\n\nمتابعة الأسرة/المدرسة:\n${c.family}`;const earnedXP=caseXP+supportive*2+repairs*2;
+function end(){
+ mood=0;
+ const supportive=log.filter(x=>x&&x.score>=.85).length+log.filter(x=>x&&x.followupScore>=.85).length;
+ const repairs=log.filter(x=>x&&x.repair).length;
+ const review=c.scenes.map((scene,j)=>log[j]&&((log[j].score!=null&&log[j].score<.85)||(log[j].typedScore!=null&&log[j].typedScore<.85))?'• '+scene.domain+': '+scene.reflect:null).filter(Boolean);
+ const decisions=c.scenes.map((scene,j)=>[
+  (j+1)+'. '+scene.title,
+  'الاختيار: '+(log[j]?.choice||'لم يسجل'),
+  'محاولات الاختيار: '+(log[j]?.choiceAttempts||0),
+  'متابعة الحوار: '+(log[j]?.followupChoice||'لم تسجل'),
+  'محاولات المتابعة: '+(log[j]?.followupAttempts||0),
+  log[j]?.repair?'تمت محاولة إصلاح الحوار.':'لم تُسجل محاولة إصلاح.'
+ ].join('\n')).join('\n\n');
+ const ending=chooseCaseEnding();caseMemory.ending=ending.type;
+ const observationText=observations.length?observations.map(x=>'• '+x).join('\n'):'لم تُسجل ملاحظات محددة.';
+ const noteText=sessionNotes.length?sessionNotes.map(n=>'['+n.stage+'] '+n.text).join('\n'):'لا توجد ملاحظات إضافية.';
+ const freeText=freeAnswers.map((x,j)=>x?'الموقف '+(j+1)+': '+x:null).filter(Boolean).join('\n');
+ const memoryText=caseMemory.events.map(e=>'['+e.source+'] '+e.text).join('\n')||'لا توجد أحداث إضافية.';
+ const formulation=caseFormulation();
+ const date=new Date().toLocaleString('ar-EG');
+ lastReport=[
+  'عيادة د. رورو — تقرير تعلّم لمحاكاة تعليمية',
+  'الحالة: '+c.n+'، '+c.age,
+  'التاريخ: '+date,
+  '',
+  'تنبيه: الحالة خيالية. هذا التقرير لا يشخّص ولا يعالج ولا يقيس الكفاءة المهنية، ولا يمثل سجلًا طبيًا.',
+  '',
+  'نتيجة مسار الجولة: '+ending.title,
+  ending.body,
+  '',
+  'مؤشرات العلاقة داخل اللعبة فقط:',
+  'ارتياح الطفل: '+Math.round(trust*100)+'% — ارتياح ولي الأمر: '+Math.round(parentTrust*100)+'% — ارتياح المدرسة: '+Math.round(schoolTrust*100)+'%. هذه مؤشرات سردية وليست مقاييس نفسية.',
+  '',
+  'مصادر المعلومات التي جُمعت:',
+  'الطفل: '+(caseMemory.evidence.child.join('؛ ')||'محدودة'),
+  'الأسرة: '+(caseMemory.evidence.family.join('؛ ')||'لم تكتمل المقابلة'),
+  'المدرسة: '+(caseMemory.evidence.school.join('؛ ')||'غير متاحة أو لم تجمع بموافقة الأسرة'),
+  '',
+  'صياغة أولية ومعلومات ناقصة:',
+  formulation,
+  '',
+  'تحدي الملاحظة:',
+  observationText,
+  '',
+  'مراجعة القرارات:',
+  decisions,
+  '',
+  'أحداث وتطورات الجلسة:',
+  memoryText,
+  '',
+  'عدد الاستجابات الداعمة في اختيارات المحاكاة: '+supportive+' من '+(c.scenes.length*2)+' فرصة. مؤشر للتأمل فقط، وليس درجة نجاح.',
+  'عدد مرات إصلاح الحوار: '+repairs,
+  'عدد الردود الحرة المكتوبة: '+freeAnswers.filter(Boolean).length,
+  '',
+  'محاور للمراجعة:',
+  review.length?review.join('\n'):'راجعي ما إذا كان جمع المعلومات كافيًا، وما الذي ما زال غير معروف.',
+  '',
+  'الصياغات الحرة:',
+  freeText||'لا توجد صياغات حرة مسجلة.',
+  '',
+  'ملاحظات الجلسة:',
+  noteText,
+  '',
+  'الخلاصة التعليمية:',
+  c.closing,
+  '',
+  'متابعة الأسرة/المدرسة:',
+  c.family
+ ].join('\n');
+ const earnedXP=caseXP+supportive*2+repairs*2;
  const previousBest=Number(gameProfile.caseBest[cur]||0);
  const addedXP=Math.max(0,earnedXP-previousBest);
  const newBadges=[];
  const award=id=>{if(!gameProfile.badges.includes(id)){gameProfile.badges.push(id);newBadges.push(id)}};
  if(observationCorrect>=2)award('eyes');
  if(supportive>=3)award('listening');
- if(trust>=.55)award('safe');
+ if(trust>=.55&&parentTrust>=.55)award('safe');
  if(repairs>0)award('repair');
  if(selectedTool!==null)award('play');
  if(planCorrect===3)award('plan');
  gameProfile.xp+=addedXP;gameProfile.caseBest[cur]=Math.max(previousBest,earnedXP);
- done[cur]={reviewedAt:new Date().toISOString(),supportiveChoices:supportive,repairs,xp:Math.max(previousBest,earnedXP),badges:newBadges};
+ done[cur]={reviewedAt:new Date().toISOString(),supportiveChoices:supportive,repairs,xp:Math.max(previousBest,earnedXP),badges:newBadges,ending:ending.type};
  saveGame();renderAchievements();
- screen('ملخص اللعبة — '+c.n,'خلصتِ رحلة الحالة.\n\nنقاط التعلم في الجولة: '+earnedXP+' XP.\nالنقاط دي للتقدم داخل اللعبة فقط، مش تقييمًا مهنيًا.\n\nالملاحظات الصحيحة: '+observationCorrect+' — ترتيب خطة المتابعة: '+planCorrect+'/3.\nالاستجابات الداعمة في الحوار: '+supportive+' من '+(c.scenes.length*2)+' فرصة.\n\n'+(review.length?'نقطة تستحق المراجعة:\n'+review.join('\n\n'):'نقطة قوة: جمع المعلومات وترك مساحة للطفل والأسرة.')) ;
+ screen('ملخص المسار — '+c.n,'انتهت الجولة، لكن النتيجة مش تشخيص ولا حكم على الطفل. دي خلاصة لما عرفناه وما زال محتاجين نعرفه.');
+ bubble(ending.title,ending.body,'context');
+ renderCaseDossier();
+ const form=document.createElement('section');form.className='case-formulation';
+ const formTitle=document.createElement('strong');formTitle.textContent='تفكير الأخصائية — ما الذي نعرفه وما الذي لا نعرفه؟';
+ const formBody=document.createElement('p');formBody.textContent=formulation;
+ form.append(formTitle,formBody);say.append(form);
+ bubble('تقدم اللعبة','نقاط التعلم في الجولة: '+earnedXP+' XP. النقاط للتقدم داخل اللعبة فقط، وليست تقييمًا مهنيًا.','context');
+ bubble('ملاحظة مهمة','الحالات افتراضية. لا يمكن تشخيص طفل من مشهد قصير؛ أي تقييم حقيقي يحتاج مختصًا مؤهلًا ومصادر معلومات متعددة ومراعاة السلامة والخصوصية.','context');
  if(newBadges.length)coach('فتحتِ شارات جديدة: '+newBadges.map(id=>BADGES.find(b=>b.id===id)?.title).filter(Boolean).join('، ')+'. دي شارات لعب فقط.');
- bubble('ملاحظة مهمة','النتائج والشارات ترفيهية وتعليمية داخل اللعبة فقط، ولا تمثل شهادة مهنية أو تشخيصًا أو قياسًا للكفاءة.','context');
  btn('🏅 شوفي إنجازاتي',openAchievements);
  btn('⬇ تحميل تقرير الجلسة TXT',()=>downloadText('clinic-case-'+(cur+1)+'-learning-report.txt',lastReport));
  btn('طباعة / حفظ PDF',printReport);
@@ -2626,6 +2702,7 @@ function end(){mood=0;const supportive=log.filter(x=>x&&x.score>=.85).length+log
  btn('إعادة الحالة من البداية',()=>start(cur));
  updateJourney();
 }
+
 // toys react to touch
 const ray=new T.Raycaster();
 R.domElement.onpointerdown=e=>{
