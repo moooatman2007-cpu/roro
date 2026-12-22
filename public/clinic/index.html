@@ -2051,6 +2051,80 @@ function choiceFeedback(choices,selected,reward=0,streakBonus=0){
  say.append(panel);
  return {level,best};
 }
+function freshCaseMemory(){
+ return {
+  childTrust:.25,parentTrust:.35,schoolTrust:.2,
+  evidence:{child:[],family:[],school:[]},events:[],decisions:[],differences:[],
+  interviews:{opening:false,family:false,childAssent:false,childPrivate:false,schoolConsent:false,school:false},
+  unknowns:["مدة المشكلة وشدتها","ما الذي يساعد الطفل في مواقف مختلفة","الأثر على الحياة اليومية"],
+  branch:"initial",ending:null,lastMemoryLine:""
+ };
+}
+function addCaseEvidence(source,text){
+ if(!caseMemory||!caseMemory.evidence[source]||!text)return;
+ const list=caseMemory.evidence[source];
+ if(!list.includes(text))list.push(text);
+}
+function addCaseEvent(source,text){
+ if(!caseMemory||!text)return;
+ caseMemory.events.push({source,text,stage:i+1});
+}
+function addCaseDifference(text){
+ if(!caseMemory||!text)return;
+ if(!caseMemory.differences.includes(text))caseMemory.differences.push(text);
+}
+function setParentTrust(value){
+ parentTrust=Math.max(0,Math.min(1,value));
+ if(caseMemory)caseMemory.parentTrust=parentTrust;
+ updateGameHud();
+}
+function setSchoolTrust(value){
+ schoolTrust=Math.max(0,Math.min(1,value));
+ if(caseMemory)caseMemory.schoolTrust=schoolTrust;
+ updateGameHud();
+}
+function renderCaseDossier(){
+ if(!caseMemory)return;
+ const panel=document.createElement('section');panel.className='case-dossier';
+ const title=document.createElement('strong');title.textContent='ملف الحالة — المعلومات التي جمعناها';
+ panel.append(title);
+ const sections=[
+  ["الطفل",caseMemory.evidence.child],
+  ["الأسرة",caseMemory.evidence.family],
+  ["المدرسة",caseMemory.evidence.school]
+ ];
+ sections.forEach(([name,items])=>{
+  const block=document.createElement('div');block.className='case-dossier-source';
+  const heading=document.createElement('b');heading.textContent=name;
+  const body=document.createElement('p');body.textContent=items.length?items.slice(-3).join(' • '):(name==="المدرسة"&&!caseMemory.interviews.school?"لم تُجمع معلومات بموافقة الأسرة بعد.":"لم تُسجل معلومات كافية بعد.");
+  block.append(heading,body);panel.append(block);
+ });
+ if(caseMemory.differences.length){
+  const differences=document.createElement('div');differences.className='case-dossier-difference';
+  differences.textContent='نقطة تحتاج استكشافًا: '+caseMemory.differences[0];
+  panel.append(differences);
+ }
+ say.append(panel);
+}
+function caseFormulation(){
+ if(!caseMemory)return '';
+ const items=[];
+ items.push("معلومات الطفل: "+(caseMemory.evidence.child.join("؛ ")||"محدودة حتى الآن"));
+ items.push("معلومات الأسرة: "+(caseMemory.evidence.family.join("؛ ")||"لم تكتمل المقابلة"));
+ items.push("معلومات المدرسة: "+(caseMemory.evidence.school.join("؛ ")||"غير متاحة أو لم تجمع بموافقة الأسرة"));
+ items.push("اختلافات تحتاج فهمًا: "+(caseMemory.differences.join("؛ ")||"لا توجد اختلافات موثقة، وهذا لا يعني اكتمال الصورة"));
+ items.push("أسئلة مفتوحة: "+caseMemory.unknowns.join("؛ "));
+ items.push("القراءة التعليمية: هذه صياغة أولية قابلة للمراجعة وليست تشخيصًا. لا توجد معلومة واحدة تكفي وحدها لتفسير الحالة.");
+ return items.join("\n");
+}
+function chooseCaseEnding(){
+ const cfg=CASE_REALISM[cur],childLow=trust<.3,parentLow=parentTrust<.3;
+ if(childLow||parentLow)return {type:"repair",...cfg.endings.repair};
+ if(caseMemory.differences.length)return {type:"mixed",...cfg.endings.mixed};
+ if(!caseMemory.interviews.school)return {type:"cautious",...cfg.endings.cautious};
+ if(trust>=.55&&parentTrust>=.55&&caseMemory.interviews.school)return {type:"collaborative",...cfg.endings.collaborative};
+ return {type:"cautious",...cfg.endings.cautious};
+}
 function setTrust(v){
  trust=Math.max(0,Math.min(1,v));
  const el=$('rapport');
@@ -2067,7 +2141,10 @@ function updateGameHud(){
  if(goal)goal.textContent=c?(STAGE_GOALS[cur]?.[i]||'واصلي الاستكشاف بهدوء'):'ابدئي أول حكاية واكتشفي فروعها.';
  if(stageFill)stageFill.style.width=(c?Math.max(4,Math.min(100,((i+1)/c.scenes.length)*100)):0)+'%';
  if(trustFill)trustFill.style.width=Math.round(trust*100)+'%';
- if(trustLabel)trustLabel.textContent=!c?'جاهزة':trust<.28?'متحفّظ':trust<.62?'بيتجاوب':'مرتاح';
+ if(trustLabel)trustLabel.textContent=!c?'—':trust<.28?'متحفّظ':trust<.62?'بيتجاوب':'مرتاح';
+ const parentFill=document.getElementById('hudParentTrustFill'),parentLabel=document.getElementById('hudParentTrustLabel');
+ if(parentFill)parentFill.style.width=Math.round(parentTrust*100)+'%';
+ if(parentLabel)parentLabel.textContent=!caseMemory?'—':parentTrust<.28?'قلقة':parentTrust<.62?'مترددة':'متعاونة';
 }
 function awardDecisionPoints(level,attempt=1,improved=false){
  let points=0,streakBonus=0;
