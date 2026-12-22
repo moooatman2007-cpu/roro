@@ -2203,8 +2203,9 @@ function intro(){
  const guide=document.createElement('div');guide.className='how-to-play';
  const steps=[
   ['01','ابدئي بحالة','اختاري سليم أولًا. بعد ما تكمّلي أي حالة هتتفتح الحالة اللي بعدها بالتدريج.'],
-  ['02','لاحظي واختاري','كل قرار يغيّر ارتياح الشخصيات، والحوار اللي هتسمعيه بعده.'],
-  ['03','كمّلي الرحلة','افتحي فروعًا جديدة، اجمعي نقاط الجولة، وراجعي أثر قراراتك.']
+  ['02','اسمعي الطفل','الطفل يقدر يجاوب بالكلام أو اللعب أو الإشارة؛ ومش لازم يجاوب فورًا.'],
+  ['03','اقابلي الأسرة','هتسمعي رواية ولي الأمر بشكل مستقل، وتراعي موافقة الطفل وحدود الخصوصية.'],
+  ['04','اسألي المدرسة','بموافقة الأسرة، اجمعي أمثلة محددة عن المواقف ونقاط القوة، وبعدها راجعي مسار الحالة.']
  ];
  steps.forEach(([n,title,desc])=>{
   const card=document.createElement('div');card.className='how-step';
@@ -2564,7 +2565,7 @@ function followUp(){
   else bubble('ذاكرة الجلسة',cfg.childRecall,'context');
  }
  if(f.cue)bubble('ملاحظة أثناء المقابلة',f.cue,'context');
- const speaker=/(ماما|الأم|بابا|الأب|الأسرة|الأهل)/.test(f.prompt)?'ولي الأمر':(s.from||c.n);
+ const speaker=/^(ماما|الأم|بابا|الأب|ولي الأمر)/.test(f.prompt.trim())?'ولي الأمر':(s.from||c.n);
  bubble(speaker,f.prompt,'patient');
  if('speechSynthesis' in window)btn('🔊 اسمعي المتابعة بصوت الجهاز',()=>speakText(f.prompt));
  f.options.forEach((o,k)=>{const b=btn(o.text,()=>finishFollowUp(k));b.classList.add('answer-option')});notesButton();
@@ -2575,7 +2576,7 @@ function finishFollowUp(k){
  const improved=Number(o.score)>oldBest,bestScore=Math.max(...f.options.map(option=>Number(option.score)||0));
  const level=Number(o.score)>=bestScore-.0001?'best':Number(o.score)>=.3?'partial':'wrong';
  const reward=awardDecisionPoints(level,attempt,improved);
- const parentSpeaking=/(ماما|الأم|بابا|الأب|الأسرة|الأهل)/.test(f.prompt);
+ const parentSpeaking=/^(ماما|الأم|بابا|الأب|ولي الأمر)/.test(f.prompt.trim());
  log[i]={...previous,followupChoice:improved||!previous.followupChoice?o.text:previous.followupChoice,lastFollowupChoice:o.text,followupReply:o.reply,followupScore:Math.max(Number(previous.followupScore??-Infinity),Number(o.score)||0),bestFollowupScore:Math.max(oldBest,Number(o.score)||0),followupAttempts:attempt,followupHistory:(previous.followupHistory||[]).concat([{text:o.text,score:o.score,reply:o.reply}]),followupCoach:o.coach};
  if(parentSpeaking)setParentTrust(parentTrust+o.trust);else setTrust(trust+o.trust);
  caseMemory.decisions.push({stage:i+1,source:parentSpeaking?'family':'child-followup',choice:o.text,score:o.score,level});
