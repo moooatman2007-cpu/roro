@@ -208,6 +208,12 @@ function rounded(p,w,d,h,c,x,y,z,r=.08,material=null){
  const geo=new T.ExtrudeGeometry(s,{depth:h,steps:1,bevelEnabled:true,bevelSegments:3,bevelSize:Math.min(.025,a*.35),bevelThickness:Math.min(.025,h*.18),curveSegments:5});geo.computeVertexNormals();
  const m=new T.Mesh(geo,material||mat(c,.76));m.rotation.x=-Math.PI/2;m.position.set(x,y-h/2,z);m.castShadow=true;m.receiveShadow=true;p.add(m);return m;
 }
+function roundedPanel(p,w,h,depth,c,x,y,z,r=.07,material=null){
+ const sh=new T.Shape(),a=Math.min(r,w*.22,h*.22);
+ sh.moveTo(-w/2+a,-h/2);sh.lineTo(w/2-a,-h/2);sh.absarc(w/2-a,-h/2+a,a,-Math.PI/2,0,false);sh.lineTo(w/2,h/2-a);sh.absarc(w/2-a,h/2-a,a,0,Math.PI/2,false);sh.lineTo(-w/2+a,h/2);sh.absarc(-w/2+a,h/2-a,a,Math.PI/2,Math.PI,false);sh.lineTo(-w/2,-h/2+a);sh.absarc(-w/2+a,-h/2+a,a,Math.PI,Math.PI*1.5,false);sh.closePath();
+ const g=new T.ExtrudeGeometry(sh,{depth,steps:1,bevelEnabled:true,bevelSegments:3,bevelSize:Math.min(.025,a*.35),bevelThickness:Math.min(.025,depth*.2),curveSegments:5});g.computeVertexNormals();
+ const m=new T.Mesh(g,material||mat(c,.76));m.position.set(x,y,z-depth/2);m.castShadow=true;m.receiveShadow=true;p.add(m);return m;
+}
 function texCanvas(kind){
  const c=document.createElement('canvas');c.width=512;c.height=512;const g=c.getContext('2d');
  if(kind==='wood'){
@@ -325,7 +331,7 @@ const honoraryCertificates=[['شهادة تقدير','د. رورو','أحسن د
 function plate(w,h,x,y,z,lines){
  const c=document.createElement('canvas');c.width=512;c.height=Math.round(512*h/w);const g=c.getContext('2d');g.fillStyle='#fffaf0';g.fillRect(0,0,c.width,c.height);g.strokeStyle='#b8903f';g.lineWidth=18;g.strokeRect(12,12,c.width-24,c.height-24);
  g.fillStyle='#4a2f3a';g.textAlign='center';g.textBaseline='middle';g.direction='rtl';lines.forEach((l,k)=>{g.font='bold '+(k===1?58:34)+'px system-ui';g.fillText(l,256,c.height*(k+1)/(lines.length+1),460)});
- const tx=new T.CanvasTexture(c);tx.colorSpace=T.SRGBColorSpace;rounded(S,w+.1,h+.1,.045,'#b8903f',x,y,z-.035,.035,brass);const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:tx}));m.position.set(x,y,z);S.add(m);
+ const tx=new T.CanvasTexture(c);tx.colorSpace=T.SRGBColorSpace;roundedPanel(S,w+.1,h+.1,.055,'#b8903f',x,y,z-.035,.035,brass);const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:tx}));m.position.set(x,y,z);S.add(m);
 }
 honoraryCertificates.forEach((lines,k)=>plate(.78,.54,[-2.72,-1.86,-1.0,-.14][k],2.88,-3.31,lines));
 plate(2.15,.18,-1.42,2.43,-3.31,['شهادات فخرية داخل اللعبة — ليست اعتمادًا مهنيًا']);
@@ -333,7 +339,7 @@ plate(2.15,.18,-1.42,2.43,-3.31,['شهادات فخرية داخل اللعبة 
 const photoStatus=document.createElement('small');photoStatus.id='photoStatus';photoStatus.className='asset-status';photoStatus.textContent='جاري تحميل الصورة الأصلية…';document.getElementById('ui').prepend(photoStatus);
 new T.TextureLoader().load(PHOTO,tx=>{
  tx.colorSpace=T.SRGBColorSpace;const h=1.08,w=h*tx.image.width/tx.image.height;
- rounded(S,w+.13,h+.13,.06,'#b8903f',.72,2.82,-3.29,.04,brass);
+ roundedPanel(S,w+.13,h+.13,.065,'#b8903f',.72,2.82,-3.29,.04,brass);
  const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:tx}));m.name='RoroOriginalPhoto';m.position.set(.72,2.82,-3.245);S.add(m);
  document.body.dataset.photoLoaded='true';photoStatus.textContent='الصورة الأصلية جاهزة ❤️';photoStatus.classList.add('asset-loaded');
 },undefined,()=>{document.body.dataset.photoLoaded='error';photoStatus.textContent='تعذر تحميل الصورة من أصول الموقع؛ باقي اللعبة متاح.';photoStatus.classList.add('asset-error')});
@@ -341,7 +347,7 @@ new T.TextureLoader().load(PHOTO,tx=>{
 add(S,box,'#6f513c',-4.31,1.16,-1.1,.09,2.22,1.12,darkWood);add(S,box,'#a77e59',-4.255,1.16,-1.1,.035,2.08,1.0,panelMat);add(S,new T.SphereGeometry(.055,16,12),'#c79b56',-4.20,1.12,-.72,1,1,1,brass);
 function plant(x,z,scale=1){add(S,new T.CylinderGeometry(.2*scale,.26*scale,.34*scale,28),'#a96f51',x,.18*scale,z,1,1,1,mat('#a96f51',.85));add(S,new T.CylinderGeometry(.055*scale,.075*scale,.68*scale,12),'#6e523e',x,.62*scale,z,1,1,1,mat('#6e523e'));for(let i=0;i<9;i++){const a=i*2.399,r=.17+((i*7)%4)*.045;const leaf=add(S,ball,i%2?'#6f9276':'#83a184',x+Math.cos(a)*r*scale,.82*scale+(i%4)*.18*scale,z+Math.sin(a)*r*scale,.09*scale,.24*scale,.11*scale,mat(i%2?'#6f9276':'#83a184',.92));leaf.rotation.z=Math.cos(a)*.42;leaf.rotation.x=Math.sin(a)*.3}}
 plant(3.92,1.65,1.15);plant(3.92,-1.65,.86);plant(-4.0,2.55,.9);
-add(S,new T.CylinderGeometry(.32,.32,.055,32),'#bd9e72',0,4.88,-.15,1,1,1,brass);add(S,new T.CylinderGeometry(.035,.045,.48,14),'#6c5542',0,4.62,-.15,1,1,1,darkWood);add(S,new T.CylinderGeometry(.2,.34,.22,32),'#eee2cf',0,4.38,-.15,1,1,1,mat('#eee2cf',.48));add(S,new T.PointLight('#ffe8c8',.75,5,2),0,4.23,-.15,1,1,1);
+add(S,new T.CylinderGeometry(.32,.32,.055,32),'#bd9e72',0,4.88,-.15,1,1,1,brass);add(S,new T.CylinderGeometry(.035,.045,.48,14),'#6c5542',0,4.62,-.15,1,1,1,darkWood);add(S,new T.CylinderGeometry(.2,.34,.22,32),'#eee2cf',0,4.38,-.15,1,1,1,mat('#eee2cf',.48));const pendantGlow=new T.PointLight('#ffe8c8',.75,5,2);pendantGlow.position.set(0,4.23,-.15);S.add(pendantGlow);
 // Consultation-room fallback figures remain available if a licensed character model cannot load.
 const kid=new T.Group(),body=new T.Group(),head=new T.Group();S.add(kid);kid.add(body);
 const skin='#d9a27c',hair='#2e1c14',shirt='#d1aa66',jeans='#526c82';
@@ -894,6 +900,6 @@ R.setAnimationLoop(()=>{const d=Math.min(clock.getDelta(),.05),t=clock.elapsedTi
  eyes.forEach(x=>x.scale.y=t%3.6<.12?.004:.035);mouth.scale.y=talk>0?.015+Math.abs(Math.sin(t*14))*.03:.014;mouth.scale.x=mood>0?.11:mood<0?.045:.075;
  toys.forEach(o=>{const u=o.userData;u.y??=o.position.y;u.hop=Math.max(0,(u.hop||0)-d);o.position.y=u.y+Math.sin(u.hop*Math.PI)*.3});
  S.children.forEach(o=>{if(o.userData.fall){o.position.y-=o.userData.fall*d;if(o.position.y<0)o.visible=false}});
- walk+=(enter-walk)*Math.min(d*1.2,1);const far=Math.max(5,4.4/C.aspect)+(calm?0:(1-walk)*3);
- C.position.set(calm?0:Math.sin(t*.2)*.15,2,far);C.lookAt(0,1.6,-.3);liveHumans(t);R.render(S,C)});
+ walk+=(enter-walk)*Math.min(d*1.2,1);const far=Math.max(6.2,7.9/C.aspect)+(calm?0:(1-walk)*1.6);
+ C.position.set(calm?0:Math.sin(t*.16)*.12,3.0,far);C.lookAt(0,1.65,-.42);liveHumans(t);R.render(S,C)});
 </script></body></html>
