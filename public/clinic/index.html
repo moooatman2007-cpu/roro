@@ -668,6 +668,330 @@ header button:focus-visible,header a:focus-visible{outline:3px solid #e6ad91;out
 #ui:has(#say>.bubble.patient:first-child):has(#say>.bubble.doctor:last-child) #say>.bubble.patient:first-child{display:none}
 #ui:has(#say>.bubble.patient:first-child):has(#say>.bubble.doctor:last-child) #opts .auxiliary-choice,
 #ui:has(#say>.bubble.patient:first-child):has(#say>.bubble.doctor:last-child) #opts .free-text-choice{display:none!important}
+
+/* High-contrast clinic panel and mobile camera/layout refinements */
+:root{
+  --clinic-ink:#1C2B25;
+  --clinic-secondary:#4A5C53;
+  --clinic-heading:#173D33;
+  --clinic-button:#23423A;
+  --clinic-accent:#B5603F;
+  --clinic-paper:#F7F2E8;
+  --clinic-case-border:#CDBB98;
+}
+#ui{
+  color:#1C2B25!important;
+  background:#F7F2E8!important;
+  opacity:1!important;
+  filter:none!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+}
+#ui,#ui *{
+  text-shadow:none!important;
+  -webkit-text-fill-color:currentColor;
+}
+#ui small,
+#ui .statusline,
+#ui .statusline small,
+#ui .journey-meta-head span,
+#ui #stageGoal,
+#ui #rapport,
+#ui .noteHint,
+#ui .typingCue,
+#ui .asset-status,
+#ui .game-badge small,
+#ui .training-note{
+  color:#4A5C53!important;
+  opacity:1!important;
+}
+#ui strong,
+#ui label,
+#ui .journey-meta-head strong,
+#ui .notePanel label,
+#ui .reflectionPanel label,
+#ui .dialogueEngine strong,
+#ui .bubble .who{
+  color:#173D33!important;
+  opacity:1!important;
+}
+#ui #say,
+#ui #say .bubble,
+#ui #say .bubble.patient,
+#ui #say .bubble.doctor,
+#ui #say .bubble.context,
+#ui #say .coach,
+#ui .notePanel,
+#ui .reflectionPanel,
+#ui .dialogueEngine,
+#ui .journey-meta,
+#ui .info-content,
+#ui .how-step,
+#ui .game-badge,
+#ui .achievement-total,
+#ui .plan-sort-row{
+  color:#1C2B25!important;
+  opacity:1!important;
+  filter:none!important;
+}
+#ui #say .bubble,
+#ui #say .bubble.patient,
+#ui #say .bubble.doctor,
+#ui #say .bubble.context{
+  background:#FFFDF8!important;
+  border-color:#CDBB98!important;
+}
+#ui #say .bubble.context,
+#ui #say .coach,
+#ui .notePanel,
+#ui .reflectionPanel,
+#ui .dialogueEngine,
+#ui .journey-meta,
+#ui .info-content,
+#ui .how-step,
+#ui .game-badge,
+#ui .achievement-total,
+#ui .plan-sort-row{
+  background:#FFFDF8!important;
+  border:1px solid #CDBB98!important;
+}
+#ui #say .coach{
+  color:#1C2B25!important;
+  background:#E9EFE5!important;
+  border-color:#A7B9A7!important;
+}
+#ui #say .coach::before{color:#173D33!important}
+#ui #info{
+  color:#173D33!important;
+  background:#F0E8D9!important;
+  border:1px solid #CDBB98!important;
+}
+#ui #info::before{color:#4A5C53!important}
+#ui #bar{background:#E1D7C5!important}
+#ui #bar i{background:#B5603F!important;box-shadow:none!important}
+#ui #journeyTrack{background:#E1D7C5!important}
+#ui #journeyFill{background:#B5603F!important;box-shadow:none!important}
+#sessionInfo>summary{
+  color:#173D33!important;
+  background:#E9EFE5!important;
+  border:1px solid #A7B9A7!important;
+  opacity:1!important;
+}
+#sessionInfo>summary::after{color:#93472F!important}
+#ui .how-step{
+  display:grid;
+  grid-template-columns:34px minmax(0,1fr);
+  align-items:start;
+  gap:8px 10px;
+  padding:12px;
+  border:1px solid #CDBB98!important;
+  border-radius:13px;
+  background:#FFFDF8!important;
+}
+#ui .how-step span{
+  grid-row:span 2;
+  display:grid;
+  place-items:center;
+  width:30px;
+  height:30px;
+  margin:0;
+  border:1px solid #B5603F;
+  border-radius:9px;
+  background:#F6E8DE!important;
+  color:#873E2A!important;
+  font-size:13px;
+  font-weight:700;
+  opacity:1!important;
+}
+#ui .how-step strong{color:#173D33!important;font-size:15px!important}
+#ui .how-step small{color:#4A5C53!important;font-size:13px!important;line-height:1.6}
+#opts .level-choice{
+  order:0;
+  min-height:52px!important;
+  padding:12px 14px!important;
+  border:1px solid #CDBB98!important;
+  border-right:4px solid #B5603F!important;
+  border-radius:12px!important;
+  background:#FFFFFF!important;
+  color:#1C2B25!important;
+  box-shadow:0 2px 7px #26332E12!important;
+  font:700 16px/1.5 Tajawal,system-ui,sans-serif!important;
+  opacity:1!important;
+  filter:none!important;
+}
+#opts .level-choice:hover{
+  background:#F5EFE4!important;
+  border-color:#A98B60!important;
+  border-right-color:#93472F!important;
+}
+#opts .level-choice:disabled{
+  background:#EFE8DC!important;
+  color:#4A5C53!important;
+  border-color:#CDBB98!important;
+  opacity:1!important;
+  cursor:not-allowed;
+}
+#opts button:not(.level-choice),
+#opts .choice-button:not(.level-choice){
+  min-height:48px!important;
+  padding:11px 14px!important;
+  border:1px solid #23423A!important;
+  border-right:4px solid #B5603F!important;
+  border-radius:12px!important;
+  background:#23423A!important;
+  color:#FFFFFF!important;
+  font:600 16px/1.5 Tajawal,system-ui,sans-serif!important;
+  opacity:1!important;
+  filter:none!important;
+  box-shadow:0 2px 7px #26332E18!important;
+}
+#opts button:not(.level-choice):hover,
+#opts .choice-button:not(.level-choice):hover{
+  background:#173D33!important;
+  border-color:#173D33!important;
+  color:#FFFFFF!important;
+}
+#opts button:disabled,
+#opts .choice-button:disabled{
+  background:#E8E0D2!important;
+  border-color:#CDBB98!important;
+  color:#4A5C53!important;
+  opacity:1!important;
+}
+#opts button:focus-visible,#ui textarea:focus-visible{
+  outline:3px solid #93472F!important;
+  outline-offset:2px;
+}
+#ui textarea{
+  background:#FFFFFF!important;
+  border:1px solid #CDBB98!important;
+  color:#1C2B25!important;
+}
+#ui .noteSaved{color:#173D33!important}
+#ui .plan-sort-row{background:#FFFDF8!important;color:#1C2B25!important}
+#ui .plan-sort-row button{
+  min-height:48px!important;
+  background:#23423A!important;
+  border:1px solid #23423A!important;
+  color:#FFFFFF!important;
+}
+#ui .plan-sort-row button:disabled{
+  background:#E8E0D2!important;
+  border-color:#CDBB98!important;
+  color:#4A5C53!important;
+  opacity:1!important;
+}
+#ui .game-badge.locked{opacity:1!important;filter:none!important}
+#ui .game-badge.locked span{color:#4A5C53!important}
+#ui .achievement-total{background:#E9EFE5!important;color:#173D33!important}
+.training-note{color:#4A5C53!important}
+#v canvas{filter:saturate(1.12) contrast(1.035)}
+@media(max-width:430px){
+  body{
+    grid-template-columns:minmax(0,1fr)!important;
+    grid-template-rows:92px 45dvh minmax(0,1fr)!important;
+    grid-template-areas:"top" "scene" "panel"!important;
+  }
+  header{
+    display:flex!important;
+    flex-wrap:wrap!important;
+    align-content:center!important;
+    justify-content:flex-start!important;
+    align-items:center!important;
+    gap:5px 8px!important;
+    height:92px!important;
+    min-height:92px!important;
+    padding:4px 9px 6px!important;
+    border-radius:0!important;
+  }
+  .clinic-brand{
+    order:0!important;
+    flex:0 0 100%!important;
+    height:34px;
+    font-size:15px!important;
+    line-height:1.3!important;
+    white-space:nowrap!important;
+  }
+  header #snd{
+    order:1!important;
+    width:48px!important;
+    min-width:48px!important;
+    height:48px!important;
+    min-height:48px!important;
+    padding:0!important;
+    font-size:18px!important;
+  }
+  header #achievementsBtn{
+    order:2!important;
+    width:104px!important;
+    min-width:104px!important;
+    height:48px!important;
+    min-height:48px!important;
+    padding:0 8px!important;
+    font-size:13px!important;
+    background:#31594C!important;
+    color:#FFFFFF!important;
+    border:1px solid #789286!important;
+  }
+  header .birthday-return{
+    order:3!important;
+    min-width:104px!important;
+    width:104px!important;
+    height:48px!important;
+    min-height:48px!important;
+    padding:0 8px!important;
+    font-size:13px!important;
+    background:#F7F2E8!important;
+    color:#23423A!important;
+    border:1px solid #CDBB98!important;
+  }
+  .back-short{display:none!important}
+  .back-long{display:inline!important}
+  #v{
+    grid-area:scene!important;
+    width:100%!important;
+    height:45dvh!important;
+    min-height:0!important;
+  }
+  #v canvas{width:100%!important;height:100%!important}
+  #ui{
+    grid-area:panel!important;
+    width:100%!important;
+    height:100%!important;
+    max-height:none!important;
+    min-height:0!important;
+    padding:10px 11px calc(12px + env(safe-area-inset-bottom))!important;
+    overflow-x:hidden!important;
+    overflow-y:auto!important;
+    overscroll-behavior-y:contain;
+    border:0!important;
+    border-top:1px solid #CDBB98!important;
+    border-radius:0!important;
+    box-shadow:none!important;
+  }
+  #sessionInfo{margin:0 0 8px!important}
+  #sessionInfo>summary{min-height:44px!important;margin-bottom:7px!important;font-size:15px!important}
+  #opts{grid-template-columns:minmax(0,1fr)!important;gap:7px!important;margin-top:6px!important}
+  #opts .level-choice,
+  #opts button:not(.level-choice),
+  #opts .choice-button:not(.level-choice){
+    min-height:48px!important;
+    font-size:15px!important;
+    line-height:1.45!important;
+    padding:9px 11px!important;
+  }
+  #say{margin:6px 0 8px!important;font-size:16px!important;line-height:1.55!important}
+  #say .bubble{margin:6px 0!important;padding:9px 10px!important;font-size:15px!important}
+  #say .bubble .who{font-size:13px!important}
+  #say .coach{font-size:14px!important}
+}
+@media(min-width:431px) and (max-width:800px){
+  body{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:62px 55dvh minmax(0,1fr)!important;grid-template-areas:"top" "scene" "panel"!important}
+}
+@media(min-width:801px){
+  #ui .how-to-play{grid-template-columns:1fr!important}
+  #ui .how-step{grid-template-columns:34px minmax(0,1fr)!important}
+}
 </style>
 <script type="importmap">{"imports":{"three":"./assets/vendor/three.module.js","three/addons/":"./assets/vendor/"}}</script>
 </head><body><header><span class="clinic-brand">🧠 عيادة د. رورو لنفسية الطفل</span><button id="snd" type="button" aria-label="تشغيل الصوت">🔇</button><button id="achievementsBtn" type="button" aria-haspopup="dialog">🏅 الإنجازات</button><a class="birthday-return" href="/">ارجعي لهدية عيد ميلادك</a></header><div id="v"></div><div id="ui"><details id="sessionInfo"><summary>ⓘ معلومات</summary><div class="info-content"><div class="statusline"><small>تفاعل تمثيلي داخل المشهد — ليس مقياسًا نفسيًا</small><small id="stepNo">الاستقبال</small></div><div id="journeyMeta" class="journey-meta"><div class="journey-meta-head"><strong>رحلة د. رورو</strong><span id="journeyLabel">0 / 36 مرحلة</span></div><div id="journeyTrack" aria-hidden="true"><i id="journeyFill"></i></div><small id="stageGoal">ابدئي الحالة الأولى وافتحي بقية المستويات بالتدريج.</small></div><div id="bar" aria-hidden="true"><i></i></div><small id="info"></small><div id="rapport" class="rapport" aria-live="polite">تفاعل الشخصية داخل السيناريو: متحفّظة</div></div></details><div id="say" aria-live="polite"></div><small class="training-note">محاكاة تدريبية خيالية فقط — ليست تشخيصًا أو علاجًا.</small><div id="opts"></div></div><dialog id="achievementsDialog" aria-labelledby="achievementsTitle"><div class="achievement-dialog-head"><div><small>إنجازات اللعب فقط</small><h2 id="achievementsTitle">إنجازاتي</h2></div><button id="closeAchievements" type="button" aria-label="إغلاق الإنجازات">×</button></div><p>الشارات دي تذكارات مرحة لتقدمك داخل اللعبة، وليست شهادات مهنية.</p><div id="badgeList" class="badge-list"></div><div class="achievement-total" id="xpTotal">0 نقطة تعلم</div><button id="resetProgress" type="button" class="reset-progress">إعادة ضبط تقدم اللعبة</button></dialog>
@@ -675,13 +999,14 @@ header button:focus-visible,header a:focus-visible{outline:3px solid #e6ad91;out
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 const PHOTO='/__l5e/assets-v1/da2ff9aa-8e8e-49fb-bbfb-151db84ca0e8/her-photo.jpg';
-const v=document.getElementById('v'),R=new T.WebGLRenderer({antialias:matchMedia('(min-width: 760px)').matches,powerPreference:'high-performance'});
-R.setPixelRatio(Math.min(devicePixelRatio,1.65));R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.16;R.outputColorSpace=T.SRGBColorSpace;v.append(R.domElement);
+const mobileGraphics=matchMedia('(max-width: 600px)').matches;
+const v=document.getElementById('v'),R=new T.WebGLRenderer({antialias:!mobileGraphics,powerPreference:'high-performance'});
+R.setPixelRatio(Math.min(devicePixelRatio,mobileGraphics?1:1.55));R.shadowMap.enabled=!mobileGraphics;R.shadowMap.type=T.PCFSoftShadowMap;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.08;R.outputColorSpace=T.SRGBColorSpace;v.append(R.domElement);
 const S=new T.Scene();S.background=new T.Color('#e8e1d6');S.fog=new T.Fog('#e8e1d6',20,38);const C=new T.PerspectiveCamera(40,1,.1,60);
 new ResizeObserver(()=>{const w=v.clientWidth,h=v.clientHeight;R.setSize(w,h);C.aspect=w/h;C.updateProjectionMatrix()}).observe(v);
-S.add(new T.HemisphereLight('#fff8ed','#8b927e',1.62));
-const L=new T.DirectionalLight('#fff0d9',2.65);L.position.set(-3.8,7,5.5);L.castShadow=true;L.shadow.mapSize.set(2048,2048);L.shadow.camera.left=-7;L.shadow.camera.right=7;L.shadow.camera.top=7;L.shadow.camera.bottom=-7;L.shadow.bias=-.00018;L.shadow.normalBias=.025;L.shadow.radius=4;S.add(L);
-const fillLight=new T.DirectionalLight('#e7eee8',.72);fillLight.position.set(4,3,-2);S.add(fillLight);
+S.add(new T.HemisphereLight('#fff8ed','#8b927e',1.48));
+const L=new T.DirectionalLight('#fff0d9',2.45);L.position.set(-3.8,7,5.5);L.castShadow=!mobileGraphics;L.shadow.mapSize.set(2048,2048);L.shadow.camera.left=-7;L.shadow.camera.right=7;L.shadow.camera.top=7;L.shadow.camera.bottom=-7;L.shadow.bias=-.00018;L.shadow.normalBias=.025;L.shadow.radius=4;S.add(L);
+const fillLight=new T.DirectionalLight('#e7eee8',.66);fillLight.position.set(4,3,-2);S.add(fillLight);
 const windowLight=new T.PointLight('#f2f3e7',1.48,10,2);windowLight.position.set(2.5,3,-2.5);S.add(windowLight);
 const warmLight=new T.PointLight('#ffe8c9',.78,12,2);warmLight.position.set(-.3,3.6,.2);S.add(warmLight);
 const ball=new T.SphereGeometry(1,40,28),box=new T.BoxGeometry(1,1,1);
@@ -732,8 +1057,7 @@ wall(-1.525,2.55,backZ,5.95,5.1,.18);wall(4.025,2.55,backZ,.95,5.1,.18);
 wall(2.5,4.475,backZ,2.1,1.25,.18);wall(2.5,.775,backZ,2.1,1.55,.18);
 wall(-4.42,2.55,0,.16,5.1,7.02);wall(4.42,2.55,0,.16,5.1,7.02);
 add(S,box,'#eee6d9',0,5.12,0,9,.18,7.05,mat('#e6dfd4',.9));
-add(S,box,'#947457',0,4.98,-3.35,8.9,.16,.23,panelMat);
-add(S,box,'#947457',-4.29,4.98,0,.22,.16,6.9,panelMat);add(S,box,'#947457',4.29,4.98,0,.22,.16,6.9,panelMat);
+/* Removed detached-looking dark brown crown strips from the room walls. */
 // Warm oak floor with real board seams and staggered joints.
 add(S,box,'#74543d',0,-.13,0,9,.22,7.05,darkWood);
 const plankGeo=new T.BoxGeometry(2.98,.035,.292),plankGeoShort=new T.BoxGeometry(1.48,.035,.292),plankMats=['#bd936b','#b38760','#c39a72','#ae805a','#c8a17a'].map(c=>new T.MeshStandardMaterial({color:c,map:woodTex,roughness:.74}));
@@ -776,17 +1100,17 @@ rounded(S,3.92,2.2,.045,'#b7aa96',.05,.035,1.02,.22,carpet);
 for(let x=-1.68;x<=1.8;x+=.18)add(S,box,'#d3c3ac',x,.061,-.06,.012,.008,2.05,.3,mat('#d3c3ac',.98));
 const toys=[];
 function registerToy(group,index){group.userData.toolIndex=index;group.traverse(o=>{if(o.isMesh)o.userData.toolIndex=index});toys.push(group)}
-const blockToy=new T.Group();blockToy.position.set(-1.35,.07,.82);S.add(blockToy);
+const blockToy=new T.Group();blockToy.position.set(2.28,.07,.12);S.add(blockToy);
 rounded(blockToy,.29,.24,.28,'#d66d65',-.12,.14,0,.035,mat('#d66d65',.7));rounded(blockToy,.29,.24,.28,'#e3b65e',.15,.14,0,.035,mat('#e3b65e',.7));add(blockToy,new T.CylinderGeometry(.13,.13,.25,6),'#6e9e8c',0,.39,0,1,1,1,mat('#6e9e8c',.72));
 registerToy(blockToy,0);
-const drawingToy=new T.Group();drawingToy.position.set(-.42,.07,.82);S.add(drawingToy);
+const drawingToy=new T.Group();drawingToy.position.set(2.28,.07,.68);S.add(drawingToy);
 rounded(drawingToy,.5,.07,.48,'#f0e6d3',0,.24,0,.035,mat('#f0e6d3',.8));rounded(drawingToy,.55,.09,.055,'#bd8a54',0,.0,-.015,.025,darkWood);
 const pencil=add(drawingToy,new T.CylinderGeometry(.018,.018,.42,10),'#cc6559',.28,.18,.07,1,1,1,mat('#cc6559',.7));pencil.rotation.z=-.42;registerToy(drawingToy,1);
-const rabbitToy=new T.Group();rabbitToy.position.set(.48,.07,.82);S.add(rabbitToy);
+const rabbitToy=new T.Group();rabbitToy.position.set(2.28,.07,1.24);S.add(rabbitToy);
 add(rabbitToy,ball,'#e7e0d3',0,.2,0,.2,.24,.16,fabric);add(rabbitToy,ball,'#eee8dc',0,.48,.02,.19,.18,.16,fabric);
 for(const x of[-1,1]){const ear=add(rabbitToy,new T.CapsuleGeometry(.045,.18,8,14),'#e7e0d3',x*.09,.68,.025,1,1,1,fabric);ear.rotation.z=x<0?-.13:.13;add(rabbitToy,ball,'#b96c68',x*.09,.49,.17,.018,.025,.012,mat('#b96c68'))}
 add(rabbitToy,ball,'#b96c68',0,.43,.17,.028,.022,.02,mat('#b96c68'));registerToy(rabbitToy,2);
-const emotionToy=new T.Group();emotionToy.position.set(1.35,.08,.82);S.add(emotionToy);
+const emotionToy=new T.Group();emotionToy.position.set(2.28,.08,1.8);S.add(emotionToy);
 ['#e6ba66','#7ea99a','#9b89a9'].forEach((color,k)=>{const card=rounded(emotionToy,.17,.04,.32,color,(k-1)*.18,.2,0,.025,mat(color,.68));card.rotation.z=(k-1)*-.08});registerToy(emotionToy,3);
 // A child-friendly consultation corner with two rounded lounge chairs and a shared side table.
 function armchair(x,z,color='#8fa69a'){
@@ -1578,7 +1902,7 @@ function liveHumans(t){const name=c?c.n:'سليم',kidKey=c?.model||(name=='مر
   if(speaking){turnBone(h,'MJaw',V3(1,0,0).applyQuaternion(h.root.quaternion),(1+Math.sin(t*13))*.04);turnBone(h,'RForearm',AX,-.18-Math.sin(t*3)*.12);turnBone(h,'RHand',AZ,Math.sin(t*4)*.15)}
   if((t+ph*.7)%3.9<.13)for(const s of['L','R']){const b=h.B[s+'EyeBlinkTop'];if(b){const w=b.getWorldPosition(V3());w.y-=.011*(h.root.visible?1:0);b.position.copy(b.parent.worldToLocal(w))}}}}
 R.setAnimationLoop(()=>{const d=Math.min(clock.getDelta(),.05),t=clock.elapsedTime,e=Math.min(d*3,1);mixer?.update(d);talk-=d;
- L.intensity=2.5+Math.sin(t*.1)*.12;
+ L.intensity=2.35+Math.sin(t*.1)*.10;
  head.rotation.x+=((mood<0?-mood*.4:(1-trust)*.15)+(mood>0&&talk>0&&!calm?Math.sin(t*6)*.07:0)-head.rotation.x)*e;
  head.rotation.y+=((mood<0?-.7*-mood:.25*trust)-head.rotation.y)*e;
  caregiverHead.rotation.x+=((mood<0?.035:mood>0?-.018:0)-caregiverHead.rotation.x)*e;
@@ -1587,6 +1911,6 @@ R.setAnimationLoop(()=>{const d=Math.min(clock.getDelta(),.05),t=clock.elapsedTi
  eyes.forEach(x=>x.scale.y=t%3.6<.12?.004:.035);mouth.scale.y=talk>0?.015+Math.abs(Math.sin(t*14))*.03:.014;mouth.scale.x=mood>0?.11:mood<0?.045:.075;
  toys.forEach(o=>{const u=o.userData;u.y??=o.position.y;u.hop=Math.max(0,(u.hop||0)-d);o.position.y=u.y+Math.sin(u.hop*Math.PI)*.3});
  S.children.forEach(o=>{if(o.userData.fall){o.position.y-=o.userData.fall*d;if(o.position.y<0)o.visible=false}});
- walk+=(enter-walk)*Math.min(d*1.2,1);const far=Math.max(4.85,5.1/C.aspect)+(calm?0:(1-walk)*.45);
- C.position.set(-.42+Math.sin(t*.12)*.035,2.05,far);C.lookAt(-.42,1.18,-.5);liveHumans(t);R.render(S,C)});
+ walk+=(enter-walk)*Math.min(d*1.2,1);const narrowViewport=matchMedia('(max-width: 430px)').matches;const far=narrowViewport?Math.max(6.15,5.8/C.aspect):Math.max(4.85,5.1/C.aspect)+(calm?0:(1-walk)*.45);
+ C.position.set(-.42+Math.sin(t*.12)*.025,narrowViewport?2.12:2.05,far);C.lookAt(-.42,1.18,-.5);liveHumans(t);R.render(S,C)});
 </script></body></html>
