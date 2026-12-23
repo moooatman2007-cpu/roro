@@ -2349,6 +2349,7 @@ function finishOpeningAgreement(option,choices){
 function beginFamilyInterview(){
  const cfg=CASE_REALISM[cur];
  screen('مقابلة ولي الأمر — رواية الأسرة','بعد ما سمعنا جزءًا من الطفل، هنتكلم مع ولي الأمر بشكل منفصل نسبيًا. هنسمع تجربته من غير لوم، وهنفصل بين اللي شاهده بنفسه واللي استنتجه.');
+ if(caseMemory.lastParentMemoryLine)bubble('ذاكرة ولي الأمر',caseMemory.lastParentMemoryLine,'context');
  bubble('ولي الأمر',cfg.parentOpening,'patient');
  bubble('هدف المقابلة','عايزة أفهم بداية المشكلة، المواقف اللي بتظهر فيها، وإيه اللي بيحصل قبلها وبعدها.','doctor');
  cfg.parentOptions.forEach((o,k)=>btn(o.text,()=>finishFamilyOpening(k)));
@@ -2564,8 +2565,9 @@ function buildDynamicPatientReply(result){
  const scene=c.scenes[i]||{};
  const parentSpeaking=/(ماما|بابا|الأم|الأب|ولي الأمر|المعلمة)/.test(scene.from||"");
  const topic=result.topic;
- if(topic==='safety')return 'الشخصية تتوقف لحظة وتقول: «أنا محتاجة أفهم إيه اللي هيحصل لو حكيت حاجة مهمة، ومين ممكن يساعدني أبقى آمنة؟»';
- if(topic==='urgentHealth')return 'الشخصية تقول: «أنا حاسة بتعب دلوقتي ومحتاجة حد كبير يسمعني ويساعدني نطلب تقييم طبي مناسب.»';
+ const feminineChild=['مريم','ليلى','نور'].includes(c?.n);
+ if(topic==='safety')return 'الشخصية تتوقف لحظة وتقول: «'+(feminineChild?'أنا مترددة':'أنا متردد')+' أحكي، ومحتاج'+(feminineChild?'ة':'')+' أعرف مين ممكن يساعدني وإيه الخطوة الجاية.»';
+ if(topic==='urgentHealth')return 'الشخصية تقول: «'+(feminineChild?'أنا تعبانة':'أنا تعبان')+' دلوقتي ومحتاج'+(feminineChild?'ة':'')+' حد كبير يسمعني ويساعدنا نطلب تقييم طبي مناسب.»';
  let fact="";
  if(parentSpeaking){
   if(topic==="school"&&cfg.teacherPrompt)fact=cfg.teacherPrompt;
