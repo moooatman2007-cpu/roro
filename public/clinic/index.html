@@ -1190,8 +1190,8 @@ header button:focus-visible,header a:focus-visible{outline:3px solid #e6ad91;out
  <div class="game-hud-bottom">
   <span id="hudGoal">ابدئي أول حكاية واكتشفي فروعها.</span>
   <div class="game-hud-trusts">
-  <span class="game-hud-trust"><small>الطفل</small><span class="game-hud-trust-track"><i id="hudTrustFill"></i></span><b id="hudTrustLabel">جاهز</b></span>
-  <span class="game-hud-trust parent"><small>الأسرة</small><span class="game-hud-trust-track"><i id="hudParentTrustFill"></i></span><b id="hudParentTrustLabel">—</b></span>
+  <span class="game-hud-trust"><small>مشاركة الطفل</small><b id="hudTrustLabel">لسه بنتعارف</b></span>
+  <span class="game-hud-trust parent"><small>تعاون الأسرة</small><b id="hudParentTrustLabel">لم يُستكشف بعد</b></span>
  </div>
  </div>
 </section>
@@ -2110,8 +2110,8 @@ function freshCaseMemory(){
   evidence:{child:[],family:[],school:[]},events:[],decisions:[],differences:[],
   interviews:{opening:false,family:false,childAssent:false,childPrivate:false,schoolConsent:false,school:false,safetyReview:false},
   unknowns:["مدة المشكلة وشدتها","ما الذي يساعد الطفل في مواقف مختلفة","الأثر على الحياة اليومية"],
-  dialogue:{turns:[],topics:[],lastTopic:"",activeQuestion:"",branchHistory:[],flags:{safetyConcern:false,safetyReviewDone:false,urgentHealth:false}},
-  branch:"initial",ending:null,lastMemoryLine:""
+  dialogue:{turns:[],topics:[],lastTopic:"",activeQuestion:"",branchHistory:[],flags:{safetyConcern:false,safetyReviewDone:false,urgentHealth:false,medicalMentioned:false,schoolMentioned:false,peerMentioned:false,impactMentioned:false,repairNeeded:false}},
+  branch:"initial",ending:null,lastMemoryLine:"",lastParentMemoryLine:""
  };
 }
 function addCaseEvidence(source,text){
@@ -2167,18 +2167,25 @@ function caseFormulation(){
  items.push("معلومات الأسرة: "+(caseMemory.evidence.family.join("؛ ")||"لم تكتمل المقابلة"));
  items.push("معلومات المدرسة: "+(caseMemory.evidence.school.join("؛ ")||"غير متاحة أو لم تجمع بموافقة الأسرة"));
  items.push("اختلافات تحتاج فهمًا: "+(caseMemory.differences.join("؛ ")||"لا توجد اختلافات موثقة، وهذا لا يعني اكتمال الصورة"));
+ items.push("محاور استكشافها الحوار: "+((caseMemory.dialogue?.topics||[]).join("؛ ")||"لم يُسجل حوار حر بعد"));
+ items.push("مصادر المقابلة: الطفل "+(caseMemory.interviews.childAssent?"اختار طريقة المقابلة":"لم تُستكمل موافقته بعد")+"؛ الأسرة "+(caseMemory.interviews.family?"تم الاستماع إليها":"لم تكتمل روايتها")+"؛ المدرسة "+(caseMemory.interviews.school?"قدمت ملاحظات":"معلوماتها غير متاحة أو غير مكتملة"));
  items.push("أسئلة مفتوحة: "+caseMemory.unknowns.join("؛ "));
- items.push("القراءة التعليمية: هذه صياغة أولية قابلة للمراجعة وليست تشخيصًا. لا توجد معلومة واحدة تكفي وحدها لتفسير الحالة.");
+ items.push("مسار الجلسة: "+(caseMemory.dialogue?.branchHistory||[]).map(x=>"المرحلة "+x.stage+": "+x.branch).join(" ← "));
+ items.push("القراءة التعليمية: هذه صياغة أولية قابلة للمراجعة وليست تشخيصًا. السؤال عن موضوع لا يعني أن سببه قد ثبت، والمعلومات الناقصة تظل مفتوحة.");
  return items.join("\n");
 }
 function chooseCaseEnding(){
  const cfg=CASE_REALISM[cur],childLow=trust<.3,parentLow=parentTrust<.3;
  if(caseMemory?.dialogue?.flags?.safetyConcern)return {type:'safety-review',title:'مسار: أولوية توضيح الأمان',body:caseMemory.dialogue.flags.safetyHandled?'ظهرت إشارة احتاجت إيقاف المقابلة العامة وتوضيحًا وفق إجراءات الحماية. لا تستنتج المحاكاة وقوع أذى، وتظل المراجعة المختصة ضرورية.':'ظهرت إشارة أمان لم تُحسم داخل المحاكاة؛ يجب عدم الاكتفاء بنتيجة اللعبة، واتباع إجراءات الحماية والإشراف المختصة في الواقع.'};
  if(caseMemory?.dialogue?.flags?.urgentHealth)return {type:'medical-review',title:'مسار: أولوية المراجعة الطبية',body:'ظهرت عبارة قد تشير إلى عرض صحي مهم. المحاكاة لا تقيّم الحالة الطبية؛ يلزم تقييم مناسب بحسب الأعراض والسياق، ولا ينبغي نسبتها تلقائيًا إلى سبب نفسي.'};
- if(childLow||parentLow)return {type:"repair",...cfg.endings.repair};
- if(!caseMemory.interviews.school)return {type:"cautious",...cfg.endings.cautious};
- if(trust>=.55&&parentTrust>=.55&&caseMemory.interviews.school)return {type:"collaborative",...cfg.endings.collaborative};
- if(caseMemory.differences.length)return {type:"mixed",...cfg.endings.mixed};
+ if(childLow||parentLow||caseMemory?.dialogue?.flags?.repairNeeded)return {type:"repair",...cfg.endings.repair};
+ if(caseMemory?.dialogue?.flags?.medicalMentioned&&caseMemory?.dialogue?.flags?.urgentHealth)return {type:"medical-review",title:"مسار: لا نؤجل المراجعة الصحية",body:"ظهر عرض صحي يحتاج التعامل معه في مسار طبي مناسب، ولا يجوز اختزاله في تفسير نفسي داخل المحاكاة."};
+ if(caseMemory.differences.length&&caseMemory.interviews.school)return {type:"mixed",...cfg.endings.mixed};
+ const topics=new Set(caseMemory.dialogue?.topics||[]);
+ const explored=topics.size;
+ const sourcesReady=caseMemory.evidence.child.length>0&&caseMemory.evidence.family.length>0&&caseMemory.evidence.school.length>0;
+ if(!caseMemory.interviews.school||!sourcesReady||explored<3||caseMemory.unknowns.length>=3)return {type:"cautious",...cfg.endings.cautious};
+ if(trust>=.55&&parentTrust>=.55&&caseMemory.interviews.school&&explored>=4)return {type:"collaborative",...cfg.endings.collaborative};
  return {type:"cautious",...cfg.endings.cautious};
 }
 function setTrust(v){
@@ -2191,17 +2198,15 @@ function setTrust(v){
 function updateGameHud(){
  const caseLabel=document.getElementById('hudCaseLabel'),stageLabel=document.getElementById('hudStageLabel');
  const xp=document.getElementById('hudXp'),goal=document.getElementById('hudGoal');
- const stageFill=document.getElementById('hudStageFill'),trustFill=document.getElementById('hudTrustFill'),trustLabel=document.getElementById('hudTrustLabel');
+ const stageFill=document.getElementById('hudStageFill'),trustLabel=document.getElementById('hudTrustLabel');
  if(caseLabel)caseLabel.textContent=c?'الحالة '+(cur+1)+' / '+CASES.length+' · '+c.n:'رحلة العيادة';
  if(stageLabel)stageLabel.textContent=c?'المرحلة '+Math.min(i+1,c.scenes.length)+' من '+c.scenes.length+' · '+(c.scenes[i]?.title||'مراجعة الحالة'):'اختاري حالة لبدء اللعب';
  if(xp)xp.textContent=String(caseXP);
  if(goal)goal.textContent=c?(STAGE_GOALS[cur]?.[i]||'واصلي الاستكشاف بهدوء'):'ابدئي أول حكاية واكتشفي فروعها.';
  if(stageFill)stageFill.style.width=(c?Math.max(4,Math.min(100,((i+1)/c.scenes.length)*100)):0)+'%';
- if(trustFill)trustFill.style.width=Math.round(trust*100)+'%';
- if(trustLabel)trustLabel.textContent=!c?'—':trust<.28?'متحفّظ':trust<.62?'بيتجاوب':'مرتاح';
- const parentFill=document.getElementById('hudParentTrustFill'),parentLabel=document.getElementById('hudParentTrustLabel');
- if(parentFill)parentFill.style.width=Math.round(parentTrust*100)+'%';
- if(parentLabel)parentLabel.textContent=!caseMemory?'—':parentTrust<.28?'قلقة':parentTrust<.62?'مترددة':'متعاونة';
+ if(trustLabel)trustLabel.textContent=!c?'—':trust<.28?'متحفّظ ويحتاج وقتًا':trust<.62?'بدأ يشارك بحذر':'يشارك براحة أكبر';
+ const parentLabel=document.getElementById('hudParentTrustLabel');
+ if(parentLabel)parentLabel.textContent=!caseMemory?'لم يبدأ الحوار':parentTrust<.28?'متحفظة وتحتاج احتواء':parentTrust<.62?'بدأت تتعاون':'مشاركة أكثر انفتاحًا';
 }
 function awardDecisionPoints(level,attempt=1,improved=false){
  let points=0,streakBonus=0;
@@ -2475,9 +2480,50 @@ function finishSchoolPhase(){
  notesButton();
 }
 
+function dialogueSourceForScene(scene){
+ const label=scene?.from||'';
+ if(/معلمة|المعلمة|مدرسة|الحضانة/.test(label))return 'school';
+ if(/ماما|بابا|الأم|الأب|ولي الأمر/.test(label))return 'family';
+ return 'child';
+}
+function adaptiveSceneForCurrentStage(scene){
+ const turns=caseMemory?.dialogue?.turns||[];
+ const last=turns[turns.length-1];
+ let intro=scene.intro,prompt=scene.prompt,branchNote='';
+ if(trust<.28&&i>0){
+  intro+=' '+c.n+' لسه محتاج وقت، وبيفضل إنك تسيبي له الاختيار بين الكلام واللعب أو الإشارة.';
+  prompt='«تحب نكمل بالطريقة دي، ولا نرجع لحاجة أسهل؟ وإيه اللي يخليك مرتاح دلوقتي؟»';
+  branchNote='المشاركة محدودة؛ الأولوية لاستعادة الأمان والاختيار قبل جمع تفاصيل جديدة.';
+ }else if(last){
+  const depth=(turns.filter(turn=>turn.topic===last.topic).length)||1;
+  const branches={
+   medical:{intro:'بعد ما اتفتح موضوع الأعراض الجسدية، الشخصية ترجع للتفصيلة دي بدل ما نفترض إن سببها نفسي.',prompt:'«خلينا نفصل بين توقيت العرض والموقف: بيحصل في أيام تانية؟ وراجعتموه طبيًا لو بيتكرر؟»'},
+   timeline:{intro:'التفصيلة الزمنية اللي ذكرتيها بقت جزءًا من الصورة، ولسه محتاجين نعرف إيه اللي سبقها.',prompt:'«إيه اللي اتغير قبل بداية الموضوع؟ وهل حصل مرة واحدة ولا بدأ يزيد بالتدريج؟»'},
+   school:{intro:'الشخصية بتقارن بين اللي بيحصل في البيت واللي بيظهر في المدرسة، من غير ما نعتبر اختلاف السياق تناقضًا.',prompt:'«بيختلف الموقف حسب الشخص أو النشاط أو وقت اليوم؟ ممكن نفتكر مثالًا محددًا؟»'},
+   family:{intro:'الكلام السابق فتح جانب الأسرة والروتين؛ نحتاج نفهم احتياج الطفل واحتياج مقدم الرعاية معًا.',prompt:'«إيه اللي بيحصل في البيت قبل الموقف وبعده؟ وإيه اللي بيساعد ولو شوية؟»'},
+   peer:{intro:'المشهد بيرجع لموقف العلاقة مع الأطفال، مش لوصف ثابت لشخصية الطفل.',prompt:'«مين كان موجود؟ وإيه اللي حصل قبل الخلاف مباشرة وبعده؟»'},
+   impact:{intro:'بنوسع الصورة من الموقف نفسه لتأثيره على اليوم العادي.',prompt:'«أكتر حاجة اتأثرت إيه: النوم أو الأكل أو اللعب أو المدرسة؟ وإمتى بيكون الأمر أسهل؟»'},
+   strengths:{intro:'بنرجع لنقاط القوة والحاجات اللي بتنجح، مش للصعوبة وحدها.',prompt:'«إيه اللي بيخلي الموقف أسهل؟ ومين أو إيه بيساعدك تحس براحة؟»'},
+   emotion:{intro:'الشخصية بتحتاج نسمع إحساسها من غير ما نستعجل تفسيره.',prompt:'«لما الإحساس ده يظهر، إيه اللي بيحصل حواليك؟ وإيه اللي بتحتاجه وقتها؟»'},
+   autonomy:{intro:'الشخصية اختارت طريقة تواصل، وهنحترم الطريقة دي بدل الضغط.',prompt:'«تحب تختار لعبة أو ترسم أو تشير؟ وممكن نوقف في أي وقت.»'}
+  };
+  const branch=branches[last.topic];
+  if(branch){
+   if(depth>1&&last.topic==='medical')branch.prompt='«عايزة أتأكد من النمط من غير افتراض: الألم بيبدأ فين، وبيستمر قد إيه، وإيه اللي لاحظتوه خارج الموقف؟»';
+   intro=branch.intro;
+   prompt=branch.prompt;
+   branchNote='المسار الحالي اتحدد من محور الحوار السابق: '+last.topic+'.';
+  }
+ }
+ if(caseMemory?.differences?.length&&i>=2&&last?.topic!=='timeline'){
+  branchNote+=(branchNote?' ':'')+'فيه اختلاف بين روايات المصادر؛ لازم نراجع واقعة واحدة وتوقيتها قبل أي تفسير.';
+ }
+ return {intro,prompt,branchNote};
+}
 function ask(){
  const s=c.scenes[i];setProgress();screen(c.n+' — '+s.title,'');
  if(i>0&&caseMemory?.lastMemoryLine){bubble('الطفل فاكر اللي حصل',caseMemory.lastMemoryLine,'context');caseMemory.lastMemoryLine=''}
+ if(i>0&&caseMemory?.lastParentMemoryLine){bubble('ذاكرة ولي الأمر',caseMemory.lastParentMemoryLine,'context');caseMemory.lastParentMemoryLine=''}
  if(i>0){
   const previous=log[i-1]||{};
   const priorScore=previous.followupScore??previous.score??0;
@@ -2492,12 +2538,14 @@ function ask(){
  }
  const attempts=log[i]?.choiceAttempts||0;
  if(attempts>0)bubble('إعادة المحاولة','شفتي أثر الاختيار الأول. جرّبي صياغة مختلفة وخدي بالك من استجابة الشخصية.','context');
- bubble(s.from||c.n,s.intro,'patient');bubble('سؤال المقابلة',s.prompt,'doctor');
- if('speechSynthesis' in window)btn('🔊 اسمعي الحوار بصوت الجهاز',()=>speakText((s.from||c.n)+'. '+s.intro+' '+s.prompt));
+ const adaptive=adaptiveSceneForCurrentStage(s);
+ if(adaptive.branchNote)bubble('فرع الحكاية',adaptive.branchNote,'context');
+ bubble(s.from||c.n,adaptive.intro,'patient');bubble('سؤال المقابلة',adaptive.prompt,'doctor');
+ if('speechSynthesis' in window)btn('🔊 اسمعي الحوار بصوت الجهاز',()=>speakText((s.from||c.n)+'. '+adaptive.intro+' '+adaptive.prompt));
  const shuffled=s.options.map((o,k)=>({o,k}));
  for(let x=shuffled.length-1;x>0;x--){const y=Math.floor(Math.random()*(x+1));[shuffled[x],shuffled[y]]=[shuffled[y],shuffled[x]]}
  shuffled.forEach(({o,k},index)=>{const b=btn(o.text,()=>pick(k));b.classList.add('answer-option');b.dataset.choice=String(index+1)});
- btn('✍️ أجرب صياغة من عندي',()=>freePractice());notesButton();
+ btn('✍️ أجرب صياغة من عندي',()=>{caseMemory.dialogue.activeQuestion=adaptive.prompt;freePractice()});notesButton();
 }
 
 function normalizeArabic(value){
@@ -2563,26 +2611,33 @@ function buildDynamicPatientReply(result){
  const profile=DYNAMIC_DIALOGUE_FACTS[cur]||DYNAMIC_DIALOGUE_FACTS[0];
  const cfg=CASE_REALISM[cur]||{};
  const scene=c.scenes[i]||{};
- const parentSpeaking=/(ماما|بابا|الأم|الأب|ولي الأمر|المعلمة)/.test(scene.from||"");
+ const source=dialogueSourceForScene(scene);
  const topic=result.topic;
  const feminineChild=['مريم','ليلى','نور'].includes(c?.n);
  if(topic==='safety')return 'الشخصية تتوقف لحظة وتقول: «'+(feminineChild?'أنا مترددة':'أنا متردد')+' أحكي، ومحتاج'+(feminineChild?'ة':'')+' أعرف مين ممكن يساعدني وإيه الخطوة الجاية.»';
  if(topic==='urgentHealth')return 'الشخصية تقول: «'+(feminineChild?'أنا تعبانة':'أنا تعبان')+' دلوقتي ومحتاج'+(feminineChild?'ة':'')+' حد كبير يسمعني ويساعدنا نطلب تقييم طبي مناسب.»';
- let fact="";
- if(parentSpeaking){
-  if(topic==="school"&&cfg.teacherPrompt)fact=cfg.teacherPrompt;
-  else if(topic==="family"||topic==="emotion"||topic==="impact")fact=cfg.parentFeelingPrompt||cfg.parentOpening;
-  else if(topic==="timeline"||topic==="medical")fact=cfg.parentOpening;
-  else fact=cfg.parentOpening||profile[topic]?.[0]||profile.general[0];
+ const previousTurns=caseMemory.dialogue.turns.filter(turn=>turn.source===source&&turn.topic===topic);
+ const repeated=previousTurns.length;
+ let fact='';
+ if(source==='school'){
+  const teacherOptions=cfg.teacherOptions||[];
+  const matching=teacherOptions[Math.min(repeated,Math.max(0,teacherOptions.length-1))];
+  fact=matching?.reply||cfg.teacherPrompt||'المعلمة تفضل وصف ما تلاحظه في مواقف محددة بدل وضع تفسير أو تشخيص.';
+ }else if(source==='family'){
+  if(topic==='school')fact=cfg.schoolConsentPrompt||cfg.parentOpening;
+  else if(topic==='emotion'||topic==='impact')fact=repeated%2===0?(cfg.parentFeelingPrompt||cfg.parentOpening):(cfg.parentOptions?.[0]?.reply||cfg.parentOpening);
+  else if(topic==='medical')fact=repeated%2===0?cfg.parentOpening:(cfg.parentOptions?.[1]?.reply||cfg.parentOpening);
+  else if(topic==='timeline')fact=cfg.parentOptions?.[0]?.reply||cfg.parentOpening;
+  else fact=repeated%2===0?(cfg.parentOpening||'ولي الأمر يفكر قبل أن يجيب.'):(cfg.parentFeelingPrompt||cfg.parentOpening);
  }else{
   const choices=profile[topic]||profile.general;
-  const repeated=caseMemory.dialogue.turns.filter(turn=>turn.topic===topic).length;
   fact=choices[repeated%choices.length];
  }
- let opening=trust<.28?"الشخصية تتردد قليلًا، ثم تقول: ":trust>=.62?"بعد ما حست إنك بتسمعيها، الشخصية تضيف: ":"الشخصية تفكر لحظة ثم تقول: ";
- if(result.signals.pressure||result.signals.leading||result.signals.blame)opening="الشخصية تتحفظ وتقول باختصار: ";
- if(result.signals.autonomy)opening="بعد ما اتاحتي لها الاختيار، الشخصية تقول: ";
- if(result.signals.empathy)opening="بعد ما سمعت اعترافك بمشاعرها، الشخصية تقول: ";
+ let opening=source==='child'?(trust<.28?'الطفل يتردد قليلًا، ثم يقول: ':trust>=.62?'بعد ما حس إنك بتسمعه، الطفل يضيف: ':'الطفل يفكر لحظة ثم يقول: '):source==='family'?(parentTrust<.28?'ولي الأمر يتحفظ قليلًا ويقول: ':parentTrust>=.62?'بعد ما حس إنك بتسمعه، ولي الأمر يضيف: ':'ولي الأمر يفكر ثم يقول: '):(schoolTrust<.28?'المعلمة تتردد وتوضح: ':'المعلمة ترد بملاحظة من الفصل: ');
+ if(result.signals.pressure||result.signals.leading||result.signals.blame)opening=source==='child'?'الطفل يسكت لحظة ثم يقول باختصار: ':'الطرف الآخر يتحفظ ثم يقول: ';
+ if(result.signals.autonomy)opening='بعد ما اتاحتي الاختيار، '+(source==='child'?'الطفل':'الشخصية')+' يقول: ';
+ if(result.signals.empathy)opening='بعد ما سمع اعترافك بالمشاعر، '+(source==='child'?'الطفل':'الشخصية')+' يكمل: ';
+ if(repeated>0&&source==='child')return opening+fact+' «لسه في جزء تاني مش عارف أشرحه كله، بس ممكن نرجع له واحدة واحدة».';
  return opening+fact;
 }
 function adaptiveQuestionForTopic(topic){
@@ -2639,6 +2694,11 @@ function runTypedDialogue(value){
  caseMemory.branch=result.topic;
  caseMemory.dialogue.flags.safetyConcern=caseMemory.dialogue.flags.safetyConcern||result.signals.safety;
  caseMemory.dialogue.flags.urgentHealth=caseMemory.dialogue.flags.urgentHealth||result.signals.urgentHealth;
+ caseMemory.dialogue.flags.medicalMentioned=caseMemory.dialogue.flags.medicalMentioned||result.topic==='medical';
+ caseMemory.dialogue.flags.schoolMentioned=caseMemory.dialogue.flags.schoolMentioned||result.topic==='school';
+ caseMemory.dialogue.flags.peerMentioned=caseMemory.dialogue.flags.peerMentioned||result.topic==='peer';
+ caseMemory.dialogue.flags.impactMentioned=caseMemory.dialogue.flags.impactMentioned||result.topic==='impact';
+ if(result.kind==='risky')caseMemory.dialogue.flags.repairNeeded=true;
  caseMemory.dialogue.activeQuestion=adaptiveQuestionForTopic(result.topic);
  log[i]={...previous,domain:s.domain,typedText:value,typedLabel:result.label,typedReply:reply,typedCoach:result.coachText,typedTopic:result.topic,typedTurns:(previous.typedTurns||0)+1};
  addCaseEvidence(source,reply);
