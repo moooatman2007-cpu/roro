@@ -2564,6 +2564,8 @@ function buildDynamicPatientReply(result){
  const scene=c.scenes[i]||{};
  const parentSpeaking=/(ماما|بابا|الأم|الأب|ولي الأمر|المعلمة)/.test(scene.from||"");
  const topic=result.topic;
+ if(topic==='safety')return 'الشخصية تتوقف لحظة وتقول: «أنا محتاجة أفهم إيه اللي هيحصل لو حكيت حاجة مهمة، ومين ممكن يساعدني أبقى آمنة؟»';
+ if(topic==='urgentHealth')return 'الشخصية تقول: «أنا حاسة بتعب دلوقتي ومحتاجة حد كبير يسمعني ويساعدني نطلب تقييم طبي مناسب.»';
  let fact="";
  if(parentSpeaking){
   if(topic==="school"&&cfg.teacherPrompt)fact=cfg.teacherPrompt;
@@ -2640,9 +2642,11 @@ function runTypedDialogue(value){
  addCaseEvidence(source,reply);
  addCaseEvent('free-dialogue',((source==='family'?'الأسرة':'الطفل')+' — سؤال الدكتورة: '+value+' | استجابة الشخصية: '+reply));
  if(result.topic==='medical'||result.topic==='urgentHealth')addCaseEvidence(source,'تم فتح محور صحي؛ لا يُفترض أن العرض نفسي، ويظل التقييم الطبي مطلوبًا عند اللزوم.');
- if(result.kind==='supportive')setTrust(trust+result.delta);
- else if(result.kind==='risky'||result.kind==='safety')setTrust(trust+result.delta);
- else if(result.kind==='exploratory')setTrust(trust+result.delta);
+ if(source==='family')setParentTrust(parentTrust+result.delta);
+ else if(source==='school')setSchoolTrust(schoolTrust+result.delta);
+ else setTrust(trust+result.delta);
+ if(source==='child')caseMemory.lastMemoryLine='فاكر إنك رجعتي سألتي عن '+result.topic+' وسمعتي إجابتي من غير استعجال: '+reply;
+ else if(source==='family')caseMemory.lastParentMemoryLine='ولي الأمر فاكر إنك سألتي عن '+result.topic+' وسمعتي وجهة نظره.';
  mood=result.delta<-.04?-1:result.delta>.02?.55:0;talk=2.1;
  screen('رد متغير من الشخصية — حوار مفتوح','الاستجابة مبنية على محور سؤالك وسياق الحالة وما قيل قبل كده. لو المحرك ما التقطش قصدك بدقة، أعيدي صياغة السؤال أو اختاري اللعب والرسم.');
  bubble('إنتِ',value,'doctor');
