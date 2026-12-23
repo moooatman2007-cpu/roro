@@ -2089,16 +2089,16 @@ function choiceFeedback(choices,selected,reward=0,streakBonus=0){
  const level=chosenScore>=bestScore-0.0001?'best':chosenScore>=.3?'partial':'wrong';
  const panel=document.createElement('section');panel.className='decision-feedback '+level;panel.setAttribute('role','status');panel.setAttribute('aria-live','polite');
  const title=document.createElement('strong');title.className='decision-feedback-title';
- title.textContent=level==='best'?'✓ اختيار مناسب للموقف':level==='partial'?'△ اختيار فيه جزء مناسب، لكنه محتاج تطوير':'✕ الاختيار ده غير مناسب للموقف';
+ title.textContent=level==='best'?'✓ استجابة داعمة في السياق':level==='partial'?'△ استجابة فيها جانب مفيد وتحتاج استكمال':'! استجابة قد تقلل المشاركة أو تفترض السبب';
  const detail=document.createElement('p');detail.textContent=selected.coach||'راجعي أثر الرد على شعور الطفل أو ولي الأمر.';
  panel.append(title,detail);
  const xp=document.createElement('div');xp.className='decision-xp';
  xp.textContent=reward>0?'⭐ +'+reward+' XP'+(streakBonus?' · منها '+streakBonus+' مكافأة سلسلة':''):'المهم تتعلمي من أثر القرار؛ تقدري تعيدي المحاولة.';
  panel.append(xp);
  if(level!=='best'){
-  const bestLabel=document.createElement('strong');bestLabel.className='decision-best-label';bestLabel.textContent='الرد الأفضل في الموقف ده:';
+  const bestLabel=document.createElement('strong');bestLabel.className='decision-best-label';bestLabel.textContent='بديل ممكن يكون أكثر فائدة في الموقف:';
   const bestText=document.createElement('blockquote');bestText.textContent='«'+best.text+'»';
-  const why=document.createElement('p');why.className='decision-best-why';why.textContent='ليه هو أنسب؟ '+(best.coach||'لأنه يفتح مساحة آمنة ويجمع معلومات من غير ضغط أو افتراض.');
+  const why=document.createElement('p');why.className='decision-best-why';why.textContent='ما الذي يجعله مفيدًا هنا؟ '+(best.coach||'لأنه يفتح مساحة آمنة ويجمع معلومات من غير ضغط أو افتراض.');
   panel.append(bestLabel,bestText,why);
  }
  say.append(panel);
@@ -2184,7 +2184,7 @@ function chooseCaseEnding(){
  const topics=new Set(caseMemory.dialogue?.topics||[]);
  const explored=topics.size;
  const sourcesReady=caseMemory.evidence.child.length>0&&caseMemory.evidence.family.length>0&&caseMemory.evidence.school.length>0;
- if(!caseMemory.interviews.school||!sourcesReady||explored<3||caseMemory.unknowns.length>=3)return {type:"cautious",...cfg.endings.cautious};
+ if(!caseMemory.interviews.family||!caseMemory.interviews.school||!sourcesReady||explored<3)return {type:"cautious",...cfg.endings.cautious};
  if(trust>=.55&&parentTrust>=.55&&caseMemory.interviews.school&&explored>=4)return {type:"collaborative",...cfg.endings.collaborative};
  return {type:"cautious",...cfg.endings.cautious};
 }
@@ -2749,7 +2749,7 @@ function pick(k){
  btn('أكمل الحوار وأشوف أثر اختياري',followUp);notesButton();
 }
 
-function repair(){const s=c.scenes[i],r=s.repair;if(log[i])log[i].repair=true;const parentSpeaking=/(ماما|بابا|الأم|الأب|ولي الأمر)/.test(s.from||'');if(parentSpeaking)setParentTrust(parentTrust+.07);else setTrust(trust+.07);if(caseMemory)caseMemory.lastMemoryLine='فاكر إنك رجعتي واعتذرتي وسمعتيه من غير لوم.';addCaseEvent('repair',r.text);mood=.45;talk=1.8;screen('محاولة إصلاح العلاقة','');bubble('إنتِ',r.text,'doctor');bubble(s.from,r.reply,'patient');coach(r.coach);btn('أكمل الاستكشاف بهدوء',followUp);notesButton()}
+function repair(){const s=c.scenes[i],r=s.repair;if(log[i])log[i].repair=true;if(caseMemory?.dialogue?.flags)caseMemory.dialogue.flags.repairNeeded=false;const parentSpeaking=/(ماما|بابا|الأم|الأب|ولي الأمر)/.test(s.from||'');if(parentSpeaking)setParentTrust(parentTrust+.07);else setTrust(trust+.07);if(caseMemory)caseMemory.lastMemoryLine='فاكر إنك رجعتي واعتذرتي وسمعتيه من غير لوم.';addCaseEvent('repair',r.text);mood=.45;talk=1.8;screen('محاولة إصلاح العلاقة','');bubble('إنتِ',r.text,'doctor');bubble(s.from,r.reply,'patient');coach(r.coach);btn('أكمل الاستكشاف بهدوء',followUp);notesButton()}
 function adaptiveFollowupQuestion(scene,previous,cfg){
  if(trust<.28)return '«حاسس إن الكلام بقى تقيل شوية. تحب نرجع لنقطة أسهل، أو تختار ترسم/تشاور بدل ما تجاوب؟»';
  if(previous&&Number(previous.score)<.3)return '«عايزة أتأكد إني ما استعجلتش عليك. إيه الجزء اللي تحب أوضحه أو نرجع له بهدوء؟»';
