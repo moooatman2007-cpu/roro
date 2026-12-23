@@ -1152,6 +1152,32 @@ header button:focus-visible,header a:focus-visible{outline:3px solid #e6ad91;out
  #ui .case-dossier,#ui .case-formulation{padding:10px 11px;margin:8px 0}
  #ui .case-dossier-source p,#ui .case-dossier-difference{font-size:11px}
 }
+
+/* Slightly shorter mobile scene and a roomier, less-scroll-heavy play panel */
+@media(max-width:430px){
+ body{grid-template-rows:100px 42dvh minmax(0,1fr)!important}
+ header{
+  height:100px!important;min-height:100px!important;max-height:100px!important;
+  grid-template-rows:24px 44px!important;gap:4px 7px!important;padding:4px 9px 5px!important
+ }
+ .clinic-brand{height:24px!important;font-size:14px!important}
+ header #snd,header #achievementsBtn,header .birthday-return{
+  height:44px!important;min-height:44px!important;max-height:44px!important
+ }
+ #v{height:42dvh!important}
+ #ui{padding:7px 10px calc(8px + env(safe-area-inset-bottom))!important}
+ #ui #gameHud{margin-bottom:6px!important;padding:8px 9px 7px!important}
+ #ui .game-hud-stage{height:5px!important;margin:6px 0 5px!important}
+ #ui .game-hud-bottom{gap:5px!important}
+ #ui .game-hud-trusts{gap:5px!important}
+ #ui .game-hud-trust-track{width:32px!important;height:4px!important}
+ #ui .game-hud-trust small,#ui .game-hud-trust b{font-size:9px!important}
+ #ui #hudGoal{font-size:9px!important;line-height:1.35!important}
+ #ui #sessionInfo{margin-bottom:5px!important}
+ #ui #sessionInfo>summary{min-height:38px!important;margin-bottom:4px!important;padding:5px 10px!important}
+ #ui .asset-status{margin:0 0 4px!important;font-size:11px!important}
+ #ui .case-dossier,#ui .case-formulation{margin:7px 0!important;padding:9px 10px!important}
+}
 </style>
 <script type="importmap">{"imports":{"three":"./assets/vendor/three.module.js","three/addons/":"./assets/vendor/"}}</script>
 </head><body><header><span class="clinic-brand">🧠 عيادة د. رورو لنفسية الطفل</span><button id="snd" type="button" aria-label="تشغيل الصوت">🔇</button><button id="achievementsBtn" type="button" aria-haspopup="dialog">🏅 الإنجازات</button><a class="birthday-return" href="/">ارجعي لهدية عيد ميلادك</a></header><div id="v"></div><div id="ui">
@@ -2205,7 +2231,7 @@ function intro(){
   ['01','ابدئي بحالة','اختاري سليم أولًا. بعد ما تكمّلي أي حالة هتتفتح الحالة اللي بعدها بالتدريج.'],
   ['02','لاحظي واختاري — اسمعي الطفل','الطفل يقدر يجاوب بالكلام أو اللعب أو الإشارة؛ ومش لازم يجاوب فورًا.'],
   ['03','اقابلي الأسرة','هتسمعي رواية ولي الأمر بشكل مستقل، وتراعي موافقة الطفل وحدود الخصوصية.'],
-  ['04','اسألي المدرسة','بموافقة الأسرة، اجمعي أمثلة محددة عن المواقف ونقاط القوة، وبعدها راجعي مسار الحالة.']
+  ['04','اسألي المدرسة','بموافقة الأسرة، اجمعي أمثلة محددة عن المواقف ونقاط القوة، وبعدها كمّلي الرحلة بمراجعة الصورة كاملة.']
  ];
  steps.forEach(([n,title,desc])=>{
   const card=document.createElement('div');card.className='how-step';
