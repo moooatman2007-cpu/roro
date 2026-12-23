@@ -1,13 +1,12 @@
+const PREVIEW_ORIGIN = "https://id-preview--28de6ea1-9632-4f2b-910b-12d25d0178be.lovable.app";
 const corsOrigin = (origin: string) => {
   if (!origin) return null;
-  try {
-    const url = new URL(origin);
-    if (url.protocol !== "https:") return null;
-    if (url.hostname.endsWith(".lovable.app") || url.hostname === "localhost") return origin;
-  } catch {
-    return null;
-  }
-  return null;
+  const configured = (Deno.env.get("CLINIC_ALLOWED_ORIGINS") || "")
+    .split(",")
+    .map((item) => item.trim())
+    .filter(Boolean);
+  const allowed = new Set([PREVIEW_ORIGIN, ...configured]);
+  return allowed.has(origin) ? origin : null;
 };
 
 const rateBuckets = new Map<string, { start: number; count: number }>();
@@ -114,14 +113,14 @@ Deno.serve(async (req: Request) => {
     }
   }
 
-  const contentLength = Number(req.headers.get("content-length") || 0);
-  if (contentLength > 18000) {
+  const rawBody = await req.text();
+  if (rawBody.length > 18000) {
     return new Response(JSON.stringify({ code: "request_too_large" }), { status: 413, headers });
   }
 
   let body: Record<string, unknown>;
   try {
-    body = await req.json();
+    body = JSON.parse(rawBody);
   } catch {
     return new Response(JSON.stringify({ code: "invalid_json" }), { status: 400, headers });
   }
