@@ -2108,8 +2108,9 @@ function freshCaseMemory(){
  return {
   childTrust:.25,parentTrust:.35,schoolTrust:.2,
   evidence:{child:[],family:[],school:[]},events:[],decisions:[],differences:[],
-  interviews:{opening:false,family:false,childAssent:false,childPrivate:false,schoolConsent:false,school:false},
+  interviews:{opening:false,family:false,childAssent:false,childPrivate:false,schoolConsent:false,school:false,safetyReview:false},
   unknowns:["مدة المشكلة وشدتها","ما الذي يساعد الطفل في مواقف مختلفة","الأثر على الحياة اليومية"],
+  dialogue:{turns:[],topics:[],lastTopic:"",activeQuestion:"",branchHistory:[],flags:{safetyConcern:false,safetyReviewDone:false,urgentHealth:false}},
   branch:"initial",ending:null,lastMemoryLine:""
  };
 }
@@ -2172,6 +2173,8 @@ function caseFormulation(){
 }
 function chooseCaseEnding(){
  const cfg=CASE_REALISM[cur],childLow=trust<.3,parentLow=parentTrust<.3;
+ if(caseMemory?.dialogue?.flags?.safetyConcern)return {type:'safety-review',title:'مسار: أولوية توضيح الأمان',body:caseMemory.dialogue.flags.safetyHandled?'ظهرت إشارة احتاجت إيقاف المقابلة العامة وتوضيحًا وفق إجراءات الحماية. لا تستنتج المحاكاة وقوع أذى، وتظل المراجعة المختصة ضرورية.':'ظهرت إشارة أمان لم تُحسم داخل المحاكاة؛ يجب عدم الاكتفاء بنتيجة اللعبة، واتباع إجراءات الحماية والإشراف المختصة في الواقع.'};
+ if(caseMemory?.dialogue?.flags?.urgentHealth)return {type:'medical-review',title:'مسار: أولوية المراجعة الطبية',body:'ظهرت عبارة قد تشير إلى عرض صحي مهم. المحاكاة لا تقيّم الحالة الطبية؛ يلزم تقييم مناسب بحسب الأعراض والسياق، ولا ينبغي نسبتها تلقائيًا إلى سبب نفسي.'};
  if(childLow||parentLow)return {type:"repair",...cfg.endings.repair};
  if(!caseMemory.interviews.school)return {type:"cautious",...cfg.endings.cautious};
  if(trust>=.55&&parentTrust>=.55&&caseMemory.interviews.school)return {type:"collaborative",...cfg.endings.collaborative};
@@ -2182,7 +2185,7 @@ function setTrust(v){
  trust=Math.max(0,Math.min(1,v));
  if(caseMemory)caseMemory.childTrust=trust;
  const el=$('rapport');
- if(el){const state=trust<.28?'الشخصية متحفّظة وتحتاج وقتًا':trust<.62?'بدأ يظهر ارتياح تدريجي':'تفاعل أكثر انفتاحًا داخل هذا السيناريو';el.textContent='مؤشر تفاعل تمثيلي فقط — '+state;}
+ if(el){const state=trust<.28?'الشخصية متحفّظة وتحتاج وقتًا':trust<.62?'بدأ يظهر ارتياح تدريجي':'تفاعل أكثر انفتاحًا داخل هذا السيناريو';el.textContent='إشارة سردية مؤقتة داخل الحالة — '+state;}
  updateGameHud();
 }
 function updateGameHud(){
@@ -2502,54 +2505,157 @@ function normalizeArabic(value){
   .replace(/[ـ،؛؟!.,:()\[\]{}"']/g,' ').replace(/\s+/g,' ').trim();
 }
 function phraseCount(text,phrases){const padded=' '+text+' ';return phrases.reduce((n,p)=>{const q=normalizeArabic(p);return n+(q.includes(' ')?(text.includes(q)?1:0):(padded.includes(' '+q+' ')?1:0))},0)}
+function hasAnyPhrase(text,phrases){
+ return phrases.some(phrase=>text.includes(normalizeArabic(phrase)));
+}
+function hasUnnegatedPhrase(text,phrases){
+ return phrases.some(phrase=>{
+  const q=normalizeArabic(phrase),at=text.indexOf(q);
+  if(at<0)return false;
+  const prefix=text.slice(Math.max(0,at-18),at);
+  return !/(مش|ما|مفيش|محصلش|متعرضتش|عمري ما)\s*$/.test(prefix);
+ });
+}
 function analyzeTypedReply(value){
  const t=normalizeArabic(value);
- const empathy=phraseCount(t,['فاهم','حاسس','واضح ان','باين ان','صعب عليك','مخيف','مضايقك','زعلك','خايف','زعلان','غضبان','من حقك','شكرا انك','مقدر شعورك','شايف ان']);
- const open=phraseCount(t,['احكيلي','ممكن تحكي','ايه اللي','ايه حصل','امتي','ازاي','مين','فين','تحب','تفتكر','ممكن نفهم','عايز افهم','ايه رايك','ايه اكتر','حصل بعد كده']);
- const autonomy=phraseCount(t,['خد وقتك','براحتك','مش لازم','مش هنضغط','اختار','ممكن تشاور','ممكن نرسم','لو تحب','تحب نبدأ','ماما تقعد','نقدر نستني']);
- const pressureText=t.replace(/مش لازم(?:\s+\S+)?/g,' ');
- const pressure=phraseCount(pressureText,['لازم','قول','اتكلم','يلا','بطل','اسكت','غصب','مش هديك','متعيطش','عيب','انت كبير','رد عليا','جاوب']);
- const minimizing=phraseCount(t,['متقلقش','ما تخافش','مفيش حاجة','مش مشكلة','مش حقيقي','بسيطة','كبر دماغك','هترجع بسرعة','مفيش داعي للخوف','مافيش سبب']);
- const leading=phraseCount(t,['انت عندك','ده بسبب','انت غيران','انتي غيرانة','انت خايف من','ده قلق','انتقائي','توحد','تشخيصك','انت بتعمل كده عشان']);
- const blame=phraseCount(t,['مدلع','بتدلعي','غلطان','غلطانة','انت السبب','انتي السبب','ماما السبب']);
- const positive=empathy*1.15+open*1.15+autonomy*.9;
- const negative=pressure*1.45+minimizing*1.25+leading*1.15+blame*1.5;
- let kind='neutral',label='رد غير واضح الاتجاه',delta=0,coachText='الجملة لا تحتوي على مؤشرات لغوية كافية لتحديد اتجاه واضح. حاولي إضافة ملاحظة محايدة أو سؤال مفتوح واحد.';
- if(pressure>0||leading>0||blame>0){kind='risky';label='ضغط أو تفسير مسبق أو لوم';delta=-.14;coachText='ظهر في الصياغة توجيه أو افتراض أو لوم قد يجعل الطرف الآخر يدافع عن نفسه أو ينسحب. ابدئي بالاعتراف بالتجربة، ثم اطرحي سؤالًا غير موجّه.';}
- else if(positive>=.85){kind='supportive';label='تعاطف أو استكشاف أو إتاحة اختيار';delta=.12;coachText='الصياغة تتضمن إشارات داعمة. اتركي وقتًا للإجابة، واتبعي ما يقوله الطفل أو ولي الأمر بدل الانتقال السريع لسؤال جديد.';}
- else if(minimizing>0){kind='reassurance';label='طمأنة عامة دون استكشاف';delta=-.035;coachText='الطمأنة وحدها قد لا تعالج ما يحاول الطرف الآخر قوله. اعترفي بما يشعر به، واسألي عن موقف محدد من غير وعد لا تملكين ضمانه.';}
- else if(open>0){kind='exploratory';label='استكشاف أولي';delta=.045;coachText='في الجملة سؤال استكشافي، لكنه يحتاج مساحة آمنة أو اعترافًا بما سمعتيه حتى لا يبدو كاستجواب.';}
- const options=c.scenes[i].options.slice().sort((a,b)=>a.score-b.score);
- const selected=kind==='risky'?options[0]:kind==='supportive'?options[options.length-1]:options[Math.floor(options.length/2)];
- return {kind,label,delta,coachText,selected,signals:{empathy,open,autonomy,pressure,minimizing,leading,blame}};
+ const signals={
+  empathy:hasAnyPhrase(t,['فاهم شعورك','حاسس بيك','واضح ان','باين ان','صعب عليك','ده مخيف','مضايقك','زعلك','من حقك','شكرا انك قلت','مقدر شعورك','شايف ان ده صعب','متفهم']),
+  open:hasAnyPhrase(t,['احكيلي','ممكن تحكي','ايه اللي','ايه حصل','امتي','ازاي','مين','فين','تحب','تفتكر','ممكن نفهم','عايز افهم','ايه رايك','ايه اكتر','حصل بعد كده','ممكن توضح']),
+  autonomy:hasAnyPhrase(t,['خد وقتك','براحتك','مش لازم','مش هنضغط','اختار','ممكن تشاور','ممكن نرسم','لو تحب','تحب نبدأ','ماما تقعد','نقدر نستني','ممكن نوقف']),
+  timeline:hasAnyPhrase(t,['امتي بدأ','من امتي','اول مرة','من وقت','من يوم','قبل كده','بعد ما','من ساعتها','بقاله','بقالها','من فترة','امبارح','النهارده']),
+  medical:hasAnyPhrase(t,['وجع','الم','بطن','صداع','دوخة','تعب','نوم','شهية','بياكل','بتاكل','بيشرب','بتشرب','طبيب','دكتور']),
+  school:hasAnyPhrase(t,['مدرسة','حضانة','فصل','معلمة','زمايل','زملاء','الفسحة','الواجب','الامتحان']),
+  family:hasAnyPhrase(t,['ماما','بابا','الام','الاب','البيت','اخوه','اخته','البيبي','الاسرة','ولي الامر']),
+  peer:hasAnyPhrase(t,['صاحبه','صاحبتها','زميل','زميلة','الاطفال','اللعبة','الدور','اتخانق','خلاف','زق','ضرب','تنمر']),
+  impact:hasAnyPhrase(t,['اثر','بيأثر','بتأثر','بيمنعه','مش قادر','مش قادرة','مش بيعرف','مش بتعرف','مش بيقدر','مش بتقدر','توقف عن','قلل','الاكل','النوم','اللعب','المذاكرة','الواجب']),
+  strengths:hasAnyPhrase(t,['بيحب','بتحب','بيقدر','بتقدر','نجح','قدر','ساعده','ساعدها','بيساعد','بتساعد','بيستمتع','بتستمتع','نقطة قوة','ايه اللي بيريحه','ايه اللي بيساعد']),
+  emotion:hasAnyPhrase(t,['خايف','خايفة','قلقان','قلقانة','زعلان','زعلانة','غضبان','غضبانة','متوتر','متوترة','مكسوف','مكسوفة','حاسس','حاسه','مش مرتاح','مش مرتاحة','حزين','حزينة']),
+  pressure:hasAnyPhrase(t,['لازم','قول','اتكلم','يلا','بطل','اسكت','غصب','مش هديك','متعيطش','عيب','انت كبير','رد عليا','جاوب','ركز بقى']),
+  minimizing:hasAnyPhrase(t,['متقلقش','ما تخافش','مفيش حاجة','مش مشكلة','مش حقيقي','بسيطة','كبر دماغك','هترجع بسرعة','مفيش داعي للخوف','مافيش سبب']),
+  leading:hasAnyPhrase(t,['انت عندك','ده بسبب','انت غيران','انتي غيرانة','انت خايف من','ده قلق','تشخيصك','انت بتعمل كده عشان','اكيد انت']),
+  blame:hasAnyPhrase(t,['مدلع','بتدلعي','غلطان','غلطانة','انت السبب','انتي السبب','ماما السبب','بابا السبب']),
+  safety:hasUnnegatedPhrase(t,['بيضربني','بيأذيني','بيهددني','لمسني غصب','بيجبرني','مش حاسس بالامان','مش حاسة بالامان','عايز اذي نفسي','عايزة اذي نفسي','بفكر اذي نفسي','اضرب نفسي','خايف من شخص']),
+  urgentHealth:hasUnnegatedPhrase(t,['وجع شديد جدا','صعوبة في التنفس','اغمى علي','اغماء','دم في القيء','نزيف','تشنج'])
+ };
+ const order=['safety','urgentHealth','medical','timeline','peer','school','family','impact','strengths','emotion','autonomy','open'];
+ const topic=order.find(key=>signals[key])||'general';
+ const negative=signals.pressure||signals.minimizing||signals.leading||signals.blame;
+ const positive=signals.empathy||signals.autonomy||(signals.open&&!signals.leading);
+ let kind='neutral',label='سؤال أو استجابة تحتاج سياقًا إضافيًا',delta=0;
+ let coachText='المعنى لا يتحدد من كلمة واحدة. اربطي السؤال بسياق الطفل، واتركي له فرصة يصحح فهمك أو يرفض الإجابة.';
+ if(signals.safety){kind='safety';label='ظهرت عبارة تستحق توضيحًا متعلقًا بالأمان';delta=-.015;coachText='لا نفترض أن العبارة تثبت وقوع أذى، ولا نتجاوزها. أوقفي الأسئلة العامة، ووضحي المقصود بهدوء، واتبعي إجراءات الحماية والإشراف المناسبة في الواقع.';}
+ else if(signals.urgentHealth){kind='health';label='ظهرت عبارة قد تشير إلى حاجة صحية عاجلة';delta=0;coachText='المحاكاة لا تقيّم الحالات الطبية. لا تكملي باعتبارها مسألة نفسية؛ اتبعي التقييم الطبي العاجل وإجراءات المؤسسة المناسبة.';}
+ else if(negative){kind='risky';label='الصياغة قد تحمل ضغطًا أو افتراضًا أو تقليلًا';delta=-.055;coachText='الصياغة قد تجعل الطفل أو الأسرة يشعران باللوم أو بأن النتيجة محسومة. ارجعي لوصف ما سمعتيه، ثم اسألي سؤالًا واحدًا غير موجّه.';}
+ else if(positive){kind='supportive';label='الصياغة تتيح تعاطفًا أو اختيارًا أو استكشافًا';delta=.035;coachText='الصياغة تفتح مساحة للحوار. انتظري الإجابة، ثم تابعي تفصيلة قالها الطفل أو ولي الأمر بدل الانتقال آليًا للسؤال التالي.';}
+ else if(signals.timeline||signals.medical||signals.school||signals.family||signals.peer||signals.impact||signals.strengths){kind='exploratory';label='تم تحديد محور استكشاف محدد';delta=.012;coachText='السؤال يلمس جانبًا من السياق. حاولي تحديد مثال واقعي واحد: متى حدث، ومن كان حاضرًا، وماذا حدث بعده؟';}
+ return {kind,label,delta,coachText,signals,topic};
+}
+const DYNAMIC_DIALOGUE_FACTS=[
+ {emotion:["لما ماما تبعد عني، بخاف وما ببقاش عارف مين هياخدني وإمتى.","أنا محتاج أعرف ماما هترجع إمتى، مش بس إنها هترجع."],timeline:["الموضوع بقى أوضح بعد ما اتنقلت لمجموعة تانية وجت مُدرّسة جديدة.","في مرة ماما اتأخرت في الاستلام، ومن وقتها بقيت بسأل أكتر عن الرجوع."],medical:["بطني بتوجعني قبل الحضانة، وقلت إن الوجع حصل بالليل كمان؛ لسه مش عارفين سببه.","مش كل مرة الوجع بيكون قبل الحضانة، وده محتاج يتسجل ويتفهم."],school:["بدخل أسهل لما المساعدة اللي أعرفها تستقبلني، وبعدها ممكن أبدأ ألعب.","في أيام ببقى أقدر أكمل مع المساعدة، بس محتاجين نعرف إيه المختلف في الأيام دي."],family:["ماما بتتوتر لما أعيط، وساعات ترجع تاخدني بدري؛ هي كمان مش عارفة إذا ده بيساعد.","أنا بحب ماما، ومش عايزها تمشي من غير ما أعرف هترجع إمتى."],peer:["أنا بحب أصحابي في الحضانة، بس وقت الدخول بيكون صعب عليا.","لما أعرف مين هيكون معايا، ببقى أقدر أقرب من الأطفال."],impact:["ساعات مش بعرف أفطر قبل الحضانة، وبسأل كتير عن وقت الرجوع.","وقت الوداع بيكون صعب، وبعدها أوقات بقدر ألعب."],strengths:["أنا بحب أصحابي، وفي يوم كملت ولعبت مع المساعدة.","العربية الصغيرة والوداع الواضح ممكن يساعدوني أجرب الدخول."],general:["ممكن أوريكي بالمكعبات بدل ما أشرح كل حاجة بالكلام.","لسه مش عارف أقول كل اللي جوايا، بس أقدر أبدأ بحاجة صغيرة."]},
+ {emotion:["أوقات بحس إن ماما مشغولة بالبيبي ومش فاضية لي.","أنا ممكن أحب البيبي وأتضايق في نفس الوقت لما دوري يتأخر."],timeline:["الخلافات زادت بعد ما البيبي جه، لكنها بتحصل كمان مع بنت معينة في الفصل.","المواقف بتظهر غالبًا وقت تبادل اللعب أو لما الكبار يكونوا مشغولين."],medical:["المعلومات اللي عندنا عن الموقف أكترها عن الغضب والخلاف؛ لسه ما جمعناش تفاصيل صحية كفاية.","مش عايزين نفترض إن كل حاجة بسبب البيبي من غير ما نفهم باقي اليوم."],school:["الخلاف بيظهر أحيانًا لما طفل ياخد اللعبة قبل ما ييجي دوري، والمعلمة شايفة إني شاطرة في الرسم وبحب أساعد.","مش كل اليوم بيكون فيه مشكلة؛ في أوقات بلعب وبساعد زمايلي."],family:["ماما مرهقة وبتحاول توازن بيني وبين البيبي، وساعات بتزعق وبعدها تندم.","أنا محتاجة أعرف إن ليا وقت خاص مع ماما حتى لو البيبي موجود."],peer:["الخلاف بيحصل وقت اللعبة أو لما حد ياخدها قبل انتهاء دوري؛ محتاجين نفهم اللي حصل قبل الزق.","أنا بتضايق لما حد ياخد اللعبة، بس ده مش معناه إني عايزة أؤذيه."],impact:["بعد الخلاف ممكن أبعد عن اللعب أو أسمع صوت عالي من الكبار؛ محتاجين نعرف إيه اللي بيحصل بعده.","في البيت أوقات بساعد ماما، وده جزء تاني من يومي."],strengths:["أنا بحب الرسم وبقدر أساعد زمايلي في أوقات تانية.","ممكن نتدرب إزاي أطلب دوري أو أقول إني متضايقة من غير زق."],general:["أنا عايزة تحكيلي عن الموقف نفسه، مش تقولي إني بنت وحشة.","ممكن أشرح بالدمية أو بالرسم لو الكلام صعب."]},
+ {emotion:["ممكن أبقى عايز أشارك، بس الكلام قدام ناس في الحضانة بيكون صعب.","أنا أقدر أشاور أو أختار لعبة حتى لو مش جاهز أتكلم."],timeline:["بابا بيقول إني بتكلم وألعب في البيت، لكن في الحضانة مش برد على المعلمة أو الأطفال.","لسه محتاجين نعرف من إمتى ده بيحصل، وهل بيظهر مع كل الناس ولا في أماكن معينة."],medical:["المعلومات الحالية بتركز على اختلاف الكلام بين البيت والحضانة؛ ما ينفعش نستنتج سببًا طبيًا أو تشخيصًا من الصمت وحده.","محتاجين نفهم السمع واللغة والنمو والسياقات من المختصين لو فيه قلق، مش نفترض السبب."],school:["في الحضانة أوقات ببقى ساكت، لكن ده مش معناه إني مش فاهم أو مش عايز ألعب.","محتاجين نعرف هل بقدر أتكلم أو أشارك مع شخص مألوف أو في نشاط معين."],family:["بابا بيقول إني بتكلم في البيت، وده مختلف عن اللي بيشوفوه في الحضانة.","ممكن بابا يفضل قريب في الأول لحد ما أحس بالأمان."],peer:["ممكن أتابع الأطفال بعيني وأشارك في اللعبة من غير كلام في البداية.","محتاجين نعرف هل في طفل مألوف بيساعدني أشارك براحة."],impact:["الصمت ممكن يخلي المعلمة مش عارفة أنا محتاج إيه، لكن نقدر نستخدم الإشارة والصور.","أنا ممكن أختار أو أشاور بدل ما حد يطلب مني أتكلم قدام الكل."],strengths:["أقدر ألعب وأختار وأشير، ودي طرق تواصل مهمة.","اللعب والبطاقات ممكن يساعدوني أشارك من غير إجبار على الكلام."],general:["ممكن أوريكي بإيدي أو باللعبة بدل الكلام دلوقتي.","أنا سامعكم، ومحتاج وقت ومش عايز حد يضغط عليا."]},
+ {emotion:["أنا بحاول، بس ساعات بنسى كنت بعمل إيه أو أبدأ منين.","لما التعليمات تبقى كتير، بحس إنها بتتلخبط في دماغي."],timeline:["الصعوبة بتظهر أكتر لما التعليمات طويلة أو فيها أكتر من خطوة.","بقدر أكمل أحسن لما المهمة تتقسم أو يكون قدامي رسم يوضحها."],medical:["بابا ذكر إني ساعات بنام متأخر، وبحس بالنعاس في بعض الحصص؛ محتاجين نفهم النوم والروتين والصحة.","مش كل تشتت معناه سبب واحد؛ النوم والحركة وطريقة عرض المهمة عوامل لازم تتفهم."],school:["المدرسة شايفة إني شاطر في الحاجات اللي بحبها، لكن التعليمات الطويلة بتتلخبط عليا.","لو التعليمات مكتوبة أو قدامي مثال، ممكن أرجع له بدل ما أنسى الخطوة."],family:["بابا بيلاحظ إني أبدأ الواجب وبعدها أقوم أو أنسى المطلوب، وده مش معناه إني مش عايز أحاول.","محتاجين نشوف إيه اللي بيحصل في البيت وقت الواجب من غير لوم."],peer:["في الفصل ممكن أحتاج وقت أفهم التعليمات قبل ما أشارك مع باقي الأطفال.","النشاط اللي فيه تركيب أو حركة بيخليني أشارك أكتر."],impact:["الواجب ممكن يفضل ناقص لما أنسى الخطوة التالية، وده بيضايقني.","لما نقسم المطلوب لخطوة واحدة، ببقى أقدر أبدأ وأكمل جزء."],strengths:["أنا بحب الليجو والمسائل اللي فيها رسمة، وبقدر أقعد على النشاط اللي يهمني.","الخطوات القصيرة والرسم واستراحة الحركة حاجات ممكن نجربها ونشوف أثرها."],general:["وريني أول خطوة، وممكن أشاور عليها بدل ما أفتكر كل التعليمات مرة واحدة.","أنا مش كسول؛ محتاج نفهم إيه اللي بيصعب البداية أو الاستمرار."]},
+ {emotion:["وقت النوم لما الأوضة تسكت، بحس بالخوف وبفتكر الأصوات.","الدبدوب بيساعدني أحس إني مش لوحدي."],timeline:["الأسرة لسه مش متأكدة هل الخوف بدأ بعد تغيير الروتين أو قبله.","محتاجين نمشي في يومي من بعد العشا لحد النوم عشان نفهم التغييرات."],medical:["ماما قالت إني ساعات ببقى مرهقة الصبح؛ لازم نفهم النوم والروتين وأي أعراض تانية بدل ما نفسر الخوف لوحده.","الصوت عند الشباك محتاج تحقق هادي من البيئة، مش تأكيد إن فيه حد بره ولا نفي من غير فحص."],school:["في يوم من الأيام اتضايقت لما بنات ضحكوا على إجابتي؛ محتاجين نفهم هل ده مرتبط بوقت النوم أو موضوع منفصل.","مش كل حاجة بتحصل في المدرسة معناها إنها سبب الخوف، لكن لازم نسمع الموقف."],family:["أنا محتاجة ماما ترد عليا لو ناديت، وماما محتاجة تعرف إيه اللي بيحصل من غير لوم.","ماما تقدر تراجع الشباك معايا في وقت مناسب وتساعدني أعمل روتين متوقع."],peer:["في موقف في المدرسة بنات ضحكوا على إجابتي، وده زعلني.","محتاجين نفهم مين كان موجود وإيه اللي حصل بعد الموقف."],impact:["أوقات بنام متأخر وبصحى مرهقة، وده ممكن يأثر على يومي.","لما أعرف إيه اللي بيعمل الصوت وألاقي طريقة أطلب بيها مساعدة، ببقى أهدى."],strengths:["الدبدوب والقصة القصيرة ووجود اتفاق مع ماما حاجات بتساعدني.","ممكن نراجع الشباك في النهار ونختار روتين هادي قبل النوم."],general:["مش عايزة حد يقول لي إن الصوت حقيقي أو مش حقيقي قبل ما نفهمه.","ممكن أشرح بالدبدوب أو أقول لماما لما أخاف."]},
+ {emotion:["أنا بخاف أغلط وأحس إني خيبت أمل ماما.","لما أمسح الإجابة كذا مرة، بكون مش واثقة إنها كفاية."],timeline:["التوتر بيزيد قبل الامتحان، لكن وجع البطن اتقال إنه حصل أحيانًا في الويك إند كمان.","محتاجين نعرف من إمتى المراجعة بتطول وهل حصل تغيير في المدرسة أو التوقعات."],medical:["نور قالت إن وجع البطن بيحصل قبل بعض الامتحانات وأحيانًا في الويك إند؛ ما ينفعش ننسبه للتوتر تلقائيًا.","لو الألم متكرر أو شديد، لازم يتراجع مع طبيب الأطفال حتى لو فيه ضغط امتحانات."],school:["الامتحان بيخليني أعيد الإجابة وأسأل إذا كانت صح؛ نحتاج نفهم المطلوب وطريقة التقييم وملاحظات المدرسة.","ممكن أسأل المعلمة عن وقت الامتحان وطريقة مراجعة الإجابات من غير ما أطلب منها تشخيص."],family:["ماما بتلاحظ إني أراجع لوقت متأخر وبتسأل عن الدرجة؛ محتاجين نفهم التوقعات وكلام الأسرة عن الخطأ.","أنا عايزة أعرف إن الغلط في سؤال مش معناه إني خيبت أملهم."],peer:["محتاجين نعرف هل مقارنة الدرجات مع الأطفال التانيين بتزود الضغط ولا لأ، من غير افتراض.","الامتحان نفسه بيشغلني حتى لو مش بتكلم عن زمايلي."],impact:["المراجعة لوقت متأخر ممكن تأثر على نومي، ووجع البطن ممكن يصعب عليا التركيز.","لما أقسم المذاكرة وأرتاح شوية، ممكن أرجع أركز أحسن."],strengths:["ممكن أعدي السؤال الصعب وأرجع له بعدين بدل ما أفضل أمسحه.","الراحة القصيرة والخطة الواضحة ممكن تساعدني أراجع من غير ما أسهر طول الليل."],general:["أنا محتاجة أفهم إن الإجابة ممكن تكون كفاية حتى لو مش متأكدة مية في المية.","مش عايزة حد يوعدني إني هجيب درجة معينة؛ عايزة نعرف أتعامل مع القلق."]}
+];
+function buildDynamicPatientReply(result){
+ const profile=DYNAMIC_DIALOGUE_FACTS[cur]||DYNAMIC_DIALOGUE_FACTS[0];
+ const cfg=CASE_REALISM[cur]||{};
+ const scene=c.scenes[i]||{};
+ const parentSpeaking=/(ماما|بابا|الأم|الأب|ولي الأمر|المعلمة)/.test(scene.from||"");
+ const topic=result.topic;
+ let fact="";
+ if(parentSpeaking){
+  if(topic==="school"&&cfg.teacherPrompt)fact=cfg.teacherPrompt;
+  else if(topic==="family"||topic==="emotion"||topic==="impact")fact=cfg.parentFeelingPrompt||cfg.parentOpening;
+  else if(topic==="timeline"||topic==="medical")fact=cfg.parentOpening;
+  else fact=cfg.parentOpening||profile[topic]?.[0]||profile.general[0];
+ }else{
+  const choices=profile[topic]||profile.general;
+  const repeated=caseMemory.dialogue.turns.filter(turn=>turn.topic===topic).length;
+  fact=choices[repeated%choices.length];
+ }
+ let opening=trust<.28?"الشخصية تتردد قليلًا، ثم تقول: ":trust>=.62?"بعد ما حست إنك بتسمعيها، الشخصية تضيف: ":"الشخصية تفكر لحظة ثم تقول: ";
+ if(result.signals.pressure||result.signals.leading||result.signals.blame)opening="الشخصية تتحفظ وتقول باختصار: ";
+ if(result.signals.autonomy)opening="بعد ما اتاحتي لها الاختيار، الشخصية تقول: ";
+ if(result.signals.empathy)opening="بعد ما سمعت اعترافك بمشاعرها، الشخصية تقول: ";
+ return opening+fact;
+}
+function adaptiveQuestionForTopic(topic){
+ const questions={
+  safety:"«عايزة أفهم قصدك من غير ما أفترض حاجة: هل بتتكلمي عن موقف حصل فعلًا؟ وهل فيه خطر أو احتياج للحماية دلوقتي؟»",
+  urgentHealth:"«الكلام ده محتاج أولوية صحية. هل الأعراض موجودة الآن؟ وهل تم طلب مساعدة طبية مناسبة؟»",
+  medical:"«الوجع أو التعب بيبدأ إمتى، وبيستمر قد إيه، وبيحصل في أيام تانية؟ وهل اتراجع طبيًا لو متكرر؟»",
+  timeline:"«فاكر أول مرة حصل فيها ده؟ كان فيه تغيير في البيت أو المدرسة أو الروتين وقتها؟»",
+  peer:"«خلينا نمسك موقف واحد: مين كان موجود، وإيه اللي حصل قبل الخلاف وبعده؟»",
+  school:"«في المدرسة، بيحصل ده مع كل المعلمات والأنشطة، ولا في أوقات أو مواقف محددة؟»",
+  family:"«إيه اللي بتلاحظوه في البيت؟ وإيه اللي بيحصل قبل الموقف وبعده؟»",
+  impact:"«ده بيأثر على الأكل أو النوم أو اللعب أو الواجب إزاي؟ وإيه أكتر وقت بيكون صعب؟»",
+  strengths:"«إيه اللي بيساعد ولو بنسبة صغيرة؟ ومين الشخص أو النشاط اللي بتحس معاه براحة أكتر؟»",
+  emotion:"«لما الموقف ده يحصل، إيه أكتر حاجة بتخوفك أو بتضايقك؟»",
+  autonomy:"«تحب نكمل بالكلام، ولا بالرسم أو اللعب أو الإشارة؟»",
+  open:"«احكيلي آخر مرة حصل فيها ده خطوة خطوة، من غير ما نستعجل التفسير.»",
+  general:"«ممكن نبدأ بموقف واحد حصل قريب؟ إيه اللي حصل الأول وبعده إيه؟»"
+ };
+ return questions[topic]||questions.general;
+}
+function adaptiveFollowupQuestion(scene,previous,cfg){
+ const turns=caseMemory?.dialogue?.turns||[];
+ if(turns.length)return adaptiveQuestionForTopic(turns[turns.length-1].topic);
+ if(trust<.28)return '«حاسس إن الكلام بقى تقيل شوية. تحب نرجع لنقطة أسهل، أو تختار ترسم/تشاور بدل ما تجاوب؟»';
+ if(previous&&Number(previous.score)<.3)return '«عايزة أتأكد إني ما استعجلتش عليك. إيه الجزء اللي تحب أوضحه أو نرجع له بهدوء؟»';
+ if(caseMemory?.differences.length&&caseMemory.interviews.family)return '«سمعنا وصفًا من الطفل ووصفًا من الأسرة، ومش بنفترض إن واحد فيهم غلط. '+cfg.perspectiveDifference+' ممكن نفتكر موقفًا واحدًا ونحدد إمتى وفين حصل؟»';
+ if(previous&&Number(previous.score)>=.85)return '«ذكرت تفصيلة مهمة. ممكن تحكيلي عن آخر مرة حصل فيها ده: كان مين موجود، وإيه اللي حصل قبلها وبعدها؟»';
+ if(previous&&Number(previous.score)>=.3)return '«خلينا نمسك موقفًا واحدًا بدل ما نعمم. إيه أول حاجة حصلت؟ وبعدها إيه اللي اتغير؟»';
+ return '«تحب تبدأ من أكتر جزء شاغل بالك، بالكلام أو اللعب أو الإشارة؟»';
 }
 function freePractice(){
  const s=c.scenes[i];
- screen('حوار مفتوح — دورك إنتِ',`اكتبي ردك كأنك قاعدة في الجلسة فعلًا مع ${s.from||c.n}. ممكن تسألي أو تعكسي الشعور أو تدي اختيارًا بسيطًا. بعد الإرسال، هيتفاعل السيناريو مع الاتجاه العام لصياغتك.`);
- bubble(s.from||c.n,s.intro,'patient');bubble('الموقف الحالي',s.prompt,'doctor');
+ const question=caseMemory?.dialogue?.activeQuestion||s.prompt;
+ screen('حوار مفتوح — دورك إنتِ','اكتبي ردك كأنك قاعدة في الجلسة فعلًا مع '+(s.from||c.n)+'. السؤال الحالي: '+question+' تقدري تعكسي الشعور، أو تستكشفي موقفًا، أو تعرضي اختيارًا. تقدري تكملي أكتر من تبادل في نفس المرحلة.');
+ bubble(s.from||c.n,s.intro,'patient');
+ bubble('سؤال المقابلة',question,'doctor');
  const panel=document.createElement('div');panel.className='dialogueEngine';
  const label=document.createElement('strong');label.textContent='اكتبي ردك الطبيعي';
- const ta=document.createElement('textarea');ta.placeholder='مثال: واضح إن الانتظار كان صعب عليك… تحب تحكيلي إيه اللي حصل؟';ta.setAttribute('aria-label','ردك الحر داخل المحاكاة');ta.value=freeAnswers[i]||'';
- const hint=document.createElement('div');hint.className='noteHint';hint.textContent='المحاكاة تستخدم قراءة محلية مبسطة تعتمد على كلمات مفتاحية لاستخراج اتجاه عام، ثم تختار ردًا مكتوبًا مسبقًا للحالة. ليست ذكاءً اصطناعيًا يفهم المعنى أو اللهجة بالكامل، وقد يخطئ.';
- const send=document.createElement('button');send.type='button';send.textContent='إرسال الرد ومشاهدة استجابة الشخصية';send.onclick=()=>{const value=ta.value.trim();if(!value){ta.focus();return}freeAnswers[i]=value;send.disabled=true;send.textContent='الشخصية بتفكر…';setTimeout(()=>runTypedDialogue(value),650)};
+ const ta=document.createElement('textarea');ta.placeholder='مثال: واضح إن ده كان صعب عليك… تحب تحكيلي آخر مرة حصل فيها؟';ta.setAttribute('aria-label','ردك الحر داخل المحاكاة');
+ const hint=document.createElement('div');hint.className='noteHint';hint.textContent='المحرك محلي داخل الصفحة: يلتقط محاور لغوية محددة، ويربطها بملف الحالة وذاكرة الحوار ليكوّن استجابة متغيرة. ليس نموذج ذكاء اصطناعي يفهم كل جملة أو اللهجات بالكامل، وقد يسيء فهم المقصود.';
+ const send=document.createElement('button');send.type='button';send.textContent='إرسال الرد ومشاهدة استجابة الشخصية';send.onclick=()=>{const value=ta.value.trim();if(!value){ta.focus();return}freeAnswers[i]=value;send.disabled=true;send.textContent='الشخصية بتفكر…';setTimeout(()=>runTypedDialogue(value),420)};
  panel.append(label,ta,hint,send);say.append(panel);notesButton();ta.focus();
  if('speechSynthesis' in window)btn('🔊 اسمعي كلام الشخصية مرة تانية',()=>speakText(s.intro));
 }
 function runTypedDialogue(value){
  const s=c.scenes[i],result=analyzeTypedReply(value),previous=log[i]||{};
- log[i]={...previous,domain:s.domain,typedText:value,typedLabel:result.label,typedScore:result.selected.score,typedReply:result.selected.reply,typedCoach:result.coachText};
- setTrust(trust+result.delta);mood=result.delta<-.05?-1:result.delta>.06?.75:0;talk=2.5;tone(result.delta>.06?520:result.delta<-.05?220:360);
- screen('رد فعل الشخصية داخل المحاكاة','');bubble('إنتِ',value,'doctor');
- const cue=result.kind==='risky'?'الشخصية تتوقف لحظة، وتقلل التواصل البصري قبل الرد.':result.kind==='supportive'?'الشخصية تنظر لك مرة أخرى وتمنحك وقتًا أطول للاستجابة.':'الشخصية تنتظر قليلًا قبل أن تكمل.';
- bubble('لغة الجسد',cue,'context');
- const waiting=document.createElement('div');waiting.className='typingCue';waiting.textContent='… لحظة صمت قصيرة';say.append(waiting);
- setTimeout(()=>{
-  if(!document.body.contains(waiting))return;
-  waiting.remove();bubble(s.from||c.n,result.selected.reply,'patient');
-  bubble('قراءة المحاكاة',`الاتجاه اللغوي التقريبي: ${result.label}. هذه قراءة كلمات مفتاحية وليست فهمًا كاملًا للمعنى أو تقييمًا مهنيًا.`,'context');coach(result.coachText);
-  if(result.kind==='risky'&&s.repair)btn('أحاول إصلاح التواصل',repair);
-  btn('أعيد صياغة ردي',freePractice);btn('أكمل الجولة التالية من الحوار',followUp);notesButton();
- },720);
+ const reply=buildDynamicPatientReply(result);
+ const source=/(ماما|بابا|الأم|الأب|ولي الأمر|المعلمة)/.test(s.from||'')?'family':'child';
+ const turn={stage:i+1,source,text:value,topic:result.topic,label:result.label,reply,kind:result.kind};
+ caseMemory.dialogue.turns.push(turn);
+ if(!caseMemory.dialogue.topics.includes(result.topic))caseMemory.dialogue.topics.push(result.topic);
+ caseMemory.dialogue.lastTopic=result.topic;
+ caseMemory.dialogue.branchHistory.push({stage:i+1,branch:result.topic});
+ caseMemory.branch=result.topic;
+ caseMemory.dialogue.flags.safetyConcern=caseMemory.dialogue.flags.safetyConcern||result.signals.safety;
+ caseMemory.dialogue.flags.urgentHealth=caseMemory.dialogue.flags.urgentHealth||result.signals.urgentHealth;
+ caseMemory.dialogue.activeQuestion=adaptiveQuestionForTopic(result.topic);
+ log[i]={...previous,domain:s.domain,typedText:value,typedLabel:result.label,typedReply:reply,typedCoach:result.coachText,typedTopic:result.topic,typedTurns:(previous.typedTurns||0)+1};
+ addCaseEvidence(source,reply);
+ addCaseEvent('free-dialogue',((source==='family'?'الأسرة':'الطفل')+' — سؤال الدكتورة: '+value+' | استجابة الشخصية: '+reply));
+ if(result.topic==='medical'||result.topic==='urgentHealth')addCaseEvidence(source,'تم فتح محور صحي؛ لا يُفترض أن العرض نفسي، ويظل التقييم الطبي مطلوبًا عند اللزوم.');
+ if(result.kind==='supportive')setTrust(trust+result.delta);
+ else if(result.kind==='risky'||result.kind==='safety')setTrust(trust+result.delta);
+ else if(result.kind==='exploratory')setTrust(trust+result.delta);
+ mood=result.delta<-.04?-1:result.delta>.02?.55:0;talk=2.1;
+ screen('رد متغير من الشخصية — حوار مفتوح','الاستجابة مبنية على محور سؤالك وسياق الحالة وما قيل قبل كده. لو المحرك ما التقطش قصدك بدقة، أعيدي صياغة السؤال أو اختاري اللعب والرسم.');
+ bubble('إنتِ',value,'doctor');
+ bubble(s.from||c.n,reply,'patient');
+ const cues=Object.keys(result.signals).filter(key=>result.signals[key]);
+ const labels={empathy:'تعاطف',open:'سؤال مفتوح',autonomy:'إتاحة اختيار',timeline:'توقيت وبداية',medical:'صحة وأعراض',school:'مدرسة',family:'أسرة',peer:'علاقات أقران',impact:'أثر يومي',strengths:'نقاط قوة',emotion:'مشاعر',pressure:'ضغط',minimizing:'تقليل',leading:'افتراض مسبق',blame:'لوم',safety:'إشارة أمان',urgentHealth:'إشارة صحية عاجلة'};
+ bubble('ما التقطه المحرك',cues.map(key=>labels[key]||key).join(' • ')||'لم تُلتقط إشارة واضحة؛ نحتاج صياغة أوضح أو سؤالًا أبسط.','context');
+ bubble('مراجعة الحوار',result.coachText+' الاستجابة ليست حكمًا على كفاءتك ولا تقييمًا سريريًا.','context');
+ if(result.kind==='safety'||result.kind==='health')bubble('أولوية المراجعة','المحاكاة ستوقف المسار العادي عند الانتقال التالي حتى يتم توضيح الإشارة. لا يمكن للعبة تقييم الخطر أو الحالة الطبية.','context');
+ btn('اسألي سؤالًا آخر من عندك',()=>{caseMemory.dialogue.activeQuestion=adaptiveQuestionForTopic(result.topic);freePractice()});
+ btn('أشوفي سؤال متابعة متغيرًا',followUp);
+ btn('انتقلي للخطوة التالية',next);
+ notesButton();
 }
 function pick(k){
  const s=c.scenes[i],o=s.options[k],previous=log[i]||{};
@@ -2598,6 +2704,7 @@ function followUp(){
  const cfg=CASE_REALISM[cur];
  const adaptiveQuestion=adaptiveFollowupQuestion(s,previous,cfg);
  bubble('سؤال متابعة متغير',adaptiveQuestion,'doctor');
+ if(caseMemory?.dialogue?.turns?.length){btn('✍️ أجاوب على سؤال المتابعة بكلامي',()=>{caseMemory.dialogue.activeQuestion=adaptiveQuestion;freePractice()});}
  if(previous?.score!=null){
   const bestScore=Math.max(...s.options.map(o=>Number(o.score)||0));
   const msg=previous.score>=bestScore-.0001?'الرد السابق فتح مساحة آمنة نسبيًا؛ الطفل مستعد يضيف تفصيلة من وجهة نظره.':previous.score>=.3?'الرد السابق لمس جزءًا من المشكلة؛ محتاجين نوضح نقطة واحدة قبل النصيحة.':'الرد السابق ضيّق مساحة المشاركة؛ نحتاج إصلاح العلاقة قبل طلب تفاصيل جديدة.';
@@ -2633,8 +2740,33 @@ function finishFollowUp(k){
  btn('ننتقل للمرحلة التالية',next);notesButton();
 }
 
+function beginSafetyReview(){
+ caseMemory.interviews.safetyReview=true;
+ screen('وقفة أمان — نوضح قبل ما نكمل','التقطت المحاكاة عبارة ممكن تشير إلى موقف أمان. ده لا يثبت وقوع أذى، لكنه سبب كافٍ لإيقاف الأسئلة العامة وتوضيح المقصود بهدوء. في الواقع، اتبعي سياسة الحماية والإشراف والإبلاغ المعمول بها في المؤسسة والقانون المحلي، ولا تعدي بسرية مطلقة.');
+ bubble('مبدأ مهني','الأولوية هي سلامة الطفل، والاستماع دون لوم أو استجواب متكرر، وتوثيق الكلمات كما قيلت، وطلب الإشراف المختص.','context');
+ const options=[
+  {text:'أوضح المقصود بسؤال هادئ ومباشر عن وجود خطر حالي، وأتبع مسار الحماية والإشراف المناسب.',reply:'تم إيقاف المقابلة العامة وتحديد أن المعلومة تحتاج استكمالًا وفق إجراءات الحماية، دون استنتاج أو وعد بالسرية.',score:1,trust:.02,coach:'أخذتِ الإشارة بجدية دون افتراض ما حدث، وقدمتِ السلامة على استكمال اللعبة.'},
+  {text:'أتجاهل العبارة وأكمل أسئلة الحالة كأن شيئًا لم يحدث.',reply:'تظل إشارة الأمان غير موضحة، ولا يصح اعتبارها معلومة عابرة.',score:0,trust:-.08,coach:'تجاهل الإشارة قد يؤخر الحماية. يجب التوقف واتباع الإجراء المناسب.'},
+  {text:'أعد الطفل أن كل شيء سيظل سرًا مهما كان.',reply:'الطفل قد يعتمد على وعد لا يمكن ضمانه إذا احتاجت سلامته إلى مشاركة المعلومة.',score:0,trust:-.08,coach:'لا تعِدي بسرية مطلقة؛ اشرحي حدود الخصوصية بلغة مناسبة للعمر.'}
+ ];
+ options.forEach((option,k)=>btn(option.text,()=>finishSafetyReview(option,options)));
+ notesButton();
+}
+function finishSafetyReview(option,options){
+ caseMemory.interviews.safetyReview=true;
+ caseMemory.dialogue.flags.safetyReviewDone=true;
+ caseMemory.dialogue.flags.safetyHandled=option.score>=.85;
+ addCaseEvent('safety-review',option.text);
+ addCaseEvidence('child','ظهرت عبارة تستحق استيضاحًا متعلقًا بالأمان؛ لم تُعامل كإثبات أو تشخيص.');
+ screen('نتيجة وقفة الأمان','');
+ bubble('قرارك',option.text,'doctor');bubble('محاكاة الاستجابة',option.reply,'context');
+ choiceFeedback(options,option);
+ btn('استكملي بعد توضيح أولوية الأمان',()=>{if(i+1<c.scenes.length){i++;ask()}else closeCase()});
+ notesButton();
+}
 function next(){
  mood=0;
+ if(caseMemory?.dialogue?.flags?.safetyConcern&&!caseMemory.dialogue.flags.safetyReviewDone){beginSafetyReview();return}
  if(i===1&&!caseMemory?.interviews.family){beginFamilyInterview();return}
  if(i===3&&!caseMemory?.interviews.schoolDone){beginSchoolInterview();return}
  if(++i<c.scenes.length)ask();else closeCase();
@@ -2690,6 +2822,7 @@ function end(){
  const noteText=sessionNotes.length?sessionNotes.map(n=>'['+n.stage+'] '+n.text).join('\n'):'لا توجد ملاحظات إضافية.';
  const freeText=freeAnswers.map((x,j)=>x?'الموقف '+(j+1)+': '+x:null).filter(Boolean).join('\n');
  const memoryText=caseMemory.events.map(e=>'['+e.source+'] '+e.text).join('\n')||'لا توجد أحداث إضافية.';
+ const dialogueText=(caseMemory.dialogue?.turns||[]).map((turn,j)=>'تبادل '+(j+1)+' — '+turn.source+' / '+turn.topic+'\nالدكتورة: '+turn.text+'\nالشخصية: '+turn.reply).join('\n\n')||'لم يُجرَ حوار حر.';
  const formulation=caseFormulation();
  const date=new Date().toLocaleString('ar-EG');
  lastReport=[
@@ -2703,7 +2836,7 @@ function end(){
   ending.body,
   '',
   'مؤشرات العلاقة داخل اللعبة فقط:',
-  'ارتياح الطفل: '+Math.round(trust*100)+'% — ارتياح ولي الأمر: '+Math.round(parentTrust*100)+'% — ارتياح المدرسة: '+Math.round(schoolTrust*100)+'%. هذه مؤشرات سردية وليست مقاييس نفسية.',
+  'إشارات التفاعل السردية: الطفل '+(trust<.28?'متحفّظ':trust<.62?'متردد أو بدأ يشارك':'يشارك براحة أكبر')+' — الأسرة '+(parentTrust<.28?'متحفظة':parentTrust<.62?'تحتاج مزيدًا من التعاون':'أكثر تعاونًا')+' — المدرسة '+(schoolTrust<.28?'معلوماتها محدودة':schoolTrust<.62?'بدأت المشاركة':'تعاونت في جمع الملاحظات')+'. ليست نسبًا أو مقاييس نفسية.',
   '',
   'مصادر المعلومات التي جُمعت:',
   'الطفل: '+(caseMemory.evidence.child.join('؛ ')||'محدودة'),
@@ -2729,7 +2862,10 @@ function end(){
   'محاور للمراجعة:',
   review.length?review.join('\n'):'راجعي ما إذا كان جمع المعلومات كافيًا، وما الذي ما زال غير معروف.',
   '',
-  'الصياغات الحرة:',
+  'الحوار الحر المتغير — النص والاستجابة:',
+  dialogueText,
+  '',
+  'آخر صياغة حرة في كل مرحلة:',
   freeText||'لا توجد صياغات حرة مسجلة.',
   '',
   'ملاحظات الجلسة:',
