@@ -110,6 +110,24 @@ describe("Roro clinic learning game", () => {
     expect(html).toContain("animation-duration:.01ms!important");
   });
 
+  it("connects free dialogue to a server-side AI function without exposing provider credentials", () => {
+    const edgePath = resolve(process.cwd(), "supabase/functions/clinic-dialogue/index.ts");
+    const edge = readFileSync(edgePath, "utf8");
+    const config = readFileSync(resolve(process.cwd(), "supabase/config.toml"), "utf8");
+    expect(html).toContain("functions/v1/clinic-dialogue");
+    expect(html).toContain("requestLiveClinicResponse");
+    expect(html).toContain("الرد الظاهر الآن من المحرك المحلي الاحتياطي");
+    expect(edge).toContain("https://api.openai.com/v1/responses");
+    expect(edge).toContain('Deno.env.get("OPENAI_API_KEY")');
+    expect(edge).toContain("store: false");
+    expect(edge).toContain("MAX_REQUESTS = 30");
+    expect(edge).toContain("PREVIEW_ORIGIN");
+    expect(config).toContain("[functions.clinic-dialogue]");
+    expect(config).toContain("verify_jwt = false");
+    expect(html).not.toMatch(/sk-(?:proj-)?[A-Za-z0-9_-]{20,}/);
+    expect(edge).not.toMatch(/sk-(?:proj-)?[A-Za-z0-9_-]{20,}/);
+  });
+
   it("contains syntactically valid clinic module JavaScript", () => {
     const match = html.match(/<script type="module">([\s\S]*?)<\/script>/);
     expect(match).not.toBeNull();
