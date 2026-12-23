@@ -1,1 +1,4 @@
 project_id = "qtswktiwsgkljtbhjzez"
+
+[functions.clinic-dialogue]
+verify_jwt = false
