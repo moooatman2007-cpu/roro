@@ -1,0 +1,229 @@
+const corsOrigin = (origin: string) => {
+  if (!origin) return null;
+  try {
+    const url = new URL(origin);
+    if (url.protocol !== "https:") return null;
+    if (url.hostname.endsWith(".lovable.app") || url.hostname === "localhost") return origin;
+  } catch {
+    return null;
+  }
+  return null;
+};
+
+const rateBuckets = new Map<string, { start: number; count: number }>();
+const WINDOW_MS = 10 * 60 * 1000;
+const MAX_REQUESTS = 30;
+
+const jsonHeaders = (origin: string) => ({
+  "Content-Type": "application/json",
+  "Cache-Control": "no-store",
+  "Access-Control-Allow-Origin": origin,
+  "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Vary": "Origin",
+});
+
+const schema = {
+  type: "object",
+  additionalProperties: false,
+  properties: {
+    character_reply: { type: "string" },
+    next_question: { type: "string" },
+    body_language: { type: "string" },
+    memory_update: { type: "string" },
+    coach_note: { type: "string" },
+    topic: {
+      type: "string",
+      enum: ["emotion", "timeline", "medical", "school", "family", "peer", "impact", "strengths", "autonomy", "general"],
+    },
+    risk_flag: {
+      type: "string",
+      enum: ["none", "safeguarding", "urgent_medical"],
+    },
+  },
+  required: [
+    "character_reply",
+    "next_question",
+    "body_language",
+    "memory_update",
+    "coach_note",
+    "topic",
+    "risk_flag",
+  ],
+};
+
+const instructions = [
+  "أنت ممثل حواري داخل محاكاة تعليمية خيالية لمقابلات الأطفال والأسر. لست طبيبًا ولا أخصائيًا ولا جهة تشخيص.",
+  "مهمتك تمثيل الشخصية المحددة في بيانات الجلسة، وليس لعب دور المعالج أو إعطاء نصائح علاجية.",
+  "أجب بصوت الشخصية الحالية فقط: طفل أو ولي أمر أو معلمة. لا تنتقل بين الأدوار.",
+  "استخدم العربية المصرية الطبيعية. الطفل يتكلم بعبارات قصيرة مناسبة لعمره، وقد يتردد أو يقول مش عارف أو يختار اللعب أو الإشارة.",
+  "لا تجعل كل طفل متعاونًا بسرعة. حافظ على طباعه وذاكرته وتاريخه، واسمح بالتردد أو الغضب أو الصمت أو تصحيح ما فهمته.",
+  "لا تخترع أحداثًا أو إفصاحات أو أعراضًا لم ترد في سياق الحالة. لا تتعامل مع استنتاج الدكتورة كأنه حقيقة مؤكدة.",
+  "إذا سأل المستخدم سؤالًا موجّهًا، يمكن أن تتردد الشخصية أو تصحح الافتراض أو تقول إنها لا تعرف.",
+  "اجعل رد الشخصية طبيعيًا وغير تعليمي، ثم أنشئ سؤال متابعة واحدًا فقط للدكتورة في خانة next_question.",
+  "السؤال التالي يجب أن يتبع آخر معلومة جديدة، وأن يجمع مثالًا محددًا أو وقتًا أو سياقًا أو أثرًا عند الحاجة. لا تكرر سؤالًا تمت الإجابة عنه.",
+  "استعمل الذاكرة: لا تنسَ ما قاله الطفل أو ولي الأمر أو المدرسة، ولا تخلط ذاكرة أي طرف بذاكرة الطرف الآخر.",
+  "إذا كانت الشخصية معلمة، قدم ملاحظات قابلة للمشاهدة في المدرسة فقط. لا تفترض تشخيصًا ولا تتحدث باسم الأسرة.",
+  "body_language وصف بسيط محتمل وليس ادعاء بأن النموذج رأى حركة حقيقية. لا تصف حركة جسدية لم يدعمها السياق.",
+  "memory_update جملة قصيرة تحفظ معلومة جديدة قالها المتحدث فعلًا، ولا تحفظ استنتاجًا غير مؤكد.",
+  "coach_note موجهة لمتعلمة اللعبة خارج الحوار: اشرح ما الذي كان مفيدًا أو يحتاج استيضاحًا، بلغة احتمالية ومن دون درجة أو حكم مطلق.",
+  "لا تشخّص اضطرابًا ولا تقترح علاجًا أو دواءً ولا تعطي ضمانًا بأن عرضًا جسديًا نفسي المنشأ. الأعراض الجسدية المتكررة أو الشديدة تستحق تقييمًا طبيًا.",
+  "لا تعتبر عبارة غير واضحة دليلًا على إساءة أو خطر. استخدم risk_flag=safeguarding فقط إذا تضمنت رسالة المستخدم أو المعلومات الموثوقة في سياق الجلسة إشارة صريحة ومعقولة تستحق وقفة حماية، دون استنتاج من الخيال.",
+  "استخدم urgent_medical فقط عند ظهور أعراض طبية طارئة صريحة في الرسالة أو السياق. لا تضع هذه العلامة لألم عادي أو توتر امتحان.",
+  "عند وجود إشارة أمان، اجعل السؤال التالي توضيحيًا ومحايدًا، ولا تستجوب الطفل ولا تعده بسرية مطلقة. وعند الطوارئ الطبية، وجّه إلى التقييم العاجل بدل مواصلة الحوار العادي.",
+  "لا تطلب اسمًا كاملًا أو عنوانًا أو مدرسة حقيقية أو رقم هاتف أو بيانات تعريفية. الحالات هنا خيالية فقط.",
+  "أخرج JSON مطابقًا تمامًا للمخطط، بلا markdown أو نص خارجه."
+].join("\n");
+
+Deno.serve(async (req: Request) => {
+  const origin = req.headers.get("origin") || "";
+  const allowed = corsOrigin(origin);
+  if (!allowed) {
+    return new Response(JSON.stringify({ code: "origin_not_allowed" }), {
+      status: 403,
+      headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
+    });
+  }
+
+  const headers = jsonHeaders(allowed);
+  if (req.method === "OPTIONS") return new Response("ok", { status: 204, headers });
+  if (req.method !== "POST") {
+    return new Response(JSON.stringify({ code: "method_not_allowed" }), { status: 405, headers });
+  }
+
+  const publicKey = req.headers.get("apikey") || "";
+  if (!publicKey.startsWith("sb_publishable_")) {
+    return new Response(JSON.stringify({ code: "missing_public_key" }), { status: 401, headers });
+  }
+
+  const ip = (req.headers.get("x-forwarded-for") || req.headers.get("cf-connecting-ip") || "unknown")
+    .split(",")[0].trim();
+  const now = Date.now();
+  const bucket = rateBuckets.get(ip);
+  if (!bucket || now - bucket.start > WINDOW_MS) {
+    rateBuckets.set(ip, { start: now, count: 1 });
+  } else {
+    bucket.count += 1;
+    if (bucket.count > MAX_REQUESTS) {
+      return new Response(JSON.stringify({ code: "rate_limited" }), { status: 429, headers });
+    }
+  }
+  if (rateBuckets.size > 2000) {
+    for (const [key, value] of rateBuckets) {
+      if (now - value.start > WINDOW_MS) rateBuckets.delete(key);
+    }
+  }
+
+  const contentLength = Number(req.headers.get("content-length") || 0);
+  if (contentLength > 18000) {
+    return new Response(JSON.stringify({ code: "request_too_large" }), { status: 413, headers });
+  }
+
+  let body: Record<string, unknown>;
+  try {
+    body = await req.json();
+  } catch {
+    return new Response(JSON.stringify({ code: "invalid_json" }), { status: 400, headers });
+  }
+
+  const source = body.source;
+  const caseContext = body.case_context;
+  const userMessage = typeof body.user_message === "string" ? body.user_message.trim() : "";
+  const history = Array.isArray(body.history) ? body.history.slice(-12) : [];
+  const memory = body.memory && typeof body.memory === "object" ? body.memory : {};
+
+  if (!["child", "caregiver", "teacher"].includes(String(source)) ||
+      !caseContext || typeof caseContext !== "object" ||
+      !userMessage || userMessage.length > 1600) {
+    return new Response(JSON.stringify({ code: "invalid_payload" }), { status: 400, headers });
+  }
+
+  const apiKey = Deno.env.get("OPENAI_API_KEY");
+  if (!apiKey) {
+    return new Response(JSON.stringify({ code: "missing_openai_key" }), { status: 503, headers });
+  }
+
+  const userPayload = {
+    source,
+    case_context: caseContext,
+    current_message_from_clinician: userMessage,
+    previous_dialogue: history,
+    session_memory: memory,
+  };
+
+  try {
+    const upstream = await fetch("https://api.openai.com/v1/responses", {
+      method: "POST",
+      headers: {
+        "Authorization": "Bearer " + apiKey,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        model: Deno.env.get("OPENAI_MODEL") || "gpt-6.2-sol",
+        store: false,
+        max_output_tokens: 750,
+        instructions,
+        input: [{ role: "user", content: JSON.stringify(userPayload) }],
+        text: {
+          format: {
+            type: "json_schema",
+            name: "clinic_dialogue_turn",
+            strict: true,
+            schema,
+          },
+        },
+      }),
+      signal: AbortSignal.timeout(25000),
+    });
+
+    if (!upstream.ok) {
+      const status = upstream.status;
+      console.error("OpenAI request failed with status", status);
+      return new Response(JSON.stringify({
+        code: status === 429 ? "provider_rate_limited" : "provider_request_failed",
+      }), { status: status === 429 ? 429 : 502, headers });
+    }
+
+    const result = await upstream.json();
+    const outputText = typeof result.output_text === "string"
+      ? result.output_text
+      : (result.output || [])
+          .flatMap((item: { content?: Array<{ type?: string; text?: string }> }) => item.content || [])
+          .filter((item: { type?: string }) => item.type === "output_text")
+          .map((item: { text?: string }) => item.text || "")
+          .join("\n");
+
+    if (!outputText) {
+      return new Response(JSON.stringify({ code: "empty_model_response" }), { status: 502, headers });
+    }
+
+    let parsed: Record<string, unknown>;
+    try {
+      parsed = JSON.parse(outputText);
+    } catch {
+      return new Response(JSON.stringify({ code: "invalid_model_output" }), { status: 502, headers });
+    }
+
+    const asText = (key: string, max: number) =>
+      typeof parsed[key] === "string" ? String(parsed[key]).slice(0, max) : "";
+    const safeTopics = ["emotion", "timeline", "medical", "school", "family", "peer", "impact", "strengths", "autonomy", "general"];
+    const safeRisks = ["none", "safeguarding", "urgent_medical"];
+    const output = {
+      character_reply: asText("character_reply", 1300),
+      next_question: asText("next_question", 500),
+      body_language: asText("body_language", 260),
+      memory_update: asText("memory_update", 500),
+      coach_note: asText("coach_note", 650),
+      topic: safeTopics.includes(String(parsed.topic)) ? parsed.topic : "general",
+      risk_flag: safeRisks.includes(String(parsed.risk_flag)) ? parsed.risk_flag : "none",
+    };
+
+    if (!output.character_reply || !output.next_question) {
+      return new Response(JSON.stringify({ code: "incomplete_model_response" }), { status: 502, headers });
+    }
+    return new Response(JSON.stringify(output), { status: 200, headers });
+  } catch (error) {
+    console.error("Clinic dialogue function error", error instanceof Error ? error.name : "unknown");
+    return new Response(JSON.stringify({ code: "model_unavailable" }), { status: 504, headers });
+  }
+});
