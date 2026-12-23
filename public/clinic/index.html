@@ -2182,6 +2182,7 @@ function chooseCaseEnding(){
  if(caseMemory?.dialogue?.flags?.medicalMentioned&&caseMemory?.dialogue?.flags?.urgentHealth)return {type:"medical-review",title:"مسار: لا نؤجل المراجعة الصحية",body:"ظهر عرض صحي يحتاج التعامل معه في مسار طبي مناسب، ولا يجوز اختزاله في تفسير نفسي داخل المحاكاة."};
  if(caseMemory.differences.length&&caseMemory.interviews.school)return {type:"mixed",...cfg.endings.mixed};
  const topics=new Set(caseMemory.dialogue?.topics||[]);
+ (caseMemory.decisions||[]).forEach(decision=>{const domain=c.scenes[Number(decision.stage)-1]?.domain;if(domain)topics.add(domain)});
  const explored=topics.size;
  const sourcesReady=caseMemory.evidence.child.length>0&&caseMemory.evidence.family.length>0&&caseMemory.evidence.school.length>0;
  if(!caseMemory.interviews.family||!caseMemory.interviews.school||!sourcesReady||explored<3)return {type:"cautious",...cfg.endings.cautious};
