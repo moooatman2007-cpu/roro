@@ -1742,6 +1742,8 @@ const FOLLOWUPS=[
 ];
 FOLLOWUPS.push(...CASES.slice(3).flatMap(x=>x.scenes.map(s=>s.followup)));
 CASES.forEach((item,k)=>item.scenes.forEach((scene,i)=>{scene.followup=FOLLOWUPS[k*6+i]}));
+const CLINIC_AI_ENDPOINT="https://c--e8b014c3-fc2d-4299-a90c-be839b641a60-prod.lovable.cloud/functions/v1/clinic-dialogue";
+const CLINIC_SUPABASE_PUBLIC_KEY="sb_publishable_pDVP5ZRmIKPpMjH31Efuyg__TIJa0hX";
 const $=id=>document.getElementById(id),info=$('info'),say=$('say'),opts=$('opts'),bar=document.querySelector('#bar i');
 const shirts=[];body.traverse(o=>{if(o.material&&o.material.color.equals(new T.Color(shirt)))shirts.push(o)});
 let i=0,trust=.25,talk=0,cur=0,log=[],mood=0,done={},sound=false,ac,c;
@@ -2683,43 +2685,115 @@ function freePractice(){
  panel.append(label,ta,hint,send);say.append(panel);notesButton();ta.focus();
  if('speechSynthesis' in window)btn('🔊 اسمعي كلام الشخصية مرة تانية',()=>speakText(s.intro));
 }
-function runTypedDialogue(value){
- const s=c.scenes[i],result=analyzeTypedReply(value),previous=log[i]||{};
- const reply=buildDynamicPatientReply(result);
- const source=/(معلمة|المعلمة|مدرسة|الحضانة)/.test(s.from||'')?'school':/(ماما|بابا|الأم|الأب|ولي الأمر)/.test(s.from||'')?'family':'child';
- const turn={stage:i+1,source,text:value,topic:result.topic,label:result.label,reply,kind:result.kind};
+async function requestLiveClinicResponse(userMessage,source){
+ const scene=c.scenes[i];
+ const turns=(caseMemory.dialogue?.turns||[]).slice(-12).map(turn=>({
+  role:turn.source==='child'?'child':turn.source==='school'?'teacher':'caregiver',
+  stage:turn.stage,
+  clinician_message:String(turn.text||'').slice(0,1400),
+  character_response:String(turn.reply||'').slice(0,1400),
+  topic:String(turn.topic||'general')
+ }));
+ const payload={
+  source:source==='school'?'teacher':source==='family'?'caregiver':'child',
+  case_context:{
+   name:c.n,age:c.age,reason:c.why,story:c.story,
+   current_stage:scene.title,stage_intro:scene.intro,stage_prompt:scene.prompt,
+   stage_domain:scene.domain,case_storyline:c.closing
+  },
+  user_message:userMessage,
+  history:turns,
+  memory:{
+   last_child_memory:caseMemory.lastMemoryLine||'',
+   last_caregiver_memory:caseMemory.lastParentMemoryLine||'',
+   topics:caseMemory.dialogue?.topics||[],
+   branch_history:(caseMemory.dialogue?.branchHistory||[]).slice(-10),
+   child_evidence:(caseMemory.evidence.child||[]).slice(-6),
+   caregiver_evidence:(caseMemory.evidence.family||[]).slice(-6),
+   school_evidence:(caseMemory.evidence.school||[]).slice(-6),
+   perspective_differences:(caseMemory.differences||[]).slice(-5),
+   unanswered_questions:(caseMemory.unknowns||[]).slice(0,8),
+   child_state:trust<.28?'حذر ويحتاج وقتًا واختيارًا':trust<.62?'بدأ يشارك بحذر':'أكثر استعدادًا للمشاركة',
+   caregiver_state:parentTrust<.28?'قلق أو متحفظ':parentTrust<.62?'يتعاون بحذر':'أكثر انفتاحًا'
+  }
+ };
+ const response=await fetch(CLINIC_AI_ENDPOINT,{
+  method:'POST',
+  headers:{
+   'Content-Type':'application/json',
+   'apikey':CLINIC_SUPABASE_PUBLIC_KEY,
+   'Authorization':'Bearer '+CLINIC_SUPABASE_PUBLIC_KEY
+  },
+  body:JSON.stringify(payload),
+  cache:'no-store'
+ });
+ let data={};
+ try{data=await response.json()}catch{}
+ if(!response.ok){
+  const code=String(data.code||'');
+  if(response.status===503&&code==='missing_openai_key')throw new Error('المحرك الحي جاهز برمجيًا، لكن مفتاح OPENAI_API_KEY لم يُحفظ في أسرار Lovable بعد.');
+  if(response.status===404)throw new Error('وظيفة المحادثة الحية لم تُنشر في Lovable Cloud بعد.');
+  if(response.status===429)throw new Error('وصلنا للحد المؤقت للطلبات. خدي استراحة قصيرة ثم حاولي تاني.');
+  throw new Error('تعذر الاتصال بمحرك المحادثة الحية. سنستخدم المحرك المحلي مؤقتًا.');
+ }
+ if(!data||!data.character_reply||!data.next_question)throw new Error('استجابة المحرك الحي غير مكتملة.');
+ return data;
+}
+async function runTypedDialogue(value){
+ const s=c.scenes[i],previous=log[i]||{};
+ const source=dialogueSourceForScene(s);
+ const localAnalysis=analyzeTypedReply(value);
+ let live=null,liveError='';
+ try{live=await requestLiveClinicResponse(value,source)}catch(error){liveError=error?.message||'تعذر الاتصال بالنموذج الحي.'}
+ const topic=live?.topic||localAnalysis.topic;
+ const reply=live?.character_reply||buildDynamicPatientReply(localAnalysis);
+ const nextQuestion=live?.next_question||adaptiveQuestionForTopic(topic);
+ const coachText=live?.coach_note||localAnalysis.coachText;
+ const turn={
+  stage:i+1,source,text:value,topic,label:live?'استجابة نموذج حي':localAnalysis.label,
+  reply,kind:localAnalysis.kind,live:Boolean(live),bodyLanguage:live?.body_language||'',
+  memoryUpdate:live?.memory_update||''
+ };
  caseMemory.dialogue.turns.push(turn);
- if(!caseMemory.dialogue.topics.includes(result.topic))caseMemory.dialogue.topics.push(result.topic);
- caseMemory.dialogue.lastTopic=result.topic;
- caseMemory.dialogue.branchHistory.push({stage:i+1,branch:result.topic});
- caseMemory.branch=result.topic;
- caseMemory.dialogue.flags.safetyConcern=caseMemory.dialogue.flags.safetyConcern||result.signals.safety;
- caseMemory.dialogue.flags.urgentHealth=caseMemory.dialogue.flags.urgentHealth||result.signals.urgentHealth;
- caseMemory.dialogue.flags.medicalMentioned=caseMemory.dialogue.flags.medicalMentioned||result.topic==='medical';
- caseMemory.dialogue.flags.schoolMentioned=caseMemory.dialogue.flags.schoolMentioned||result.topic==='school';
- caseMemory.dialogue.flags.peerMentioned=caseMemory.dialogue.flags.peerMentioned||result.topic==='peer';
- caseMemory.dialogue.flags.impactMentioned=caseMemory.dialogue.flags.impactMentioned||result.topic==='impact';
- if(result.kind==='risky')caseMemory.dialogue.flags.repairNeeded=true;
- caseMemory.dialogue.activeQuestion=adaptiveQuestionForTopic(result.topic);
- log[i]={...previous,domain:s.domain,typedText:value,typedLabel:result.label,typedReply:reply,typedCoach:result.coachText,typedTopic:result.topic,typedTurns:(previous.typedTurns||0)+1};
+ if(!caseMemory.dialogue.topics.includes(topic))caseMemory.dialogue.topics.push(topic);
+ caseMemory.dialogue.lastTopic=topic;
+ caseMemory.dialogue.branchHistory.push({stage:i+1,branch:topic,live:Boolean(live)});
+ caseMemory.branch=topic;
+ caseMemory.dialogue.activeQuestion=nextQuestion;
+ caseMemory.dialogue.characterMemory=caseMemory.dialogue.characterMemory||{child:[],caregiver:[],teacher:[]};
+ if(live?.memory_update){
+  const bucket=source==='school'?'teacher':source==='family'?'caregiver':'child';
+  caseMemory.dialogue.characterMemory[bucket].push(live.memory_update);
+ }
+ caseMemory.dialogue.flags.safetyConcern=caseMemory.dialogue.flags.safetyConcern||live?.risk_flag==='safeguarding'||localAnalysis.signals.safety;
+ caseMemory.dialogue.flags.urgentHealth=caseMemory.dialogue.flags.urgentHealth||live?.risk_flag==='urgent_medical'||localAnalysis.signals.urgentHealth;
+ caseMemory.dialogue.flags.medicalMentioned=caseMemory.dialogue.flags.medicalMentioned||topic==='medical'||live?.risk_flag==='urgent_medical';
+ caseMemory.dialogue.flags.schoolMentioned=caseMemory.dialogue.flags.schoolMentioned||topic==='school';
+ caseMemory.dialogue.flags.peerMentioned=caseMemory.dialogue.flags.peerMentioned||topic==='peer';
+ caseMemory.dialogue.flags.impactMentioned=caseMemory.dialogue.flags.impactMentioned||topic==='impact';
+ if(localAnalysis.kind==='risky')caseMemory.dialogue.flags.repairNeeded=true;
+ log[i]={...previous,domain:s.domain,typedText:value,typedLabel:turn.label,typedReply:reply,typedCoach:coachText,typedTopic:topic,typedTurns:(previous.typedTurns||0)+1,liveAI:Boolean(live)};
  addCaseEvidence(source,reply);
- addCaseEvent('free-dialogue',((source==='family'?'الأسرة':'الطفل')+' — سؤال الدكتورة: '+value+' | استجابة الشخصية: '+reply));
- if(result.topic==='medical'||result.topic==='urgentHealth')addCaseEvidence(source,'تم فتح محور صحي؛ لا يُفترض أن العرض نفسي، ويظل التقييم الطبي مطلوبًا عند اللزوم.');
- if(source==='family')setParentTrust(parentTrust+result.delta);
- else if(source==='school')setSchoolTrust(schoolTrust+result.delta);
- else setTrust(trust+result.delta);
- if(source==='child')caseMemory.lastMemoryLine='فاكر إنك رجعتي سألتي عن '+result.topic+' وسمعتي إجابتي من غير استعجال: '+reply;
- else if(source==='family')caseMemory.lastParentMemoryLine='ولي الأمر فاكر إنك سألتي عن '+result.topic+' وسمعتي وجهة نظره.';
- mood=result.delta<-.04?-1:result.delta>.02?.55:0;talk=2.1;
- screen('رد متغير من الشخصية — حوار مفتوح','الاستجابة مبنية على محور سؤالك وسياق الحالة وما قيل قبل كده. لو المحرك ما التقطش قصدك بدقة، أعيدي صياغة السؤال أو اختاري اللعب والرسم.');
+ addCaseEvent('free-dialogue',((source==='family'?'الأسرة':source==='school'?'المدرسة':'الطفل')+' — سؤال الدكتورة: '+value+' | استجابة الشخصية: '+reply));
+ if(topic==='medical'||topic==='urgentHealth')addCaseEvidence(source,'تم فتح محور صحي؛ لا يُفترض أن العرض نفسي، ويظل التقييم الطبي مطلوبًا عند اللزوم.');
+ if(source==='family')setParentTrust(parentTrust+localAnalysis.delta);
+ else if(source==='school')setSchoolTrust(schoolTrust+localAnalysis.delta);
+ else setTrust(trust+localAnalysis.delta);
+ if(source==='child')caseMemory.lastMemoryLine='فاكر إنك رجعتي سألتي عن '+topic+' وسمعتي إجابتي: '+(live?.memory_update||reply);
+ else if(source==='family')caseMemory.lastParentMemoryLine='ولي الأمر فاكر إنك سألتي عن '+topic+' وسمعتي وجهة نظره: '+(live?.memory_update||reply);
+ mood=localAnalysis.delta<-.04?-1:localAnalysis.delta>.02?.55:0;talk=2.1;
+ screen(live?'محادثة حية — الشخصية بترد عليكِ':'المحرك المحلي المؤقت','الرد الحي يتولد من سياق الحالة وذاكرة المحادثة. لا تُدخلي بيانات تعريفية لأطفال حقيقيين؛ استخدمي الحالات الخيالية فقط.');
  bubble('إنتِ',value,'doctor');
  bubble(s.from||c.n,reply,'patient');
- const cues=Object.keys(result.signals).filter(key=>result.signals[key]);
- const labels={empathy:'تعاطف',open:'سؤال مفتوح',autonomy:'إتاحة اختيار',timeline:'توقيت وبداية',medical:'صحة وأعراض',school:'مدرسة',family:'أسرة',peer:'علاقات أقران',impact:'أثر يومي',strengths:'نقاط قوة',emotion:'مشاعر',pressure:'ضغط',minimizing:'تقليل',leading:'افتراض مسبق',blame:'لوم',safety:'إشارة أمان',urgentHealth:'إشارة صحية عاجلة'};
- bubble('ما التقطه المحرك',cues.map(key=>labels[key]||key).join(' • ')||'لم تُلتقط إشارة واضحة؛ نحتاج صياغة أوضح أو سؤالًا أبسط.','context');
- bubble('مراجعة الحوار',result.coachText+' الاستجابة ليست حكمًا على كفاءتك ولا تقييمًا سريريًا.','context');
- if(result.kind==='safety'||result.kind==='health')bubble('أولوية المراجعة','المحاكاة ستوقف المسار العادي عند الانتقال التالي حتى يتم توضيح الإشارة. لا يمكن للعبة تقييم الخطر أو الحالة الطبية.','context');
- btn('اسألي سؤالًا آخر من عندك',()=>{caseMemory.dialogue.activeQuestion=adaptiveQuestionForTopic(result.topic);freePractice()});
+ if(live?.body_language)bubble('لغة الجسد المقترحة',live.body_language,'context');
+ if(live)bubble('حالة المحرك','اتصال مباشر بنموذج محادثة عبر الخادم الآمن.','context');
+ else bubble('حالة المحرك',liveError+'\\nالرد الظاهر الآن من المحرك المحلي الاحتياطي، وليس من نموذج لغوي حي.','context');
+ if(live?.memory_update)bubble('ذاكرة الشخصية',live.memory_update,'context');
+ bubble('مراجعة الحوار',coachText+' الملاحظة تعليمية وليست تقييمًا للكفاءة المهنية أو تشخيصًا.','context');
+ if(live?.risk_flag==='safeguarding'||live?.risk_flag==='urgent_medical'||localAnalysis.kind==='safety'||localAnalysis.kind==='health'){
+  bubble('أولوية المراجعة','ظهرت إشارة تحتاج توضيحًا منفصلًا. المحاكاة لا تحدد وقوع خطر أو تشخّص حالة طبية؛ اتبعي إجراءات الحماية أو التقييم الطبي المختص في الواقع.','context');
+ }
+ btn('اسألي سؤالًا آخر من عندك',()=>{caseMemory.dialogue.activeQuestion=nextQuestion;freePractice()});
  btn('أشوفي سؤال متابعة متغيرًا',followUp);
  btn('انتقلي للخطوة التالية',next);
  notesButton();
