@@ -2626,7 +2626,7 @@ function freePractice(){
 function runTypedDialogue(value){
  const s=c.scenes[i],result=analyzeTypedReply(value),previous=log[i]||{};
  const reply=buildDynamicPatientReply(result);
- const source=/(ماما|بابا|الأم|الأب|ولي الأمر|المعلمة)/.test(s.from||'')?'family':'child';
+ const source=/(معلمة|المعلمة|مدرسة|الحضانة)/.test(s.from||'')?'school':/(ماما|بابا|الأم|الأب|ولي الأمر)/.test(s.from||'')?'family':'child';
  const turn={stage:i+1,source,text:value,topic:result.topic,label:result.label,reply,kind:result.kind};
  caseMemory.dialogue.turns.push(turn);
  if(!caseMemory.dialogue.topics.includes(result.topic))caseMemory.dialogue.topics.push(result.topic);
@@ -2761,7 +2761,7 @@ function finishSafetyReview(option,options){
  screen('نتيجة وقفة الأمان','');
  bubble('قرارك',option.text,'doctor');bubble('محاكاة الاستجابة',option.reply,'context');
  choiceFeedback(options,option);
- btn('استكملي بعد توضيح أولوية الأمان',()=>{if(i+1<c.scenes.length){i++;ask()}else closeCase()});
+ btn('استكملي بعد توضيح أولوية الأمان',next);
  notesButton();
 }
 function next(){
