@@ -1866,7 +1866,9 @@ roundedPanel(lobbyGroup,3.72,1.08,.06,'#b89d76',0,3.75,-3.36,.04,brass);
 const signMesh=new T.Mesh(new T.PlaneGeometry(3.6,.96),new T.MeshBasicMaterial({map:signTx}));signMesh.position.set(0,3.75,-3.31);lobbyGroup.add(signMesh);
 // Reception Desk + Monitor + Files + Lamp
 rounded(lobbyGroup,2.6,.72,.92,'#1e2f4d',-.9,.48,1.25,.1,panelMat);
-rounded(lobbyGroup,2.72,.82,.09,'#b89d76',-.9,.97,1.25,.08,brass);
+const receptionDeskTop=rounded(lobbyGroup,2.72,.82,.09,'#b89d76',-.9,.97,1.25,.08,brass);
+receptionDeskTop.updateWorldMatrix(true,false);
+const receptionDeskBounds=new T.Box3().setFromObject(receptionDeskTop);
 rounded(lobbyGroup,.52,.07,.34,'#161e31',-.9,1.24,1.18,.03,mat('#161e31',.25,.3));
 add(lobbyGroup,new T.CylinderGeometry(.04,.04,.16,12),'#868a90',-.9,1.08,1.18,1,1,1,metal);
 rounded(lobbyGroup,.42,.28,.04,'#f2f4f8',.05,1.04,1.28,.02,mat('#f2f4f8',.9));
@@ -1876,6 +1878,10 @@ rounded(lobbyGroup,1.65,.82,.22,'#1e2f4d',2.25,.42,2.0,.12,upholstery);
 rounded(lobbyGroup,1.65,.22,.78,'#1e2f4d',2.25,.82,2.32,.1,upholstery);
 rounded(lobbyGroup,.95,.58,.08,'#5b4434',2.25,.38,.92,.08,wood);
 for(const lx of[1.88,2.62])for(const lz of[.70,1.14])add(lobbyGroup,new T.CylinderGeometry(.025,.032,.34,10),'#161e31',lx,.18,lz,1,1,1,metal);
+ // Two proper visitor chairs for a child and an optional companion.
+ const waitingChildChair=createSeatAnchor(-6.65,2.22,'#29344f','child');
+ const waitingCaregiverChair=createSeatAnchor(-8.35,2.22,'#38445f','adult');
+
 // Lobby Floor Plant
 add(lobbyGroup,new T.CylinderGeometry(.22,.27,.36,24),'#a96f51',-3.65,.18,-2.55,1,1,1,mat('#a96f51',.85));
 add(lobbyGroup,new T.CylinderGeometry(.055,.075,.72,12),'#5b4434',-3.65,.62,-2.55,1,1,1,darkWood);
@@ -3968,6 +3974,56 @@ function poseHandToDesk(B,side,target){
  aim(elbow,hand,end.sub(currentElbow));
 }
 function rootCenterX(B){return B.Pelvis.getWorldPosition(V3()).x;}
+function cloneSkinnedCharacter(source){
+ const copy=source.clone(true),clonedBones=new Map();
+ copy.traverse(node=>{if(node.isBone)clonedBones.set(node.name,node)});
+ copy.traverse(node=>{
+  if(!node.isSkinnedMesh||!node.skeleton)return;
+  const original=node.skeleton;
+  const bones=original.bones.map(bone=>clonedBones.get(bone.name));
+  if(bones.some(bone=>!bone))throw new Error('تعذر نسخ هيكل موظفة الاستقبال بصورة مستقلة');
+  const skeleton=new T.Skeleton(bones,original.boneInverses.map(matrix=>matrix.clone()));
+  node.bind(skeleton,node.bindMatrix.clone());
+  node.frustumCulled=false;node.castShadow=true;node.receiveShadow=true;
+ });
+ return copy;
+}
+function createReceptionistAvatar(source,k,sourceBase,sourceModelPosition,standingRootY){
+ if(H.receptionist)return H.receptionist;
+ const model=cloneSkinnedCharacter(source),root=new T.Group(),B={};
+ model.traverse(node=>{
+  const match=node.isBone&&node.name.match(/^Bip\\d{2}[ _]/);
+  if(match)B[node.name.slice(6).replace(/[ _]/g,'')]=node;
+ });
+ const missing=['Head','Pelvis','Spine1','RUpperArm','RForearm','RHand','LUpperArm','LForearm','LHand'].filter(name=>!B[name]);
+ if(missing.length)throw new Error('هيكل موظفة الاستقبال ناقص: '+missing.join('، '));
+ root.add(model);S.add(root);
+ root.position.set(-10.1,standingRootY,.28);
+ model.position.copy(sourceModelPosition);
+ root.rotation.y=0;
+ const base={},standingBase={};
+ for(const name in B){
+  const src=sourceBase[name];
+  if(src)standingBase[name]={q:src.q.clone(),p:src.p.clone()};
+  base[name]={q:B[name].quaternion.clone(),p:B[name].position.clone()};
+ }
+ const top=receptionDeskBounds.max.y+.025;
+ poseHandToDesk(B,'L',V3(-10.42,top,.98));
+ poseHandToDesk(B,'R',V3(-9.78,top,.98));
+ model.updateWorldMatrix(true,true);
+ for(const name in B){base[name]={q:B[name].quaternion.clone(),p:B[name].position.clone()};}
+ // A small visitor badge on the upper chest identifies the receptionist.
+ const badge=new T.Mesh(new T.BoxGeometry(.13,.18,.025),new T.MeshStandardMaterial({color:'#b89d76',roughness:.52,metalness:.25}));
+ badge.position.set(-.12,1.22,.19);B.Spine1.add(badge);
+ H.receptionist={
+  name:'receptionist',root,model,B,base,standingBase,motionQ:{},k,
+  standingRootY,standingModelPosition:sourceModelPosition.clone(),
+  standingRootPosition:root.position.clone(),poseMode:'standing',
+  chair:null,seatOffset:0,walking:null,transition:null
+ };
+ for(const name in B)H.receptionist.motionQ[name]=B[name].quaternion.clone();
+ return H.receptionist;
+}
 function person(n,height,x,z,turn){
  const loader=new GLTFLoader(),modelUrl=new URL(n+'.glb',CLINIC_ASSET_BASE).href;
  loader.load(modelUrl,g=>{
@@ -4008,7 +4064,15 @@ function person(n,height,x,z,turn){
    const y=k=>B[k].getWorldPosition(V3()).y;
    const modelHeight=y('Head')-y('LFoot');
    if(!Number.isFinite(modelHeight)||modelHeight<=0)throw new Error('أبعاد مجسم الشخصية غير صالحة');
-   const k=height/(modelHeight*1.17);m.scale.multiplyScalar(k);
+   
+const k=height/(modelHeight*1.17);m.scale.multiplyScalar(k);
+const standingBase={};
+for(const boneName in B)standingBase[boneName]={q:B[boneName].quaternion.clone(),p:B[boneName].position.clone()};
+const standingModelPosition=m.position.clone();
+m.updateWorldMatrix(true,true);root.updateWorldMatrix(true,true);
+const standingToeY=Math.min(B.LToe0.getWorldPosition(V3()).y,B.RToe0.getWorldPosition(V3()).y);
+const standingRootY=.045-standingToeY;
+if(n==='parent')createReceptionistAvatar(m,k,standingBase,standingModelPosition,standingRootY);
    for(const side of['L','R']){
     // Thighs run horizontally over the measured seat; calves are fitted down and forward to the floor.
     aim(B[side+'Thigh'],B[side+'Calf'],V3(side==='L'?-.03:.03,0,1));
@@ -4034,7 +4098,7 @@ function person(n,height,x,z,turn){
    m.updateWorldMatrix(true,true);
    const base={},motionQ={};
    for(const b in B){base[b]={q:B[b].quaternion.clone(),p:B[b].position.clone()};motionQ[b]=B[b].quaternion.clone();}
-   H[n]={root,B,base,motionQ,k,chair,seatOffset,rootBaseY:root.position.y};
+   H[n]={name:n,root,model:m,B,base,standingBase,standingModelPosition,standingRootY,standingRootPosition:V3(root.position.x,standingRootY,root.position.z),motionQ,k,chair,seatOffset,rootBaseY:root.position.y,poseMode:'seated',walking:null,transition:null};
    if(n==='roro')doc.visible=false;
    clinicModelState.loaded++;updateClinicModelStatus();
   }catch(error){markClinicModelFailed(n,error)}
