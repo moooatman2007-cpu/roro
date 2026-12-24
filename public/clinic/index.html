@@ -4314,7 +4314,8 @@ function person(n,height,x,z,turn){
    if(!Number.isFinite(modelHeight)||modelHeight<=0)throw new Error('أبعاد مجسم الشخصية غير صالحة');
    
 const k=height/(modelHeight*1.17);m.scale.multiplyScalar(k);
-if(n==='roro')applyDoctorReferenceLook(m,B);
+let doctorReferenceLookApplied=false;
+if(n==='roro'){try{applyDoctorReferenceLook(m,B);doctorReferenceLookApplied=true}catch(referenceError){console.error('Dr. Roro photo-matched visual could not be attached; retaining the original animated rig:',referenceError)}}
 const standingBase={};
 for(const boneName in B)standingBase[boneName]={q:B[boneName].quaternion.clone(),p:B[boneName].position.clone()};
 const standingModelPosition=m.position.clone();
@@ -4347,7 +4348,7 @@ if(n==='parent'){try{createReceptionistAvatar(m,k,standingBase,standingModelPosi
    m.updateWorldMatrix(true,true);
    const base={},motionQ={};
    for(const b in B){base[b]={q:B[b].quaternion.clone(),p:B[b].position.clone()};motionQ[b]=B[b].quaternion.clone();}
-   H[n]={name:n,root,model:m,B,base,standingBase,standingModelPosition,standingRootY,standingRootPosition:V3(root.position.x,standingRootY,root.position.z),motionQ,k,chair,seatOffset,rootBaseY:root.position.y,poseMode:'seated',walking:null,transition:null};
+   H[n]={name:n,root,model:m,B,base,standingBase,standingModelPosition,standingRootY,standingRootPosition:V3(root.position.x,standingRootY,root.position.z),motionQ,k,chair,seatOffset,rootBaseY:root.position.y,doctorReferenceLookApplied,poseMode:'seated',walking:null,transition:null};
    if(n==='roro'){syncDoctorOfficePresence(buildingRoom);doc.visible=false;}
    clinicModelState.loaded++;updateClinicModelStatus();
   }catch(error){markClinicModelFailed(n,error)}
