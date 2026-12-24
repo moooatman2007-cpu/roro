@@ -263,7 +263,7 @@ describe("Roro clinic learning game", () => {
     expect(html).toContain("skinIndex.getComponent(id,slot)");
     expect(html).toContain("skinWeight.getComponent(id,slot)");
     expect(html).toContain("RoroPhotoFaceOverlay");
-    expect(html).toContain("if(n==='roro')applyDoctorReferenceLook(m,B)");
+    expect(html).toContain("if(n==='roro'){try{applyDoctorReferenceLook(m,B);doctorReferenceLookApplied=true");
     expect(html).not.toContain("if(n==='roro')m.add(new T.Mesh(new T.PlaneGeometry");
   });
 
