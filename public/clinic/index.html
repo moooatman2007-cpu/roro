@@ -1378,13 +1378,14 @@ header .birthday-return{background:#e9dfd1!important;border-color:#e9dfd1!import
 }
 #v{position:relative}
 .cam-bar{
-  position:absolute;z-index:11;bottom:14px;left:50%;transform:translateX(-50%);
-  display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center;
-  padding:6px 10px;border-radius:999px;
+  position:absolute;z-index:11;bottom:10px;left:50%;transform:translateX(-50%);
+  display:flex;align-items:center;gap:5px;flex-wrap:nowrap;overflow-x:auto;max-width:calc(100% - 16px);
+  padding:5px 8px;border-radius:999px;scrollbar-width:none;
   border:1px solid #C3C2CD38;background:#161E31d9;
   backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
   box-shadow:0 8px 26px #090e1a66;
 }
+.cam-bar::-webkit-scrollbar,.room-bar::-webkit-scrollbar{display:none}
 .cam-btn{
   width:auto!important;min-height:30px!important;margin:0!important;
   padding:4px 10px!important;border-radius:999px!important;border:1px solid transparent!important;
@@ -1410,9 +1411,9 @@ header .birthday-return{background:#e9dfd1!important;border-color:#e9dfd1!import
   border-width:7px 7px 0;border-style:solid;border-color:#161E31eb transparent transparent;
 }
 .room-bar{
-  position:absolute;z-index:11;top:12px;left:50%;transform:translateX(-50%);
-  display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center;
-  padding:5px 10px;border-radius:999px;
+  position:absolute;z-index:11;top:10px;left:50%;transform:translateX(-50%);
+  display:flex;align-items:center;gap:5px;flex-wrap:nowrap;overflow-x:auto;max-width:calc(100% - 16px);
+  padding:4px 8px;border-radius:999px;scrollbar-width:none;
   border:1px solid #C3C2CD44;background:#161E31e0;
   backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
   box-shadow:0 8px 26px #090e1a66;
@@ -1426,10 +1427,14 @@ header .birthday-return{background:#e9dfd1!important;border-color:#e9dfd1!import
 .room-btn:hover{background:#3B4E6F66!important;color:#fff!important}
 .room-btn.active{background:linear-gradient(135deg,#6de0c533,#e5c2872a)!important;border-color:#e5c28788!important;color:#fff6e3!important}
 .walk-pad{
-  position:absolute;z-index:11;bottom:62px;right:14px;
+  position:absolute;z-index:11;bottom:52px;right:10px;touch-action:none;
   display:none;grid-template-columns:repeat(3,36px);grid-template-rows:repeat(2,36px);gap:4px;
-  padding:6px;border-radius:14px;border:1px solid #C3C2CD38;background:#161E31d9;
+  padding:5px;border-radius:14px;border:1px solid #C3C2CD38;background:#161E31d9;
   backdrop-filter:blur(12px);box-shadow:0 8px 24px #090e1a66;
+}
+@media(max-width:600px){
+  .room-btn,.cam-btn{font-size:11px!important;padding:3px 9px!important;min-height:28px!important}
+  .head-bubble{max-width:62vw;font-size:11px;padding:6px 10px}
 }
 .walk-pad.visible{display:grid}
 .walk-pad button{
