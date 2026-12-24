@@ -974,13 +974,13 @@ function updateModelStatus(){
   const status = $('sceneStatus');
   if(!status) return;
   if(loadedModels.failed.length){
-    status.textContent = \`تم تحميل \${loadedModels.count} من \${loadedModels.total} شخصيات ثلاثية الأبعاد. تعذر تحميل: \${loadedModels.failed.join('، ')}. يمكن متابعة الحوار النصي\`;
+    status.textContent = `تم تحميل ${loadedModels.count} من ${loadedModels.total} شخصيات ثلاثية الأبعاد. تعذر تحميل: ${loadedModels.failed.join('، ')}. يمكن متابعة الحوار النصي`;
     status.classList.add('scene-status-error');
     status.hidden = false;
     return;
   }
   if(loadedModels.count < loadedModels.total){
-    status.textContent = \`جاري تحميل شخصيات التخاطب \${loadedModels.count}/\${loadedModels.total}\`;
+    status.textContent = `جاري تحميل شخصيات التخاطب ${loadedModels.count}/${loadedModels.total}`;
     status.classList.remove('scene-status-error');
     status.hidden = false;
     return;
@@ -1064,7 +1064,7 @@ function loadPerson(n, height){
     if(event.lengthComputable && loadedModels.count + loadedModels.failed.length < loadedModels.total){
       const status = $('sceneStatus');
       if(status && !loadedModels.failed.length){
-        status.textContent = \`تحميل شخصية \${n} — \${Math.round(event.loaded/event.total*100)}%\`;
+        status.textContent = `تحميل شخصية ${n} — ${Math.round(event.loaded/event.total*100)}%`;
         status.hidden = false;
       }
     }
