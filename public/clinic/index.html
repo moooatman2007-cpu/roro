@@ -3491,9 +3491,11 @@ function liveHumans(t,delta){
     if(gesture==='nod'&&!calm)turnBone(h,'Head',AX,Math.sin(t*5.4)*.07);
     if(gesture==='lean_forward')turnBone(h,'Spine1',AX,-.09);
     if(gesture==='lean_back')turnBone(h,'Spine1',AX,.08);
-    if(isCurrentCharacter&&gesture==='fidget'&&!calm){
-     turnBone(h,'RForearm',AX,-.24-Math.sin(t*6.5)*.12);
-     turnBone(h,'RHand',AZ,Math.sin(t*7.5)*.18);
+    if(isCurrentCharacter&&gesture==='fidget'){
+     if(!calm){
+      turnBone(h,'RForearm',AX,-.24-Math.sin(t*6.5)*.12);
+      turnBone(h,'RHand',AZ,Math.sin(t*7.5)*.18);
+     }
     }else if(gesture==='open_hands'){
      turnBone(h,'LUpperArm',AZ,-.10);turnBone(h,'RUpperArm',AZ,.10);
      turnBone(h,'LForearm',AX,-.10);turnBone(h,'RForearm',AX,-.10);
