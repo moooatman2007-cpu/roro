@@ -4109,6 +4109,124 @@ if(n==='parent')createReceptionistAvatar(m,k,standingBase,standingModelPosition,
 // Seating is built into the room set above.
 function turnBone(h,n,axis,a){const b=h.B[n];if(!b)return;const ax=axis.clone().applyQuaternion(WQ(b.parent).invert()).normalize();b.quaternion.premultiply(new T.Quaternion().setFromAxisAngle(ax,a))}
 const AX=V3(1,0,0),AY=V3(0,1,0),AZ=V3(0,0,1);
+function cloneRigPose(pose){
+ const copy={};for(const name in pose)copy[name]={q:pose[name].q.clone(),p:pose[name].p.clone()};return copy;
+}
+function applyRigPose(h,pose){
+ for(const name in pose){if(!h.B[name])continue;h.B[name].quaternion.copy(pose[name].q);h.B[name].position.copy(pose[name].p)}
+}
+function setRigStandingAt(h,position,yaw=0){
+ if(!h)return;
+ h.transition=null;h.walking=null;h.poseMode='standing';
+ h.base=cloneRigPose(h.standingBase);h.motionQ={};
+ applyRigPose(h,h.base);
+ h.model.position.copy(h.standingModelPosition);
+ h.root.position.set(position.x,h.standingRootY,position.z);
+ h.root.rotation.set(0,yaw,0);
+ h.root.updateWorldMatrix(true,true);h.model.updateWorldMatrix(true,true);
+ for(const name in h.base)h.motionQ[name]=h.base[name].q.clone();
+}
+function transitionRigPose(h,targetBase,targetRoot,targetModel,duration=720,nextMode='standing'){
+ if(!h)return Promise.resolve();
+ const fromBase=cloneRigPose(h.base),toBase=cloneRigPose(targetBase);
+ return new Promise(resolve=>{
+  h.transition={
+   fromBase,toBase,fromRoot:h.root.position.clone(),toRoot:targetRoot.clone(),
+   fromModel:h.model.position.clone(),toModel:targetModel.clone(),
+   fromRotation:h.root.rotation.clone(),toRotation:V3(0,0,0),
+   started:performance.now(),duration:Math.max(1,duration),nextMode,onComplete:resolve
+  };
+  h.poseMode=nextMode==='seated'?'sitting':nextMode==='standing'?'standingUp':nextMode;
+ });
+}
+async function standRig(h){
+ if(!h)return;
+ if(h.poseMode==='standing'||h.poseMode==='walking')return;
+ const rootTarget=V3(h.root.position.x,h.standingRootY,h.root.position.z);
+ await transitionRigPose(h,h.standingBase,rootTarget,h.standingModelPosition,680,'standing');
+}
+async function walkRigTo(h,points,duration=1900){
+ if(!h||!Array.isArray(points)||!points.length)return;
+ await standRig(h);
+ const start=V3(h.root.position.x,h.standingRootY,h.root.position.z);
+ const path=[start,...points.map(p=>p.clone())];
+ const lengths=[];let total=0;
+ for(let i=1;i<path.length;i++){const d=path[i].distanceTo(path[i-1]);lengths.push(d);total+=d}
+ if(total<.04)return;
+ await new Promise(resolve=>{
+  h.poseMode='walking';
+  h.walking={path,lengths,total,duration:Math.max(500,duration),started:performance.now(),onComplete:resolve};
+ });
+}
+function rigWalkFrame(h,t){
+ const walk=h.walking;if(!walk)return;
+ const progress=T.MathUtils.clamp((t-walk.started)/walk.duration,0,1);
+ let remaining=walk.total*progress,segment=0;
+ while(segment<walk.lengths.length-1&&remaining>walk.lengths[segment]){remaining-=walk.lengths[segment];segment++}
+ const a=walk.path[segment],b=walk.path[segment+1],length=walk.lengths[segment]||1;
+ const k=T.MathUtils.clamp(remaining/length,0,1);
+ h.root.position.set(T.MathUtils.lerp(a.x,b.x,k),h.standingRootY,T.MathUtils.lerp(a.z,b.z,k));
+ h.root.rotation.y=Math.atan2(b.x-a.x,b.z-a.z);
+ const stride=Math.sin(t*.010);
+ turnBone(h,'LThigh',AX,stride*.34);turnBone(h,'RThigh',AX,-stride*.34);
+ turnBone(h,'LCalf',AX,Math.max(0,-stride)*.55);turnBone(h,'RCalf',AX,Math.max(0,stride)*.55);
+ turnBone(h,'LUpperArm',AX,-stride*.16);turnBone(h,'RUpperArm',AX,stride*.16);
+ if(progress>=1){
+  h.root.position.set(walk.path.at(-1).x,h.standingRootY,walk.path.at(-1).z);
+  h.walking=null;h.poseMode='standing';
+  const done=walk.onComplete;walk.onComplete=null;done?.();
+ }
+}
+async function seatRigAtChair(h,chair){
+ if(!h||!chair)return;
+ await standRig(h);
+ const originalRoot=h.root.position.clone(),originalModel=h.model.position.clone(),originalRotation=h.root.rotation.clone(),originalBase=cloneRigPose(h.base);
+ applyRigPose(h,h.standingBase);h.model.position.copy(h.standingModelPosition);
+ chair.seat.updateWorldMatrix(true,false);chair.back.updateWorldMatrix(true,false);
+ const seatBounds=new T.Box3().setFromObject(chair.seat),backBounds=new T.Box3().setFromObject(chair.back);
+ const seatCenter=seatBounds.getCenter(V3()),seatSize=seatBounds.getSize(V3());
+ h.root.position.set(seatCenter.x,h.standingRootY,seatCenter.z);h.root.rotation.set(0,0,0);
+ h.model.updateWorldMatrix(true,true);h.root.updateWorldMatrix(true,true);
+ for(const side of['L','R']){
+  aim(h.B[side+'Thigh'],h.B[side+'Calf'],V3(side==='L'?.03:-.03,0,1));
+  aim(h.B[side+'Calf'],h.B[side+'Foot'],V3(0,-1,0));
+  aim(h.B[side+'Foot'],h.B[side+'Toe0'],V3(0,0,1));
+  aim(h.B[side+'UpperArm'],h.B[side+'Forearm'],V3(side==='L'?.06:-.06,-.92,.18));
+  aim(h.B[side+'Forearm'],h.B[side+'Hand'],V3(side==='L'?.16:-.16,-.62,.62));
+ }
+ h.model.updateWorldMatrix(true,true);h.root.updateWorldMatrix(true,true);
+ const offset=pelvisSeatContactOffset(h.model,h.B,h.k);
+ const pelvis=h.B.Pelvis.getWorldPosition(V3());
+ const targetPelvis=V3(seatCenter.x,seatBounds.max.y+offset+.006,backBounds.max.z+seatSize.z*.08);
+ h.model.position.add(targetPelvis.sub(pelvis));
+ h.model.updateWorldMatrix(true,true);h.root.updateWorldMatrix(true,true);
+ const seatOffset=fitSeatedLegs(h.B,h.root,chair);
+ h.model.updateWorldMatrix(true,true);
+ const targetRoot=h.root.position.clone(),targetModel=h.model.position.clone(),targetBase={};
+ for(const name in h.B)targetBase[name]={q:h.B[name].quaternion.clone(),p:h.B[name].position.clone()};
+ h.root.position.copy(originalRoot);h.model.position.copy(originalModel);h.root.rotation.copy(originalRotation);
+ h.base=originalBase;applyRigPose(h,originalBase);
+ h.chair=chair;h.seatOffset=seatOffset;
+ await transitionRigPose(h,targetBase,targetRoot,targetModel,760,'seated');
+ h.base=cloneRigPose(targetBase);h.poseMode='seated';
+}
+function updateRigTransition(h,now){
+ const tr=h.transition;if(!tr)return;
+ const p=T.MathUtils.clamp((now-tr.started)/tr.duration,0,1),e=p*p*(3-2*p),next={};
+ for(const name in tr.toBase){
+  const from=tr.fromBase[name]||tr.toBase[name],to=tr.toBase[name];
+  next[name]={q:from.q.clone().slerp(to.q,e),p:from.p.clone().lerp(to.p,e)};
+ }
+ h.base=next;h.root.position.copy(tr.fromRoot).lerp(tr.toRoot,e);
+ h.model.position.copy(tr.fromModel).lerp(tr.toModel,e);
+ h.root.rotation.copy(tr.fromRotation).lerp(tr.toRotation,e);
+ if(p>=1){
+  h.base=cloneRigPose(tr.toBase);h.root.position.copy(tr.toRoot);h.model.position.copy(tr.toModel);
+  h.poseMode=tr.nextMode;h.transition=null;
+  const done=tr.onComplete;tr.onComplete=null;done?.();
+ }
+}
+
 // Rig-event compatibility: currentActor==='child'&&n===kidKey;
 // family/school/caregiver/teacher map to the active adult character.
 // if(gesture==='fidget'), if(gesture==='look_away'), and if(emotion==='worried'||emotion==='sad')
