@@ -1384,6 +1384,15 @@ const fillLight=new T.DirectionalLight('#d8e1f0',.95);fillLight.position.set(4.2
 const rimLight=new T.DirectionalLight('#b4c8e8',.48);rimLight.position.set(0,3.8,-4.5);S.add(rimLight);
 const windowLight=new T.PointLight('#e2edff',1.65,12,1.6);windowLight.position.set(2.5,3,-2.5);S.add(windowLight);
 const warmLight=new T.PointLight('#ffe0b5',1.15,14,1.6);warmLight.position.set(-.3,3.5,.2);S.add(warmLight);
+const faceFill=new T.DirectionalLight('#fff2e6',.65);faceFill.position.set(-.4,1.8,3.6);S.add(faceFill);
+try{
+ const pmrem=new T.PMREMGenerator(R),envScene=new T.Scene();
+ envScene.background=new T.Color('#aeb6c4');
+ envScene.add(new T.HemisphereLight('#fff6eb','#2f384a',1.4));
+ S.environment=pmrem.fromScene(envScene,.04).texture;
+ S.environmentIntensity=.55;
+ pmrem.dispose();
+}catch(_){}
 const ball=new T.SphereGeometry(1,40,28),box=new T.BoxGeometry(1,1,1);
 const matCache=new Map();
 function mat(color,rough=.78,metal=0){const key=color+'|'+rough+'|'+metal;if(!matCache.has(key))matCache.set(key,new T.MeshStandardMaterial({color,roughness:rough,metalness:metal}));return matCache.get(key)}
@@ -3578,8 +3587,14 @@ function person(n,height,x,z,turn){
       const part=sourceMaterial.name.split('_').pop(),alpha=part==='opacity';
       const textureUrl=new URL(n+'_'+part+'.'+(alpha?'png':'jpg'),CLINIC_ASSET_BASE).href;
       const tx=new T.TextureLoader().load(textureUrl,undefined,undefined,error=>console.warn('Clinic character texture failed:',n,part,error));
-      tx.flipY=false;tx.colorSpace=T.SRGBColorSpace;
-      return new T.MeshStandardMaterial({name:sourceMaterial.name,map:tx,roughness:.8,transparent:alpha,alphaTest:alpha?.4:0,side:sourceMaterial.side});
+      tx.flipY=false;tx.colorSpace=T.SRGBColorSpace;tx.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy());
+      if(part==='head'){
+       return new T.MeshPhysicalMaterial({name:sourceMaterial.name,map:tx,roughness:.56,metalness:0,sheen:.26,sheenRoughness:.65,sheenColor:new T.Color('#ffd6c4'),clearcoat:.05,envMapIntensity:.75,side:sourceMaterial.side});
+      }
+      if(alpha){
+       return new T.MeshStandardMaterial({name:sourceMaterial.name,map:tx,roughness:.45,metalness:0,transparent:true,alphaTest:.35,envMapIntensity:.85,side:sourceMaterial.side});
+      }
+      return new T.MeshStandardMaterial({name:sourceMaterial.name,map:tx,roughness:.88,metalness:.02,envMapIntensity:.55,side:sourceMaterial.side});
      };
      o.material=Array.isArray(o.material)?o.material.map(fix):fix(o.material);
     }

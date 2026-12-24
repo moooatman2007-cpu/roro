@@ -723,6 +723,15 @@ S.add(L);
 const fillLight = new T.DirectionalLight('#d8e1f0', 0.95); fillLight.position.set(4.2, 3.4, -1.8); S.add(fillLight);
 const windowLight = new T.PointLight('#e2edff', 1.65, 12, 1.6); windowLight.position.set(2.5, 3, -2.5); S.add(windowLight);
 const warmLight = new T.PointLight('#ffe0b5', 1.15, 14, 1.6); warmLight.position.set(-0.3, 3.5, 0.2); S.add(warmLight);
+const faceFill = new T.DirectionalLight('#fff2e6', 0.65); faceFill.position.set(-0.4, 1.8, 3.6); S.add(faceFill);
+try{
+  const pmrem = new T.PMREMGenerator(R), envScene = new T.Scene();
+  envScene.background = new T.Color('#aeb6c4');
+  envScene.add(new T.HemisphereLight('#fff6eb', '#2f384a', 1.4));
+  S.environment = pmrem.fromScene(envScene, 0.04).texture;
+  S.environmentIntensity = 0.55;
+  pmrem.dispose();
+}catch(_){}
 
 const box = new T.BoxGeometry(1,1,1), ball = new T.SphereGeometry(1,36,24);
 const matCache = new Map();
@@ -887,8 +896,14 @@ function loadPerson(n, height){
         const fix = sm => {
           const part = sm.name.split('_').pop(), alpha = part === 'opacity';
           const tx = new T.TextureLoader().load(new URL(n+'_'+part+'.'+(alpha?'png':'jpg'), CLINIC_ASSET_BASE).href);
-          tx.flipY = false; tx.colorSpace = T.SRGBColorSpace;
-          return new T.MeshStandardMaterial({ name:sm.name, map:tx, roughness:0.8, transparent:alpha, alphaTest:alpha?0.4:0, side:sm.side });
+          tx.flipY = false; tx.colorSpace = T.SRGBColorSpace; tx.anisotropy = Math.min(8, R.capabilities.getMaxAnisotropy());
+          if(part === 'head'){
+            return new T.MeshPhysicalMaterial({ name:sm.name, map:tx, roughness:0.56, metalness:0, sheen:0.26, sheenRoughness:0.65, sheenColor:new T.Color('#ffd6c4'), clearcoat:0.05, envMapIntensity:0.75, side:sm.side });
+          }
+          if(alpha){
+            return new T.MeshStandardMaterial({ name:sm.name, map:tx, roughness:0.45, metalness:0, transparent:true, alphaTest:0.35, envMapIntensity:0.85, side:sm.side });
+          }
+          return new T.MeshStandardMaterial({ name:sm.name, map:tx, roughness:0.88, metalness:0.02, envMapIntensity:0.55, side:sm.side });
         };
         o.material = Array.isArray(o.material) ? o.material.map(fix) : fix(o.material);
       }
