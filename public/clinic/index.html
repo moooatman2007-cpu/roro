@@ -1218,10 +1218,10 @@ header button:focus-visible,header a:focus-visible{outline:3px solid #e6ad91;out
 @media(max-width:430px){#ui #gameHud{margin-bottom:9px;padding:10px 11px 9px;border-radius:13px}#ui .game-hud-title strong{font-size:13px!important}#ui .game-hud-stage{margin:8px 0 7px}#ui #hudGoal{max-width:56%;font-size:10px!important}#ui .game-hud-trust-track{width:38px}#ui .game-hud-trust b{min-width:36px}#ui #opts .answer-option{padding-right:43px!important}}
 
 /* Multi-informant case file and separate relationship indicators */
-#ui .game-hud-trusts{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:center;flex:0 0 auto}
-#ui .game-hud-trusts .game-hud-trust{display:grid;grid-template-columns:auto 44px auto;align-items:center;gap:5px;min-width:0}
+#ui .game-hud-trusts{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;flex:0 0 auto}
+#ui .game-hud-trusts .game-hud-trust{display:inline-flex;align-items:center;gap:6px;min-width:0}
 #ui .game-hud-trusts .game-hud-trust small{white-space:nowrap}
-#ui .game-hud-trusts .game-hud-trust b{min-width:36px;white-space:nowrap}
+#ui .game-hud-trusts .game-hud-trust b{white-space:nowrap}
 #ui .game-hud-trusts .game-hud-trust-track{width:44px}
 #ui .case-dossier,#ui .case-formulation{
  margin:11px 0;padding:13px 14px;border:1px solid #CDBB98;border-radius:15px;background:#FFFDF8;color:#1C2B25;line-height:1.75;
@@ -2429,6 +2429,17 @@ function runPatientTypewriter(){
  dialogueQueue.shift();
  dialogueTimer=setTimeout(runPatientTypewriter,110);
 }
+function speakClinicVoice(text,actor){
+ if(!sound||!text||!('speechSynthesis' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ try{
+  window.speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text);
+  u.lang='ar-EG';
+  u.rate=actor==='child'?.96:.92;
+  u.pitch=actor==='child'?1.28:actor==='roro'?1.06:.96;
+  window.speechSynthesis.speak(u);
+ }catch(_){}
+}
 function bubble(who,text,kind='patient'){
  const b=document.createElement('div');b.className='bubble '+kind;
  b.setAttribute('data-speaker',kind==='patient'?(/(ماما|الأم|بابا|الأب|ولي الأمر|الأسرة|الأهل|المعلمة|معلمة|المدرسة)/.test(who)?'adult':'child'):kind==='doctor'?'doctor':'context');
@@ -2450,6 +2461,7 @@ function bubble(who,text,kind='patient'){
    const duration=Math.max(650,Math.min(4200,Array.from(value).length*42));
    dialogueQueue.push({body,actor,duration,started:false,token:dialogueToken});
    if(!dialogueRunning){dialogueRunning=true;runPatientTypewriter()}
+   speakClinicVoice(value,actor);
   }
  }
  const ui=document.getElementById('ui');
@@ -2711,21 +2723,37 @@ function start(k){
  screen('مقدمة الحالة',c.story+'\n\nخلي بالك: دي معلومات أولية من الأسرة، مش تفسير نهائي للي بيحصل. اختاري الملاحظة قبل ما تستنتجي معناها، ومفيش مؤقت أو إجابة بتقيس مهارتك المهنية.');
  btn('ابدئي تحدي الملاحظة',observe);notesButton();
 }
+let lastObservedFeedback='';
 function observe(){
  const decoys=c.decoys|| (c.n==='سليم'?['سليم عنده حتمًا قلق انفصال','ماما هي سبب المشكلة']:c.n==='مريم'?['مريم غيورة من أخوها بالتأكيد','رسمها يثبت وجود مشكلة محددة']:['يوسف عنده تشخيص محدد من صمته','هو لا يريد التواصل مع أحد']);
  const options=c.watch.concat(decoys);
- screen('تحدي الملاحظة — اختاري ما شاهدتيه فعلًا','المسي كل وصف ينقل سلوكًا ظاهرًا في المشهد. تجنبي التشخيص أو افتراض السبب؛ التفسير محتاج معلومات أكتر.');
+ screen('تحدي الملاحظة — اختاري ما شاهدتيه فعلًا','اختاري فقط السلوك الظاهر الذي يمكن رؤيته أو سماعه (ولا تختاري التفسيرات أو الأحكام الجاهزة). عند الضغط على أي خيار سيظهر لك تقييم فوري لدقته.');
  bubble('ملاحظة من المشهد',c.story,'context');
+ if(lastObservedFeedback){
+  const fb=document.createElement('div');
+  fb.className='coach';
+  fb.textContent=lastObservedFeedback;
+  say.append(fb);
+ }
  options.forEach(w=>{
   const chosen=observationSelections.includes(w);
   const b=btn((chosen?'✓ ':'＋ ')+w,()=>{
+   const nextChosen=!chosen;
    observationSelections=chosen?observationSelections.filter(x=>x!==w):observationSelections.concat(w);
+   if(nextChosen){
+    lastObservedFeedback=c.watch.includes(w)
+     ?'✓ اختيار دقيق: «'+w+'» يصف سلوكًا ظاهرًا يمكن ملاحظته دون افتراض سبب.'
+     :'⚠ تنبيه: «'+w+'» يعتبر تفسيرًا أو حكمًا متسرعًا وليس سلوكًا ظاهرًا — يُفضل عدم اختياره.';
+   }else{
+    lastObservedFeedback='';
+   }
    observe();
   });
   b.setAttribute('aria-pressed',String(chosen));
   if(chosen)b.classList.add('selected-choice');
  });
  btn('اعتمدي الملاحظات وابدئي الحوار',()=>{
+  lastObservedFeedback='';
   observations=observationSelections.filter(x=>c.watch.includes(x));
   observationCorrect=observations.length;
   observationMistakes=observationSelections.length-observations.length;
@@ -3782,23 +3810,29 @@ function liveHumans(t,delta){
   const speaking=isDoctorSpeaking||isCurrentCharacter;
   const phase=n.length*.71+(isKid?0.4:n==='roro'?1.9:3.1);
   const toyGazeActive=lastToyPos&&(performance.now()-lastToyFocusTime)<2600;
-  // Organic breathing (spine + subtle clavicle lift) and micro-sway, disabled by reduced motion.
+  // Organic breathing (spine + clavicle lift) and natural idle glance/posture shift, disabled by reduced motion.
   if(!calm){
-   const breathWave=Math.sin(t*1.38+phase);
-   turnBone(h,'Spine1',AX,breathWave*.009);
-   turnBone(h,'LClavicle',AZ,breathWave*.008);
-   turnBone(h,'RClavicle',AZ,-breathWave*.008);
-   turnBone(h,'Head',AX,Math.sin(t*.62+phase)*.014);
-   turnBone(h,'Head',AZ,Math.sin(t*.41+phase)*.010);
+   const breathWave=Math.sin(t*1.45+phase);
+   turnBone(h,'Spine1',AX,breathWave*.020);
+   turnBone(h,'LClavicle',AZ,breathWave*.016);
+   turnBone(h,'RClavicle',AZ,-breathWave*.016);
+   turnBone(h,'Head',AX,Math.sin(t*.75+phase)*.032);
+   turnBone(h,'Head',AZ,Math.sin(t*.52+phase)*.024);
+   turnBone(h,'Head',AY,Math.sin(t*.38+phase)*.085);
+   if(isChild){
+    turnBone(h,'RForearm',AX,-.06-Math.sin(t*1.1+phase)*.045);
+   }
   }
   // Natural gaze tracking: look at toy when touched, otherwise track the speaker or Dr. Roro.
   if(toyGazeActive&&(isChild||n==='roro')){
    turnBone(h,'Head',AY,yawToward(h,lastToyPos)*.78);
    turnBone(h,'Head',AX,.14);
   }else if(speakerHead&&!speaking){
-   turnBone(h,'Head',AY,yawToward(h,speakerHead)*.68);
+   turnBone(h,'Head',AY,yawToward(h,speakerHead)*.78);
   }else if(n==='roro'&&H[kidKey]){
-   turnBone(h,'Head',AY,yawToward(h,H[kidKey].B.Head.getWorldPosition(V3()))*.56);
+   turnBone(h,'Head',AY,yawToward(h,H[kidKey].B.Head.getWorldPosition(V3()))*.62);
+  }else if((isChild||isAdult)&&H.roro&&!speaking){
+   turnBone(h,'Head',AY,yawToward(h,H.roro.B.Head.getWorldPosition(V3()))*.45);
   }
   // Trust-responsive posture for the child when idle or listening.
   if(isChild&&!speaking&&cue!=='pressure'&&cue!=='hesitant'){
