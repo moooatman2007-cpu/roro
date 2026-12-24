@@ -1742,8 +1742,8 @@ const FOLLOWUPS=[
 ];
 FOLLOWUPS.push(...CASES.slice(3).flatMap(x=>x.scenes.map(s=>s.followup)));
 CASES.forEach((item,k)=>item.scenes.forEach((scene,i)=>{scene.followup=FOLLOWUPS[k*6+i]}));
-const CLINIC_AI_ENDPOINT="https://c--e8b014c3-fc2d-4299-a90c-be839b641a60-prod.lovable.cloud/functions/v1/clinic-dialogue";
-const CLINIC_SUPABASE_PUBLIC_KEY="sb_publishable_pDVP5ZRmIKPpMjH31Efuyg__TIJa0hX";
+const CLINIC_AI_ENDPOINT="https://uevccntxjchswppgasmb.supabase.co/functions/v1/clinic-dialogue";
+const CLINIC_SUPABASE_PUBLIC_KEY="sb_publishable_vAED0nhwBG20U36tKLLqFA_c4ca4lpS";
 const $=id=>document.getElementById(id),info=$('info'),say=$('say'),opts=$('opts'),bar=document.querySelector('#bar i');
 const shirts=[];body.traverse(o=>{if(o.material&&o.material.color.equals(new T.Color(shirt)))shirts.push(o)});
 let i=0,trust=.25,talk=0,cur=0,log=[],mood=0,done={},sound=false,ac,c;
@@ -2721,8 +2721,7 @@ async function requestLiveClinicResponse(userMessage,source){
   method:'POST',
   headers:{
    'Content-Type':'application/json',
-   'apikey':CLINIC_SUPABASE_PUBLIC_KEY,
-   'Authorization':'Bearer '+CLINIC_SUPABASE_PUBLIC_KEY
+   'apikey':CLINIC_SUPABASE_PUBLIC_KEY
   },
   body:JSON.stringify(payload),
   cache:'no-store'
