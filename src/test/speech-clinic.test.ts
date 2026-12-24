@@ -63,7 +63,7 @@ describe("Roro 3D Speech Therapy Clinic", () => {
   it("keeps speech navigation controls clear of the header on narrow and landscape screens", () => {
     expect(speechHtml).toContain("top:calc(env(safe-area-inset-top) + 100px)");
     expect(speechHtml).toContain("@media(max-height:500px) and (orientation:landscape)");
-    expect(speechHtml).toContain(".header-actions{width:100%;min-width:0;flex-wrap:nowrap");
+    expect(speechHtml).toContain("width:100%;min-width:0;flex-wrap:nowrap;justify-content:flex-start");
   });
 
 });
