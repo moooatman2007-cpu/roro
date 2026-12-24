@@ -1389,6 +1389,8 @@ header .birthday-return{background:#e9dfd1!important;border-color:#e9dfd1!import
 .head-bubble.doctor{border-color:#6de0c5aa;background:#161E31f2}
 .head-bubble strong{display:block;font-size:10.5px;color:#6de0c5;margin-bottom:2px}
 .head-bubble.patient strong{color:#ffb4a6}
+.head-bubble.receptionist{border-color:#e5c287aa;background:#29344ff0}
+.head-bubble.receptionist strong{color:#e5c287}
 .head-bubble::after{
   content:"";position:absolute;left:50%;bottom:-7px;transform:translateX(-50%);
   border-width:7px 7px 0;border-style:solid;border-color:#161E31eb transparent transparent;
@@ -2973,7 +2975,7 @@ async function chooseClinicCompanion(mode){
  screen('تسجيل الوصول — الاستقبال','موظفة الاستقبال بتراجع الموعد الافتراضي داخل اللعبة، من غير إدخال أي معلومات شخصية حقيقية.');
  doctorReceptionLine(mode==='with'?'تمام، ولي الأمر يقدر يدخل الجلسة مع الطفل لو حابب.':'تمام، ولي الأمر يقدر يستنى في منطقة الانتظار ونستدعيه لو احتجنا رأيه.');
  if(child)await walkRigTo(child,[V3(-11.4,0,2.65),V3(-10.7,0,2.65)],950);
- if(adult&&mode==='with')await walkRigTo(adult,[V3(-12.0,0,3.15),V3(-11.15,0,3.15)],1050);
+ if(adult)await walkRigTo(adult,[V3(-12.0,0,3.15),V3(-11.15,0,3.15)],1050);
  doctorReceptionLine('تم تسجيل الوصول. رقم انتظاركم '+clinicJourney.token+'. اتفضلوا منطقة الانتظار، والدكتورة هتنادي عليكم لما تجهز.');
  if(child)await walkRigTo(child,[V3(-7.1,0,1.0),V3(-5.35,0,.78)],1250);
  if(adult)await walkRigTo(adult,[V3(-9.2,0,1.1),V3(-8.65,0,.78)],1250);
@@ -3009,6 +3011,7 @@ async function inviteCaregiverToSession(){
  if(clinicJourney.adultInOffice)return;
  const adult=adultRigForCase();
  if(!adult){clinicJourney.adultInOffice=true;return}
+ clinicJourney.phase='inviting-caregiver';
  screen('استدعاء ولي الأمر','الدكتورة طلبت حضور ولي الأمر بعد ما سمعت جزءًا من الطفل. موظفة الاستقبال هتبلّغه ويرجع لغرفة الجلسة.');
  setClinicRoom('journey');
  await walkRigTo(adult,[V3(-8.65,0,.78),V3(-6.6,0,1.15),V3(-4.55,0,1.55),V3(-4.25,0,1.65),V3(-2.4,0,.7),V3(-.35,0,-.42)],3100);
@@ -4358,7 +4361,7 @@ function liveHumans(t,delta){
   const receptionVisible=isReceptionist&&['lobby3d','walk','journey'].includes(buildingRoom);
   const activeJourney=clinicJourney?.phase&&clinicJourney.phase!=='idle'&&clinicJourney.phase!=='finished';
   const patientVisible=(isChild||isAdult)&&activeJourney&&
-   ['arrival','checkin','waiting','walking-to-session','consultation'].includes(clinicJourney.phase)&&
+   ['arrival','checkin','waiting','walking-to-session','consultation','inviting-caregiver'].includes(clinicJourney.phase)&&
    (!isAdult||clinicJourney.phase!=='consultation'||clinicJourney.adultInOffice||buildingRoom==='lobby3d');
   h.root.visible=receptionVisible||n==='roro'&&buildingRoom!=='lobby3d'&&buildingRoom!=='walk'||patientVisible||
    (!activeJourney&&(isChild||isAdult)&&buildingRoom==='psych');
@@ -4632,7 +4635,7 @@ function updateFloatingHeadBubble(){
   headBubbleEl=document.createElement('div');
   stageBubblesEl.append(headBubbleEl);
  }
- headBubbleEl.className='head-bubble '+(floatingBubbleState.kind==='doctor'?'doctor':'patient');
+ headBubbleEl.className='head-bubble '+(floatingBubbleState.actor==='receptionist'?'receptionist':floatingBubbleState.kind==='doctor'?'doctor':'patient');
  headBubbleEl.innerHTML='';
  const st=document.createElement('strong');st.textContent=floatingBubbleState.who;
  headBubbleEl.append(st,document.createTextNode(floatingBubbleState.text));
@@ -4692,8 +4695,8 @@ R.setAnimationLoop(()=>{const d=Math.min(clock.getDelta(),.05),t=clock.elapsedTi
  }else if(buildingRoom==='lobby3d'){
   tCamX=-9.2;tCamY=2.15;tCamZ=5.3;tLookX=-9.2;tLookY=1.55;tLookZ=-2.2;
  }else if(buildingRoom==='journey'){
-  const movingChild=childRigForCase();
-  if(movingChild){tCamX=movingChild.root.position.x-.15;tCamY=2.35;tCamZ=movingChild.root.position.z+5.2;tLookX=movingChild.root.position.x;tLookY=1.25;tLookZ=movingChild.root.position.z-.2;}
+  const movingRig=clinicJourney?.phase==='inviting-caregiver'?adultRigForCase():childRigForCase();
+  if(movingRig){tCamX=movingRig.root.position.x-.15;tCamY=2.35;tCamZ=movingRig.root.position.z+5.2;tLookX=movingRig.root.position.x;tLookY=1.25;tLookZ=movingRig.root.position.z-.2;}
  }else if(buildingRoom==='office'){
   tCamX=9.2;tCamY=2.05;tCamZ=4.5;tLookX=9.2;tLookY=1.45;tLookZ=-1.2;
  }else if(activeCam==='child'&&H[kidKey]?.B?.Head){
