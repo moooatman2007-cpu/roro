@@ -124,10 +124,22 @@ describe("Roro clinic learning game", () => {
     expect(edge).not.toContain("OPENAI_API_KEY");
     expect(edge).toContain("MAX_REQUESTS = 30");
     expect(edge).toContain("PREVIEW_ORIGIN");
+    expect(edge).toContain('["child", "caregiver", "teacher"]');
+    expect(html).toContain("source:source==='school'?'teacher':source==='family'?'caregiver':'child'");
     expect(config).toContain("[functions.clinic-dialogue]");
     expect(config).toContain("verify_jwt = false");
     expect(html).not.toMatch(/sk-(?:proj-)?[A-Za-z0-9_-]{20,}/);
     expect(edge).not.toMatch(/sk-(?:proj-)?[A-Za-z0-9_-]{20,}/);
+  });
+
+  it("includes a no-Lovable-credit Edge Function deploy and live Groq smoke test", () => {
+    const workflowPath = resolve(process.cwd(), ".github/workflows/deploy-clinic-dialogue.yml");
+    const workflow = readFileSync(workflowPath, "utf8");
+    expect(workflow).toContain("SUPABASE_ACCESS_TOKEN");
+    expect(workflow).toContain("supabase functions deploy clinic-dialogue");
+    expect(workflow).toContain("Verify a real Groq response through the deployed function");
+    expect(workflow).toContain("missing_groq_key");
+    expect(workflow).toContain("openai/gpt-oss-120b");
   });
 
   it("contains syntactically valid clinic module JavaScript", () => {
