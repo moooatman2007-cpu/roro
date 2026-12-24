@@ -1204,6 +1204,34 @@ header button:focus-visible,header a:focus-visible{outline:3px solid #e6ad91;out
 #say .bubble .message-text{display:block!important;min-height:1.5em;max-width:100%;white-space:pre-wrap;overflow-wrap:anywhere;opacity:1!important;visibility:visible!important;color:inherit!important}
 #say .bubble.patient .message-text,#say .bubble.doctor .message-text{display:block!important;opacity:1!important;visibility:visible!important}
 #say .bubble.patient,#say .bubble.doctor{display:block!important;min-height:48px;opacity:1!important;visibility:visible!important}
+
+/* Interview presentation: speaker speech, clinician prompt, and clinician choices are three distinct layers. */
+.interview-question-card{
+ display:block;width:100%;margin:13px 0 10px;padding:15px 16px 14px;
+ border:1px solid #b8cdbd;border-right:5px solid #4f806b;border-radius:16px;
+ background:linear-gradient(145deg,#f7fbf6 0%,#eef5ed 100%);
+ box-shadow:0 5px 18px #244f3c10;color:#233a30;direction:rtl;
+}
+.interview-question-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.interview-from{font-size:12px;font-weight:800;color:#3e7059}
+.interview-to{font-size:11px;font-weight:700;color:#687d70;background:#e2ece1;border-radius:999px;padding:4px 9px}
+.interview-question-text{margin:0;font-size:clamp(16px,1.7vw,19px);font-weight:800;line-height:1.85;color:#233a30;white-space:pre-wrap;overflow-wrap:anywhere}
+.interview-question-hint{display:block;margin-top:8px;font-size:12px;line-height:1.7;color:#61766a}
+.interview-choice-heading{display:flex;flex-direction:column;gap:3px;margin:14px 0 7px;padding:0 2px}
+.interview-choice-heading strong{font-size:14px;font-weight:800;color:#294f3e}
+.interview-choice-heading small{font-size:12px;line-height:1.65;color:#68796f}
+#opts .answer-option{border-radius:13px;border:1px solid #d7dfd3;background:#fffdf7;color:#293d32;min-height:52px;padding:12px 14px;line-height:1.8;text-align:right;white-space:normal;overflow-wrap:anywhere;box-shadow:0 2px 7px #2d453508}
+#opts .answer-option:hover{border-color:#799e87;background:#f5faf4;transform:translateY(-1px)}
+#opts .answer-option:focus-visible{outline:3px solid #a4c3a8;outline-offset:2px}
+#opts .direct-chat-choice{margin-top:11px;border:2px solid #6e9980!important;background:#eff7ed!important;color:#284d3a!important}
+#say .bubble.patient .message-text,#say .bubble.doctor .message-text{font-size:15px;line-height:1.85}
+#say .bubble .who{font-weight:800;letter-spacing:0}
+@media(max-width:600px){
+ .interview-question-card{padding:12px;margin:10px 0 8px;border-radius:13px}
+ .interview-question-text{font-size:15px;line-height:1.8}
+ .interview-choice-heading{margin:11px 0 6px}
+ #opts .answer-option{font-size:13px;padding:10px 11px;min-height:48px}
+}
 </style>
 <script type="importmap">{"imports":{"three":"./assets/vendor/three.module.js","three/addons/":"./assets/vendor/"}}</script>
 </head><body><header><span class="clinic-brand">🧠 عيادة د. رورو لنفسية الطفل</span><button id="snd" type="button" aria-label="تشغيل الصوت">🔇</button><button id="achievementsBtn" type="button" aria-haspopup="dialog">🏅 الإنجازات</button><a class="birthday-return" href="/">ارجعي لهدية عيد ميلادك</a></header><div id="v"><div id="sceneStatus" role="status" aria-live="polite">جاري تجهيز الغرفة ثلاثية الأبعاد وتحميل الشخصيات...</div></div><div id="ui">
@@ -2224,6 +2252,31 @@ function bubble(who,text,kind='patient'){
  if(ui){ui.scrollTop=ui.scrollHeight;say.scrollIntoView({block:'nearest',behavior:'smooth'})}
  return b;
 }
+function renderInterviewQuestion(recipient,question,context=''){
+ const card=document.createElement('section');
+ card.className='interview-question-card';
+ card.setAttribute('role','group');
+ card.setAttribute('aria-label','سؤال الدكتورة إلى '+recipient);
+ const meta=document.createElement('div');meta.className='interview-question-meta';
+ const from=document.createElement('span');from.className='interview-from';from.textContent='د. رورو تسأل';
+ const to=document.createElement('span');to.className='interview-to';to.textContent='إلى '+recipient;
+ meta.append(from,to);
+ const text=document.createElement('p');text.className='interview-question-text';text.textContent=String(question||'');
+ card.append(meta,text);
+ if(context){const hint=document.createElement('small');hint.className='interview-question-hint';hint.textContent=context;card.append(hint)}
+ say.append(card);
+ const ui=document.getElementById('ui');if(ui){ui.scrollTop=ui.scrollHeight}
+ return card;
+}
+function renderChoiceHeading(title='اختاري رد الدكتورة',detail='اختاري صياغة واحدة، ثم راقبي كيف يستجيب الطرف الآخر.'){
+ const group=document.createElement('div');group.className='interview-choice-heading';
+ const strong=document.createElement('strong');strong.textContent=title;
+ const small=document.createElement('small');small.textContent=detail;
+ group.append(strong,small);opts.append(group);return group;
+}
+function sourceLabelFor(source){
+ return source==='family'?'ولي الأمر':source==='school'?'المعلمة':'الطفل';
+}
 function typingIndicator(who){
  const b=document.createElement('div');b.className='bubble patient typing-bubble';b.setAttribute('role','status');b.setAttribute('aria-live','polite');
  const label=document.createElement('span');label.className='who';label.textContent=who;
@@ -2483,7 +2536,8 @@ function beginOpeningAgreement(){
  const cfg=CASE_REALISM[cur];
  screen('اتفاق البداية — نفهم الهدف والخصوصية','قبل الأسئلة، لازم الأسرة والطفل يعرفوا ليه بنتكلم، وإيه حدود الخصوصية، وإن الطفل يقدر يطلب استراحة أو يرفض سؤالًا.');
  bubble('ولي الأمر',cfg.parentOpening,'patient');
- bubble('دور الأخصائية','هتشرحي المقابلة إزاي؟','doctor');
+ renderInterviewQuestion('الطفل والأسرة','هتشرحي المقابلة إزاي، وإيه حدود الخصوصية، وإزاي يقدر الطفل يطلب استراحة؟','ابدئي بشرح بسيط ومناسب للعمر قبل جمع التفاصيل.');
+ renderChoiceHeading('اختاري شرح الدكتورة للأسرة والطفل','اختاري صياغة تشرح الهدف والحدود وتطلب الموافقة.');
  const choices=[
   {text:'«هنتكلم عشان نفهم اللي بيمر بيه طفلك، مش عشان نحكم عليه. هنسمع رأيه ورأيك، وهنحافظ على خصوصيته، ولو ظهر خطر يستدعي حماية هنوضح الخطوة اللازمة. ينفع نبدأ؟»',reply:'الأم تهز رأسها: «كده فهمت. المهم ما نحسّسوش إنه متهم».',score:1,trust:.13,coach:'شرحتي الهدف وحدود السرية وأشركتِ الأسرة بدل افتراض موافقتها.'},
   {text:'«كل اللي يتقال هنا هيفضل سر مهما حصل، ومش هقول لأي حد أبدًا».',reply:'الأم تسأل: «حتى لو فيه حاجة تخص سلامته؟»',score:0,trust:-.13,coach:'الوعد بسرية مطلقة غير دقيق؛ يجب شرح الاستثناءات المتعلقة بالحماية والسلامة.'},
@@ -2509,8 +2563,11 @@ function beginFamilyInterview(){
  screen('مقابلة ولي الأمر — رواية الأسرة','بعد ما سمعنا جزءًا من الطفل، هنتكلم مع ولي الأمر بشكل منفصل نسبيًا. هنسمع تجربته من غير لوم، وهنفصل بين اللي شاهده بنفسه واللي استنتجه.');
  if(caseMemory.lastParentMemoryLine)bubble('ذاكرة ولي الأمر',caseMemory.lastParentMemoryLine,'context');
  bubble('ولي الأمر',cfg.parentOpening,'patient');
- bubble('هدف المقابلة','عايزة أفهم بداية المشكلة، المواقف اللي بتظهر فيها، وإيه اللي بيحصل قبلها وبعدها.','doctor');
+ renderInterviewQuestion('ولي الأمر','عايزة أفهم بداية المشكلة، والتغييرات اللي حصلت، وإيه اللي بتلاحظيه قبل الموقف وبعده.','دي مقابلة مستقلة لسماع رواية الأسرة، مش سؤال موجّه للطفل.');
+ renderChoiceHeading('اختاري سؤال الدكتورة للأم','اختاري سؤالًا واحدًا، أو اكتبي سؤالك بنفسك بدل الاختيارات الجاهزة.');
  cfg.parentOptions.forEach((o,k)=>btn(o.text,()=>finishFamilyOpening(k)));
+ const familyChat=btn('💬 اسألي ولي الأمر بطريقتك',()=>{caseMemory.dialogue.activeQuestion=cfg.parentOptions[0]?.text||'احكيلي عن بداية الموقف.';freePractice('family')});
+ familyChat.classList.add('direct-chat-choice');
  notesButton();
 }
 function finishFamilyOpening(k){
@@ -2530,7 +2587,11 @@ function beginFamilyFeeling(){
  const cfg=CASE_REALISM[cur];
  screen('مقابلة الأسرة — أثر المشكلة على البيت','مش كفاية نعرف سلوك الطفل؛ لازم نفهم ضغط الرعاية، نقاط قوة الأسرة، وإيه اللي تقدر الأسرة تجربه بالفعل.');
  bubble('ولي الأمر',cfg.parentFeelingPrompt,'patient');
+ renderInterviewQuestion('ولي الأمر','إيه اللي بيحصل في البيت قبل الموقف وبعده؟ وإيه اللي بيكون مرهق ليكي أو بيساعد الطفل؟','خلي السؤال عن خبرة مقدم الرعاية، من غير لوم أو افتراض سبب.');
+ renderChoiceHeading('اختاري رد الدكتورة على الأم','الرد ممكن يبدأ بالاعتراف بمشاعرها، ثم استكشاف مثال محدد.');
  cfg.parentFeelingOptions.forEach((o,k)=>btn(o.text,()=>finishFamilyFeeling(k)));
+ const feelingChat=btn('💬 تابعي مع الأم بسؤال من عندك',()=>{caseMemory.dialogue.activeQuestion=cfg.parentFeelingOptions[0]?.text||'إيه أكتر وقت بيكون صعب؟';freePractice('family')});
+ feelingChat.classList.add('direct-chat-choice');
  notesButton();
 }
 function finishFamilyFeeling(k){
@@ -2577,6 +2638,8 @@ function beginSchoolInterview(){
  const cfg=CASE_REALISM[cur];
  screen('التواصل مع المدرسة — موافقة وحدود','معلومات المدرسة مصدر إضافي، وليست بديلًا عن كلام الطفل والأسرة. قبل التواصل نحدد الغرض والمعلومات الضرورية ونطلب موافقة ولي الأمر.');
  bubble('ولي الأمر',cfg.schoolConsentPrompt,'patient');
+ renderInterviewQuestion('ولي الأمر','هل تسمحي بتواصل محدود مع المدرسة؟ وما المعلومات التي توافقين على مشاركتها؟','موافقة الأسرة وحدود المعلومات تسبق أي تواصل مع المدرسة.');
+ renderChoiceHeading('اختاري رد الدكتورة على سؤال الأم','وضحي الغرض، وأقل قدر لازم من المعلومات، وما لن تتم مشاركته.');
  cfg.schoolPermissionOptions.forEach((o,k)=>btn(o.text,()=>finishSchoolPermission(k)));
  notesButton();
 }
@@ -2601,7 +2664,11 @@ function beginTeacherInterview(){
  const cfg=CASE_REALISM[cur];
  screen('مقابلة المدرسة — ملاحظة لا تشخيص','هنسأل عن أمثلة قابلة للملاحظة، السياق، نقاط القوة، وما الذي يساعد الطفل. دور المدرسة وصف ما تراه، وليس وضع تشخيص.');
  bubble('المعلمة',cfg.teacherPrompt,'patient');
+ renderInterviewQuestion('المعلمة','ممكن تحكيلي مثالًا محددًا من الفصل: إيه اللي حصل، وفي أي وقت، وإيه اللي ساعد الطفل؟','دور المعلمة وصف ما شاهدته في المدرسة، وليس تشخيص الطفل أو تفسير ما يحدث في البيت.');
+ renderChoiceHeading('اختاري سؤال الدكتورة للمعلمة','اسألي عن موقف قابل للملاحظة، ونقاط القوة، وما الذي جرّبته المدرسة.');
  cfg.teacherOptions.forEach((o,k)=>btn(o.text,()=>finishTeacherInterview(k)));
+ const teacherChat=btn('💬 اسألي المعلمة بطريقتك',()=>{caseMemory.dialogue.activeQuestion=cfg.teacherOptions[0]?.text||'إيه اللي بتلاحظيه في الفصل؟';freePractice('school')});
+ teacherChat.classList.add('direct-chat-choice');
  notesButton();
 }
 function finishTeacherInterview(k){
@@ -2692,10 +2759,14 @@ function ask(){
  const attempts=log[i]?.choiceAttempts||0;
  if(attempts>0)bubble('إعادة المحاولة','شفتي أثر الاختيار الأول. جرّبي صياغة مختلفة وخدي بالك من استجابة الشخصية.','context');
  const adaptive=adaptiveSceneForCurrentStage(s);
- if(adaptive.branchNote)bubble('فرع الحكاية',adaptive.branchNote,'context');
- bubble(s.from||c.n,adaptive.intro,'patient');bubble('سؤال المقابلة',adaptive.prompt,'doctor');
-  const directChat=btn('💬 افتحي محادثة مباشرة مع '+(s.from||c.n),()=>{caseMemory.dialogue.activeQuestion=adaptive.prompt;freePractice()});
-  directChat.classList.add('direct-chat-choice');
+ const targetSource=dialogueSourceForScene(s),targetLabel=sourceLabelFor(targetSource);
+ caseMemory.dialogue.activeSource=targetSource;
+ if(adaptive.branchNote)bubble('سياق من الحوار السابق',adaptive.branchNote,'context');
+ bubble(s.from||c.n,adaptive.intro,'patient');
+ renderInterviewQuestion(targetLabel,adaptive.prompt,'اسمعي رد الشخصية أولًا، ثم اختاري رد الدكتورة أو اكتبي صياغتك بنفسك.');
+ renderChoiceHeading('اختاري رد الدكتورة','كل اختيار يمثل طريقة مختلفة للرد على كلام '+targetLabel+'؛ راقبي أثره في الرسالة التالية.');
+ const directChat=btn('💬 اكتبي سؤالك أو ردك بنفسك إلى '+targetLabel,()=>{caseMemory.dialogue.activeQuestion=adaptive.prompt;freePractice(targetSource)});
+ directChat.classList.add('direct-chat-choice');
  if('speechSynthesis' in window)btn('🔊 اسمعي الحوار بصوت الجهاز',()=>speakText((s.from||c.n)+'. '+adaptive.intro+' '+adaptive.prompt));
  const shuffled=s.options.map((o,k)=>({o,k}));
  for(let x=shuffled.length-1;x>0;x--){const y=Math.floor(Math.random()*(x+1));[shuffled[x],shuffled[y]]=[shuffled[y],shuffled[x]]}
@@ -2825,11 +2896,14 @@ function adaptiveFollowupQuestion(scene,previous,cfg){
  if(previous&&Number(previous.score)>=.3)return '«خلينا نمسك موقفًا واحدًا بدل ما نعمم. إيه أول حاجة حصلت؟ وبعدها إيه اللي اتغير؟»';
  return '«تحب تبدأ من أكتر جزء شاغل بالك، بالكلام أو اللعب أو الإشارة؟»';
 }
-function freePractice(){
+function freePractice(targetSource=''){
  const s=c.scenes[i];
+ const source=['child','family','school'].includes(targetSource)?targetSource:dialogueSourceForScene(s);
+ const sourceLabel=sourceLabelFor(source);
+ caseMemory.dialogue.activeSource=source;
  const question=caseMemory?.dialogue?.activeQuestion||s.prompt;
  const recentTurns=(caseMemory?.dialogue?.turns||[]).slice(-4);
- screen('حوار مفتوح — دورك إنتِ','اكتبي ردك كأنك قاعدة في الجلسة فعلًا مع '+(s.from||c.n)+'. السؤال الحالي: '+question+' تقدري تعكسي الشعور، أو تستكشفي موقفًا، أو تعرضي اختيارًا. تقدري تكملي أكتر من تبادل في نفس المرحلة.');
+ screen('حوار مباشر مع '+sourceLabel,'اكتبي كلامك الطبيعي إلى '+sourceLabel+'. الرد التالي هيكون من الشخصية نفسها، وبعده تقدري تسألي سؤالًا جديدًا. السؤال الحالي: '+question);
  if(recentTurns.length){
   bubble('استكمال الحوار','دي آخر التبادلات المسجلة عشان تفضلي شايفة سياق الكلام وما نبدأش من الصفر كل مرة.','context');
   recentTurns.forEach(turn=>{
@@ -2838,14 +2912,14 @@ function freePractice(){
    bubble(character,turn.reply,'patient');
   });
  }else{
-  bubble(s.from||c.n,s.intro,'patient');
+  bubble(sourceLabel,s.intro,'patient');
  }
- bubble('سؤال المقابلة',question,'doctor');
+ renderInterviewQuestion(sourceLabel,question,'اكتبي سؤالك أو ردك الطبيعي. مش لازم تختاري من قائمة جاهزة.');
  const panel=document.createElement('div');panel.className='dialogueEngine';
  const label=document.createElement('strong');label.textContent='اكتبي ردك الطبيعي';
- const ta=document.createElement('textarea');ta.placeholder='مثال: واضح إن ده كان صعب عليك… تحب تحكيلي آخر مرة حصل فيها؟';ta.setAttribute('aria-label','ردك الحر داخل المحاكاة');
+ const ta=document.createElement('textarea');ta.placeholder=source==='family'?'مثال: إيه اللي بتلاحظيه قبل الموقف وبعده؟':source==='school'?'مثال: في أي وقت بيظهر السلوك؟ وإيه اللي بيساعده؟':'مثال: واضح إن ده كان صعب عليك… تحب تحكيلي آخر مرة حصل فيها؟';ta.setAttribute('aria-label','ردك الحر داخل المحاكاة');
  const hint=document.createElement('div');hint.className='noteHint';hint.textContent='المحادثة بتحاول الاتصال بنموذج Groq عبر الخادم الآمن، مع استخدام سياق الحالة وآخر ردود الطفل أو الأسرة. لو الاتصال الحي فشل، هيظهر تنبيه يوضح إن الرد من المحرك المحلي الاحتياطي؛ راجعي حالة المحرك بعد كل رد.';
- const send=document.createElement('button');send.type='button';send.textContent='إرسال الرد ومشاهدة استجابة الشخصية';send.onclick=()=>{const value=ta.value.trim();if(!value){ta.focus();return}freeAnswers[i]=value;send.disabled=true;send.textContent='الشخصية بتفكر…';setTimeout(()=>runTypedDialogue(value),420)};
+ const send=document.createElement('button');send.type='button';send.textContent='إرسال إلى '+sourceLabel+' ومشاهدة الرد';send.onclick=()=>{const value=ta.value.trim();if(!value){ta.focus();return}freeAnswers[i]=value;send.disabled=true;send.textContent=sourceLabel+' بيرد…';setTimeout(()=>runTypedDialogue(value,false,source),120)};
  panel.append(label,ta,hint,send);say.append(panel);notesButton();ta.focus();
  if('speechSynthesis' in window)btn('🔊 اسمعي كلام الشخصية مرة تانية',()=>speakText(s.intro));
 }
@@ -2902,10 +2976,12 @@ async function requestLiveClinicResponse(userMessage,source){
  if(!data||!data.character_reply||!data.next_question)throw new Error('استجابة المحرك الحي غير مكتملة.');
  return data;
 }
-async function runTypedDialogue(value,retry=false){
+async function runTypedDialogue(value,retry=false,sourceOverride=''){
  const s=c.scenes[i],previous=log[i]||{};
- const source=dialogueSourceForScene(s);
- const sourceLabel=source==='family'?'ولي الأمر':source==='school'?'المعلمة':s.from||c.n;
+ const source=['child','family','school'].includes(sourceOverride)?sourceOverride:
+  ['child','family','school'].includes(caseMemory?.dialogue?.activeSource)?caseMemory.dialogue.activeSource:dialogueSourceForScene(s);
+ const sourceLabel=sourceLabelFor(source);
+ caseMemory.dialogue.activeSource=source;
  const localAnalysis=analyzeTypedReply(value);
  if(!retry)bubble('د. رورو',value,'doctor');
  info.textContent='د. رورو بتسمع الرد وبتحضّر سؤال المتابعة…';
@@ -2979,7 +3055,7 @@ async function runTypedDialogue(value,retry=false){
  if(live?.risk_flag==='safeguarding'||live?.risk_flag==='urgent_medical'||localAnalysis.kind==='safety'||localAnalysis.kind==='health'){
   bubble('أولوية المراجعة','ظهرت إشارة تحتاج توضيحًا منفصلًا. المحاكاة لا تحدد وقوع خطر أو تشخّص حالة طبية؛ اتبعي إجراءات الحماية أو التقييم الطبي المختص في الواقع.','context');
  }
- btn('اسألي سؤالًا آخر من عندك',()=>{caseMemory.dialogue.activeQuestion=nextQuestion;freePractice()});
+ btn('اسألي سؤالًا آخر من عندك',()=>{caseMemory.dialogue.activeQuestion=nextQuestion;freePractice(source)});
  btn('أشوفي سؤال متابعة متغيرًا',followUp);
  btn('انتقلي للخطوة التالية',next);
  notesButton();
@@ -3022,8 +3098,17 @@ function followUp(){
  screen('متابعة الحوار — دور إضافي','');
  const cfg=CASE_REALISM[cur];
  const adaptiveQuestion=adaptiveFollowupQuestion(s,previous,cfg);
- bubble('سؤال متابعة متغير',adaptiveQuestion,'doctor');
- if(caseMemory?.dialogue?.turns?.length){btn('✍️ أجاوب على سؤال المتابعة بكلامي',()=>{caseMemory.dialogue.activeQuestion=adaptiveQuestion;freePractice()});}
+ const parentPrompt=/^(ماما|الأم|بابا|الأب|ولي الأمر|والد|والدة)/.test(f.prompt.trim());
+ const followSource=parentPrompt?'family':dialogueSourceForScene(s);
+ const followLabel=sourceLabelFor(followSource);
+ // The person speaks first; then the clinician asks a follow-up based on the conversation.
+ bubble(parentPrompt?'ولي الأمر':(s.from||c.n),f.prompt,'patient');
+ if(caseMemory?.dialogue?.turns?.length){
+  bubble('من الذاكرة','هنبني السؤال على آخر ما قاله '+followLabel+'، مش هنبدأ مقابلة جديدة من الصفر.','context');
+ }
+ renderInterviewQuestion(followLabel,adaptiveQuestion,'ده سؤال الدكتورة التالي بناءً على كلام الشخصية والاختيارات السابقة.');
+ renderChoiceHeading('اختاري رد الدكتورة','اختاري صياغة تساعد على استمرار الحوار من غير ضغط أو افتراض.');
+ btn('💬 اكتبي ردك أو سؤال متابعة بنفسك',()=>{caseMemory.dialogue.activeQuestion=adaptiveQuestion;freePractice(followSource)}).classList.add('direct-chat-choice');
  if(previous?.score!=null){
   const bestScore=Math.max(...s.options.map(o=>Number(o.score)||0));
   const msg=previous.score>=bestScore-.0001?'الرد السابق فتح مساحة آمنة نسبيًا؛ الطفل مستعد يضيف تفصيلة من وجهة نظره.':previous.score>=.3?'الرد السابق لمس جزءًا من المشكلة؛ محتاجين نوضح نقطة واحدة قبل النصيحة.':'الرد السابق ضيّق مساحة المشاركة؛ نحتاج إصلاح العلاقة قبل طلب تفاصيل جديدة.';
@@ -3033,9 +3118,7 @@ function followUp(){
   else bubble('ذاكرة الجلسة',cfg.childRecall,'context');
  }
  if(f.cue)bubble('ملاحظة أثناء المقابلة',f.cue,'context');
- const speaker=/^(ماما|الأم|بابا|الأب|ولي الأمر)/.test(f.prompt.trim())?'ولي الأمر':(s.from||c.n);
- bubble(speaker,f.prompt,'patient');
- if('speechSynthesis' in window)btn('🔊 اسمعي المتابعة بصوت الجهاز',()=>speakText(f.prompt));
+ if('speechSynthesis' in window)btn('🔊 اسمعي كلام الشخصية',()=>speakText(f.prompt));
  f.options.forEach((o,k)=>{const b=btn(o.text,()=>finishFollowUp(k));b.classList.add('answer-option')});notesButton();
 }
 function finishFollowUp(k){
