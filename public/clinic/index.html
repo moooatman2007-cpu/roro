@@ -1384,24 +1384,74 @@ add(rabbitToy,ball,'#b96c68',0,.43,.17,.028,.022,.02,mat('#b96c68'));registerToy
 const emotionToy=new T.Group();emotionToy.position.set(2.28,.08,1.8);S.add(emotionToy);
 ['#e6ba66','#7ea99a','#9b89a9'].forEach((color,k)=>{const card=rounded(emotionToy,.17,.04,.32,color,(k-1)*.18,.2,0,.025,mat(color,.68));card.rotation.z=(k-1)*-.08});registerToy(emotionToy,3);
 // A child-friendly consultation corner with two rounded lounge chairs and a shared side table.
-function armchair(x,z,color='#8fa69a'){
- rounded(S,.94,.88,.22,color,x,.48,z,.13,upholstery);rounded(S,.94,.23,.77,color,x,.88,z-.32,.12,upholstery);
- for(const s of[-1,1])rounded(S,.2,.78,.48,color,x+s*.39,.66,z,.08,upholstery);
- for(const s of[-1,1])for(const q of[-1,1])add(S,new T.CylinderGeometry(.035,.045,.34,12),'#624a3a',x+s*.34,.18,z+q*.31,1,1,1,darkWood);
- add(S,ball,'#d9c7aa',x,.73,z+.16,.24,.16,.1,fabric);
+function createSeatAnchor(x,z,color,kind='adult'){
+ const child=kind==='child',parts=[];
+ const width=child?.78:.94,depth=child?.72:.88;
+ const seatThickness=child?.18:.20,seatCenterY=child?.30:.38;
+ const seat=rounded(S,width,depth,seatThickness,color,x,seatCenterY,z,child?.11:.13,upholstery);
+ parts.push(seat);
+ const backHeight=child?.66:.77,backCenterY=child?.70:.84,backDepth=child?.20:.23;
+ const back=rounded(S,width,backDepth,backHeight,color,x,backCenterY,z-depth*.36,child?.09:.12,upholstery);
+ parts.push(back);
+ for(const side of[-1,1]){
+  parts.push(rounded(S,child?.16:.20,depth*.88,child?.39:.48,color,x+side*width*.42,child?.49:.61,z,child?.07:.08,upholstery));
+ }
+ const legHeight=child?.28:.34;
+ for(const side of[-1,1])for(const front of[-1,1]){
+  parts.push(add(S,new T.CylinderGeometry(.032,.042,legHeight,12),'#624a3a',x+side*width*.34,legHeight/2,z+front*depth*.34,1,1,1,darkWood));
+ }
+ let appliedOffset=0;
+ return {
+  kind,seat,back,parts,offset:0,
+  setOffset(next){
+   const value=Number.isFinite(next)?next:0,delta=value-appliedOffset;
+   if(Math.abs(delta)<.0001)return;
+   parts.forEach(part=>{part.position.y+=delta;});
+   appliedOffset=value;this.offset=value;
+  }
+ };
 }
-armchair(-1.55,-.48,'#91a69a');armchair(-.35,-.42,'#9b8b9f');
-rounded(S,.55,.55,.06,'#c6aa84',-1.02,.47,.26,.1,mat('#c6aa84',.58));add(S,new T.CylinderGeometry(.19,.24,.08,28),'#9b7859',-1.02,.39,.26,1,1,1,panelMat);
-add(S,new T.CylinderGeometry(.05,.06,.38,14),'#b28a4d',-1.02,.68,.26,1,1,1,brass);
-add(S,ball,'#7ea58a',-1.02,.92,.26,.16,.18,.16,mat('#7ea58a',.9));
+const childChair=createSeatAnchor(-1.55,-.48,'#91a69a','child');
+const caregiverChair=createSeatAnchor(-.35,-.42,'#9b8b9f','adult');
+// Doctor's adjustable chair sits behind the desk, facing the patient.
+function createDoctorChair(x,z){
+ const parts=[];
+ const seat=rounded(S,.78,.68,.16,'#71877d',x,.39,z,.12,upholstery);parts.push(seat);
+ const back=rounded(S,.78,.20,.78,'#71877d',x,.84,z-.25,.11,upholstery);parts.push(back);
+ for(const side of[-1,1])parts.push(rounded(S,.12,.56,.13,'#71877d',x+side*.39,.57,z-.01,.05,upholstery));
+ parts.push(add(S,new T.CylinderGeometry(.075,.09,.34,18),'#697477',x,.27,z,1,1,1,metal));
+ for(let k=0;k<5;k++){
+  const a=k*Math.PI*2/5;
+  const leg=add(S,box,'#697477',x+Math.cos(a)*.23,.075,z+Math.sin(a)*.23,.34,.055,.065,metal);
+  leg.rotation.y=a;parts.push(leg);
+  parts.push(add(S,new T.SphereGeometry(.045,12,10),'#3e484a',x+Math.cos(a)*.39,.045,z+Math.sin(a)*.39,1,1,1,metal));
+ }
+ let appliedOffset=0;
+ return {
+  kind:'doctor',seat,back,parts,offset:0,
+  setOffset(next){
+   const value=Number.isFinite(next)?next:0,delta=value-appliedOffset;
+   if(Math.abs(delta)<.0001)return;
+   parts.forEach(part=>{part.position.y+=delta;});
+   appliedOffset=value;this.offset=value;
+  }
+ };
+}
+// The round table and green ball that blocked the caregiver's space have been removed.
+const doctorChair=createDoctorChair(.92,-1.22);
+const chairAnchors={selim:childChair,mariam:childChair,youssef:childChair,parent:caregiverChair,father:caregiverChair,roro:doctorChair};
 // Doctor's desk: rounded timber top, drawer pedestal, brass pulls and discreet equipment.
-rounded(S,1.95,1.05,.14,'#9b704e',.92,.99,-.28,.11,wood);
+const doctorDeskTop=const doctorDeskTop=rounded(S,1.95,1.05,.14,'#9b704e',.92,.99,-.28,.11,wood);
+doctorDeskTop.updateWorldMatrix(true,false);
+const doctorDeskBounds=new T.Box3().setFromObject(doctorDeskTop);
 rounded(S,.72,.9,.79,'#76523b',1.55,.54,-.34,.075,panelMat);
 rounded(S,.82,.86,.1,'#ae825d',.1,.56,-.28,.06,panelMat);
 for(let i=0;i<3;i++){rounded(S,.58,.04,.18,'#b48a60',1.55,.72+i*.22,.12,.025,mat('#b48a60',.52));add(S,box,'#d2b27e',1.55,.72+i*.22,.17,.12,.025,.025,brass)}
 for(const x of[.15,1.7])for(const z of[-.66,.12])add(S,new T.CylinderGeometry(.038,.05,.88,12),'#654b38',x,.51,z,1,1,1,darkWood);
 rounded(S,.54,.43,.035,'#263a44',.58,1.11,-.32,.025,mat('#263a44',.35,.18));rounded(S,.08,.08,.24,'#788b91',.58,.97,-.32,.02,metal);
 rounded(S,.42,.29,.035,'#eee8dc',1.22,1.08,-.32,.025,mat('#eee8dc',.94));add(S,new T.CylinderGeometry(.025,.025,.2,12),'#b28a4d',1.2,1.22,-.31,1,1,1,brass);
+doctorDeskTop.updateWorldMatrix(true,false);
+const doctorDeskBounds=new T.Box3().setFromObject(doctorDeskTop);
 // Bookcase, framed certificates and small room details.
 rounded(S,.88,.42,2.2,'#70503b',-4.02,1.17,-3.12,.055,panelMat);
 for(const x of[-4.42,-3.62])add(S,box,'#624735',x,1.2,-3.08,.08,2.3,.48,darkWood);
@@ -2870,6 +2920,9 @@ async function runTypedDialogue(value,retry=false){
  caseMemory.branch=topic;
  caseMemory.dialogue.activeQuestion=nextQuestion;
  caseMemory.dialogue.currentActor=source;
+ caseMemory.dialogue.motionCue=localAnalysis.signals.pressure||localAnalysis.kind==='risky'?'pressure':
+  localAnalysis.signals.empathy?'empathetic':
+  emotion==='hesitant'?'hesitant':'neutral';
  caseMemory.dialogue.currentEmotion=emotion;
  caseMemory.dialogue.currentGesture=gesture;
  caseMemory.dialogue.characterMemory=caseMemory.dialogue.characterMemory||{child:[],caregiver:[],teacher:[]};
@@ -2925,6 +2978,10 @@ function pick(k){
  const parentSpeaking=/(ماما|بابا|الأم|الأب|ولي الأمر)/.test(s.from||'');
  if(parentSpeaking)setParentTrust(parentTrust+o.trust);else setTrust(trust+o.trust);
  caseMemory.decisions.push({stage:i+1,source:parentSpeaking?'family':'child',choice:o.text,score:o.score,level});
+ caseMemory.dialogue.currentActor=parentSpeaking?'family':'child';
+ caseMemory.dialogue.motionCue=o.trust>=.08?'empathetic':o.trust<-.07?'pressure':'neutral';
+ caseMemory.dialogue.currentEmotion=o.trust>=.08?'relieved':o.trust<-.07?'worried':'neutral';
+ caseMemory.dialogue.currentGesture=o.trust>=.08?'nod':o.trust<-.07?'look_away':'still';
  addCaseEvidence(parentSpeaking?'family':'child',o.reply);
  addCaseEvent(parentSpeaking?'family':'child',o.text);
  caseMemory.lastMemoryLine=level==='wrong'?CASE_REALISM[cur].childLow:level==='best'?CASE_REALISM[cur].childHigh:CASE_REALISM[cur].childRecall;
@@ -2939,7 +2996,9 @@ function pick(k){
  btn('أكمل الحوار وأشوف أثر اختياري',followUp);notesButton();
 }
 
-function repair(){const s=c.scenes[i],r=s.repair;if(log[i])log[i].repair=true;if(caseMemory?.dialogue?.flags)caseMemory.dialogue.flags.repairNeeded=false;const parentSpeaking=/(ماما|بابا|الأم|الأب|ولي الأمر)/.test(s.from||'');if(parentSpeaking)setParentTrust(parentTrust+.07);else setTrust(trust+.07);if(caseMemory)caseMemory.lastMemoryLine='فاكر إنك رجعتي واعتذرتي وسمعتيه من غير لوم.';addCaseEvent('repair',r.text);mood=.45;talk=1.8;screen('محاولة إصلاح العلاقة','');bubble('إنتِ',r.text,'doctor');bubble(s.from,r.reply,'patient');coach(r.coach);btn('أكمل الاستكشاف بهدوء',followUp);notesButton()}
+function repair(){const s=c.scenes[i],r=s.repair;if(log[i])log[i].repair=true;
+ caseMemory.dialogue.currentActor=/(ماما|بابا|الأم|الأب|ولي الأمر)/.test(s.from||'')?'family':'child';
+ caseMemory.dialogue.motionCue='empathetic';caseMemory.dialogue.currentEmotion='calm';caseMemory.dialogue.currentGesture='nod';if(caseMemory?.dialogue?.flags)caseMemory.dialogue.flags.repairNeeded=false;const parentSpeaking=/(ماما|بابا|الأم|الأب|ولي الأمر)/.test(s.from||'');if(parentSpeaking)setParentTrust(parentTrust+.07);else setTrust(trust+.07);if(caseMemory)caseMemory.lastMemoryLine='فاكر إنك رجعتي واعتذرتي وسمعتيه من غير لوم.';addCaseEvent('repair',r.text);mood=.45;talk=1.8;screen('محاولة إصلاح العلاقة','');bubble('إنتِ',r.text,'doctor');bubble(s.from,r.reply,'patient');coach(r.coach);btn('أكمل الاستكشاف بهدوء',followUp);notesButton()}
 function followUp(){
  const s=c.scenes[i],f=s.followup,previous=log[i];
  screen('متابعة الحوار — دور إضافي','');
@@ -2971,6 +3030,10 @@ function finishFollowUp(k){
  log[i]={...previous,followupChoice:improved||!previous.followupChoice?o.text:previous.followupChoice,lastFollowupChoice:o.text,followupReply:o.reply,followupScore:Math.max(Number(previous.followupScore??-Infinity),Number(o.score)||0),bestFollowupScore:Math.max(oldBest,Number(o.score)||0),followupAttempts:attempt,followupHistory:(previous.followupHistory||[]).concat([{text:o.text,score:o.score,reply:o.reply}]),followupCoach:o.coach};
  if(parentSpeaking)setParentTrust(parentTrust+o.trust);else setTrust(trust+o.trust);
  caseMemory.decisions.push({stage:i+1,source:parentSpeaking?'family':'child-followup',choice:o.text,score:o.score,level});
+ caseMemory.dialogue.currentActor=parentSpeaking?'family':'child';
+ caseMemory.dialogue.motionCue=o.trust>=.06?'empathetic':o.trust<-.07?'pressure':'neutral';
+ caseMemory.dialogue.currentEmotion=o.trust>=.06?'relieved':o.trust<-.07?'worried':'neutral';
+ caseMemory.dialogue.currentGesture=o.trust>=.06?'nod':o.trust<-.07?'look_away':'still';
  caseMemory.lastMemoryLine=level==='best'?CASE_REALISM[cur].childHigh:level==='partial'?CASE_REALISM[cur].childRecall:CASE_REALISM[cur].childLow;
  addCaseEvidence(parentSpeaking?'family':'child',o.reply);addCaseEvent(parentSpeaking?'family':'child-followup',o.text);
  mood=o.trust>=.06?.9:o.trust<-.07?-1:0;talk=o.trust<-.07?1.8:3.2;
@@ -3171,13 +3234,106 @@ const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 // realistic humans (Microsoft Rocketbox, MIT). The simple figures stay only if a model fails to load.
 const H={},V3=(x,y,z)=>new T.Vector3(x,y,z),WQ=o=>o.getWorldQuaternion(new T.Quaternion());
 function aim(a,b,dir){a.updateWorldMatrix(true,true);const d=b.getWorldPosition(V3()).sub(a.getWorldPosition(V3())).normalize(),q=new T.Quaternion().setFromUnitVectors(d,dir.normalize());a.quaternion.copy(WQ(a.parent).invert().multiply(q.multiply(WQ(a))))}
+function pelvisSeatContactOffset(model,B,k){
+ const pelvis=B.Pelvis.getWorldPosition(V3());
+ const supportBones=['Pelvis','Spine','Spine1','Spine2']
+  .map(name=>B[name]).filter(Boolean);
+ let lowest=Infinity,visited=0;
+ model.updateWorldMatrix(true,true);
+ model.traverse(mesh=>{
+  if(!mesh.isSkinnedMesh||typeof mesh.applyBoneTransform!=='function')return;
+  const geometry=mesh.geometry,position=geometry.attributes.position;
+  const skinIndex=geometry.attributes.skinIndex,skinWeight=geometry.attributes.skinWeight;
+  if(!position||!skinIndex||!skinWeight||!mesh.skeleton)return;
+  mesh.skeleton.update();mesh.updateWorldMatrix(true,false);
+  const supportIndices=new Set(supportBones.map(bone=>mesh.skeleton.bones.indexOf(bone)).filter(index=>index>=0));
+  if(!supportIndices.size)return;
+  const stride=Math.max(1,Math.floor(position.count/18000)),point=V3();
+  for(let index=0;index<position.count;index+=stride){
+   let supportWeight=0;
+   for(let slot=0;slot<4;slot++){
+    const boneIndex=skinIndex.getComponent(index,slot);
+    if(supportIndices.has(boneIndex))supportWeight+=skinWeight.getComponent(index,slot);
+   }
+   if(supportWeight<.42)continue;
+   point.fromBufferAttribute(position,index);
+   mesh.applyBoneTransform(index,point);
+   mesh.localToWorld(point);
+   const dx=point.x-pelvis.x,dz=point.z-pelvis.z;
+   if(dx*dx+dz*dz>(k*.34)*(k*.34))continue;
+   if(point.y<pelvis.y-.012*k&&point.y>pelvis.y-.34*k){
+    lowest=Math.min(lowest,point.y);visited++;
+   }
+  }
+ });
+ if(visited&&Number.isFinite(lowest))return T.MathUtils.clamp(pelvis.y-lowest,.035*k,.24*k);
+ // Geometry fallback is model-scaled and still referenced to the actual pelvis joint.
+ return .105*k;
+}
+function fitSeatedLegs(B,root,chair){
+ const floorY=.045;
+ let requiredShift=0;
+ for(const side of['L','R']){
+  const knee=B[side+'Calf'].getWorldPosition(V3());
+  const ankle=B[side+'Foot'].getWorldPosition(V3());
+  const lowerLegLength=knee.distanceTo(ankle);
+  // If a child's lower leg cannot reach the floor, lower that character's chair and root together.
+  requiredShift=Math.min(requiredShift,floorY+lowerLegLength-.018-knee.y);
+ }
+ requiredShift=Math.min(0,requiredShift);
+ if(Math.abs(requiredShift)>.001){
+  root.position.y+=requiredShift;
+ }
+ for(const side of['L','R']){
+  const knee=B[side+'Calf'].getWorldPosition(V3());
+  const ankle=B[side+'Foot'].getWorldPosition(V3());
+  const lowerLegLength=knee.distanceTo(ankle);
+  const verticalDrop=T.MathUtils.clamp(knee.y-floorY,.025,lowerLegLength-.008);
+  const forward=Math.sqrt(Math.max(.0001,lowerLegLength*lowerLegLength-verticalDrop*verticalDrop));
+  const targetAnkle=V3(knee.x,floorY,knee.z+forward);
+  aim(B[side+'Calf'],B[side+'Foot'],targetAnkle.sub(knee));
+  aim(B[side+'Foot'],B[side+'Toe0'],V3(0,0,1));
+ }
+ root.updateWorldMatrix(true,true);
+ const toeYs=['L','R'].map(side=>B[side+'Toe0'].getWorldPosition(V3()).y);
+ const averageToeY=(toeYs[0]+toeYs[1])/2;
+ const finalCorrection=T.MathUtils.clamp(floorY-averageToeY,-.12,.12);
+ if(Math.abs(finalCorrection)>.012)root.position.y+=finalCorrection;
+ return requiredShift+finalCorrection;
+}
+function poseHandToDesk(B,side,target){
+ const upper=B[side+'UpperArm'],elbow=B[side+'Forearm'],hand=B[side+'Hand'];
+ upper.updateWorldMatrix(true,true);elbow.updateWorldMatrix(true,true);hand.updateWorldMatrix(true,true);
+ const shoulder=upper.getWorldPosition(V3());
+ const elbowStart=elbow.getWorldPosition(V3());
+ const handStart=hand.getWorldPosition(V3());
+ const upperLength=shoulder.distanceTo(elbowStart);
+ const forearmLength=elbowStart.distanceTo(handStart);
+ let direction=target.clone().sub(shoulder);
+ let distance=direction.length();
+ const minReach=Math.abs(upperLength-forearmLength)+.015;
+ const maxReach=upperLength+forearmLength-.018;
+ distance=T.MathUtils.clamp(distance,minReach,maxReach);
+ direction.normalize();
+ const end=shoulder.clone().addScaledVector(direction,distance);
+ const along=(upperLength*upperLength-forearmLength*forearmLength+distance*distance)/(2*distance);
+ const height=Math.sqrt(Math.max(.0001,upperLength*upperLength-along*along));
+ let normal=V3(Math.sign(shoulder.x-rootCenterX(B))|| (side==='L'?-1:1),0,0);
+ normal.addScaledVector(direction,-normal.dot(direction)).normalize();
+ if(normal.lengthSq()<.1)normal=V3(0,0,1).cross(direction).normalize();
+ const elbowTarget=shoulder.clone().addScaledVector(direction,along).addScaledVector(normal,height);
+ aim(upper,elbow,elbowTarget.sub(shoulder));
+ const currentElbow=elbow.getWorldPosition(V3());
+ aim(elbow,hand,end.sub(currentElbow));
+}
+function rootCenterX(B){return B.Pelvis.getWorldPosition(V3()).x;}
 function person(n,height,x,z,turn){
  const loader=new GLTFLoader(),modelUrl=new URL(n+'.glb',CLINIC_ASSET_BASE).href;
  loader.load(modelUrl,g=>{
   try{
    const m=g.scene,root=new T.Group(),B={};
    m.traverse(o=>{
-    if(/^Bip\d\d[ _]/.test(o.name))B[o.name.slice(6).replace(/[ _]/g,'')]=o;
+    if(/^Bip\\d\\d[ _]/.test(o.name))B[o.name.slice(6).replace(/[ _]/g,'')]=o;
     if(o.isMesh){
      o.castShadow=true;o.frustumCulled=false;
      const fix=sourceMaterial=>{
@@ -3190,25 +3346,49 @@ function person(n,height,x,z,turn){
      o.material=Array.isArray(o.material)?o.material.map(fix):fix(o.material);
     }
    });
-   const requiredBones=['Head','LFoot','Pelvis','LThigh','RThigh','LUpperArm','RUpperArm'];
+   const requiredBones=['Head','Pelvis','Spine1','LThigh','RThigh','LCalf','RCalf','LFoot','RFoot','LToe0','RToe0','LUpperArm','RUpperArm','LForearm','RForearm','LHand','RHand'];
    const missingBones=requiredBones.filter(name=>!B[name]);
-   if(missingBones.length)throw new Error('هيكل الشخصية ناقص: '+missingBones.join(', '));
-   root.add(m);m.updateWorldMatrix(true,true);
-   const y=k=>B[k].getWorldPosition(V3()).y,modelHeight=y('Head')-y('LFoot');
+   if(missingBones.length)throw new Error('هيكل الجلوس ناقص: '+missingBones.join(', '));
+   const chair=chairAnchors[n]||childChair;
+   chair.seat.updateWorldMatrix(true,false);chair.back.updateWorldMatrix(true,false);
+   const seatBounds=new T.Box3().setFromObject(chair.seat);
+   const backBounds=new T.Box3().setFromObject(chair.back);
+   const seatCenter=seatBounds.getCenter(V3()),seatSize=seatBounds.getSize(V3());
+   const backContactZ=backBounds.max.z+seatSize.z*.22;
+   root.add(m);S.add(root);root.rotation.y=chair.kind==='doctor'?0:0;
+   root.position.set(seatCenter.x,0,seatCenter.z);
+   root.updateWorldMatrix(true,true);m.updateWorldMatrix(true,true);
+   const y=k=>B[k].getWorldPosition(V3()).y;
+   const modelHeight=y('Head')-y('LFoot');
    if(!Number.isFinite(modelHeight)||modelHeight<=0)throw new Error('أبعاد مجسم الشخصية غير صالحة');
    const k=height/(modelHeight*1.17);m.scale.multiplyScalar(k);
-   for(const [S_,sx] of [['L',1],['R',-1]]){
-    const side=Math.sign(B[S_+'Thigh'].getWorldPosition(V3()).x)||sx;
-    aim(B[S_+'Thigh'],B[S_+'Calf'],V3(side*.08,-.08,1));
-    aim(B[S_+'Calf'],B[S_+'Foot'],V3(0,-1,.08));
-    aim(B[S_+'UpperArm'],B[S_+'Forearm'],V3(side*.18,-1,.15));
-    aim(B[S_+'Forearm'],B[S_+'Hand'],V3(-side*.25,-.45,.85));
+   for(const side of['L','R']){
+    // Thighs run horizontally over the measured seat; calves are fitted down and forward to the floor.
+    aim(B[side+'Thigh'],B[side+'Calf'],V3(0,0,1));
+    aim(B[side+'Calf'],B[side+'Foot'],V3(0,-1,0));
+    aim(B[side+'Foot'],B[side+'Toe0'],V3(0,0,1));
+    aim(B[side+'UpperArm'],B[side+'Forearm'],V3(side==='L'?.08:-.08,-.92,.18));
+    aim(B[side+'Forearm'],B[side+'Hand'],V3(side==='L'?-.18:.18,-.62,.62));
+   }
+   m.updateWorldMatrix(true,true);root.updateWorldMatrix(true,true);
+   const contactOffset=pelvisSeatContactOffset(m,B,k);
+   const pelvis=B.Pelvis.getWorldPosition(V3());
+   const pelvisTarget=V3(seatCenter.x,seatBounds.max.y+contactOffset+.006,backContactZ);
+   m.position.add(pelvisTarget.sub(pelvis));
+   m.updateWorldMatrix(true,true);root.updateWorldMatrix(true,true);
+   const seatOffset=fitSeatedLegs(B,root,chair);
+   if(n==='roro'){
+    const deskCenter=doctorDeskBounds.getCenter(V3());
+    const deskTop=doctorDeskBounds.max.y+.025;
+    const deskBack=doctorDeskBounds.min.z+.18;
+    poseHandToDesk(B,'L',V3(deskCenter.x-.31,deskTop,deskBack));
+    poseHandToDesk(B,'R',V3(deskCenter.x+.31,deskTop,deskBack));
    }
    m.updateWorldMatrix(true,true);
-   const p=B.Pelvis.getWorldPosition(V3());m.position.add(V3(-p.x,.78-p.y,-p.z));
-   root.position.set(x,0,z);root.rotation.y=turn;S.add(root);
-   const base={};for(const b in B)base[b]={q:B[b].quaternion.clone(),p:B[b].position.clone()};
-   H[n]={root,B,base,k};if(n==='roro')doc.visible=false;
+   const base={},motionQ={};
+   for(const b in B){base[b]={q:B[b].quaternion.clone(),p:B[b].position.clone()};motionQ[b]=B[b].quaternion.clone();}
+   H[n]={root,B,base,motionQ,k,chair,seatOffset,rootBaseY:root.position.y};
+   if(n==='roro')doc.visible=false;
    clinicModelState.loaded++;updateClinicModelStatus();
   }catch(error){markClinicModelFailed(n,error)}
  },event=>{
@@ -3218,83 +3398,129 @@ function person(n,height,x,z,turn){
 // Seating is built into the room set above.
 function turnBone(h,n,axis,a){const b=h.B[n];if(!b)return;const ax=axis.clone().applyQuaternion(WQ(b.parent).invert()).normalize();b.quaternion.premultiply(new T.Quaternion().setFromAxisAngle(ax,a))}
 const AX=V3(1,0,0),AY=V3(0,1,0),AZ=V3(0,0,1);
-function liveHumans(t){
+function liveHumans(t,delta){
  const name=c?c.n:'سليم';
  const kidKey=c?.model||(name==='مريم'?'mariam':name==='يوسف'?'youssef':'selim');
  const adult=c?.adultModel||(name==='يوسف'?'father':'parent');
  const currentActor=caseMemory?.dialogue?.currentActor||'child';
  const emotion=caseMemory?.dialogue?.currentEmotion||'neutral';
  const gesture=caseMemory?.dialogue?.currentGesture||'still';
+ const cue=caseMemory?.dialogue?.motionCue||'neutral';
+ const childPose=H[kidKey],adultPose=H[adult],doctorPose=H.roro;
+ // The shared chair visibly follows the currently active model's measured leg fit.
+ childChair.setOffset(childPose?.seatOffset||0);
+ caregiverChair.setOffset(adultPose?.seatOffset||0);
+ doctorChair.setOffset(doctorPose?.seatOffset||0);
  kid.visible=false;caregiver.visible=false;doc.visible=false;
+ const speakerKey=activeSpeaker==='child'?kidKey:activeSpeaker==='adult'?adult:activeSpeaker==='roro'?'roro':null;
+ const speaker= speakerKey?H[speakerKey]:null;
+ const speakerHead=speaker?.B.Head?.getWorldPosition(V3());
+ const smooth=calm?1:1-Math.exp(-Math.max(.001,delta)*10);
+ const yawToward=(h,target)=>{
+  const from=h.B.Head.getWorldPosition(V3());
+  const local=target.clone().sub(from).applyQuaternion(h.root.quaternion.clone().invert());
+  return T.MathUtils.clamp(Math.atan2(local.x,local.z),-.52,.52);
+ };
  for(const n in H){
-  const h=H[n],isKid=['selim','mariam','youssef'].includes(n);
-  h.root.visible=n==='roro'||n===kidKey||n===adult;
+  const h=H[n],isKid=['selim','mariam','youssef'].includes(n),isChild=n===kidKey,isAdult=n===adult;
+  h.root.visible=n==='roro'||isChild||isAdult;
   if(!h.root.visible)continue;
-  for(const b in h.base){h.B[b].quaternion.copy(h.base[b].q);h.B[b].position.copy(h.base[b].p)}
-  const ph=n.length;
-  const speaking=talk>0&&(
-   (isKid&&activeSpeaker==='child'&&n===kidKey)||
-   (n==='roro'&&activeSpeaker==='roro')||
-   (n===adult&&activeSpeaker==='adult')
-  );
-  const isCurrentCharacter=
-   (activeSpeaker==='child'&&currentActor==='child'&&n===kidKey)||
-   (activeSpeaker==='adult'&&['family','school','caregiver','teacher'].includes(currentActor)&&n===adult);
+  for(const b in h.base){h.B[b].quaternion.copy(h.base[b].q);h.B[b].position.copy(h.base[b].p);}
   const isDoctorSpeaking=activeSpeaker==='roro'&&n==='roro';
-  const acting=speaking&&(isCurrentCharacter||isDoctorSpeaking);
-  const shy=isKid&&(emotion==='hesitant'||emotion==='worried'||mood<0)?1:0;
-  const focusYaw=selectedTool===null?0:(selectedTool-1.5)*.12;
-  const idleBreath=Math.sin(t*1.55+ph)*.012;
-  turnBone(h,'Spine1',AX,idleBreath+shy*.07);
-  turnBone(h,'Head',AY,(isKid?(shy?-.38:.22+focusYaw):-.24)+Math.sin(t*.55+ph)*.065);
-  turnBone(h,'Head',AX,shy*.22+Math.sin(t*.8+ph)*.022+(mood>0&&n==='roro'?Math.sin(t*3)*.035:0));
-  if(acting){
-   const speechPulse=Math.sin(t*10+ph);
-   turnBone(h,'MJaw',V3(1,0,0).applyQuaternion(h.root.quaternion),(.025+Math.abs(speechPulse)*.07));
+  const isCurrentCharacter=(activeSpeaker==='child'&&isChild)||(activeSpeaker==='adult'&&isAdult);
+  const speaking=isDoctorSpeaking||isCurrentCharacter;
+  const phase=n.length*.71;
+  // Small breathing and head motion remain subtle and are disabled by reduced-motion preference.
+  if(!calm){
+   turnBone(h,'Spine1',AX,Math.sin(t*1.45+phase)*.007);
+   turnBone(h,'Head',AX,Math.sin(t*.62+phase)*.012);
+  }
+  if(speakerHead&&!speaking){
+   turnBone(h,'Head',AY,yawToward(h,speakerHead)*.58);
+  }
+  // Doctor listens with a restrained nod while the child, caregiver or teacher has the floor.
+  if(n==='roro'&&!isDoctorSpeaking&&['child','adult'].includes(activeSpeaker)&&!calm){
+   turnBone(h,'Head',AX,.035+Math.sin(t*4.2)*.022);
+  }
+  // A compassionate response: head lifted toward the clinician and a small forward lean.
+  if(isChild&&cue==='empathetic'){
+   if(H.roro)turnBone(h,'Head',AY,yawToward(h,H.roro.B.Head.getWorldPosition(V3()))*.9);
+   turnBone(h,'Head',AX,-.09);
+   turnBone(h,'Spine1',AX,-.105);
+   turnBone(h,'LUpperArm',AZ,-.06);
+   turnBone(h,'RUpperArm',AZ,.06);
+  }
+  // Pressure: head lowers and turns away, with forearms drawing inward across the torso.
+  if(isChild&&cue==='pressure'){
+   turnBone(h,'Head',AX,.22);
+   turnBone(h,'Head',AY,-.30);
+   turnBone(h,'LUpperArm',AZ,-.36);
+   turnBone(h,'RUpperArm',AZ,.36);
+   turnBone(h,'LForearm',AZ,-.58);
+   turnBone(h,'RForearm',AZ,.58);
+  }
+  // Hesitation: child seeks the caregiver's eyes; the caregiver looks back and offers a calm nod.
+  if(isChild&&cue==='hesitant'&&H[adult]){
+   turnBone(h,'Head',AY,yawToward(h,H[adult].B.Head.getWorldPosition(V3())));
+   turnBone(h,'Head',AX,.06);
+   turnBone(h,'RHand',AZ,.10);
+  }
+  if(isAdult&&cue==='hesitant'&&H[kidKey]){
+   turnBone(h,'Head',AY,yawToward(h,H[kidKey].B.Head.getWorldPosition(V3())));
+   turnBone(h,'Head',AX,.035+(!calm?Math.sin(t*3.8)*.018:0));
+   turnBone(h,'RUpperArm',AZ,-.08);
+   turnBone(h,'RForearm',AX,-.12);
+  }
+  if(speaking){
+   const pulse=calm?0:Math.abs(Math.sin(t*10+phase));
+   turnBone(h,'MJaw',V3(1,0,0).applyQuaternion(h.root.quaternion),.025+pulse*.065);
    if(isDoctorSpeaking){
-    turnBone(h,'RUpperArm',AZ,-.08-Math.abs(speechPulse)*.045);
-    turnBone(h,'RForearm',AX,-.10-Math.sin(t*2.4)*.045);
-    turnBone(h,'Head',AY,.08);
+    turnBone(h,'RUpperArm',AZ,-.08-pulse*.04);
+    turnBone(h,'RForearm',AX,-.10-(!calm?Math.sin(t*2.4)*.035:0));
+    turnBone(h,'Head',AX,.025);
+   }else if(gesture==='look_away'&&!isChild){
+    turnBone(h,'Head',AY,-.20);
    }
-   if(isCurrentCharacter&&gesture==='look_away')turnBone(h,'Head',AY,isKid?-.34:.22);
-   if(isCurrentCharacter&&gesture==='nod')turnBone(h,'Head',AX,Math.sin(t*6)*.105);
-   if(isCurrentCharacter&&gesture==='lean_forward')turnBone(h,'Spine1',AX,-.12);
-   if(isCurrentCharacter&&gesture==='lean_back')turnBone(h,'Spine1',AX,.10);
-   if(isCurrentCharacter&&gesture==='fidget'){
-    turnBone(h,'RForearm',AX,-.28-Math.sin(t*7)*.16);
-    turnBone(h,'RHand',AZ,Math.sin(t*8)*.24);
-   }else if(isCurrentCharacter&&gesture==='open_hands'){
-    turnBone(h,'LUpperArm',AZ,-.12);
-    turnBone(h,'RUpperArm',AZ,.12);
-    turnBone(h,'LForearm',AX,-.12);
-    turnBone(h,'RForearm',AX,-.12);
-   }else if(isCurrentCharacter&&gesture==='shrug'){
-    turnBone(h,'LUpperArm',AX,-.12);
-    turnBone(h,'RUpperArm',AX,-.12);
-    turnBone(h,'LForearm',AZ,-.12);
-    turnBone(h,'RForearm',AZ,.12);
-   }else if(isCurrentCharacter&&gesture==='still'){
-    turnBone(h,'RForearm',AX,-.10-Math.sin(t*2.2)*.04);
-    turnBone(h,'RHand',AZ,Math.sin(t*2.8)*.05);
+   if(isCurrentCharacter&&cue!=='pressure'&&cue!=='hesitant'){
+    if(gesture==='look_away')turnBone(h,'Head',AY,isKid?-.25:.18);
+    if(gesture==='nod'&&!calm)turnBone(h,'Head',AX,Math.sin(t*5.4)*.07);
+    if(gesture==='lean_forward')turnBone(h,'Spine1',AX,-.09);
+    if(gesture==='lean_back')turnBone(h,'Spine1',AX,.08);
+    if(gesture==='fidget'&&!calm){
+     turnBone(h,'RForearm',AX,-.24-Math.sin(t*6.5)*.12);
+     turnBone(h,'RHand',AZ,Math.sin(t*7.5)*.18);
+    }else if(gesture==='open_hands'){
+     turnBone(h,'LUpperArm',AZ,-.10);turnBone(h,'RUpperArm',AZ,.10);
+     turnBone(h,'LForearm',AX,-.10);turnBone(h,'RForearm',AX,-.10);
+    }else if(gesture==='shrug'){
+     turnBone(h,'LUpperArm',AX,-.10);turnBone(h,'RUpperArm',AX,-.10);
+     turnBone(h,'LForearm',AZ,-.10);turnBone(h,'RForearm',AZ,.10);
+    }
    }
    if(isCurrentCharacter&&(emotion==='worried'||emotion==='sad')){
-    turnBone(h,'LInnerEyebrow',AX,-.055);
-    turnBone(h,'RInnerEyebrow',AX,.055);
+    turnBone(h,'LInnerEyebrow',AX,-.045);turnBone(h,'RInnerEyebrow',AX,.045);
    }else if(isCurrentCharacter&&emotion==='curious'){
-    turnBone(h,'MMiddleEyebrow',AX,.045);
+    turnBone(h,'MMiddleEyebrow',AX,.035);
    }else if(isCurrentCharacter&&emotion==='frustrated'){
-    turnBone(h,'LInnerEyebrow',AX,.04);
-    turnBone(h,'RInnerEyebrow',AX,-.04);
+    turnBone(h,'LInnerEyebrow',AX,.035);turnBone(h,'RInnerEyebrow',AX,-.035);
    }else if(isCurrentCharacter&&emotion==='relieved'){
-    turnBone(h,'LMouthCorner',AX,-.025);
-    turnBone(h,'RMouthCorner',AX,.025);
+    turnBone(h,'LMouthCorner',AX,-.02);turnBone(h,'RMouthCorner',AX,.02);
    }
   }
-  if((t+ph*.7)%3.9<.13){
-   for(const side of ['L','R']){
-    const blink=h.B[side+'EyeBlinkTop'];
-    if(blink){const w=blink.getWorldPosition(V3());w.y-=.011;blink.position.copy(blink.parent.worldToLocal(w))}
+  // Rocketbox supplies eyelid, jaw, lip-corner and eyebrow bones, but no morph targets.
+  const blinkPhase=(t+phase)%4.4;
+  if(!calm&&blinkPhase<.14){
+   const blink=1-Math.abs(blinkPhase-.07)/.07;
+   for(const side of['L','R']){
+    const lid=h.B[side+'EyeBlinkTop'];
+    if(lid)lid.position.y=h.base[side+'EyeBlinkTop'].p.y-.010*Math.max(0,blink);
    }
+  }
+  // Smooth every animated joint back to the actual seated rest pose instead of snapping to it.
+  for(const boneName in h.base){
+   const bone=h.B[boneName],target=bone.quaternion.clone();
+   const current=h.motionQ[boneName]||h.base[boneName].q.clone();
+   current.slerp(target,smooth);bone.quaternion.copy(current);h.motionQ[boneName]=current.clone();
   }
  }
 }
@@ -3310,7 +3536,7 @@ R.setAnimationLoop(()=>{const d=Math.min(clock.getDelta(),.05),t=clock.elapsedTi
  S.children.forEach(o=>{if(o.userData.fall){o.position.y-=o.userData.fall*d;if(o.position.y<0)o.visible=false}});
  walk+=(enter-walk)*Math.min(d*1.2,1);const narrowViewport=matchMedia('(max-width: 430px)').matches;const fitDistance=5.2/Math.max(C.aspect,.1);const mobileFar=Math.sqrt(Math.max(.1,fitDistance*fitDistance-.94*.94))-.5;const far=narrowViewport?Math.max(4,mobileFar):Math.max(4.85,5.1/C.aspect)+(calm?0:(1-walk)*.45);
  C.position.set(-.42+Math.sin(t*.12)*.025,narrowViewport?2.12:2.05,far);
- C.lookAt(-.42,1.18,-.5);liveHumans(t);R.render(S,C);
+ C.lookAt(-.42,1.18,-.5);liveHumans(t,d);R.render(S,C);
  if(!window.__clinicHasRendered){
   window.__clinicHasRendered=true;document.body.dataset.clinicRenderMode='webgl';updateClinicModelStatus();
  }
