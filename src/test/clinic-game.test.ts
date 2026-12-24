@@ -230,12 +230,19 @@ describe("Roro clinic learning game", () => {
     expect(html).toContain("if(isDoctorSpeaking)");
     expect(html).toContain("if(isCurrentCharacter&&gesture==='fidget')");
   });
-  it("frames reception arrivals and waiting chairs as a complete mobile-friendly scene", () => {
-    expect(html).toContain("setRigStandingAt(child,V3(-12.45,0,2.55),0)");
-    expect(html).toContain("setRigStandingAt(adult,V3(-13.0,0,2.95),0)");
+  it("keeps reception, check-in and waiting camera positions inside the lobby walls", () => {
+    expect(html).toContain("local Z=3.52");
+    expect(html).toContain("curCamZ=3.05");
+    expect(html).toContain("const lobbyFov=buildingRoom==='lobby3d'?58:40");
+    expect(html).toContain("tCamZ=3.05");
+    expect(html).toContain("tCamZ=3.1");
+    expect(html).toContain("Math.min(3.15,hp.z+1.3)");
+    expect(html).not.toContain("tCamZ=centerZ+frameDepth");
+    expect(html).not.toContain("tCamZ=.78+frameDepth");
+    expect(html).toContain("setRigStandingAt(child,V3(-12.45,0,1.65),0)");
+    expect(html).toContain("setRigStandingAt(adult,V3(-13.0,0,2.05),0)");
     expect(html).toContain("clinicJourney?.phase==='arrival'||clinicJourney?.phase==='checkin'");
     expect(html).toContain("clinicJourney?.phase==='waiting'");
-    expect(html).toContain("frameWidth/(2*Math.tan(C.fov*Math.PI/360)*Math.max(C.aspect,.65))");
   });
 
   it("keeps the doctor in her office even when a case is selected", () => {
