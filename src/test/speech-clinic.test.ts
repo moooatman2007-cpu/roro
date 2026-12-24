@@ -42,4 +42,13 @@ describe("Roro 3D Speech Therapy Clinic", () => {
     expect(speechHtml).toContain('href="../"');
     expect(edgeFn).toContain('clinic_type === "speech"');
   });
+
+  it("includes the 3D clinic building wings, reception doors, birthday office, and head bubbles", () => {
+    expect(psychHtml).toContain("lobbyGroup");
+    expect(psychHtml).toContain("officeGroup");
+    expect(psychHtml).toContain("portalDoors");
+    expect(psychHtml).toContain("enterBuildingRoom");
+    expect(psychHtml).toContain("updateFloatingHeadBubble");
+    expect(speechHtml).toContain("updateFloatingHeadBubble");
+  });
 });

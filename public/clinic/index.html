@@ -1409,9 +1409,25 @@ header .birthday-return{background:#e9dfd1!important;border-color:#e9dfd1!import
   content:"";position:absolute;left:50%;bottom:-7px;transform:translateX(-50%);
   border-width:7px 7px 0;border-style:solid;border-color:#161E31eb transparent transparent;
 }
+.room-bar{
+  position:absolute;z-index:11;top:12px;left:50%;transform:translateX(-50%);
+  display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center;
+  padding:5px 10px;border-radius:999px;
+  border:1px solid #C3C2CD44;background:#161E31e0;
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  box-shadow:0 8px 26px #090e1a66;
+}
+.room-btn{
+  width:auto!important;min-height:30px!important;margin:0!important;
+  padding:4px 11px!important;border-radius:999px!important;border:1px solid transparent!important;
+  background:transparent!important;color:#C3C2CD!important;font:700 12px/1.3 Tajawal,system-ui,sans-serif!important;
+  cursor:pointer;transition:.18s;white-space:nowrap;box-shadow:none!important;
+}
+.room-btn:hover{background:#3B4E6F66!important;color:#fff!important}
+.room-btn.active{background:linear-gradient(135deg,#6de0c533,#e5c2872a)!important;border-color:#e5c28788!important;color:#fff6e3!important}
 </style>
 <script type="importmap">{"imports":{"three":"./assets/vendor/three.module.js","three/addons/":"./assets/vendor/"}}</script>
-</head><body><header><span class="clinic-brand">🧠 عيادة د. رورو لنفسية الطفل</span><button id="snd" type="button" aria-label="تشغيل الصوت">🔇</button><button id="achievementsBtn" type="button" aria-haspopup="dialog">🏅 الإنجازات</button><a class="speech-clinic-link" href="./speech/" style="margin-inline:6px;padding:4px 10px;border-radius:10px;background:#6de0c522;border:1px solid #6de0c555;color:#c7f7eb;font-size:12px;text-decoration:none;white-space:nowrap">🗣️ عيادة التخاطب</a><a class="birthday-return" href="/">ارجعي لهدية عيد ميلادك</a></header><div id="v"><div id="sceneStatus" role="status" aria-live="polite">جاري تجهيز الغرفة ثلاثية الأبعاد وتحميل الشخصيات...</div><div id="stageBubbles" class="stage-bubbles" aria-hidden="true"></div><div id="camBar" class="cam-bar" role="group" aria-label="زوايا الكاميرا"><button type="button" class="cam-btn active" data-cam="auto">🎥 تلقائي</button><button type="button" class="cam-btn" data-cam="wide">🏠 الغرفة</button><button type="button" class="cam-btn" data-cam="child">🧒 الطفل</button><button type="button" class="cam-btn" data-cam="roro">👩‍⚕️ د. رورو</button><button type="button" class="cam-btn" data-cam="adult">👪 ولي الأمر</button></div></div><div id="ui">
+</head><body><header><span class="clinic-brand">🧠 عيادة د. رورو لنفسية الطفل</span><button id="snd" type="button" aria-label="تشغيل الصوت">🔇</button><button id="achievementsBtn" type="button" aria-haspopup="dialog">🏅 الإنجازات</button><a class="speech-clinic-link" href="./speech/" style="margin-inline:6px;padding:4px 10px;border-radius:10px;background:#6de0c522;border:1px solid #6de0c555;color:#c7f7eb;font-size:12px;text-decoration:none;white-space:nowrap">🗣️ عيادة التخاطب</a><a class="birthday-return" href="/">ارجعي لهدية عيد ميلادك</a></header><div id="v"><div id="sceneStatus" role="status" aria-live="polite">جاري تجهيز الغرفة ثلاثية الأبعاد وتحميل الشخصيات...</div><div id="stageBubbles" class="stage-bubbles" aria-hidden="true"></div><div id="roomBar" class="room-bar" role="navigation" aria-label="غرف مركز د. رورو"><button type="button" class="room-btn" data-room="lobby3d">🏛️ بهو المركز</button><button type="button" class="room-btn active" data-room="psych">🧠 العلاج النفسي</button><button type="button" class="room-btn" data-room="speech">🗣️ التخاطب</button><button type="button" class="room-btn" data-room="office">🎂 مكتب د. رورو</button></div><div id="camBar" class="cam-bar" role="group" aria-label="زوايا الكاميرا"><button type="button" class="cam-btn active" data-cam="auto">🎥 تلقائي</button><button type="button" class="cam-btn" data-cam="wide">🏠 الغرفة</button><button type="button" class="cam-btn" data-cam="child">🧒 الطفل</button><button type="button" class="cam-btn" data-cam="roro">👩‍⚕️ د. رورو</button><button type="button" class="cam-btn" data-cam="adult">👪 ولي الأمر</button></div></div><div id="ui">
 <section id="gameHud" aria-label="حالة اللعبة">
  <div class="game-hud-top">
   <div class="game-hud-title"><small id="hudCaseLabel">رحلة العيادة</small><strong id="hudStageLabel">اختاري حالة لبدء اللعب</strong></div>
@@ -1742,6 +1758,87 @@ for(let i=0;i<moteCount;i++){motePos[i*3]=-2.5+((i*73)%500)/100;motePos[i*3+1]=.
 const moteGeo=new T.BufferGeometry();moteGeo.setAttribute('position',new T.BufferAttribute(motePos,3));
 const dustMotes=new T.Points(moteGeo,new T.PointsMaterial({color:'#e5e2ec',size:.028,transparent:true,opacity:.32,depthWrite:false}));
 S.add(dustMotes);
+
+// ================= FULL 3D CLINIC BUILDING: RECEPTION LOBBY (x=-9.2) & DR. RORO OFFICE (x=+9.2) =================
+const portalDoors=[];
+function registerPortalDoor(group,roomKey){
+ group.userData.portalRoom=roomKey;
+ group.traverse(o=>{if(o.isMesh)o.userData.portalRoom=roomKey});
+ portalDoors.push(group);
+}
+function makeSignPlate(w,h,bg,fg,border,lines,fontSizes){
+ const cv=document.createElement('canvas');cv.width=512;cv.height=Math.round(512*h/w);const g=cv.getContext('2d');
+ g.fillStyle=bg;g.fillRect(0,0,cv.width,cv.height);
+ g.strokeStyle=border;g.lineWidth=14;g.strokeRect(10,10,cv.width-20,cv.height-20);
+ g.fillStyle=fg;g.textAlign='center';g.textBaseline='middle';g.direction='rtl';
+ lines.forEach((ln,idx)=>{g.font='bold '+(fontSizes[idx]||32)+'px Tajawal,system-ui,sans-serif';g.fillText(ln,256,cv.height*(idx+1)/(lines.length+1),460)});
+ const tx=new T.CanvasTexture(cv);tx.colorSpace=T.SRGBColorSpace;return tx;
+}
+
+// --- WING 1: RECEPTION LOBBY (x = -9.2) ---
+const lobbyGroup=new T.Group();lobbyGroup.position.set(-9.2,0,0);S.add(lobbyGroup);
+add(lobbyGroup,box,'#9ea3ad',0,2.55,-3.47,8.8,5.1,.18,featureWallMat);
+add(lobbyGroup,box,'#b8bcc4',-4.38,2.55,0,.16,5.1,7.02,wallMat);
+add(lobbyGroup,box,'#37291f',0,-.13,0,8.8,.22,7.05,darkWood);
+const lobbyCeiling=add(lobbyGroup,box,'#d2d4dc',0,5.12,0,8.8,.18,7.05,mat('#d2d4dc',.9));lobbyCeiling.castShadow=false;
+const lobbyLight=new T.PointLight('#ffe4bc',1.45,12,1.5);lobbyLight.position.set(0,3.8,.2);lobbyGroup.add(lobbyLight);
+// Illuminated Center Sign
+const signTx=makeSignPlate(3.6,1.0,'#161E31','#fff6e3','#e5c287',['مركز د. رورو التخصصي','للصحة النفسية والتخاطب · كل عام وأنتِ بخير 🎂'],[46,26]);
+roundedPanel(lobbyGroup,3.72,1.12,.06,'#e5c287',0,3.62,-3.36,.04,brass);
+const signMesh=new T.Mesh(new T.PlaneGeometry(3.6,1.0),new T.MeshBasicMaterial({map:signTx}));signMesh.position.set(0,3.62,-3.31);lobbyGroup.add(signMesh);
+// Reception Desk & Lounge
+rounded(lobbyGroup,2.6,.72,.92,'#1e2f4d',0,.48,1.1,.1,panelMat);
+rounded(lobbyGroup,2.72,.82,.09,'#e5c287',0,.97,1.1,.08,brass);
+rounded(lobbyGroup,.52,.07,.34,'#161e31',0,1.22,1.02,.03,mat('#161e31',.25,.3));
+// 3 Interactive Clinic Doors in Reception
+const doorSpecs=[
+ {key:'psych',x:-2.4,title:'غرفة العلاج النفسي',sub:'اضغطي للدخول 🚪',accent:'#6de0c5'},
+ {key:'speech',x:0,title:'عيادة التخاطب والنطق',sub:'اضغطي للدخول 🗣️',accent:'#e5c287'},
+ {key:'office',x:2.4,title:'مكتب د. رورو الخاص',sub:'هدية عيد الميلاد 🎂',accent:'#ff9684'}
+];
+doorSpecs.forEach(d=>{
+ const dg=new T.Group();dg.position.set(d.x,0,-3.32);lobbyGroup.add(dg);
+ rounded(dg,1.52,.16,2.45,'#161e31',0,1.22,0,.04,mat('#161e31',.6));
+ rounded(dg,1.32,.12,2.28,'#3b4e6f',0,1.15,.03,.03,mat('#3b4e6f',.55));
+ add(dg,new T.SphereGeometry(.055,14,12),'#e5c287',-.48,1.12,.12,1,1,1,brass);
+ const dTx=makeSignPlate(1.36,.42,'#161E31','#f2f4f8',d.accent,[d.title,d.sub],[34,24]);
+ const dPlate=new T.Mesh(new T.PlaneGeometry(1.36,.42),new T.MeshBasicMaterial({map:dTx}));dPlate.position.set(0,2.62,.06);dg.add(dPlate);
+ registerPortalDoor(dg,d.key);
+});
+
+// --- WING 3: DR. RORO'S PRIVATE BIRTHDAY OFFICE (x = +9.2) ---
+const officeGroup=new T.Group();officeGroup.position.set(9.2,0,0);S.add(officeGroup);
+add(officeGroup,box,'#9ea3ad',0,2.55,-3.47,8.8,5.1,.18,featureWallMat);
+add(officeGroup,box,'#b8bcc4',4.38,2.55,0,.16,5.1,7.02,wallMat);
+add(officeGroup,box,'#37291f',0,-.13,0,8.8,.22,7.05,darkWood);
+const officeCeiling=add(officeGroup,box,'#d2d4dc',0,5.12,0,8.8,.18,7.05,mat('#d2d4dc',.9));officeCeiling.castShadow=false;
+const officeLight=new T.PointLight('#ffdca8',1.65,12,1.4);officeLight.position.set(0,3.8,.4);officeGroup.add(officeLight);
+// Executive Desk & Rug
+rounded(officeGroup,3.8,2.4,.04,'#1e2f4d',0,.03,.6,.2,upholstery);
+rounded(officeGroup,2.4,1.05,.12,'#5b4434',0,.95,-.2,.1,wood);
+rounded(officeGroup,2.2,.82,.82,'#1e2f4d',0,.52,-.25,.08,panelMat);
+// 3D Birthday Cake with 3 Flickering Candles on Dr. Roro's Desk
+const cakeGroup=new T.Group();cakeGroup.position.set(.45,1.02,-.1);officeGroup.add(cakeGroup);
+add(cakeGroup,new T.CylinderGeometry(.32,.34,.18,28),'#f5ebe0',0,.09,0,1,1,1,mat('#f5ebe0',.7));
+add(cakeGroup,new T.CylinderGeometry(.24,.25,.15,28),'#ff9684',0,.24,0,1,1,1,mat('#ff9684',.65));
+add(cakeGroup,new T.CylinderGeometry(.36,.36,.03,28),'#e5c287',0,.015,0,1,1,1,brass);
+const candleFlames=[];
+[-.09,0,.09].forEach(cx=>{
+ add(cakeGroup,new T.CylinderGeometry(.016,.016,.14,10),'#6de0c5',cx,.38,0,1,1,1,mat('#6de0c5',.5));
+ const flame=new T.Mesh(new T.SphereGeometry(.022,10,10),new T.MeshBasicMaterial({color:'#ffd36e'}));
+ flame.position.set(cx,.47,0);flame.scale.set(1,1.6,1);cakeGroup.add(flame);candleFlames.push(flame);
+});
+const cakeGlow=new T.PointLight('#ffcf78',.85,3.5,2);cakeGlow.position.set(.45,1.58,-.1);officeGroup.add(cakeGlow);
+// Keepsake Gratitude Board on Office Wall
+const gratitudeTx=makeSignPlate(3.2,1.65,'#161E31','#fff6e3','#e5c287',['مكتب د. رورو الخاص 🎂','كل سنة وأنتِ أجمل وأنجح دكتورة','العيادة دي هدية معمولة مخصوص لقلبك ❤️','لوحة امتنان الأسر والأطفال جاهزة دايماً'],[42,32,26,24]);
+roundedPanel(officeGroup,3.34,1.78,.06,'#e5c287',0,2.75,-3.36,.04,brass);
+const gratitudeMesh=new T.Mesh(new T.PlaneGeometry(3.2,1.65),new T.MeshBasicMaterial({map:gratitudeTx}));gratitudeMesh.position.set(0,2.75,-3.31);officeGroup.add(gratitudeMesh);
+// Clickable Return Door in Office
+const officeBackDoor=new T.Group();officeBackDoor.position.set(-2.9,0,-3.32);officeGroup.add(officeBackDoor);
+rounded(officeBackDoor,1.35,.14,2.3,'#161e31',0,1.15,0,.04,mat('#161e31',.6));
+const backTx=makeSignPlate(1.2,.38,'#161E31','#6de0c5','#6de0c5',['العودة للبهو 🏛️','مركز د. رورو'],[34,24]);
+const backPlate=new T.Mesh(new T.PlaneGeometry(1.2,.38),new T.MeshBasicMaterial({map:backTx}));backPlate.position.set(0,2.52,.06);officeBackDoor.add(backPlate);
+registerPortalDoor(officeBackDoor,'lobby3d');
 // Consultation-room fallback figures remain available if a licensed character model cannot load.
 const kid=new T.Group(),body=new T.Group(),head=new T.Group();S.add(kid);kid.add(body);
 const skin='#d9a27c',hair='#2e1c14',shirt='#d1aa66',jeans='#526c82';
@@ -3628,6 +3725,12 @@ let camDragActive=false,camDragStartX=0,camDragStartY=0,camTargetYaw=0,camTarget
 R.domElement.onpointerdown=e=>{
  const r=R.domElement.getBoundingClientRect();
  ray.setFromCamera(new T.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),C);
+ const doorHit=ray.intersectObjects(portalDoors,true)[0];
+ if(doorHit){
+  const targetRoom=doorHit.object.userData.portalRoom;
+  if(targetRoom)enterBuildingRoom(targetRoom);
+  return;
+ }
  const h=ray.intersectObjects(toys,true)[0];
  if(h){
   if(toolMode){selectPlayTool(h.object.userData.toolIndex??0);return}
@@ -3997,7 +4100,34 @@ function liveHumans(t,delta){
   }
  }
 }
-// Camera presets + floating 3D head bubbles
+// Building room navigation + Camera presets + floating 3D head bubbles
+let buildingRoom='psych';
+const roomBarEl=document.getElementById('roomBar');
+function enterBuildingRoom(room){
+ if(room==='speech'){location.href='./speech/';return}
+ buildingRoom=room;
+ if(roomBarEl)roomBarEl.querySelectorAll('.room-btn').forEach(b=>b.classList.toggle('active',b.dataset.room===room));
+ if(room==='lobby3d'){
+  screen('🏛️ بهو مركز د. رورو التخصصي','أهلاً بيكي في عيادتك المتكاملة! تقدري تضغطي على أي باب قدامك في المشهد ثلاثي الأبعاد أو من الشريط بالأعلى عشان تدخلي:\n• غرفة العلاج النفسي واللعب\n• عيادة التخاطب ومخارج الحروف\n• مكتب د. رورو الخاص وكعكة عيد الميلاد 🎂');
+  btn('🧠 ادخلي غرفة العلاج النفسي',()=>enterBuildingRoom('psych'));
+  btn('🗣️ ادخلي عيادة التخاطب والنطق',()=>{location.href='./speech/'});
+  btn('🎂 ادخلي مكتب د. رورو الخاص',()=>enterBuildingRoom('office'));
+ }else if(room==='office'){
+  const completedCount=CASES.filter((_,idx)=>done[idx]!=null).length;
+  screen('🎂 مكتب د. رورو الخاص — ركن التقدير وعيد الميلاد','كل سنة وأنتِ طيبة يا د. رورو ❤️ المكان ده معمول مخصوص عشان يفرح قلبك ويحتفظ بإنجازاتك:\n• الحالات المكتملة حتى الآن: '+completedCount+' من '+CASES.length+'\n• التورتة والشموع على مكتبك بتتمنالك سنة مليانة نجاح وسعادة.');
+  bubble('رسالة عيد الميلاد','«أشطر وأطيب دكتورة أطفال وتخاطب… وجودك بيفرق في حياة كل طفل وأسرة.»','doctor');
+  btn('🏅 عرض شهاداتي وإنجازاتي',openAchievements);
+  btn('🧠 العودة لغرفة العلاج النفسي',()=>enterBuildingRoom('psych'));
+  btn('🏛️ الخروج إلى بهو المركز',()=>enterBuildingRoom('lobby3d'));
+ }else{
+  lobby();
+ }
+}
+if(roomBarEl){
+ roomBarEl.querySelectorAll('.room-btn').forEach(btnEl=>{
+  btnEl.onclick=()=>enterBuildingRoom(btnEl.dataset.room||'psych');
+ });
+}
 let camPreset='auto';
 const camBarEl=document.getElementById('camBar');
 if(camBarEl){
@@ -4076,9 +4206,17 @@ R.setAnimationLoop(()=>{const d=Math.min(clock.getDelta(),.05),t=clock.elapsedTi
  const name=c?c.n:'سليم';
  const kidKey=c?.model||(name==='مريم'?'mariam':name==='يوسف'?'youssef':'selim');
  const adultKey=c?.adultModel||(name==='يوسف'?'father':'parent');
+ if(!calm&&candleFlames.length){
+  candleFlames.forEach((fl,idx)=>{fl.scale.y=1.45+Math.sin(t*11+idx*2.1)*.25;fl.scale.x=1+Math.cos(t*9+idx)*.12});
+  cakeGlow.intensity=.85+Math.sin(t*8)*.12;
+ }
  const activeCam=camPreset==='auto'?(activeSpeaker==='roro'?'roro':activeSpeaker==='child'?'child':activeSpeaker==='adult'?'adult':'wide'):camPreset;
  let tCamX=-.42,tCamY=narrowViewport?2.12:2.05,tCamZ=far,tLookX=-.42,tLookY=1.18,tLookZ=-.5;
- if(activeCam==='child'&&H[kidKey]?.B?.Head){
+ if(buildingRoom==='lobby3d'){
+  tCamX=-9.2;tCamY=2.15;tCamZ=5.3;tLookX=-9.2;tLookY=1.55;tLookZ=-2.2;
+ }else if(buildingRoom==='office'){
+  tCamX=9.2;tCamY=2.05;tCamZ=4.5;tLookX=9.2;tLookY=1.45;tLookZ=-1.2;
+ }else if(activeCam==='child'&&H[kidKey]?.B?.Head){
   const hp=H[kidKey].B.Head.getWorldPosition(V3());
   tCamX=hp.x+.25;tCamY=hp.y+.12;tCamZ=hp.z+2.25;tLookX=hp.x;tLookY=hp.y-.12;tLookZ=hp.z;
  }else if(activeCam==='roro'&&H.roro?.B?.Head){
