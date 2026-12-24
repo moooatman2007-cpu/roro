@@ -33,6 +33,8 @@ describe("Roro 3D Speech Therapy Clinic", () => {
     expect(speechHtml).toContain("clinic_type:'speech'");
     expect(speechHtml).not.toContain("نقاط اللعب");
     expect(speechHtml).not.toContain("XP");
+    expect(speechHtml).not.toContain("add(S, new T.Mesh(");
+    expect(psychHtml).not.toContain("add(S,new T.Mesh(");
   });
 
   it("links both clinics together and supports speech mode in the Edge Function", () => {
