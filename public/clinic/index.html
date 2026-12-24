@@ -2715,6 +2715,8 @@ function adaptiveQuestionForTopic(topic){
 }
 function adaptiveFollowupQuestion(scene,previous,cfg){
  const turns=caseMemory?.dialogue?.turns||[];
+ const latest=turns[turns.length-1];
+ if(latest?.live&&caseMemory?.dialogue?.activeQuestion)return caseMemory.dialogue.activeQuestion;
  if(turns.length)return adaptiveQuestionForTopic(turns[turns.length-1].topic);
  if(trust<.28)return '«حاسس إن الكلام بقى تقيل شوية. تحب نرجع لنقطة أسهل، أو تختار ترسم/تشاور بدل ما تجاوب؟»';
  if(previous&&Number(previous.score)<.3)return '«عايزة أتأكد إني ما استعجلتش عليك. إيه الجزء اللي تحب أوضحه أو نرجع له بهدوء؟»';
@@ -2726,13 +2728,23 @@ function adaptiveFollowupQuestion(scene,previous,cfg){
 function freePractice(){
  const s=c.scenes[i];
  const question=caseMemory?.dialogue?.activeQuestion||s.prompt;
+ const recentTurns=(caseMemory?.dialogue?.turns||[]).slice(-4);
  screen('حوار مفتوح — دورك إنتِ','اكتبي ردك كأنك قاعدة في الجلسة فعلًا مع '+(s.from||c.n)+'. السؤال الحالي: '+question+' تقدري تعكسي الشعور، أو تستكشفي موقفًا، أو تعرضي اختيارًا. تقدري تكملي أكتر من تبادل في نفس المرحلة.');
- bubble(s.from||c.n,s.intro,'patient');
+ if(recentTurns.length){
+  bubble('استكمال الحوار','دي آخر التبادلات المسجلة عشان تفضلي شايفة سياق الكلام وما نبدأش من الصفر كل مرة.','context');
+  recentTurns.forEach(turn=>{
+   const character=turn.source==='family'?'ولي الأمر':turn.source==='school'?'المعلمة':s.from||c.n;
+   bubble('إنتِ',turn.text,'doctor');
+   bubble(character,turn.reply,'patient');
+  });
+ }else{
+  bubble(s.from||c.n,s.intro,'patient');
+ }
  bubble('سؤال المقابلة',question,'doctor');
  const panel=document.createElement('div');panel.className='dialogueEngine';
  const label=document.createElement('strong');label.textContent='اكتبي ردك الطبيعي';
  const ta=document.createElement('textarea');ta.placeholder='مثال: واضح إن ده كان صعب عليك… تحب تحكيلي آخر مرة حصل فيها؟';ta.setAttribute('aria-label','ردك الحر داخل المحاكاة');
- const hint=document.createElement('div');hint.className='noteHint';hint.textContent='المحرك محلي داخل الصفحة: يلتقط محاور لغوية محددة، ويربطها بملف الحالة وذاكرة الحوار ليكوّن استجابة متغيرة. ليس نموذج ذكاء اصطناعي يفهم كل جملة أو اللهجات بالكامل، وقد يسيء فهم المقصود.';
+ const hint=document.createElement('div');hint.className='noteHint';hint.textContent='المحادثة بتحاول الاتصال بنموذج Groq عبر الخادم الآمن، مع استخدام سياق الحالة وآخر ردود الطفل أو الأسرة. لو الاتصال الحي فشل، هيظهر تنبيه يوضح إن الرد من المحرك المحلي الاحتياطي؛ راجعي حالة المحرك بعد كل رد.';
  const send=document.createElement('button');send.type='button';send.textContent='إرسال الرد ومشاهدة استجابة الشخصية';send.onclick=()=>{const value=ta.value.trim();if(!value){ta.focus();return}freeAnswers[i]=value;send.disabled=true;send.textContent='الشخصية بتفكر…';setTimeout(()=>runTypedDialogue(value),420)};
  panel.append(label,ta,hint,send);say.append(panel);notesButton();ta.focus();
  if('speechSynthesis' in window)btn('🔊 اسمعي كلام الشخصية مرة تانية',()=>speakText(s.intro));
