@@ -2925,10 +2925,95 @@ function intro(){
  bubble('اطمني','اللعبة بتشرحلك المطلوب في كل خطوة. مش محتاجة خبرة في الألعاب أو حفظ معلومات قبل ما تبدأي.','context');
  btn('ابدئي اللعب',()=>{enter=1;tone(392);tone(523,.2);lobby()});
 }
+let clinicJourney={phase:'idle',caseIndex:null,companionMode:'with',adultInOffice:false,token:'',startedAt:0};
+function setClinicRoom(room){
+ buildingRoom=room;
+ if(roomBarEl)roomBarEl.querySelectorAll('.room-btn').forEach(button=>button.classList.toggle('active',button.dataset.room===room));
+ if(walkPadEl)walkPadEl.classList.toggle('visible',room==='walk');
+}
+function childRigForCase(){return H[c?.model||(c?.n==='مريم'?'mariam':c?.n==='يوسف'?'youssef':'selim')]}
+function adultRigForCase(){return H[c?.adultModel||(c?.n==='يوسف'?'father':'parent')]}
+function doctorReceptionLine(text){bubble('موظفة الاستقبال',text,'patient')}
+function showCaseBriefing(){
+ setClinicRoom('psych');
+ screen('مقدمة الحالة — داخل غرفة الجلسة',c.story+'\\n\\nخلي بالك: دي معلومات أولية من الأسرة، مش تفسير نهائي للي بيحصل. الدكتورة دلوقتي تقدر تبدأ المقابلة أو تحدي الملاحظة.');
+ bubble('د. رورو','أهلًا بيكم. قبل ما نبدأ، حابة أسمع منكم إيه اللي خلاكم تيجوا النهارده، ونمشي خطوة خطوة.','doctor');
+ btn('💬 ابدئي الحوار والأسئلة مباشرة',()=>{i=0;ask()});
+ btn('ابدئي تحدي الملاحظة أولًا',observe);
+ notesButton();
+}
+async function beginReceptionArrival(k){
+ clinicJourney={phase:'arrival',caseIndex:k,companionMode:'with',adultInOffice:false,token:'R-'+String(k+1).padStart(2,'0'),startedAt:performance.now()};
+ setClinicRoom('lobby3d');
+ screen('🏛️ الوصول إلى استقبال المركز','الحالة وصلت للمركز. موظفة الاستقبال هتستقبل الطفل وولي أمره، وتسجل الوصول، وبعدها توجههم لمنطقة الانتظار.');
+ await waitForClinicRigs(['receptionist',c.model||'selim',c.adultModel||'parent']);
+ const child=childRigForCase(),adult=adultRigForCase(),receptionist=H.receptionist;
+ if(receptionist)setRigStandingAt(receptionist,V3(-10.1,0,-1.35),0);
+ if(child)setRigStandingAt(child,V3(-13.0,0,2.65),0);
+ if(adult)setRigStandingAt(adult,V3(-13.6,0,3.15),0);
+ doctorReceptionLine('أهلًا بيكم في مركز د. رورو. عندكم موعد أو جايين تسألوا عن مقابلة؟');
+ bubble(c.n,'إحنا جايين نقابل الدكتورة.','patient');
+ renderInterviewQuestion('الطفل والأسرة','موظفة الاستقبال هتسجل الوصول وتوضح مين هيدخل مع الطفل.','اختاري ترتيب المرافق قبل التوجه للانتظار.');
+ renderChoiceHeading('مين هيكون مع الحالة؟','وجود مرافق اختياري حسب راحة الطفل والحالة.');
+ btn('الطفل مع ولي أمره في كل الزيارة',()=>chooseClinicCompanion('with'));
+ btn('ولي الأمر ينتظر قريب ويدخل عند الحاجة',()=>chooseClinicCompanion('nearby'));
+}
+async function chooseClinicCompanion(mode){
+ if(clinicJourney.phase!=='arrival')return;
+ clinicJourney.companionMode=mode;clinicJourney.phase='checkin';
+ const child=childRigForCase(),adult=adultRigForCase();
+ screen('تسجيل الوصول — الاستقبال','موظفة الاستقبال بتراجع الموعد الافتراضي داخل اللعبة، من غير إدخال أي معلومات شخصية حقيقية.');
+ doctorReceptionLine(mode==='with'?'تمام، ولي الأمر يقدر يدخل الجلسة مع الطفل لو حابب.':'تمام، ولي الأمر يقدر يستنى في منطقة الانتظار ونستدعيه لو احتجنا رأيه.');
+ if(child)await walkRigTo(child,[V3(-11.4,0,2.65),V3(-10.7,0,2.65)],950);
+ if(adult&&mode==='with')await walkRigTo(adult,[V3(-12.0,0,3.15),V3(-11.15,0,3.15)],1050);
+ doctorReceptionLine('تم تسجيل الوصول. رقم انتظاركم '+clinicJourney.token+'. اتفضلوا منطقة الانتظار، والدكتورة هتنادي عليكم لما تجهز.');
+ if(child)await walkRigTo(child,[V3(-8.1,0,2.2)],1250);
+ if(adult)await walkRigTo(adult,[V3(-8.9,0,2.65)],1250);
+ if(child)await seatRigAtChair(child,waitingChildChair);
+ if(adult)await seatRigAtChair(adult,waitingCaregiverChair);
+ clinicJourney.phase='waiting';
+ screen('🛋️ منطقة الانتظار','تم تسجيل الوصول. الطفل وولي الأمر في انتظار النداء. اسمعي ما يقولانه أو اطلبي من موظفة الاستقبال توضيح الدور.');
+ bubble(c.n,'هنستنى هنا ولا هنروح دلوقتي؟','patient');
+ if(mode==='with')bubble('ولي الأمر','هنستنى شوية لحد ما الدكتورة تنادينا.','patient');
+ doctorReceptionLine('د. رورو خلصت المقابلة السابقة، تقدروا تدخلوا دلوقتي.');
+ btn('🚪 ادخلوا غرفة الدكتورة',callClinicPatientToSession);
+ btn('اسألي موظفة الاستقبال عن الانتظار',()=>{doctorReceptionLine('د. رورو هتنادي عليكم أول ما تجهز. تقدروا تفضلوا قاعدين هنا.');btn('تمام، ندخل لما تنادي',callClinicPatientToSession)});
+}
+async function callClinicPatientToSession(){
+ if(clinicJourney.phase!=='waiting')return;
+ clinicJourney.phase='walking-to-session';
+ setClinicRoom('journey');
+ screen('🚶 الانتقال إلى غرفة الجلسة','موظفة الاستقبال نادت على الحالة. الطفل بيتحرك من منطقة الانتظار إلى غرفة د. رورو، والمرافق هيمشي معاه لو اختار يرافقه.');
+ const child=childRigForCase(),adult=adultRigForCase();
+ const childPath=[V3(-7.5,0,2.2),V3(-5.4,0,2.0),V3(-4.25,0,1.65),V3(-3.2,0,.85),V3(-1.55,0,-.48)];
+ const adultPath=[V3(-8.0,0,2.7),V3(-5.6,0,2.0),V3(-4.25,0,1.65),V3(-2.4,0,.7),V3(-.35,0,-.42)];
+ const movements=[child?walkRigTo(child,childPath,3300):Promise.resolve()];
+ if(adult&&clinicJourney.companionMode==='with')movements.push(walkRigTo(adult,adultPath,3500));
+ await Promise.all(movements);
+ if(child)await seatRigAtChair(child,childChair);
+ clinicJourney.adultInOffice=clinicJourney.companionMode==='with';
+ if(adult&&clinicJourney.adultInOffice)await seatRigAtChair(adult,caregiverChair);
+ clinicJourney.phase='consultation';
+ setClinicRoom('psych');
+ showCaseBriefing();
+}
+async function inviteCaregiverToSession(){
+ if(clinicJourney.adultInOffice)return;
+ const adult=adultRigForCase();
+ if(!adult){clinicJourney.adultInOffice=true;return}
+ screen('استدعاء ولي الأمر','الدكتورة طلبت حضور ولي الأمر بعد ما سمعت جزءًا من الطفل. موظفة الاستقبال هتبلّغه ويرجع لغرفة الجلسة.');
+ setClinicRoom('journey');
+ await walkRigTo(adult,[V3(-7.5,0,2.4),V3(-5.4,0,2),V3(-4.25,0,1.65),V3(-2.4,0,.7),V3(-.35,0,-.42)],3100);
+ await seatRigAtChair(adult,caregiverChair);
+ clinicJourney.adultInOffice=true;clinicJourney.phase='consultation';setClinicRoom('psych');
+}
 function lobby(){
+ clinicJourney={phase:'idle',caseIndex:null,companionMode:'with',adultInOffice:false,token:'',startedAt:0};
+ setClinicRoom('lobby3d');
  setTrust(0);bar.style.width='0%';mood=0;c=null;toolMode=false;
  const count=CASES.filter((x,k)=>done[k]!=null).length;
- screen('اختاري ملف الحالة','ابدئي بسليم. كل ما تكمّلي حالة بتتفتح اللي بعدها تلقائياً، وتقدري ترجعي لأي حالة مفتوحة في أي وقت.');
+ screen('🏛️ استقبال مركز د. رورو — اختاري الحالة','موظفة الاستقبال موجودة في الكاونتر. اختاري ملف الحالة الخيالية، وهي هتسجل وصولها وتوجهها لمنطقة الانتظار قبل مقابلة الدكتورة.');
+ if(H.receptionist)bubble('موظفة الاستقبال','أهلًا بيكي في مركز د. رورو. اختاري ملف الحالة، وأنا هساعدكم في إجراءات الوصول.','patient');
  const grid=document.createElement('div');grid.className='cases-grid';
  CASES.forEach((x,k)=>{
   const open=isUnlocked(k),complete=!!done[k];
@@ -2971,9 +3056,7 @@ function start(k){
  if(!isUnlocked(k)){coach('الحالة دي هتتفتح بعد إكمال الحالة السابقة.');return}
  cur=k;c=CASES[k];i=0;log=[];observations=[];observationSelections=[];observationCorrect=0;observationMistakes=0;selectedTool=null;toolMode=false;planCorrect=0;caseXP=0;sortedPlan=[];sessionNotes=[];freeAnswers=[];currentStreak=0;bestStreak=0;lastDecisionLevel='neutral';caseMemory=freshCaseMemory();parentTrust=.35;schoolTrust=.2;interviewResumeStage=0;
  setTrust(.25);setParentTrust(.35);setSchoolTrust(.2);setProgress();mood=-.25;shirts.forEach(o=>o.material.color.set(c.c));
- screen('مقدمة الحالة',c.story+'\n\nخلي بالك: دي معلومات أولية من الأسرة، مش تفسير نهائي للي بيحصل. اختاري طريقة البدء المناسبة:');
- btn('💬 ابدئي الحوار والأسئلة مباشرة (٣ اختيارات + نسبة الصح)',()=>{i=0;ask()});
- btn('ابدئي تحدي الملاحظة أولًا',observe);notesButton();
+ beginReceptionArrival(k);
 }
 let lastObservedFeedback='';
 function observe(){
@@ -3065,7 +3148,11 @@ function finishOpeningAgreement(option,choices){
  btn('نسمع الطفل بالطريقة اللي تناسبه',ask);
  notesButton();
 }
-function beginFamilyInterview(){
+function beginFamilyInterview(fromReception=false){
+ if(clinicJourney.phase==='consultation'&&!clinicJourney.adultInOffice&&!fromReception){
+  inviteCaregiverToSession().then(()=>beginFamilyInterview(true));return;
+ }
+
  const cfg=CASE_REALISM[cur];
  screen('مقابلة ولي الأمر — رواية الأسرة','بعد ما سمعنا جزءًا من الطفل، هنتكلم مع ولي الأمر بشكل منفصل نسبيًا. هنسمع تجربته من غير لوم، وهنفصل بين اللي شاهده بنفسه واللي استنتجه.');
  if(caseMemory.lastParentMemoryLine)bubble('ذاكرة ولي الأمر',caseMemory.lastParentMemoryLine,'context');
@@ -4480,6 +4567,7 @@ function enterBuildingRoom(room){
   btn('🧠 ادخلي غرفة العلاج النفسي',()=>enterBuildingRoom('psych'));
   btn('🗣️ ادخلي عيادة التخاطب والنطق',()=>{location.href='./speech/'});
   btn('💼 ادخلي مكتب د. رورو الإداري',()=>enterBuildingRoom('office'));
+  btn('🧾 ابدئي استقبال حالة',lobby);
  }else if(room==='office'){
   const completedCount=CASES.filter((_,idx)=>done[idx]!=null).length;
   screen('💼 مكتب د. رورو الإداري والتنفيذي','مكتبك الخاص لإدارة الحالات ومتابعة التقارير الإكلينيكية:\n• الحالات المكتملة: '+completedCount+' من '+CASES.length+'\n• تقدري تراجعي إنجازاتك أو ترجعي لبهو المركز أو غرفة الجلسات.');
@@ -4595,6 +4683,9 @@ R.setAnimationLoop(()=>{const d=Math.min(clock.getDelta(),.05),t=clock.elapsedTi
   tLookZ=walkPos.z-Math.cos(walkYaw)*3.0;
  }else if(buildingRoom==='lobby3d'){
   tCamX=-9.2;tCamY=2.15;tCamZ=5.3;tLookX=-9.2;tLookY=1.55;tLookZ=-2.2;
+ }else if(buildingRoom==='journey'){
+  const movingChild=childRigForCase();
+  if(movingChild){tCamX=movingChild.root.position.x-.15;tCamY=2.35;tCamZ=movingChild.root.position.z+5.2;tLookX=movingChild.root.position.x;tLookY=1.25;tLookZ=movingChild.root.position.z-.2;}
  }else if(buildingRoom==='office'){
   tCamX=9.2;tCamY=2.05;tCamZ=4.5;tLookX=9.2;tLookY=1.45;tLookZ=-1.2;
  }else if(activeCam==='child'&&H[kidKey]?.B?.Head){
