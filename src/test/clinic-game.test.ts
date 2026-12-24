@@ -165,6 +165,15 @@ describe("Roro clinic learning game", () => {
     expect(html).toContain("person('roro',2.65");
   });
 
+  it("frames the executive office from inside its front wall and seats Dr. Roro at the office desk", () => {
+    expect(html).toContain("tCamZ=3.05;tLookX=9.2;tLookY=1.42;tLookZ=-.45;");
+    expect(html).toContain("function syncDoctorOfficePresence(room)");
+    expect(html).toContain("doctor.root.position.set(9.3,0,-1.25)");
+    expect(html).toContain("window.__clinicRoom=room");
+    expect(html).toContain("room==='office'?'مكتب د. رورو جاهز'");
+    expect(html).toContain("room==='office'?'راجعي التقارير والإنجازات أو عودي إلى غرفة الجلسات.'");
+  });
+
   it("declares adaptiveFollowupQuestion exactly once", () => {
     expect((html.match(/function\s+adaptiveFollowupQuestion\s*\(/g) || []).length).toBe(1);
   });
