@@ -2731,7 +2731,7 @@ async function requestLiveClinicResponse(userMessage,source){
  try{data=await response.json()}catch{}
  if(!response.ok){
   const code=String(data.code||'');
-  if(response.status===503&&code==='missing_openai_key')throw new Error('المحرك الحي جاهز برمجيًا، لكن مفتاح OPENAI_API_KEY لم يُحفظ في أسرار Lovable بعد.');
+  if(response.status===503&&code==='missing_groq_key')throw new Error('المحرك الحي جاهز برمجيًا، لكن مفتاح GROQ_API_KEY لم يُحفظ في أسرار Lovable بعد.');
   if(response.status===404)throw new Error('وظيفة المحادثة الحية لم تُنشر في Lovable Cloud بعد.');
   if(response.status===429)throw new Error('وصلنا للحد المؤقت للطلبات. خدي استراحة قصيرة ثم حاولي تاني.');
   throw new Error('تعذر الاتصال بمحرك المحادثة الحية. سنستخدم المحرك المحلي مؤقتًا.');
