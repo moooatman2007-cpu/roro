@@ -1440,7 +1440,7 @@ const v=document.getElementById('v'),R=new T.WebGLRenderer({
 document.body.dataset.clinicRenderMode='webgl';
 R.domElement.setAttribute('aria-label','مشهد العيادة ثلاثي الأبعاد');
 R.setPixelRatio(Math.min(devicePixelRatio,mobileGraphics?2:1.65));R.shadowMap.enabled=!mobileGraphics;R.shadowMap.type=T.PCFSoftShadowMap;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.18;R.outputColorSpace=T.SRGBColorSpace;v.append(R.domElement);
-const S=new T.Scene();S.background=new T.Color('#8f95a0');S.fog=new T.Fog('#8f95a0',24,44);const C=new T.PerspectiveCamera(40,1,.1,60);
+const S=new T.Scene();S.background=new T.Color('#8f95a0');S.fog=new T.Fog('#8f95a0',28,55);const C=new T.PerspectiveCamera(40,1,.1,60);
 const resizeClinicScene=()=>{
  const w=Math.max(1,v.clientWidth),h=Math.max(1,v.clientHeight);
  R.setSize(w,h,false);C.aspect=w/h;C.updateProjectionMatrix();
@@ -3712,7 +3712,7 @@ function person(n,height,x,z,turn){
       const tx=new T.TextureLoader().load(textureUrl,undefined,undefined,error=>console.warn('Clinic character texture failed:',n,part,error));
       tx.flipY=false;tx.colorSpace=T.SRGBColorSpace;tx.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy());
       if(part==='head'){
-       return new T.MeshPhysicalMaterial({name:sourceMaterial.name,map:tx,roughness:.56,metalness:0,sheen:.26,sheenRoughness:.65,sheenColor:new T.Color('#ffd6c4'),clearcoat:.05,envMapIntensity:.75,side:sourceMaterial.side});
+       return new T.MeshPhysicalMaterial({name:sourceMaterial.name,map:tx,roughness:.52,metalness:0,sheen:.32,sheenRoughness:.6,sheenColor:new T.Color('#ffccb8'),clearcoat:.06,envMapIntensity:.8,side:sourceMaterial.side});
       }
       if(alpha){
        return new T.MeshStandardMaterial({name:sourceMaterial.name,map:tx,roughness:.45,metalness:0,transparent:true,alphaTest:.35,envMapIntensity:.85,side:sourceMaterial.side});
@@ -3740,11 +3740,11 @@ function person(n,height,x,z,turn){
    const k=height/(modelHeight*1.17);m.scale.multiplyScalar(k);
    for(const side of['L','R']){
     // Thighs run horizontally over the measured seat; calves are fitted down and forward to the floor.
-    aim(B[side+'Thigh'],B[side+'Calf'],V3(0,0,1));
+    aim(B[side+'Thigh'],B[side+'Calf'],V3(side==='L'?-.03:.03,0,1));
     aim(B[side+'Calf'],B[side+'Foot'],V3(0,-1,0));
     aim(B[side+'Foot'],B[side+'Toe0'],V3(0,0,1));
-    aim(B[side+'UpperArm'],B[side+'Forearm'],V3(side==='L'?.08:-.08,-.92,.18));
-    aim(B[side+'Forearm'],B[side+'Hand'],V3(side==='L'?-.18:.18,-.62,.62));
+    aim(B[side+'UpperArm'],B[side+'Forearm'],V3(side==='L'?.06:-.06,-.92,.18));
+    aim(B[side+'Forearm'],B[side+'Hand'],V3(side==='L'?-.16:.16,-.62,.62));
    }
    m.updateWorldMatrix(true,true);root.updateWorldMatrix(true,true);
    const contactOffset=pelvisSeatContactOffset(m,B,k);

@@ -705,7 +705,7 @@ v.append(R.domElement);
 
 const S = new T.Scene();
 S.background = new T.Color('#8f95a0');
-S.fog = new T.Fog('#8f95a0', 24, 44);
+S.fog = new T.Fog('#8f95a0', 28, 55);
 const C = new T.PerspectiveCamera(40, 1, 0.1, 60);
 const resize = () => {
   const w = Math.max(1, v.clientWidth), h = Math.max(1, v.clientHeight);
@@ -884,6 +884,26 @@ const AX = V3(1,0,0), AY = V3(0,1,0), AZ = V3(0,0,1);
 function aim(a,b,dir){a.updateWorldMatrix(true,true);const d=b.getWorldPosition(V3()).sub(a.getWorldPosition(V3())).normalize(),q=new T.Quaternion().setFromUnitVectors(d,dir.normalize());a.quaternion.copy(WQ(a.parent).invert().multiply(q.multiply(WQ(a))))}
 function turnBone(h,n,axis,a){const b=h.B[n];if(!b)return;const ax=axis.clone().applyQuaternion(WQ(b.parent).invert()).normalize();b.quaternion.premultiply(new T.Quaternion().setFromAxisAngle(ax,a))}
 
+function rootCenterX(B){return B.Pelvis.getWorldPosition(V3()).x;}
+function poseHandToDesk(B,side,target){
+  const upper=B[side+'UpperArm'],elbow=B[side+'Forearm'],hand=B[side+'Hand'];
+  if(!upper||!elbow||!hand)return;
+  upper.updateWorldMatrix(true,true);elbow.updateWorldMatrix(true,true);hand.updateWorldMatrix(true,true);
+  const shoulder=upper.getWorldPosition(V3()),elbowStart=elbow.getWorldPosition(V3()),handStart=hand.getWorldPosition(V3());
+  const upperLength=shoulder.distanceTo(elbowStart),forearmLength=elbowStart.distanceTo(handStart);
+  let direction=target.clone().sub(shoulder),distance=T.MathUtils.clamp(direction.length(),Math.abs(upperLength-forearmLength)+0.015,upperLength+forearmLength-0.018);
+  direction.normalize();
+  const end=shoulder.clone().addScaledVector(direction,distance);
+  const along=(upperLength*upperLength-forearmLength*forearmLength+distance*distance)/(2*distance);
+  const height=Math.sqrt(Math.max(0.0001,upperLength*upperLength-along*along));
+  let normal=V3(Math.sign(shoulder.x-rootCenterX(B))||(side==='L'?-1:1),0,0);
+  normal.addScaledVector(direction,-normal.dot(direction)).normalize();
+  if(normal.lengthSq()<0.1)normal=V3(0,0,1).cross(direction).normalize();
+  const elbowTarget=shoulder.clone().addScaledVector(direction,along).addScaledVector(normal,height);
+  aim(upper,elbow,elbowTarget.sub(shoulder));
+  aim(elbow,hand,end.sub(elbow.getWorldPosition(V3())));
+}
+
 const loadedModels = { count: 0 };
 function loadPerson(n, height){
   const loader = new GLTFLoader(), url = new URL(n+'.glb', CLINIC_ASSET_BASE).href;
@@ -898,7 +918,7 @@ function loadPerson(n, height){
           const tx = new T.TextureLoader().load(new URL(n+'_'+part+'.'+(alpha?'png':'jpg'), CLINIC_ASSET_BASE).href);
           tx.flipY = false; tx.colorSpace = T.SRGBColorSpace; tx.anisotropy = Math.min(8, R.capabilities.getMaxAnisotropy());
           if(part === 'head'){
-            return new T.MeshPhysicalMaterial({ name:sm.name, map:tx, roughness:0.56, metalness:0, sheen:0.26, sheenRoughness:0.65, sheenColor:new T.Color('#ffd6c4'), clearcoat:0.05, envMapIntensity:0.75, side:sm.side });
+            return new T.MeshPhysicalMaterial({ name:sm.name, map:tx, roughness:0.52, metalness:0, sheen:0.32, sheenRoughness:0.6, sheenColor:new T.Color('#ffccb8'), clearcoat:0.06, envMapIntensity:0.8, side:sm.side });
           }
           if(alpha){
             return new T.MeshStandardMaterial({ name:sm.name, map:tx, roughness:0.45, metalness:0, transparent:true, alphaTest:0.35, envMapIntensity:0.85, side:sm.side });
@@ -918,15 +938,22 @@ function loadPerson(n, height){
     const mh = B.Head.getWorldPosition(V3()).y - B.LFoot.getWorldPosition(V3()).y;
     const k = height / (mh * 1.17); m.scale.multiplyScalar(k);
     for(const side of ['L','R']){
-      aim(B[side+'Thigh'], B[side+'Calf'], V3(0,0,1));
+      aim(B[side+'Thigh'], B[side+'Calf'], V3(side==='L'?-0.03:0.03,0,1));
       aim(B[side+'Calf'], B[side+'Foot'], V3(0,-1,0));
       aim(B[side+'Foot'], B[side+'Toe0'], V3(0,0,1));
-      aim(B[side+'UpperArm'], B[side+'Forearm'], V3(side==='L'?0.08:-0.08,-0.92,0.18));
-      aim(B[side+'Forearm'], B[side+'Hand'], V3(side==='L'?-0.18:0.18,-0.62,0.62));
+      aim(B[side+'UpperArm'], B[side+'Forearm'], V3(side==='L'?0.06:-0.06,-0.92,0.18));
+      aim(B[side+'Forearm'], B[side+'Hand'], V3(side==='L'?-0.16:0.16,-0.62,0.62));
     }
     m.updateWorldMatrix(true, true);
     const pelvis = B.Pelvis.getWorldPosition(V3());
     m.position.add(V3(seatCenter.x, seatBounds.max.y + 0.08, backBounds.max.z + 0.08).sub(pelvis));
+    if(n === 'roro'){
+      const deskCenter = doctorDeskBounds.getCenter(V3());
+      const deskTop = doctorDeskBounds.max.y + 0.025;
+      const deskBack = doctorDeskBounds.min.z + 0.18;
+      poseHandToDesk(B, 'L', V3(deskCenter.x + 0.31, deskTop, deskBack));
+      poseHandToDesk(B, 'R', V3(deskCenter.x - 0.31, deskTop, deskBack));
+    }
     m.updateWorldMatrix(true, true);
     const base = {}, motionQ = {};
     for(const b in B){ base[b] = { q:B[b].quaternion.clone(), p:B[b].position.clone() }; motionQ[b] = B[b].quaternion.clone(); }
