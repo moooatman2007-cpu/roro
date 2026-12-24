@@ -10,15 +10,69 @@ const corsOrigin = (origin: string) => {
   return allowed.has(origin) ? origin : null;
 };
 
-const rateBuckets = new Map<string, { start: number; count: number }>();
-const WINDOW_MS = 10 * 60 * 1000;
+const WINDOW_SECONDS = 600;
 const MAX_REQUESTS = 30;
+
+async function sha256Hex(value: string): Promise<string> {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
+  return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
+function getProjectPublishableKeys(): string[] {
+  try {
+    const values = JSON.parse(Deno.env.get("SUPABASE_PUBLISHABLE_KEYS") || "{}");
+    return Object.values(values).filter((value): value is string => typeof value === "string");
+  } catch {
+    return [];
+  }
+}
+
+function getProjectSecretKey(): { value: string; modern: boolean } | null {
+  try {
+    const values = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") || "{}");
+    if (typeof values.default === "string" && values.default) {
+      return { value: values.default, modern: true };
+    }
+  } catch {
+    // Fall through to the runtime's legacy service-role key during migration.
+  }
+  const legacy = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  return legacy ? { value: legacy, modern: false } : null;
+}
+
+async function consumeDurableRateLimit(clientAddress: string): Promise<boolean> {
+  const projectUrl = Deno.env.get("SUPABASE_URL");
+  const secret = getProjectSecretKey();
+  if (!projectUrl || !secret) throw new Error("rate_limit_backend_unavailable");
+
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    "apikey": secret.value,
+  };
+  if (!secret.modern) headers.Authorization = "Bearer " + secret.value;
+
+  const response = await fetch(
+    projectUrl.replace(/\/+$/, "") + "/rest/v1/rpc/consume_clinic_rate_limit",
+    {
+      method: "POST",
+      headers,
+      body: JSON.stringify({
+        p_client_hash: await sha256Hex(clientAddress),
+        p_window_seconds: WINDOW_SECONDS,
+        p_max_requests: MAX_REQUESTS,
+      }),
+      signal: AbortSignal.timeout(5000),
+    },
+  );
+  if (!response.ok) throw new Error("rate_limit_store_" + response.status);
+  return (await response.json()) === true;
+}
 
 const jsonHeaders = (origin: string) => ({
   "Content-Type": "application/json",
   "Cache-Control": "no-store",
   "Access-Control-Allow-Origin": origin,
-  "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
+  "Access-Control-Allow-Headers": "apikey, content-type, x-client-info",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Vary": "Origin",
 });
@@ -92,26 +146,24 @@ Deno.serve(async (req: Request) => {
   }
 
   const publicKey = req.headers.get("apikey") || "";
-  if (!publicKey.startsWith("sb_publishable_")) {
-    return new Response(JSON.stringify({ code: "missing_public_key" }), { status: 401, headers });
+  if (!publicKey || !getProjectPublishableKeys().includes(publicKey)) {
+    return new Response(JSON.stringify({ code: "invalid_public_key" }), { status: 401, headers });
   }
 
-  const ip = (req.headers.get("x-forwarded-for") || req.headers.get("cf-connecting-ip") || "unknown")
-    .split(",")[0].trim();
-  const now = Date.now();
-  const bucket = rateBuckets.get(ip);
-  if (!bucket || now - bucket.start > WINDOW_MS) {
-    rateBuckets.set(ip, { start: now, count: 1 });
-  } else {
-    bucket.count += 1;
-    if (bucket.count > MAX_REQUESTS) {
+  const clientAddress = (
+    req.headers.get("cf-connecting-ip") ||
+    req.headers.get("x-forwarded-for") ||
+    "unknown"
+  ).split(",")[0].trim();
+
+  try {
+    const allowed = await consumeDurableRateLimit(clientAddress);
+    if (!allowed) {
       return new Response(JSON.stringify({ code: "rate_limited" }), { status: 429, headers });
     }
-  }
-  if (rateBuckets.size > 2000) {
-    for (const [key, value] of rateBuckets) {
-      if (now - value.start > WINDOW_MS) rateBuckets.delete(key);
-    }
+  } catch {
+    console.error("Clinic durable rate limiter unavailable");
+    return new Response(JSON.stringify({ code: "rate_limiter_unavailable" }), { status: 503, headers });
   }
 
   const rawBody = await req.text();
