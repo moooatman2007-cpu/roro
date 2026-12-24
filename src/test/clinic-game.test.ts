@@ -113,7 +113,7 @@ describe("Roro clinic learning game", () => {
   it("connects free dialogue to a server-side AI function without exposing provider credentials", () => {
     const edgePath = resolve(process.cwd(), "supabase/functions/clinic-dialogue/index.ts");
     const edge = readFileSync(edgePath, "utf8");
-    const migrationPath = resolve(process.cwd(), "supabase/migrations/20261224082000_clinic_rate_limit.sql");
+    const migrationPath = resolve(process.cwd(), "supabase/migrations/20261224082233_clinic_rate_limit.sql");
     const migration = readFileSync(migrationPath, "utf8");
     const config = readFileSync(resolve(process.cwd(), "supabase/config.toml"), "utf8");
     expect(html).toContain("https://uevccntxjchswppgasmb.supabase.co/functions/v1/clinic-dialogue");
