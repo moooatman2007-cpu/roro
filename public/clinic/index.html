@@ -4744,12 +4744,11 @@ R.setAnimationLoop(()=>{const d=Math.min(clock.getDelta(),.05),t=clock.elapsedTi
  }else if(buildingRoom==='lobby3d'){
   if(clinicJourney?.phase==='arrival'||clinicJourney?.phase==='checkin'){
    const lobbyActors=[H.receptionist,childRigForCase(),adultRigForCase()].filter(h=>h?.root?.visible!==false&&h?.root?.position);
-   let centerX=-11.75,centerZ=1.85,spanX=2.8;
+   let centerX=-11.75,centerZ=1.85;
    if(lobbyActors.length){
     const xs=lobbyActors.map(h=>h.root.position.x),zs=lobbyActors.map(h=>h.root.position.z);
     centerX=(Math.min(...xs)+Math.max(...xs))/2;
     centerZ=(Math.min(...zs)+Math.max(...zs))/2;
-    spanX=Math.max(...xs)-Math.min(...xs);
    }
    tCamX=centerX;tCamY=2.75;tCamZ=3.05;
    tLookX=centerX;tLookY=1.25;tLookZ=Math.max(-.2,centerZ-.6);
