@@ -168,4 +168,12 @@ describe("Roro clinic learning game", () => {
   it("declares adaptiveFollowupQuestion exactly once", () => {
     expect((html.match(/function\s+adaptiveFollowupQuestion\s*\(/g) || []).length).toBe(1);
   });
+
+  it("preserves live conversation history and uses Groq's generated follow-up", () => {
+    expect(html).toContain("const recentTurns=(caseMemory?.dialogue?.turns||[]).slice(-4)");
+    expect(html).toContain("دي آخر التبادلات المسجلة");
+    expect(html).toContain("latest?.live&&caseMemory?.dialogue?.activeQuestion");
+    expect(html).toContain("المحادثة بتحاول الاتصال بنموذج Groq عبر الخادم الآمن");
+    expect(html).not.toContain("المحرك محلي داخل الصفحة");
+  });
 });
