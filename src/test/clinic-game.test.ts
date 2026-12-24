@@ -166,6 +166,6 @@ describe("Roro clinic learning game", () => {
   });
 
   it("declares adaptiveFollowupQuestion exactly once", () => {
-    expect((html.match(/function\\s+adaptiveFollowupQuestion\\s*\\(/g) || []).length).toBe(1);
+    expect((html.match(/function\s+adaptiveFollowupQuestion\s*\(/g) || []).length).toBe(1);
   });
 });
