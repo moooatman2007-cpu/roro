@@ -113,8 +113,11 @@ describe("Roro clinic learning game", () => {
   it("connects free dialogue to a server-side AI function without exposing provider credentials", () => {
     const edgePath = resolve(process.cwd(), "supabase/functions/clinic-dialogue/index.ts");
     const edge = readFileSync(edgePath, "utf8");
+    const migrationPath = resolve(process.cwd(), "supabase/migrations/20261224082000_clinic_rate_limit.sql");
+    const migration = readFileSync(migrationPath, "utf8");
     const config = readFileSync(resolve(process.cwd(), "supabase/config.toml"), "utf8");
-    expect(html).toContain("functions/v1/clinic-dialogue");
+    expect(html).toContain("https://uevccntxjchswppgasmb.supabase.co/functions/v1/clinic-dialogue");
+    expect(html).not.toContain("'Authorization':'Bearer '+CLINIC_SUPABASE_PUBLIC_KEY");
     expect(html).toContain("requestLiveClinicResponse");
     expect(html).toContain("الرد الظاهر الآن من المحرك المحلي الاحتياطي");
     expect(edge).toContain("https://api.groq.com/openai/v1/responses");
@@ -123,14 +126,21 @@ describe("Roro clinic learning game", () => {
     expect(edge).toContain('Deno.env.get("GROQ_MODEL") || "openai/gpt-oss-120b"');
     expect(edge).not.toContain("OPENAI_API_KEY");
     expect(edge).toContain("MAX_REQUESTS = 30");
+    expect(edge).toContain("consumeDurableRateLimit");
+    expect(edge).toContain("SUPABASE_PUBLISHABLE_KEYS");
+    expect(edge).toContain("SUPABASE_SECRET_KEYS");
     expect(edge).toContain("PREVIEW_ORIGIN");
     expect(edge).toContain("PRODUCTION_ORIGIN");
     expect(edge).toContain("https://roro.lovable.app");
     expect(edge).toContain('["child", "caregiver", "teacher"]');
     expect(html).toContain("source:source==='school'?'teacher':source==='family'?'caregiver':'child'");
+    expect(config).toContain('project_id = "uevccntxjchswppgasmb"');
     expect(config).toContain("[functions.clinic-dialogue]");
     expect(config).toContain("verify_jwt = false");
     expect(html).not.toMatch(/sk-(?:proj-)?[A-Za-z0-9_-]{20,}/);
+    expect(migration).toContain("public.clinic_rate_limits");
+    expect(migration).toContain("public.consume_clinic_rate_limit");
+    expect(migration).toContain("enable row level security");
     expect(edge).not.toMatch(/sk-(?:proj-)?[A-Za-z0-9_-]{20,}/);
   });
 
