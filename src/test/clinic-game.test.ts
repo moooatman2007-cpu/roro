@@ -119,7 +119,7 @@ describe("Roro clinic learning game", () => {
     expect(html).toContain("الرد الظاهر الآن من المحرك المحلي الاحتياطي");
     expect(edge).toContain("https://api.groq.com/openai/v1/responses");
     expect(edge).toContain('Deno.env.get("GROQ_API_KEY")');
-    expect(edge).toContain("store: false");
+    expect(edge).not.toContain("store: false");
     expect(edge).toContain('Deno.env.get("GROQ_MODEL") || "openai/gpt-oss-120b"');
     expect(edge).not.toContain("OPENAI_API_KEY");
     expect(edge).toContain("MAX_REQUESTS = 30");
