@@ -2770,7 +2770,7 @@ function ask(){
  bubble(s.from||c.n,adaptive.intro,'patient');
  renderInterviewQuestion(targetLabel,adaptive.prompt,'اسمعي رد الشخصية أولًا، ثم اختاري رد الدكتورة أو اكتبي صياغتك بنفسك.');
  renderChoiceHeading('اختاري رد الدكتورة','كل اختيار يمثل طريقة مختلفة للرد على كلام '+targetLabel+'؛ راقبي أثره في الرسالة التالية.');
- const directChat=btn('💬 اكتبي سؤالك أو ردك بنفسك إلى '+targetLabel,()=>{caseMemory.dialogue.activeQuestion=adaptive.prompt;freePractice(targetSource)});
+ const directChat=btn('💬 افتحي محادثة مباشرة مع '+targetLabel+' — واكتبي سؤالك بطريقتك',()=>{caseMemory.dialogue.activeQuestion=adaptive.prompt;freePractice(targetSource)});
  directChat.classList.add('direct-chat-choice');
  if('speechSynthesis' in window)btn('🔊 اسمعي الحوار بصوت الجهاز',()=>speakText((s.from||c.n)+'. '+adaptive.intro+' '+adaptive.prompt));
  const shuffled=s.options.map((o,k)=>({o,k}));
