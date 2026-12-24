@@ -20,6 +20,13 @@ button:hover,button:focus-visible{border-color:#23423a;outline:2px solid #9aae9c
 .bubble.patient{border-right:4px solid #bd8e54;background:#fffaf1}
 .bubble.doctor{border-right:4px solid #5b8879;background:#f4faf5}
 .bubble.context{background:transparent;border:0;box-shadow:none;padding:2px 3px;color:#5f6e64}
+.typing-bubble{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.typing-label{color:#617368;font-size:13px}
+.typing-dots{display:inline-flex;align-items:center;gap:4px}
+.typing-dots i{width:6px;height:6px;border-radius:50%;background:#769486;animation:clinicTyping 1s infinite ease-in-out}
+.typing-dots i:nth-child(2){animation-delay:.14s}
+.typing-dots i:nth-child(3){animation-delay:.28s}
+@keyframes clinicTyping{0%,60%,100%{opacity:.32;transform:translateY(0)}30%{opacity:1;transform:translateY(-4px)}}
 .coach{margin:12px 0 4px;padding:10px 12px;border-radius:12px;background:#e9efe8;color:#385447;font-size:14px;line-height:1.8}
 button{min-height:50px;text-align:right;background:#fffefa;border-color:#e1d4bd;border-radius:13px}
 button:active{transform:scale(.99)}
@@ -2118,21 +2125,34 @@ function runPatientTypewriter(){
  const job=dialogueQueue[0];
  if(!job){dialogueRunning=false;dialogueTimer=null;activeSpeaker='none';return}
  if(job.token!==dialogueToken||!job.body.isConnected){dialogueQueue.shift();runPatientTypewriter();return}
- if(job.index===0){activeSpeaker=job.actor;talk=Math.max(talk,Math.min(2.6,job.chars.length*.025))}
- if(job.index>=job.chars.length){dialogueQueue.shift();dialogueTimer=setTimeout(runPatientTypewriter,55);return}
- job.body.textContent+=job.chars[job.index++];
- dialogueTimer=setTimeout(runPatientTypewriter,job.chars.length>150?11:17);
+ if(job.index===0)activeSpeaker=job.actor;
+ if(job.index>=job.chars.length){dialogueQueue.shift();dialogueTimer=setTimeout(runPatientTypewriter,95);return}
+ const character=job.chars[job.index++];
+ job.body.textContent+=character;
+ talk=Math.max(talk,.24);
+ const punctuation=/[،؛.!؟…]/.test(character);
+ dialogueTimer=setTimeout(runPatientTypewriter,(job.chars.length>150?13:19)+(punctuation?105:0));
 }
 function bubble(who,text,kind='patient'){
  const b=document.createElement('div');b.className='bubble '+kind;
  const label=document.createElement('span');label.className='who';label.textContent=who;
  const body=document.createElement('div');b.append(label,body);say.append(b);
  const value=String(text??'');
- const actor=kind==='patient'?(/(ماما|الأم|بابا|الأب|ولي الأمر|الأسرة|الأهل)/.test(who)?'adult':'child'):kind==='doctor'?'roro':'none';
+ const actor=kind==='patient'?(/(ماما|الأم|بابا|الأب|ولي الأمر|الأسرة|الأهل|المعلمة|معلمة|المدرسة)/.test(who)?'adult':'child'):kind==='doctor'?'roro':'none';
  if((kind==='patient'||kind==='doctor')&&value.length>28&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
   body.textContent='';dialogueQueue.push({body,chars:Array.from(value),index:0,token:dialogueToken,actor});
   if(!dialogueRunning){dialogueRunning=true;runPatientTypewriter()}
  }else{body.textContent=value;if(actor!=='none'){activeSpeaker=actor;talk=Math.max(talk,Math.min(2.6,value.length*.025))}}
+ const ui=document.getElementById('ui');if(ui)ui.scrollTop=ui.scrollHeight;
+ return b;
+}
+function typingIndicator(who){
+ const b=document.createElement('div');b.className='bubble patient typing-bubble';b.setAttribute('role','status');b.setAttribute('aria-live','polite');
+ const label=document.createElement('span');label.className='who';label.textContent=who;
+ const text=document.createElement('span');text.className='typing-label';text.textContent='بيفكر في كلامك';
+ const dots=document.createElement('span');dots.className='typing-dots';dots.setAttribute('aria-hidden','true');
+ for(let i=0;i<3;i++){const dot=document.createElement('i');dots.append(dot)}
+ b.append(label,text,dots);say.append(b);
  const ui=document.getElementById('ui');if(ui)ui.scrollTop=ui.scrollHeight;
  return b;
 }
@@ -2802,20 +2822,34 @@ async function requestLiveClinicResponse(userMessage,source){
  if(!data||!data.character_reply||!data.next_question)throw new Error('استجابة المحرك الحي غير مكتملة.');
  return data;
 }
-async function runTypedDialogue(value){
+async function runTypedDialogue(value,retry=false){
  const s=c.scenes[i],previous=log[i]||{};
  const source=dialogueSourceForScene(s);
+ const sourceLabel=source==='family'?'ولي الأمر':source==='school'?'المعلمة':s.from||c.n;
  const localAnalysis=analyzeTypedReply(value);
+ if(!retry)bubble('د. رورو',value,'doctor');
+ info.textContent='د. رورو بتسمع الرد وبتحضّر سؤال المتابعة…';
+ const pending=typingIndicator(sourceLabel);
  let live=null,liveError='';
- try{live=await requestLiveClinicResponse(value,source)}catch(error){liveError=error?.message||'تعذر الاتصال بالنموذج الحي.'}
+ try{live=await requestLiveClinicResponse(value,source)}
+ catch(error){liveError=error?.message||'تعذر الاتصال بالنموذج الحي.'}
+ pending.remove();
  const topic=live?.topic||localAnalysis.topic;
  const reply=live?.character_reply||buildDynamicPatientReply(localAnalysis);
  const nextQuestion=live?.next_question||adaptiveQuestionForTopic(topic);
  const coachText=live?.coach_note||localAnalysis.coachText;
+ const emotion=live?.emotion||(
+  localAnalysis.delta<-.04?'hesitant':
+  localAnalysis.delta>.02?'relieved':'neutral'
+ );
+ const gesture=live?.gesture||(
+  localAnalysis.signals.empathy?'nod':
+  localAnalysis.signals.pressure?'look_away':'still'
+ );
  const turn={
-  stage:i+1,source,text:value,topic,label:live?'استجابة نموذج حي':localAnalysis.label,
+  stage:i+1,source,text:value,topic,label:live?'استجابة Groq حية':localAnalysis.label,
   reply,kind:localAnalysis.kind,live:Boolean(live),bodyLanguage:live?.body_language||'',
-  memoryUpdate:live?.memory_update||''
+  memoryUpdate:live?.memory_update||'',emotion,gesture
  };
  caseMemory.dialogue.turns.push(turn);
  if(!caseMemory.dialogue.topics.includes(topic))caseMemory.dialogue.topics.push(topic);
@@ -2823,6 +2857,9 @@ async function runTypedDialogue(value){
  caseMemory.dialogue.branchHistory.push({stage:i+1,branch:topic,live:Boolean(live)});
  caseMemory.branch=topic;
  caseMemory.dialogue.activeQuestion=nextQuestion;
+ caseMemory.dialogue.currentActor=source;
+ caseMemory.dialogue.currentEmotion=emotion;
+ caseMemory.dialogue.currentGesture=gesture;
  caseMemory.dialogue.characterMemory=caseMemory.dialogue.characterMemory||{child:[],caregiver:[],teacher:[]};
  if(live?.memory_update){
   const bucket=source==='school'?'teacher':source==='family'?'caregiver':'child';
@@ -2844,14 +2881,17 @@ async function runTypedDialogue(value){
  else setTrust(trust+localAnalysis.delta);
  if(source==='child')caseMemory.lastMemoryLine='فاكر إنك رجعتي سألتي عن '+topic+' وسمعتي إجابتي: '+(live?.memory_update||reply);
  else if(source==='family')caseMemory.lastParentMemoryLine='ولي الأمر فاكر إنك سألتي عن '+topic+' وسمعتي وجهة نظره: '+(live?.memory_update||reply);
- mood=localAnalysis.delta<-.04?-1:localAnalysis.delta>.02?.55:0;talk=2.1;
- screen(live?'محادثة حية — الشخصية بترد عليكِ':'المحرك المحلي المؤقت','الرد الحي يتولد من سياق الحالة وذاكرة المحادثة. لا تُدخلي بيانات تعريفية لأطفال حقيقيين؛ استخدمي الحالات الخيالية فقط.');
- bubble('إنتِ',value,'doctor');
- bubble(s.from||c.n,reply,'patient');
- if(live?.body_language)bubble('لغة الجسد المقترحة',live.body_language,'context');
- if(live)bubble('حالة المحرك','اتصال مباشر بنموذج محادثة عبر الخادم الآمن.','context');
- else bubble('حالة المحرك',liveError+'\\nالرد الظاهر الآن من المحرك المحلي الاحتياطي، وليس من نموذج لغوي حي.','context');
+ mood=emotion==='worried'||emotion==='sad'||emotion==='frustrated'||emotion==='hesitant'?-1:
+  emotion==='relieved'||emotion==='curious'?.55:0;
+ talk=2.1;
+ info.textContent=live?'محادثة Groq حية — '+sourceLabel+' بيرد على د. رورو':'المحرك المحلي الاحتياطي — '+sourceLabel+' بيرد على د. رورو';
+ updateGameHud();
+ bubble(sourceLabel,reply,'patient');
+ if(live?.body_language)bubble('لغة الجسد التمثيلية',live.body_language,'context');
+ if(live)bubble('حالة المحرك','اتصال مباشر بنموذج Groq عبر الخادم الآمن.','context');
+ else bubble('حالة المحرك',liveError+'\\nالرد الظاهر من المحرك المحلي الاحتياطي، وليس من نموذج لغوي حي.','context');
  if(live?.memory_update)bubble('ذاكرة الشخصية',live.memory_update,'context');
+ if('speechSynthesis' in window)btn('🔊 اسمعي رد '+sourceLabel,()=>speakText(reply));
  bubble('مراجعة الحوار',coachText+' الملاحظة تعليمية وليست تقييمًا للكفاءة المهنية أو تشخيصًا.','context');
  if(live?.risk_flag==='safeguarding'||live?.risk_flag==='urgent_medical'||localAnalysis.kind==='safety'||localAnalysis.kind==='health'){
   bubble('أولوية المراجعة','ظهرت إشارة تحتاج توضيحًا منفصلًا. المحاكاة لا تحدد وقوع خطر أو تشخّص حالة طبية؛ اتبعي إجراءات الحماية أو التقييم الطبي المختص في الواقع.','context');
@@ -3166,16 +3206,79 @@ function person(n,height,x,z,turn){
 // Seating is built into the room set above.
 function turnBone(h,n,axis,a){const b=h.B[n];if(!b)return;const ax=axis.clone().applyQuaternion(WQ(b.parent).invert()).normalize();b.quaternion.premultiply(new T.Quaternion().setFromAxisAngle(ax,a))}
 const AX=V3(1,0,0),AY=V3(0,1,0),AZ=V3(0,0,1);
-function liveHumans(t){const name=c?c.n:'سليم',kidKey=c?.model||(name=='مريم'?'mariam':name=='يوسف'?'youssef':'selim'),adult=c?.adultModel||(name=='يوسف'?'father':'parent');
+function liveHumans(t){
+ const name=c?c.n:'سليم';
+ const kidKey=c?.model||(name==='مريم'?'mariam':name==='يوسف'?'youssef':'selim');
+ const adult=c?.adultModel||(name==='يوسف'?'father':'parent');
+ const currentActor=caseMemory?.dialogue?.currentActor||'child';
+ const emotion=caseMemory?.dialogue?.currentEmotion||'neutral';
+ const gesture=caseMemory?.dialogue?.currentGesture||'still';
  kid.visible=false;caregiver.visible=false;doc.visible=false;
- for(const n in H){const h=H[n],isKid=['selim','mariam','youssef'].includes(n);h.root.visible=n=='roro'||n==kidKey||n==adult;if(!h.root.visible)continue;
+ for(const n in H){
+  const h=H[n],isKid=['selim','mariam','youssef'].includes(n);
+  h.root.visible=n==='roro'||n===kidKey||n===adult;
+  if(!h.root.visible)continue;
   for(const b in h.base){h.B[b].quaternion.copy(h.base[b].q);h.B[b].position.copy(h.base[b].p)}
-  const ph=n.length,speaking=talk>0&&((isKid&&activeSpeaker==='child')||(n==='roro'&&activeSpeaker==='roro')||(n===adult&&activeSpeaker==='adult')),shy=isKid&&mood<0?1:0;
+  const ph=n.length;
+  const actorMatches=currentActor==='child'?n===kidKey:
+   currentActor==='caregiver'||currentActor==='teacher'?n===adult:n==='roro';
+  const speaking=talk>0&&(
+   (isKid&&activeSpeaker==='child'&&n===kidKey)||
+   (n==='roro'&&activeSpeaker==='roro')||
+   (n===adult&&activeSpeaker==='adult')
+  );
+  const acting=actorMatches&&speaking;
+  const shy=isKid&&(emotion==='hesitant'||emotion==='worried'||mood<0)?1:0;
   const focusYaw=selectedTool===null?0:(selectedTool-1.5)*.12;
-  turnBone(h,'Spine1',AX,Math.sin(t*1.7+ph)*.012+shy*.08);
-  turnBone(h,'Head',AY,(isKid?(shy?-.45:.25+focusYaw):-.3)+Math.sin(t*.55+ph)*.07);turnBone(h,'Head',AX,shy*.3+Math.sin(t*.8+ph)*.025+(mood>0&&n==='roro'?Math.sin(t*3)*.04:0));
-  if(speaking){turnBone(h,'MJaw',V3(1,0,0).applyQuaternion(h.root.quaternion),(1+Math.sin(t*13))*.04);turnBone(h,'RForearm',AX,-.18-Math.sin(t*3)*.12);turnBone(h,'RHand',AZ,Math.sin(t*4)*.15)}
-  if((t+ph*.7)%3.9<.13)for(const s of['L','R']){const b=h.B[s+'EyeBlinkTop'];if(b){const w=b.getWorldPosition(V3());w.y-=.011*(h.root.visible?1:0);b.position.copy(b.parent.worldToLocal(w))}}}}
+  const idleBreath=Math.sin(t*1.55+ph)*.012;
+  turnBone(h,'Spine1',AX,idleBreath+shy*.07);
+  turnBone(h,'Head',AY,(isKid?(shy?-.38:.22+focusYaw):-.24)+Math.sin(t*.55+ph)*.065);
+  turnBone(h,'Head',AX,shy*.22+Math.sin(t*.8+ph)*.022+(mood>0&&n==='roro'?Math.sin(t*3)*.035:0));
+  if(acting){
+   const speechPulse=Math.sin(t*10+ph);
+   turnBone(h,'MJaw',V3(1,0,0).applyQuaternion(h.root.quaternion),(.025+Math.abs(speechPulse)*.07));
+   if(gesture==='look_away')turnBone(h,'Head',AY,isKid?-.34:.22);
+   if(gesture==='nod')turnBone(h,'Head',AX,Math.sin(t*6)*.105);
+   if(gesture==='lean_forward')turnBone(h,'Spine1',AX,-.12);
+   if(gesture==='lean_back')turnBone(h,'Spine1',AX,.10);
+   if(gesture==='fidget'){
+    turnBone(h,'RForearm',AX,-.28-Math.sin(t*7)*.16);
+    turnBone(h,'RHand',AZ,Math.sin(t*8)*.24);
+   }else if(gesture==='open_hands'){
+    turnBone(h,'LUpperArm',AZ,-.12);
+    turnBone(h,'RUpperArm',AZ,.12);
+    turnBone(h,'LForearm',AX,-.12);
+    turnBone(h,'RForearm',AX,-.12);
+   }else if(gesture==='shrug'){
+    turnBone(h,'LUpperArm',AX,-.12);
+    turnBone(h,'RUpperArm',AX,-.12);
+    turnBone(h,'LForearm',AZ,-.12);
+    turnBone(h,'RForearm',AZ,.12);
+   }else if(gesture==='still'){
+    turnBone(h,'RForearm',AX,-.10-Math.sin(t*2.2)*.04);
+    turnBone(h,'RHand',AZ,Math.sin(t*2.8)*.05);
+   }
+   if(emotion==='worried'||emotion==='sad'){
+    turnBone(h,'LInnerEyebrow',AX,-.055);
+    turnBone(h,'RInnerEyebrow',AX,.055);
+   }else if(emotion==='curious'){
+    turnBone(h,'MMiddleEyebrow',AX,.045);
+   }else if(emotion==='frustrated'){
+    turnBone(h,'LInnerEyebrow',AX,.04);
+    turnBone(h,'RInnerEyebrow',AX,-.04);
+   }else if(emotion==='relieved'){
+    turnBone(h,'LMouthCorner',AX,-.025);
+    turnBone(h,'RMouthCorner',AX,.025);
+   }
+  }
+  if((t+ph*.7)%3.9<.13){
+   for(const side of ['L','R']){
+    const blink=h.B[side+'EyeBlinkTop'];
+    if(blink){const w=blink.getWorldPosition(V3());w.y-=.011;blink.position.copy(blink.parent.worldToLocal(w))}
+   }
+  }
+ }
+}
 R.setAnimationLoop(()=>{const d=Math.min(clock.getDelta(),.05),t=clock.elapsedTime,e=Math.min(d*3,1);mixer?.update(d);talk-=d;
  L.intensity=2.35+Math.sin(t*.1)*.10;
  head.rotation.x+=((mood<0?-mood*.4:(1-trust)*.15)+(mood>0&&talk>0&&!calm?Math.sin(t*6)*.07:0)-head.rotation.x)*e;
