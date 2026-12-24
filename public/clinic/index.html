@@ -1617,7 +1617,7 @@ pendantSpecs.forEach(([px,py,pz,pr])=>{
  const cordLen=5.02-py;
  add(S,new T.CylinderGeometry(.012,.012,cordLen,10),'#161e31',px,py+cordLen/2,pz,1,1,1,metal);
  add(S,new T.CylinderGeometry(pr*.45,pr*.45,.11,16),'#161e31',px,py+.05,pz,1,1,1,metal);
- add(S,new T.Mesh(new T.SphereGeometry(pr*.36,14,12),bulbMat),'#ffe4b8',px,py-.05,pz,1,1.25,1,bulbMat);
+ add(S,new T.SphereGeometry(pr*.36,14,12),'#ffe4b8',px,py-.05,pz,1,1.25,1,bulbMat);
  const cage=new T.Mesh(new T.CylinderGeometry(pr*.65,pr,pr*1.55,10,1,true),new T.MeshStandardMaterial({color:'#161e31',wireframe:true,roughness:.45,metalness:.65}));
  cage.position.set(px,py-.08,pz);S.add(cage);
 });

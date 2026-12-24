@@ -808,7 +808,7 @@ const bulbMat = new T.MeshStandardMaterial({ color:'#ffe4b8', emissive:'#ffcb82'
   add(S, new T.CylinderGeometry(0.06,0.06,0.04,16), '#161e31', px, 5.02, pz, 1,1,1, metal);
   const cord = 5.02 - py;
   add(S, new T.CylinderGeometry(0.012,0.012,cord,10), '#161e31', px, py+cord/2, pz, 1,1,1, metal);
-  add(S, new T.Mesh(new T.SphereGeometry(pr*0.36,14,12), bulbMat), '#ffe4b8', px, py-0.05, pz, 1,1.25,1, bulbMat);
+  add(S, new T.SphereGeometry(pr*0.36,14,12), '#ffe4b8', px, py-0.05, pz, 1,1.25,1, bulbMat);
   const cage = new T.Mesh(new T.CylinderGeometry(pr*0.65,pr,pr*1.55,10,1,true), new T.MeshStandardMaterial({ color:'#161e31', wireframe:true, roughness:0.45, metalness:0.65 }));
   cage.position.set(px, py-0.08, pz); S.add(cage);
 });
