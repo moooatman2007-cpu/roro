@@ -1879,8 +1879,8 @@ rounded(lobbyGroup,1.65,.22,.78,'#1e2f4d',2.25,.82,2.32,.1,upholstery);
 rounded(lobbyGroup,.95,.58,.08,'#5b4434',2.25,.38,.92,.08,wood);
 for(const lx of[1.88,2.62])for(const lz of[.70,1.14])add(lobbyGroup,new T.CylinderGeometry(.025,.032,.34,10),'#161e31',lx,.18,lz,1,1,1,metal);
  // Two proper visitor chairs for a child and an optional companion.
- const waitingChildChair=createSeatAnchor(-6.65,2.22,'#29344f','child');
- const waitingCaregiverChair=createSeatAnchor(-8.35,2.22,'#38445f','adult');
+ const waitingChildChair=createSeatAnchor(-5.35,.78,'#29344f','child');
+ const waitingCaregiverChair=createSeatAnchor(-8.65,.78,'#38445f','adult');
 
 // Lobby Floor Plant
 add(lobbyGroup,new T.CylinderGeometry(.22,.27,.36,24),'#a96f51',-3.65,.18,-2.55,1,1,1,mat('#a96f51',.85));
@@ -2926,6 +2926,14 @@ function intro(){
  btn('ابدئي اللعب',()=>{enter=1;tone(392);tone(523,.2);lobby()});
 }
 let clinicJourney={phase:'idle',caseIndex:null,companionMode:'with',adultInOffice:false,token:'',startedAt:0};
+async function waitForClinicRigs(names,timeout=12000){
+ const started=performance.now();
+ while(performance.now()-started<timeout){
+  if(names.every(name=>!!H[name]))return true;
+  await new Promise(resolve=>requestAnimationFrame(resolve));
+ }
+ return names.every(name=>!!H[name]);
+}
 function setClinicRoom(room){
  buildingRoom=room;
  if(roomBarEl)roomBarEl.querySelectorAll('.room-btn').forEach(button=>button.classList.toggle('active',button.dataset.room===room));
@@ -2948,7 +2956,7 @@ async function beginReceptionArrival(k){
  screen('🏛️ الوصول إلى استقبال المركز','الحالة وصلت للمركز. موظفة الاستقبال هتستقبل الطفل وولي أمره، وتسجل الوصول، وبعدها توجههم لمنطقة الانتظار.');
  await waitForClinicRigs(['receptionist',c.model||'selim',c.adultModel||'parent']);
  const child=childRigForCase(),adult=adultRigForCase(),receptionist=H.receptionist;
- if(receptionist)setRigStandingAt(receptionist,V3(-10.1,0,-1.35),0);
+ if(receptionist){receptionist.root.position.set(-10.1,receptionist.standingRootY,.28);receptionist.root.rotation.set(0,0,0)}
  if(child)setRigStandingAt(child,V3(-13.0,0,2.65),0);
  if(adult)setRigStandingAt(adult,V3(-13.6,0,3.15),0);
  doctorReceptionLine('أهلًا بيكم في مركز د. رورو. عندكم موعد أو جايين تسألوا عن مقابلة؟');
@@ -2967,8 +2975,8 @@ async function chooseClinicCompanion(mode){
  if(child)await walkRigTo(child,[V3(-11.4,0,2.65),V3(-10.7,0,2.65)],950);
  if(adult&&mode==='with')await walkRigTo(adult,[V3(-12.0,0,3.15),V3(-11.15,0,3.15)],1050);
  doctorReceptionLine('تم تسجيل الوصول. رقم انتظاركم '+clinicJourney.token+'. اتفضلوا منطقة الانتظار، والدكتورة هتنادي عليكم لما تجهز.');
- if(child)await walkRigTo(child,[V3(-8.1,0,2.2)],1250);
- if(adult)await walkRigTo(adult,[V3(-8.9,0,2.65)],1250);
+ if(child)await walkRigTo(child,[V3(-7.1,0,1.0),V3(-5.35,0,.78)],1250);
+ if(adult)await walkRigTo(adult,[V3(-9.2,0,1.1),V3(-8.65,0,.78)],1250);
  if(child)await seatRigAtChair(child,waitingChildChair);
  if(adult)await seatRigAtChair(adult,waitingCaregiverChair);
  clinicJourney.phase='waiting';
@@ -2985,8 +2993,8 @@ async function callClinicPatientToSession(){
  setClinicRoom('journey');
  screen('🚶 الانتقال إلى غرفة الجلسة','موظفة الاستقبال نادت على الحالة. الطفل بيتحرك من منطقة الانتظار إلى غرفة د. رورو، والمرافق هيمشي معاه لو اختار يرافقه.');
  const child=childRigForCase(),adult=adultRigForCase();
- const childPath=[V3(-7.5,0,2.2),V3(-5.4,0,2.0),V3(-4.25,0,1.65),V3(-3.2,0,.85),V3(-1.55,0,-.48)];
- const adultPath=[V3(-8.0,0,2.7),V3(-5.6,0,2.0),V3(-4.25,0,1.65),V3(-2.4,0,.7),V3(-.35,0,-.42)];
+ const childPath=[V3(-5.35,0,.78),V3(-4.55,0,1.25),V3(-4.25,0,1.65),V3(-3.2,0,.85),V3(-1.55,0,-.48)];
+ const adultPath=[V3(-8.65,0,.78),V3(-6.6,0,1.15),V3(-4.55,0,1.55),V3(-4.25,0,1.65),V3(-2.4,0,.7),V3(-.35,0,-.42)];
  const movements=[child?walkRigTo(child,childPath,3300):Promise.resolve()];
  if(adult&&clinicJourney.companionMode==='with')movements.push(walkRigTo(adult,adultPath,3500));
  await Promise.all(movements);
@@ -3003,7 +3011,7 @@ async function inviteCaregiverToSession(){
  if(!adult){clinicJourney.adultInOffice=true;return}
  screen('استدعاء ولي الأمر','الدكتورة طلبت حضور ولي الأمر بعد ما سمعت جزءًا من الطفل. موظفة الاستقبال هتبلّغه ويرجع لغرفة الجلسة.');
  setClinicRoom('journey');
- await walkRigTo(adult,[V3(-7.5,0,2.4),V3(-5.4,0,2),V3(-4.25,0,1.65),V3(-2.4,0,.7),V3(-.35,0,-.42)],3100);
+ await walkRigTo(adult,[V3(-8.65,0,.78),V3(-6.6,0,1.15),V3(-4.55,0,1.55),V3(-4.25,0,1.65),V3(-2.4,0,.7),V3(-.35,0,-.42)],3100);
  await seatRigAtChair(adult,caregiverChair);
  clinicJourney.adultInOffice=true;clinicJourney.phase='consultation';setClinicRoom('psych');
 }
@@ -4080,7 +4088,7 @@ function createReceptionistAvatar(source,k,sourceBase,sourceModelPosition,standi
  if(H.receptionist)return H.receptionist;
  const model=cloneSkinnedCharacter(source),root=new T.Group(),B={};
  model.traverse(node=>{
-  const match=node.isBone&&node.name.match(/^Bip\\d{2}[ _]/);
+  const match=node.isBone&&node.name.match(/^Bip\d{2}[ _]/);
   if(match)B[node.name.slice(6).replace(/[ _]/g,'')]=node;
  });
  const missing=['Head','Pelvis','Spine1','RUpperArm','RForearm','RHand','LUpperArm','LForearm','LHand'].filter(name=>!B[name]);
@@ -4106,7 +4114,7 @@ function createReceptionistAvatar(source,k,sourceBase,sourceModelPosition,standi
  H.receptionist={
   name:'receptionist',root,model,B,base,standingBase,motionQ:{},k,
   standingRootY,standingModelPosition:sourceModelPosition.clone(),
-  standingRootPosition:root.position.clone(),poseMode:'standing',
+  standingRootPosition:root.position.clone(),poseMode:'reception',
   chair:null,seatOffset:0,walking:null,transition:null
  };
  for(const name in B)H.receptionist.motionQ[name]=B[name].quaternion.clone();
@@ -4160,7 +4168,7 @@ const standingModelPosition=m.position.clone();
 m.updateWorldMatrix(true,true);root.updateWorldMatrix(true,true);
 const standingToeY=Math.min(B.LToe0.getWorldPosition(V3()).y,B.RToe0.getWorldPosition(V3()).y);
 const standingRootY=.045-standingToeY;
-if(n==='parent')createReceptionistAvatar(m,k,standingBase,standingModelPosition,standingRootY);
+if(n==='parent'){try{createReceptionistAvatar(m,k,standingBase,standingModelPosition,standingRootY)}catch(receptionError){console.error('Clinic receptionist rig could not be created:',receptionError)}}
    for(const side of['L','R']){
     // Thighs run horizontally over the measured seat; calves are fitted down and forward to the floor.
     aim(B[side+'Thigh'],B[side+'Calf'],V3(side==='L'?-.03:.03,0,1));
@@ -4333,7 +4341,7 @@ function liveHumans(t,delta){
  caregiverChair.setOffset(adultPose?.seatOffset||0);
  doctorChair.setOffset(doctorPose?.seatOffset||0);
  kid.visible=false;caregiver.visible=false;doc.visible=false;
- const speakerKey=activeSpeaker==='child'?kidKey:activeSpeaker==='adult'?adult:activeSpeaker==='roro'?'roro':null;
+ const speakerKey=activeSpeaker==='child'?kidKey:activeSpeaker==='adult'?adult:activeSpeaker==='roro'?'roro':activeSpeaker==='receptionist'?'receptionist':null;
  const speaker= speakerKey?H[speakerKey]:null;
  const speakerHead=speaker?.B.Head?.getWorldPosition(V3());
  const smooth=calm?1:1-Math.exp(-Math.max(.001,delta)*10);
