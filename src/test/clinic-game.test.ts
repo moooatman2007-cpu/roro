@@ -198,9 +198,9 @@ describe("Roro clinic learning game", () => {
   it("animates the actual 3D character from the generated emotion and gesture", () => {
     expect(html).toContain("currentEmotion=emotion");
     expect(html).toContain("currentGesture=gesture");
-    expect(html).toContain("if(gesture==='fidget')");
-    expect(html).toContain("if(gesture==='look_away')");
-    expect(html).toContain("if(emotion==='worried'||emotion==='sad')");
+    expect(html).toContain("if(isCurrentCharacter&&gesture==='fidget')");
+    expect(html).toContain("if(isCurrentCharacter&&gesture==='look_away')");
+    expect(html).toContain("if(isCurrentCharacter&&(emotion==='worried'||emotion==='sad'))");
     expect(html).toContain("talk=Math.max(talk,.24)");
   });
 
