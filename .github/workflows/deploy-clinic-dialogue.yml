@@ -1,0 +1,146 @@
+name: Deploy and smoke-test clinic Groq dialogue
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "supabase/functions/clinic-dialogue/**"
+      - "supabase/config.toml"
+      - ".github/workflows/deploy-clinic-dialogue.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: clinic-dialogue-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy-and-smoke-test:
+    name: Deploy clinic-dialogue and verify Groq
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Check deployment credential
+        id: credentials
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          if [ -z "$SUPABASE_ACCESS_TOKEN" ]; then
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            {
+              echo "## Clinic dialogue deployment skipped"
+              echo
+              echo "Add the GitHub Actions secret `SUPABASE_ACCESS_TOKEN` to deploy the Edge Function without using Lovable AI credits."
+            } >> "$GITHUB_STEP_SUMMARY"
+            echo "::warning::SUPABASE_ACCESS_TOKEN is not configured; deployment and live Groq smoke test were skipped."
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Set up Supabase CLI
+        if: steps.credentials.outputs.ready == 'true'
+        uses: supabase/setup-cli@3c2f5e2ae34c34e428e8e206e2c4d21fa2d20fbf
+        with:
+          version: latest
+
+      - name: Deploy only clinic-dialogue
+        if: steps.credentials.outputs.ready == 'true'
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          supabase functions deploy clinic-dialogue \
+            --project-ref qtswktiwsgkljtbhjzez \
+            --no-verify-jwt \
+            --use-api \
+            --yes
+
+      - name: Verify a real Groq response through the deployed function
+        if: steps.credentials.outputs.ready == 'true'
+        shell: bash
+        run: |
+          set -a
+          source .env
+          set +a
+
+          node --input-type=module <<'NODE'
+          const endpoint = `${process.env.SUPABASE_URL.replace(/\\/+$/, "")}/functions/v1/clinic-dialogue`;
+          const publishableKey = process.env.SUPABASE_PUBLISHABLE_KEY;
+
+          if (!endpoint.startsWith("https://") || !publishableKey?.startsWith("sb_publishable_")) {
+            console.error("The public Supabase URL or publishable key is missing from .env.");
+            process.exit(1);
+          }
+
+          const response = await fetch(endpoint, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "apikey": publishableKey,
+              "Authorization": `Bearer ${publishableKey}`,
+              "Origin": "https://id-preview--28de6ea1-9632-4f2b-910b-12d25d0178be.lovable.app"
+            },
+            body: JSON.stringify({
+              source: "child",
+              case_context: {
+                name: "اختبار آلي خيالي",
+                age: "8 سنوات",
+                reason: "اختبار اتصال تقني فقط",
+                current_stage: "اختبار سلامة الربط"
+              },
+              user_message: "ده اختبار تقني خيالي. رد بجملة مصرية طبيعية قصيرة: إزيك النهارده؟",
+              history: [],
+              memory: {}
+            }),
+            signal: AbortSignal.timeout(35000),
+            cache: "no-store"
+          });
+
+          let result = {};
+          try {
+            result = await response.json();
+          } catch {
+            console.error(`The function returned non-JSON content (HTTP ${response.status}).`);
+            process.exit(1);
+          }
+
+          if (!response.ok) {
+            console.error(`The function returned HTTP ${response.status}; code=${String(result.code || "unknown")}.`);
+            if (result.code === "missing_groq_key") {
+              console.error("Add GROQ_API_KEY to the Lovable Cloud/Supabase Edge Function secrets.");
+            } else if (result.code === "origin_not_allowed") {
+              console.error("The preview origin is not allowed by the function's CORS configuration.");
+            }
+            process.exit(1);
+          }
+
+          const required = [
+            "character_reply",
+            "next_question",
+            "body_language",
+            "memory_update",
+            "coach_note",
+            "topic",
+            "risk_flag"
+          ];
+          const invalid = required.filter((key) => typeof result[key] !== "string" || !result[key].trim());
+          if (invalid.length) {
+            console.error("The live response is missing required text fields: " + invalid.join(", "));
+            process.exit(1);
+          }
+
+          if (!["emotion", "timeline", "medical", "school", "family", "peer", "impact", "strengths", "autonomy", "general"].includes(result.topic)) {
+            console.error("The live response contains an unsupported topic.");
+            process.exit(1);
+          }
+          if (!["none", "safeguarding", "urgent_medical"].includes(result.risk_flag)) {
+            console.error("The live response contains an unsupported risk flag.");
+            process.exit(1);
+          }
+
+          console.log("PASS: deployed clinic-dialogue returned a valid structured response from Groq.");
+          NODE
