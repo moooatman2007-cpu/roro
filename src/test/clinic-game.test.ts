@@ -178,6 +178,7 @@ describe("Roro clinic learning game", () => {
   });
 
   it("returns a character affect and gesture for expressive dialogue", () => {
+    const edge = readFileSync(resolve(process.cwd(), "supabase/functions/clinic-dialogue/index.ts"), "utf8");
     expect(edge).toContain('emotion: {');
     expect(edge).toContain('gesture: {');
     expect(edge).toContain('اجعل character_reply حوارًا حيًا قصيرًا بصوت الشخصية فقط');
