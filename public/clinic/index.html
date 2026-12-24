@@ -1377,23 +1377,6 @@ header .birthday-return{background:#e9dfd1!important;border-color:#e9dfd1!import
  #ui{background:linear-gradient(155deg,#eee5d9,#e5dbce)!important}
 }
 #v{position:relative}
-.cam-bar{
-  position:absolute;z-index:11;bottom:10px;left:50%;transform:translateX(-50%);
-  display:flex;align-items:center;gap:5px;flex-wrap:nowrap;overflow-x:auto;max-width:calc(100% - 16px);
-  padding:5px 8px;border-radius:999px;scrollbar-width:none;
-  border:1px solid #C3C2CD38;background:#161E31d9;
-  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
-  box-shadow:0 8px 26px #090e1a66;
-}
-.cam-bar::-webkit-scrollbar,.room-bar::-webkit-scrollbar{display:none}
-.cam-btn{
-  width:auto!important;min-height:30px!important;margin:0!important;
-  padding:4px 10px!important;border-radius:999px!important;border:1px solid transparent!important;
-  background:transparent!important;color:#C3C2CD!important;font:600 11.5px/1.3 Tajawal,system-ui,sans-serif!important;
-  cursor:pointer;transition:.18s;white-space:nowrap;box-shadow:none!important;
-}
-.cam-btn:hover{background:#3B4E6F66!important;color:#fff!important}
-.cam-btn.active{background:#6de0c526!important;border-color:#6de0c588!important;color:#c7f7eb!important}
 .stage-bubbles{position:absolute;inset:0;z-index:9;pointer-events:none;overflow:hidden}
 .head-bubble{
   position:absolute;max-width:min(240px,46vw);padding:8px 12px;border-radius:14px;
@@ -1410,30 +1393,97 @@ header .birthday-return{background:#e9dfd1!important;border-color:#e9dfd1!import
   content:"";position:absolute;left:50%;bottom:-7px;transform:translateX(-50%);
   border-width:7px 7px 0;border-style:solid;border-color:#161E31eb transparent transparent;
 }
-.room-bar{
-  position:absolute;z-index:11;top:10px;left:50%;transform:translateX(-50%);
-  display:flex;align-items:center;gap:5px;flex-wrap:nowrap;overflow-x:auto;max-width:calc(100% - 16px);
-  padding:4px 8px;border-radius:999px;scrollbar-width:none;
-  border:1px solid #C3C2CD44;background:#161E31e0;
-  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
-  box-shadow:0 8px 26px #090e1a66;
-}
-.room-btn{
-  width:auto!important;min-height:30px!important;margin:0!important;
-  padding:4px 11px!important;border-radius:999px!important;border:1px solid transparent!important;
-  background:transparent!important;color:#C3C2CD!important;font:700 12px/1.3 Tajawal,system-ui,sans-serif!important;
-  cursor:pointer;transition:.18s;white-space:nowrap;box-shadow:none!important;
-}
-.room-btn:hover{background:#3B4E6F66!important;color:#fff!important}
-.room-btn.active{background:linear-gradient(135deg,#6de0c533,#e5c2872a)!important;border-color:#e5c28788!important;color:#fff6e3!important}
 .walk-pad{
-  position:absolute;z-index:11;bottom:52px;right:10px;touch-action:none;
+  position:absolute;z-index:11;bottom:48px;right:10px;touch-action:none;
   display:none;grid-template-columns:repeat(3,36px);grid-template-rows:repeat(2,36px);gap:4px;
   padding:5px;border-radius:14px;border:1px solid #C3C2CD38;background:#161E31d9;
   backdrop-filter:blur(12px);box-shadow:0 8px 24px #090e1a66;
 }
+#v #roomBar,
+#v #camBar{
+  position:absolute!important;
+  z-index:11!important;
+  left:8px!important;
+  right:8px!important;
+  transform:none!important;
+  width:auto!important;
+  max-width:none!important;
+  display:flex!important;
+  flex-direction:row!important;
+  flex-wrap:nowrap!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  gap:5px!important;
+  overflow-x:auto!important;
+  overflow-y:hidden!important;
+  padding:4px 6px!important;
+  border-radius:12px!important;
+  scrollbar-width:none;
+  border:1px solid #C3C2CD40!important;
+  background:#161E31d9!important;
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+  box-shadow:0 4px 16px #090e1a55!important;
+}
+#v #roomBar{top:6px!important;bottom:auto!important}
+#v #camBar{bottom:6px!important;top:auto!important}
+#v #roomBar::-webkit-scrollbar,
+#v #camBar::-webkit-scrollbar{display:none}
+#v #roomBar button,
+#v #camBar button{
+  display:inline-flex!important;
+  flex:0 0 auto!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:auto!important;
+  min-width:0!important;
+  min-height:28px!important;
+  height:28px!important;
+  margin:0!important;
+  padding:3px 9px!important;
+  border-radius:9px!important;
+  border:1px solid transparent!important;
+  background:transparent!important;
+  color:#C3C2CD!important;
+  font:700 11px/1.2 Tajawal,system-ui,sans-serif!important;
+  white-space:nowrap!important;
+  box-shadow:none!important;
+}
+#v #roomBar button:hover,
+#v #camBar button:hover{background:#3B4E6F66!important;color:#fff!important}
+#v #roomBar button.active{background:linear-gradient(135deg,#6de0c533,#e5c2872a)!important;border-color:#e5c28788!important;color:#fff6e3!important}
+#v #camBar button.active{background:#6de0c526!important;border-color:#6de0c588!important;color:#c7f7eb!important}
+@media(min-width:700px){
+  .stage-bubbles{position:absolute;inset:0;z-index:9;pointer-events:none;overflow:hidden}
+.head-bubble{
+  position:absolute;max-width:min(240px,46vw);padding:8px 12px;border-radius:14px;
+  background:#161E31eb;color:#f2f4f8;border:1px solid #6de0c588;
+  box-shadow:0 10px 28px #080d1877;backdrop-filter:blur(10px);
+  font-size:12px;line-height:1.55;text-align:right;
+  transform:translate(-50%,-100%);transition:opacity .22s ease;
+}
+.head-bubble.patient{border-color:#ff9684aa;background:#1E2F4Df0}
+.head-bubble.doctor{border-color:#6de0c5aa;background:#161E31f2}
+.head-bubble strong{display:block;font-size:10.5px;color:#6de0c5;margin-bottom:2px}
+.head-bubble.patient strong{color:#ffb4a6}
+.head-bubble::after{
+  content:"";position:absolute;left:50%;bottom:-7px;transform:translateX(-50%);
+  border-width:7px 7px 0;border-style:solid;border-color:#161E31eb transparent transparent;
+}
+.walk-pad{
+  position:absolute;z-index:11;bottom:48px;right:10px;touch-action:none;
+  display:none;grid-template-columns:repeat(3,36px);grid-template-rows:repeat(2,36px);gap:4px;
+  padding:5px;border-radius:14px;border:1px solid #C3C2CD38;background:#161E31d9;
+  backdrop-filter:blur(12px);box-shadow:0 8px 24px #090e1a66;
+}
+#v #roomBar,#v #camBar{
+    left:50%!important;right:auto!important;transform:translateX(-50%)!important;width:max-content!important;max-width:calc(100% - 24px)!important;border-radius:999px!important;
+  }
+}
 @media(max-width:600px){
-  .room-btn,.cam-btn{font-size:11px!important;padding:3px 9px!important;min-height:28px!important}
+  header .speech-clinic-link{display:none!important}
+  header .birthday-return{width:auto!important;min-width:64px!important;padding:0 10px!important;font-size:12px!important}
+  .room-btn,.cam-btn{font-size:11px!important;padding:3px 8px!important;min-height:26px!important}
   .head-bubble{max-width:62vw;font-size:11px;padding:6px 10px}
 }
 .walk-pad.visible{display:grid}
