@@ -19,6 +19,16 @@ button:hover,button:focus-visible{border-color:#23423a;outline:2px solid #9aae9c
 .bubble .who{display:block;margin-bottom:3px;font-size:12px;font-weight:700;color:#66796d}
 .bubble.patient{border-right:4px solid #bd8e54;background:#fffaf1}
 .bubble.doctor{border-right:4px solid #5b8879;background:#f4faf5}
+.direct-chat-choice{
+ border:2px solid #6f9b88!important;
+ background:linear-gradient(135deg,#edf7ef,#fffdf7)!important;
+ color:#254d3e!important;
+ font-weight:800!important;
+ box-shadow:0 4px 14px #355e4b18;
+}
+.direct-chat-choice::after{content:'محادثة حرة — الشخصية ترد على كلامك';display:block;font-size:11px;font-weight:500;color:#61796c;margin-top:3px}
+.direct-chat-choice:focus-visible{outline:3px solid #9bbba8!important;outline-offset:2px}
+
 .bubble.context{background:transparent;border:0;box-shadow:none;padding:2px 3px;color:#5f6e64}
 .typing-bubble{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
 .typing-label{color:#617368;font-size:13px}
@@ -2616,11 +2626,13 @@ function ask(){
  const adaptive=adaptiveSceneForCurrentStage(s);
  if(adaptive.branchNote)bubble('فرع الحكاية',adaptive.branchNote,'context');
  bubble(s.from||c.n,adaptive.intro,'patient');bubble('سؤال المقابلة',adaptive.prompt,'doctor');
+  const directChat=btn('💬 افتحي محادثة مباشرة مع '+(s.from||c.n),()=>{caseMemory.dialogue.activeQuestion=adaptive.prompt;freePractice()});
+  directChat.classList.add('direct-chat-choice');
  if('speechSynthesis' in window)btn('🔊 اسمعي الحوار بصوت الجهاز',()=>speakText((s.from||c.n)+'. '+adaptive.intro+' '+adaptive.prompt));
  const shuffled=s.options.map((o,k)=>({o,k}));
  for(let x=shuffled.length-1;x>0;x--){const y=Math.floor(Math.random()*(x+1));[shuffled[x],shuffled[y]]=[shuffled[y],shuffled[x]]}
  shuffled.forEach(({o,k},index)=>{const b=btn(o.text,()=>pick(k));b.classList.add('answer-option');b.dataset.choice=String(index+1)});
- btn('✍️ أجرب صياغة من عندي',()=>{caseMemory.dialogue.activeQuestion=adaptive.prompt;freePractice()});notesButton();
+ btn('✍️ أجرب صياغة تانية',()=>{caseMemory.dialogue.activeQuestion=adaptive.prompt;freePractice()});notesButton();
 }
 
 function normalizeArabic(value){
@@ -3220,14 +3232,16 @@ function liveHumans(t){
   if(!h.root.visible)continue;
   for(const b in h.base){h.B[b].quaternion.copy(h.base[b].q);h.B[b].position.copy(h.base[b].p)}
   const ph=n.length;
-  const actorMatches=currentActor==='child'?n===kidKey:
-   currentActor==='caregiver'||currentActor==='teacher'?n===adult:n==='roro';
   const speaking=talk>0&&(
    (isKid&&activeSpeaker==='child'&&n===kidKey)||
    (n==='roro'&&activeSpeaker==='roro')||
    (n===adult&&activeSpeaker==='adult')
   );
-  const acting=actorMatches&&speaking;
+  const isCurrentCharacter=
+   (activeSpeaker==='child'&&currentActor==='child'&&n===kidKey)||
+   (activeSpeaker==='adult'&&['family','school','caregiver','teacher'].includes(currentActor)&&n===adult);
+  const isDoctorSpeaking=activeSpeaker==='roro'&&n==='roro';
+  const acting=speaking&&(isCurrentCharacter||isDoctorSpeaking);
   const shy=isKid&&(emotion==='hesitant'||emotion==='worried'||mood<0)?1:0;
   const focusYaw=selectedTool===null?0:(selectedTool-1.5)*.12;
   const idleBreath=Math.sin(t*1.55+ph)*.012;
@@ -3237,36 +3251,41 @@ function liveHumans(t){
   if(acting){
    const speechPulse=Math.sin(t*10+ph);
    turnBone(h,'MJaw',V3(1,0,0).applyQuaternion(h.root.quaternion),(.025+Math.abs(speechPulse)*.07));
-   if(gesture==='look_away')turnBone(h,'Head',AY,isKid?-.34:.22);
-   if(gesture==='nod')turnBone(h,'Head',AX,Math.sin(t*6)*.105);
-   if(gesture==='lean_forward')turnBone(h,'Spine1',AX,-.12);
-   if(gesture==='lean_back')turnBone(h,'Spine1',AX,.10);
-   if(gesture==='fidget'){
+   if(isDoctorSpeaking){
+    turnBone(h,'RUpperArm',AZ,-.08-Math.abs(speechPulse)*.045);
+    turnBone(h,'RForearm',AX,-.10-Math.sin(t*2.4)*.045);
+    turnBone(h,'Head',AY,.08);
+   }
+   if(isCurrentCharacter&&gesture==='look_away')turnBone(h,'Head',AY,isKid?-.34:.22);
+   if(isCurrentCharacter&&gesture==='nod')turnBone(h,'Head',AX,Math.sin(t*6)*.105);
+   if(isCurrentCharacter&&gesture==='lean_forward')turnBone(h,'Spine1',AX,-.12);
+   if(isCurrentCharacter&&gesture==='lean_back')turnBone(h,'Spine1',AX,.10);
+   if(isCurrentCharacter&&gesture==='fidget'){
     turnBone(h,'RForearm',AX,-.28-Math.sin(t*7)*.16);
     turnBone(h,'RHand',AZ,Math.sin(t*8)*.24);
-   }else if(gesture==='open_hands'){
+   }else if(isCurrentCharacter&&gesture==='open_hands'){
     turnBone(h,'LUpperArm',AZ,-.12);
     turnBone(h,'RUpperArm',AZ,.12);
     turnBone(h,'LForearm',AX,-.12);
     turnBone(h,'RForearm',AX,-.12);
-   }else if(gesture==='shrug'){
+   }else if(isCurrentCharacter&&gesture==='shrug'){
     turnBone(h,'LUpperArm',AX,-.12);
     turnBone(h,'RUpperArm',AX,-.12);
     turnBone(h,'LForearm',AZ,-.12);
     turnBone(h,'RForearm',AZ,.12);
-   }else if(gesture==='still'){
+   }else if(isCurrentCharacter&&gesture==='still'){
     turnBone(h,'RForearm',AX,-.10-Math.sin(t*2.2)*.04);
     turnBone(h,'RHand',AZ,Math.sin(t*2.8)*.05);
    }
-   if(emotion==='worried'||emotion==='sad'){
+   if(isCurrentCharacter&&(emotion==='worried'||emotion==='sad')){
     turnBone(h,'LInnerEyebrow',AX,-.055);
     turnBone(h,'RInnerEyebrow',AX,.055);
-   }else if(emotion==='curious'){
+   }else if(isCurrentCharacter&&emotion==='curious'){
     turnBone(h,'MMiddleEyebrow',AX,.045);
-   }else if(emotion==='frustrated'){
+   }else if(isCurrentCharacter&&emotion==='frustrated'){
     turnBone(h,'LInnerEyebrow',AX,.04);
     turnBone(h,'RInnerEyebrow',AX,-.04);
-   }else if(emotion==='relieved'){
+   }else if(isCurrentCharacter&&emotion==='relieved'){
     turnBone(h,'LMouthCorner',AX,-.025);
     turnBone(h,'RMouthCorner',AX,.025);
    }
