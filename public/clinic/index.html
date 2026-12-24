@@ -1411,14 +1411,23 @@ function texCanvas(kind){
   for(let y=0;y<512;y+=4){g.fillStyle='rgba(255,255,255,.075)';g.fillRect(0,y,512,1)}
   for(let x=0;x<512;x+=4){g.fillStyle='rgba(35,40,54,.055)';g.fillRect(x,0,1,512)}
  }else{
-  g.fillStyle='#e8dfd3';g.fillRect(0,0,512,512);
-  for(let i=0;i<1700;i++){const x=(i*73)%512,y=(i*139)%512,a=.018+(i%5)*.006;g.fillStyle='rgba(72,68,69,'+(a*1.12)+')';g.fillRect(x,y,1+(i%3),1+(i%2))}
+  // Cool mineral plaster base with subtle stone grain.
+  g.fillStyle='#85858d';g.fillRect(0,0,512,512);
+  for(let i=0;i<2400;i++){
+   const x=(i*73)%512,y=(i*139)%512,a=.024+(i%6)*.008;
+   g.fillStyle='rgba(37,43,58,'+a+')';g.fillRect(x,y,1+(i%3),1+(i%2));
+  }
+  for(let y=0;y<512;y+=8){
+   g.strokeStyle='rgba(255,249,238,.035)';g.lineWidth=1;
+   g.beginPath();g.moveTo(0,y);g.lineTo(512,y+Math.sin(y*.04)*1.8);g.stroke();
+  }
  }
  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy());return t;
 }
 const woodTex=texCanvas('wood'),fabricTex=texCanvas('fabric'),plasterTex=texCanvas('plaster');
 const wood=new T.MeshStandardMaterial({color:'#92745e',map:woodTex,bumpMap:woodTex,bumpScale:.018,roughness:.78});
-const wallMat=new T.MeshStandardMaterial({color:'#e8dfd1',map:plasterTex,bumpMap:plasterTex,bumpScale:.026,roughness:.96});
+const wallMat=new T.MeshStandardMaterial({color:'#a9a6a8',map:plasterTex,bumpMap:plasterTex,bumpScale:.042,roughness:.97});
+const featureWallMat=new T.MeshStandardMaterial({color:'#626979',map:plasterTex,bumpMap:plasterTex,bumpScale:.038,roughness:.96});
 const panelMat=new T.MeshStandardMaterial({color:'#71615d',map:woodTex,bumpMap:woodTex,bumpScale:.012,roughness:.82});
 const fabric=new T.MeshStandardMaterial({color:'#e6dac8',map:fabricTex,bumpMap:fabricTex,bumpScale:.012,roughness:.98});
 const upholstery=new T.MeshStandardMaterial({color:'#29344f',map:fabricTex,bumpMap:fabricTex,bumpScale:.016,roughness:.96});
@@ -1427,9 +1436,10 @@ const carpet=new T.MeshStandardMaterial({color:'#667086',map:fabricTex,bumpMap:f
 const backZ=-3.47;
 function wall(x,y,z,w,h,d,material=wallMat){return add(S,box,'#ded6c9',x,y,z,w,h,d,material)}
 // A complete room shell: plaster, side returns, a recessed window opening and a dropped ceiling.
-wall(-1.525,2.55,backZ,5.95,5.1,.18);wall(4.025,2.55,backZ,.95,5.1,.18);
-wall(2.5,4.475,backZ,2.1,1.25,.18);wall(2.5,.775,backZ,2.1,1.55,.18);
-wall(-4.42,2.55,0,.16,5.1,7.02);wall(4.42,2.55,0,.16,5.1,7.02);
+// Rear feature wall: visible smoky slate with a navy cast; side walls: lighter stone grey.
+wall(-1.525,2.55,backZ,5.95,5.1,.18,featureWallMat);wall(4.025,2.55,backZ,.95,5.1,.18,featureWallMat);
+wall(2.5,4.475,backZ,2.1,1.25,.18,featureWallMat);wall(2.5,.775,backZ,2.1,1.55,.18,featureWallMat);
+wall(-4.42,2.55,0,.16,5.1,7.02,wallMat);wall(4.42,2.55,0,.16,5.1,7.02,wallMat);
 add(S,box,'#eee6d9',0,5.12,0,9,.18,7.05,mat('#e6dfd4',.9));
 /* Removed detached-looking dark brown crown strips from the room walls. */
 // Warm oak floor with real board seams and staggered joints.
