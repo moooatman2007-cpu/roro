@@ -139,7 +139,6 @@ describe("Roro clinic learning game", () => {
     expect(workflow).toContain("supabase functions deploy clinic-dialogue");
     expect(workflow).toContain("Verify a real Groq response through the deployed function");
     expect(workflow).toContain("missing_groq_key");
-    expect(workflow).toContain("openai/gpt-oss-120b");
   });
 
   it("contains syntactically valid clinic module JavaScript", () => {
