@@ -2965,6 +2965,11 @@ function setClinicRoom(room){
  if(changed&&['office','lobby3d','psych'].includes(room)){
   camTargetYaw=0;camTargetPitch=0;camYaw=0;camPitch=0;
  }
+ if(changed&&room==='lobby3d'){
+  // Start inside the reception wing; its rear wall is at local Z=3.52.
+  curCamX=-9.2;curCamY=2.8;curCamZ=3.05;
+  curLookX=-9.2;curLookY=1.45;curLookZ=-1.35;
+ }
  syncDoctorOfficePresence(room);
  if(roomBarEl)roomBarEl.querySelectorAll('.room-btn').forEach(button=>button.classList.toggle('active',button.dataset.room===room));
  if(walkPadEl)walkPadEl.classList.toggle('visible',room==='walk');
@@ -2988,8 +2993,8 @@ async function beginReceptionArrival(k){
  await waitForClinicRigs(['receptionist',c.model||'selim',c.adultModel||'parent']);
  const child=childRigForCase(),adult=adultRigForCase(),receptionist=H.receptionist;
  if(receptionist){receptionist.root.position.set(-10.1,receptionist.standingRootY,.28);receptionist.root.rotation.set(0,0,0)}
- if(child)setRigStandingAt(child,V3(-12.45,0,2.55),0);
- if(adult)setRigStandingAt(adult,V3(-13.0,0,2.95),0);
+ if(child)setRigStandingAt(child,V3(-12.45,0,1.65),0);
+ if(adult)setRigStandingAt(adult,V3(-13.0,0,2.05),0);
  doctorReceptionLine('أهلًا بيكم في مركز د. رورو. عندكم موعد أو جايين تسألوا عن مقابلة؟');
  bubble(c.n,'إحنا جايين نقابل الدكتورة.','patient');
  renderInterviewQuestion('الطفل والأسرة','موظفة الاستقبال هتسجل الوصول وتوضح مين هيدخل مع الطفل.','اختاري ترتيب المرافق قبل التوجه للانتظار.');
@@ -3003,8 +3008,8 @@ async function chooseClinicCompanion(mode){
  const child=childRigForCase(),adult=adultRigForCase();
  screen('تسجيل الوصول — الاستقبال','موظفة الاستقبال بتراجع الموعد الافتراضي داخل اللعبة، من غير إدخال أي معلومات شخصية حقيقية.');
  doctorReceptionLine(mode==='with'?'تمام، ولي الأمر يقدر يدخل الجلسة مع الطفل لو حابب.':'تمام، ولي الأمر يقدر يستنى في منطقة الانتظار ونستدعيه لو احتجنا رأيه.');
- if(child)await walkRigTo(child,[V3(-11.4,0,2.65),V3(-10.7,0,2.65)],950);
- if(adult)await walkRigTo(adult,[V3(-12.0,0,3.15),V3(-11.15,0,3.15)],1050);
+ if(child)await walkRigTo(child,[V3(-11.4,0,1.65),V3(-10.7,0,1.65)],950);
+ if(adult)await walkRigTo(adult,[V3(-12.0,0,2.05),V3(-11.15,0,2.05)],1050);
  doctorReceptionLine('تم تسجيل الوصول. رقم انتظاركم '+clinicJourney.token+'. اتفضلوا منطقة الانتظار، والدكتورة هتنادي عليكم لما تجهز.');
  if(child)await walkRigTo(child,[V3(-7.1,0,1.0),V3(-5.35,0,.78)],1250);
  if(adult)await walkRigTo(adult,[V3(-9.2,0,1.1),V3(-8.65,0,.78)],1250);
@@ -4679,7 +4684,7 @@ function updateFloatingHeadBubble(){
  headBubbleEl.style.top=Math.round(sy)+'px';
  headBubbleEl.style.opacity='1';
 }
-let curCamX=-.42,curCamY=2.05,curCamZ=5.1,curLookX=-.42,curLookY=1.18,curLookZ=-.5;
+let curCamX=-9.2,curCamY=2.8,curCamZ=3.05,curLookX=-9.2,curLookY=1.45,curLookZ=-1.35;
 R.setAnimationLoop(()=>{const d=Math.min(clock.getDelta(),.05),t=clock.elapsedTime,e=Math.min(d*3,1);mixer?.update(d);talk-=d;
  L.intensity=2.08+Math.sin(t*.12)*.08;
  const trustWarmth=T.MathUtils.clamp((trust-.3)/.55,0,1);
@@ -4709,6 +4714,8 @@ R.setAnimationLoop(()=>{const d=Math.min(clock.getDelta(),.05),t=clock.elapsedTi
  const kidKey=c?.model||(name==='مريم'?'mariam':name==='يوسف'?'youssef':'selim');
  const adultKey=c?.adultModel||(name==='يوسف'?'father':'parent');
  const activeCam=camPreset==='auto'?(activeSpeaker==='roro'?'roro':activeSpeaker==='child'?'child':activeSpeaker==='adult'?'adult':'wide'):camPreset;
+ const lobbyFov=buildingRoom==='lobby3d'?58:40;
+ if(Math.abs(C.fov-lobbyFov)>.01){C.fov=lobbyFov;C.updateProjectionMatrix();}
  let tCamX=-.42,tCamY=narrowViewport?2.12:2.05,tCamZ=far,tLookX=-.42,tLookY=1.18,tLookZ=-.5;
  if(buildingRoom==='walk'){
   const speed=3.4*d;
@@ -4730,31 +4737,26 @@ R.setAnimationLoop(()=>{const d=Math.min(clock.getDelta(),.05),t=clock.elapsedTi
   tLookZ=walkPos.z-Math.cos(walkYaw)*3.0;
  }else if(buildingRoom==='lobby3d'&&clinicJourney?.phase!=='idle'&&camPreset==='child'&&childRigForCase()?.B?.Head){
   const hp=childRigForCase().B.Head.getWorldPosition(V3());
-  tCamX=hp.x+.2;tCamY=hp.y+.12;tCamZ=hp.z+2.6;tLookX=hp.x;tLookY=hp.y-.12;tLookZ=hp.z;
+  tCamX=hp.x+.2;tCamY=hp.y+.18;tCamZ=Math.min(3.15,hp.z+1.3);tLookX=hp.x;tLookY=hp.y-.12;tLookZ=hp.z;
  }else if(buildingRoom==='lobby3d'&&clinicJourney?.phase!=='idle'&&camPreset==='adult'&&adultRigForCase()?.B?.Head){
   const hp=adultRigForCase().B.Head.getWorldPosition(V3());
-  tCamX=hp.x+.2;tCamY=hp.y+.12;tCamZ=hp.z+2.7;tLookX=hp.x;tLookY=hp.y-.12;tLookZ=hp.z;
+  tCamX=hp.x+.2;tCamY=hp.y+.18;tCamZ=Math.min(3.15,hp.z+1.3);tLookX=hp.x;tLookY=hp.y-.12;tLookZ=hp.z;
  }else if(buildingRoom==='lobby3d'){
   if(clinicJourney?.phase==='arrival'||clinicJourney?.phase==='checkin'){
    const lobbyActors=[H.receptionist,childRigForCase(),adultRigForCase()].filter(h=>h?.root?.visible!==false&&h?.root?.position);
-   let centerX=-11.75,centerZ=1.85,spanX=2.8;
+   let centerX=-11.75,centerZ=1.85;
    if(lobbyActors.length){
     const xs=lobbyActors.map(h=>h.root.position.x),zs=lobbyActors.map(h=>h.root.position.z);
     centerX=(Math.min(...xs)+Math.max(...xs))/2;
     centerZ=(Math.min(...zs)+Math.max(...zs))/2;
-    spanX=Math.max(...xs)-Math.min(...xs);
    }
-   const frameWidth=Math.max(4.2,spanX+1.25);
-   const frameDepth=Math.max(6.1,frameWidth/(2*Math.tan(C.fov*Math.PI/360)*Math.max(C.aspect,.65)));
-   tCamX=centerX;tCamY=2.4;tCamZ=centerZ+frameDepth;
-   tLookX=centerX;tLookY=1.25;tLookZ=centerZ;
+   tCamX=centerX;tCamY=2.75;tCamZ=3.05;
+   tLookX=centerX;tLookY=1.25;tLookZ=Math.max(-.2,centerZ-.6);
   }else if(clinicJourney?.phase==='waiting'){
-   const frameWidth=4.55;
-   const frameDepth=Math.max(6.4,frameWidth/(2*Math.tan(C.fov*Math.PI/360)*Math.max(C.aspect,.65)));
-   tCamX=-7.0;tCamY=2.35;tCamZ=.78+frameDepth;
-   tLookX=-7.0;tLookY=1.2;tLookZ=.78;
+   tCamX=-7.0;tCamY=2.65;tCamZ=3.1;
+   tLookX=-7.0;tLookY=1.15;tLookZ=.78;
   }else{
-   tCamX=-9.2;tCamY=2.15;tCamZ=5.3;tLookX=-9.2;tLookY=1.55;tLookZ=-2.2;
+   tCamX=-9.2;tCamY=2.8;tCamZ=3.05;tLookX=-9.2;tLookY=1.45;tLookZ=-1.35;
   }
  }else if(buildingRoom==='journey'){
   const movingRig=clinicJourney?.phase==='inviting-caregiver'?adultRigForCase():childRigForCase();
