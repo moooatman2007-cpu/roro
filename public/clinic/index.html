@@ -2947,7 +2947,7 @@ function syncDoctorOfficePresence(room){
    rotation:doctor.root.rotation.clone()
   };
  }
- if(room==='office'&&!c){
+ if(room==='office'){
   // Put the seated doctor behind the executive desk; its scale and seated arm pose match this desk.
   doctor.root.position.set(9.3,0,-1.25);
   doctor.root.rotation.set(0,0,0);
@@ -2988,8 +2988,8 @@ async function beginReceptionArrival(k){
  await waitForClinicRigs(['receptionist',c.model||'selim',c.adultModel||'parent']);
  const child=childRigForCase(),adult=adultRigForCase(),receptionist=H.receptionist;
  if(receptionist){receptionist.root.position.set(-10.1,receptionist.standingRootY,.28);receptionist.root.rotation.set(0,0,0)}
- if(child)setRigStandingAt(child,V3(-13.0,0,2.65),0);
- if(adult)setRigStandingAt(adult,V3(-13.6,0,3.15),0);
+ if(child)setRigStandingAt(child,V3(-12.45,0,2.55),0);
+ if(adult)setRigStandingAt(adult,V3(-13.0,0,2.95),0);
  doctorReceptionLine('أهلًا بيكم في مركز د. رورو. عندكم موعد أو جايين تسألوا عن مقابلة؟');
  bubble(c.n,'إحنا جايين نقابل الدكتورة.','patient');
  renderInterviewQuestion('الطفل والأسرة','موظفة الاستقبال هتسجل الوصول وتوضح مين هيدخل مع الطفل.','اختاري ترتيب المرافق قبل التوجه للانتظار.');
@@ -4571,9 +4571,10 @@ if(walkPadEl){
  walkPadEl.querySelectorAll('button').forEach(b=>{
   const dir=b.dataset.dir;
   const set=(v)=>{if(dir)walkKeys[dir]=v;walkTarget=null};
-  b.addEventListener('pointerdown',()=>set(true));
+  b.addEventListener('pointerdown',event=>{set(true);try{b.setPointerCapture(event.pointerId)}catch(_){}});
   b.addEventListener('pointerup',()=>set(false));
-  b.addEventListener('pointerleave',()=>set(false));
+  b.addEventListener('pointercancel',()=>set(false));
+  b.addEventListener('lostpointercapture',()=>set(false));
  });
 }
 window.addEventListener('keydown',e=>{
@@ -4592,6 +4593,7 @@ window.addEventListener('keyup',e=>{
  if(k==='a'||e.key==='ArrowLeft')walkKeys.left=false;
  if(k==='d'||e.key==='ArrowRight')walkKeys.right=false;
 });
+window.addEventListener('blur',()=>{Object.keys(walkKeys).forEach(key=>{walkKeys[key]=false});walkTarget=null});
 const roomBarEl=document.getElementById('roomBar');
 function enterBuildingRoom(room){
  if(room==='speech'){location.href='./speech/';return}
@@ -4726,11 +4728,40 @@ R.setAnimationLoop(()=>{const d=Math.min(clock.getDelta(),.05),t=clock.elapsedTi
   tLookX=walkPos.x-Math.sin(walkYaw)*3.0;
   tLookY=walkPos.y+Math.sin(walkPitch)*2.2;
   tLookZ=walkPos.z-Math.cos(walkYaw)*3.0;
+ }else if(buildingRoom==='lobby3d'&&clinicJourney?.phase!=='idle'&&camPreset==='child'&&childRigForCase()?.B?.Head){
+  const hp=childRigForCase().B.Head.getWorldPosition(V3());
+  tCamX=hp.x+.2;tCamY=hp.y+.12;tCamZ=hp.z+2.6;tLookX=hp.x;tLookY=hp.y-.12;tLookZ=hp.z;
+ }else if(buildingRoom==='lobby3d'&&clinicJourney?.phase!=='idle'&&camPreset==='adult'&&adultRigForCase()?.B?.Head){
+  const hp=adultRigForCase().B.Head.getWorldPosition(V3());
+  tCamX=hp.x+.2;tCamY=hp.y+.12;tCamZ=hp.z+2.7;tLookX=hp.x;tLookY=hp.y-.12;tLookZ=hp.z;
  }else if(buildingRoom==='lobby3d'){
-  tCamX=-9.2;tCamY=2.15;tCamZ=5.3;tLookX=-9.2;tLookY=1.55;tLookZ=-2.2;
+  if(clinicJourney?.phase==='arrival'||clinicJourney?.phase==='checkin'){
+   const lobbyActors=[H.receptionist,childRigForCase(),adultRigForCase()].filter(h=>h?.root?.visible!==false&&h?.root?.position);
+   let centerX=-11.75,centerZ=1.85,spanX=2.8;
+   if(lobbyActors.length){
+    const xs=lobbyActors.map(h=>h.root.position.x),zs=lobbyActors.map(h=>h.root.position.z);
+    centerX=(Math.min(...xs)+Math.max(...xs))/2;
+    centerZ=(Math.min(...zs)+Math.max(...zs))/2;
+    spanX=Math.max(...xs)-Math.min(...xs);
+   }
+   const frameWidth=Math.max(4.2,spanX+1.25);
+   const frameDepth=Math.max(6.1,frameWidth/(2*Math.tan(C.fov*Math.PI/360)*Math.max(C.aspect,.65)));
+   tCamX=centerX;tCamY=2.4;tCamZ=centerZ+frameDepth;
+   tLookX=centerX;tLookY=1.25;tLookZ=centerZ;
+  }else if(clinicJourney?.phase==='waiting'){
+   const frameWidth=4.55;
+   const frameDepth=Math.max(6.4,frameWidth/(2*Math.tan(C.fov*Math.PI/360)*Math.max(C.aspect,.65)));
+   tCamX=-7.0;tCamY=2.35;tCamZ=.78+frameDepth;
+   tLookX=-7.0;tLookY=1.2;tLookZ=.78;
+  }else{
+   tCamX=-9.2;tCamY=2.15;tCamZ=5.3;tLookX=-9.2;tLookY=1.55;tLookZ=-2.2;
+  }
  }else if(buildingRoom==='journey'){
   const movingRig=clinicJourney?.phase==='inviting-caregiver'?adultRigForCase():childRigForCase();
   if(movingRig){tCamX=movingRig.root.position.x-.15;tCamY=2.35;tCamZ=movingRig.root.position.z+5.2;tLookX=movingRig.root.position.x;tLookY=1.25;tLookZ=movingRig.root.position.z-.2;}
+ }else if(buildingRoom==='office'&&camPreset==='roro'&&H.roro?.B?.Head){
+  const hp=H.roro.B.Head.getWorldPosition(V3());
+  tCamX=hp.x-.2;tCamY=hp.y+.15;tCamZ=hp.z+2.8;tLookX=hp.x;tLookY=hp.y-.12;tLookZ=hp.z;
  }else if(buildingRoom==='office'){
   tCamX=9.2;tCamY=2.3;tCamZ=3.05;tLookX=9.2;tLookY=1.42;tLookZ=-.45;
  }else if(activeCam==='child'&&H[kidKey]?.B?.Head){
