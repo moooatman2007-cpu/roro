@@ -245,6 +245,20 @@ describe("Roro clinic learning game", () => {
     expect(html).toContain("clinicJourney?.phase==='waiting'");
   });
 
+  it("builds Dr. Roro from the brunette female rig with a 3D black hijab and patterned jacket", () => {
+    expect(html).toContain("const assetName=n==='roro'?'parent':n");
+    expect(html).toContain("function createDoctorHoundstoothTexture(sourceTexture)");
+    expect(html).toContain("function createDoctorHijab(model,B,k)");
+    expect(html).toContain("Roro black hijab crown");
+    expect(html).toContain("Roro black hijab front drape");
+    expect(html).toContain("Roro hijab left fold");
+    expect(html).toContain("createDoctorHoundstoothTexture(loaded)");
+    expect(html).toContain("if(n==='roro'){m.updateWorldMatrix(true,true);createDoctorHijab(m,B,k);}");
+    expect(html).toContain("if(n==='roro'){");
+    expect(html).toContain("poseHandToDesk(B,'L'");
+    expect(html).toContain("const requiredBones=['Head','Pelvis','Spine1'");
+  });
+
   it("keeps the doctor in her office even when a case is selected", () => {
     expect(html).toContain("if(room==='office'){");
     expect(html).toContain("doctor.root.position.set(9.3,0,-1.25)");
