@@ -1389,6 +1389,8 @@ header .birthday-return{background:#e9dfd1!important;border-color:#e9dfd1!import
 .head-bubble.doctor{border-color:#6de0c5aa;background:#161E31f2}
 .head-bubble strong{display:block;font-size:10.5px;color:#6de0c5;margin-bottom:2px}
 .head-bubble.patient strong{color:#ffb4a6}
+.head-bubble.receptionist{border-color:#e5c287aa;background:#29344ff0}
+.head-bubble.receptionist strong{color:#e5c287}
 .head-bubble::after{
   content:"";position:absolute;left:50%;bottom:-7px;transform:translateX(-50%);
   border-width:7px 7px 0;border-style:solid;border-color:#161E31eb transparent transparent;
@@ -1866,7 +1868,9 @@ roundedPanel(lobbyGroup,3.72,1.08,.06,'#b89d76',0,3.75,-3.36,.04,brass);
 const signMesh=new T.Mesh(new T.PlaneGeometry(3.6,.96),new T.MeshBasicMaterial({map:signTx}));signMesh.position.set(0,3.75,-3.31);lobbyGroup.add(signMesh);
 // Reception Desk + Monitor + Files + Lamp
 rounded(lobbyGroup,2.6,.72,.92,'#1e2f4d',-.9,.48,1.25,.1,panelMat);
-rounded(lobbyGroup,2.72,.82,.09,'#b89d76',-.9,.97,1.25,.08,brass);
+const receptionDeskTop=rounded(lobbyGroup,2.72,.82,.09,'#b89d76',-.9,.97,1.25,.08,brass);
+receptionDeskTop.updateWorldMatrix(true,false);
+const receptionDeskBounds=new T.Box3().setFromObject(receptionDeskTop);
 rounded(lobbyGroup,.52,.07,.34,'#161e31',-.9,1.24,1.18,.03,mat('#161e31',.25,.3));
 add(lobbyGroup,new T.CylinderGeometry(.04,.04,.16,12),'#868a90',-.9,1.08,1.18,1,1,1,metal);
 rounded(lobbyGroup,.42,.28,.04,'#f2f4f8',.05,1.04,1.28,.02,mat('#f2f4f8',.9));
@@ -1876,6 +1880,10 @@ rounded(lobbyGroup,1.65,.82,.22,'#1e2f4d',2.25,.42,2.0,.12,upholstery);
 rounded(lobbyGroup,1.65,.22,.78,'#1e2f4d',2.25,.82,2.32,.1,upholstery);
 rounded(lobbyGroup,.95,.58,.08,'#5b4434',2.25,.38,.92,.08,wood);
 for(const lx of[1.88,2.62])for(const lz of[.70,1.14])add(lobbyGroup,new T.CylinderGeometry(.025,.032,.34,10),'#161e31',lx,.18,lz,1,1,1,metal);
+ // Two proper visitor chairs for a child and an optional companion.
+ const waitingChildChair=createSeatAnchor(-5.35,.78,'#29344f','child');
+ const waitingCaregiverChair=createSeatAnchor(-8.65,.78,'#38445f','adult');
+
 // Lobby Floor Plant
 add(lobbyGroup,new T.CylinderGeometry(.22,.27,.36,24),'#a96f51',-3.65,.18,-2.55,1,1,1,mat('#a96f51',.85));
 add(lobbyGroup,new T.CylinderGeometry(.055,.075,.72,12),'#5b4434',-3.65,.62,-2.55,1,1,1,darkWood);
@@ -2672,7 +2680,7 @@ function speakClinicVoice(text,actor){
   const u=new SpeechSynthesisUtterance(text);
   u.lang='ar-EG';
   u.rate=actor==='child'?.96:.92;
-  u.pitch=actor==='child'?1.28:actor==='roro'?1.06:.96;
+  u.pitch=actor==='child'?1.28:actor==='receptionist'?1.02:actor==='roro'?1.06:.96;
   window.speechSynthesis.speak(u);
  }catch(_){}
 }
@@ -2685,12 +2693,13 @@ function showFloatingHeadBubble(who,text,kind,actor){
 }
 function bubble(who,text,kind='patient'){
  const b=document.createElement('div');b.className='bubble '+kind;
- b.setAttribute('data-speaker',kind==='patient'?(/(ماما|الأم|بابا|الأب|ولي الأمر|الأسرة|الأهل|المعلمة|معلمة|المدرسة)/.test(who)?'adult':'child'):kind==='doctor'?'doctor':'context');
+ const isReceptionistSpeaker=/(موظفة الاستقبال|الاستقبال)/.test(who);
+ b.setAttribute('data-speaker',kind==='patient'?(isReceptionistSpeaker?'receptionist':/(ماما|الأم|بابا|الأب|ولي الأمر|الأسرة|الأهل|المعلمة|معلمة|المدرسة)/.test(who)?'adult':'child'):kind==='doctor'?'doctor':'context');
  const label=document.createElement('span');label.className='who';label.textContent=who;
  const body=document.createElement('div');body.className='message-text';
  const value=String(text??'');
  // Assign the current interview role from the person who is speaking, so family and teacher rigs animate too.
- if(kind==='patient'&&caseMemory?.dialogue){
+ if(kind==='patient'&&caseMemory?.dialogue&&!isReceptionistSpeaker){
   caseMemory.dialogue.currentActor=/(المعلمة|معلمة|المدرسة)/.test(who)?'school':
    /(ماما|الأم|بابا|الأب|ولي الأمر|الأسرة|الأهل)/.test(who)?'family':'child';
  }
@@ -2918,10 +2927,104 @@ function intro(){
  bubble('اطمني','اللعبة بتشرحلك المطلوب في كل خطوة. مش محتاجة خبرة في الألعاب أو حفظ معلومات قبل ما تبدأي.','context');
  btn('ابدئي اللعب',()=>{enter=1;tone(392);tone(523,.2);lobby()});
 }
+let clinicJourney={phase:'idle',caseIndex:null,companionMode:'with',adultInOffice:false,token:'',startedAt:0};
+async function waitForClinicRigs(names,timeout=12000){
+ const started=performance.now();
+ while(performance.now()-started<timeout){
+  if(names.every(name=>!!H[name]))return true;
+  await new Promise(resolve=>requestAnimationFrame(resolve));
+ }
+ return names.every(name=>!!H[name]);
+}
+function setClinicRoom(room){
+ buildingRoom=room;
+ if(roomBarEl)roomBarEl.querySelectorAll('.room-btn').forEach(button=>button.classList.toggle('active',button.dataset.room===room));
+ if(walkPadEl)walkPadEl.classList.toggle('visible',room==='walk');
+}
+function childRigForCase(){return H[c?.model||(c?.n==='مريم'?'mariam':c?.n==='يوسف'?'youssef':'selim')]}
+function adultRigForCase(){return H[c?.adultModel||(c?.n==='يوسف'?'father':'parent')]}
+function doctorReceptionLine(text){bubble('موظفة الاستقبال',text,'patient')}
+function showCaseBriefing(){
+ setClinicRoom('psych');
+ screen('مقدمة الحالة — داخل غرفة الجلسة',c.story+'\\n\\nخلي بالك: دي معلومات أولية من الأسرة، مش تفسير نهائي للي بيحصل. الدكتورة دلوقتي تقدر تبدأ المقابلة أو تحدي الملاحظة.');
+ bubble('د. رورو','أهلًا بيكم. قبل ما نبدأ، حابة أسمع منكم إيه اللي خلاكم تيجوا النهارده، ونمشي خطوة خطوة.','doctor');
+ btn('💬 ابدئي الحوار والأسئلة مباشرة',()=>{i=0;ask()});
+ btn('ابدئي تحدي الملاحظة أولًا',observe);
+ notesButton();
+}
+async function beginReceptionArrival(k){
+ clinicJourney={phase:'arrival',caseIndex:k,companionMode:'with',adultInOffice:false,token:'R-'+String(k+1).padStart(2,'0'),startedAt:performance.now()};
+ setClinicRoom('lobby3d');
+ screen('🏛️ الوصول إلى استقبال المركز','الحالة وصلت للمركز. موظفة الاستقبال هتستقبل الطفل وولي أمره، وتسجل الوصول، وبعدها توجههم لمنطقة الانتظار.');
+ await waitForClinicRigs(['receptionist',c.model||'selim',c.adultModel||'parent']);
+ const child=childRigForCase(),adult=adultRigForCase(),receptionist=H.receptionist;
+ if(receptionist){receptionist.root.position.set(-10.1,receptionist.standingRootY,.28);receptionist.root.rotation.set(0,0,0)}
+ if(child)setRigStandingAt(child,V3(-13.0,0,2.65),0);
+ if(adult)setRigStandingAt(adult,V3(-13.6,0,3.15),0);
+ doctorReceptionLine('أهلًا بيكم في مركز د. رورو. عندكم موعد أو جايين تسألوا عن مقابلة؟');
+ bubble(c.n,'إحنا جايين نقابل الدكتورة.','patient');
+ renderInterviewQuestion('الطفل والأسرة','موظفة الاستقبال هتسجل الوصول وتوضح مين هيدخل مع الطفل.','اختاري ترتيب المرافق قبل التوجه للانتظار.');
+ renderChoiceHeading('مين هيكون مع الحالة؟','وجود مرافق اختياري حسب راحة الطفل والحالة.');
+ btn('الطفل مع ولي أمره في كل الزيارة',()=>chooseClinicCompanion('with'));
+ btn('ولي الأمر ينتظر قريب ويدخل عند الحاجة',()=>chooseClinicCompanion('nearby'));
+}
+async function chooseClinicCompanion(mode){
+ if(clinicJourney.phase!=='arrival')return;
+ clinicJourney.companionMode=mode;clinicJourney.phase='checkin';
+ const child=childRigForCase(),adult=adultRigForCase();
+ screen('تسجيل الوصول — الاستقبال','موظفة الاستقبال بتراجع الموعد الافتراضي داخل اللعبة، من غير إدخال أي معلومات شخصية حقيقية.');
+ doctorReceptionLine(mode==='with'?'تمام، ولي الأمر يقدر يدخل الجلسة مع الطفل لو حابب.':'تمام، ولي الأمر يقدر يستنى في منطقة الانتظار ونستدعيه لو احتجنا رأيه.');
+ if(child)await walkRigTo(child,[V3(-11.4,0,2.65),V3(-10.7,0,2.65)],950);
+ if(adult)await walkRigTo(adult,[V3(-12.0,0,3.15),V3(-11.15,0,3.15)],1050);
+ doctorReceptionLine('تم تسجيل الوصول. رقم انتظاركم '+clinicJourney.token+'. اتفضلوا منطقة الانتظار، والدكتورة هتنادي عليكم لما تجهز.');
+ if(child)await walkRigTo(child,[V3(-7.1,0,1.0),V3(-5.35,0,.78)],1250);
+ if(adult)await walkRigTo(adult,[V3(-9.2,0,1.1),V3(-8.65,0,.78)],1250);
+ if(child)await seatRigAtChair(child,waitingChildChair);
+ if(adult)await seatRigAtChair(adult,waitingCaregiverChair);
+ clinicJourney.phase='waiting';
+ screen('🛋️ منطقة الانتظار','تم تسجيل الوصول. الطفل وولي الأمر في انتظار النداء. اسمعي ما يقولانه أو اطلبي من موظفة الاستقبال توضيح الدور.');
+ bubble(c.n,'هنستنى هنا ولا هنروح دلوقتي؟','patient');
+ if(mode==='with')bubble('ولي الأمر','هنستنى شوية لحد ما الدكتورة تنادينا.','patient');
+ doctorReceptionLine('د. رورو خلصت المقابلة السابقة، تقدروا تدخلوا دلوقتي.');
+ btn('🚪 ادخلوا غرفة الدكتورة',callClinicPatientToSession);
+ btn('اسألي موظفة الاستقبال عن الانتظار',()=>{doctorReceptionLine('د. رورو هتنادي عليكم أول ما تجهز. تقدروا تفضلوا قاعدين هنا.');btn('تمام، ندخل لما تنادي',callClinicPatientToSession)});
+}
+async function callClinicPatientToSession(){
+ if(clinicJourney.phase!=='waiting')return;
+ clinicJourney.phase='walking-to-session';
+ setClinicRoom('journey');
+ screen('🚶 الانتقال إلى غرفة الجلسة','موظفة الاستقبال نادت على الحالة. الطفل بيتحرك من منطقة الانتظار إلى غرفة د. رورو، والمرافق هيمشي معاه لو اختار يرافقه.');
+ const child=childRigForCase(),adult=adultRigForCase();
+ const childPath=[V3(-5.35,0,.78),V3(-4.55,0,1.25),V3(-4.25,0,1.65),V3(-3.2,0,.85),V3(-1.55,0,-.48)];
+ const adultPath=[V3(-8.65,0,.78),V3(-6.6,0,1.15),V3(-4.55,0,1.55),V3(-4.25,0,1.65),V3(-2.4,0,.7),V3(-.35,0,-.42)];
+ const movements=[child?walkRigTo(child,childPath,3300):Promise.resolve()];
+ if(adult&&clinicJourney.companionMode==='with')movements.push(walkRigTo(adult,adultPath,3500));
+ await Promise.all(movements);
+ if(child)await seatRigAtChair(child,childChair);
+ clinicJourney.adultInOffice=clinicJourney.companionMode==='with';
+ if(adult&&clinicJourney.adultInOffice)await seatRigAtChair(adult,caregiverChair);
+ clinicJourney.phase='consultation';
+ setClinicRoom('psych');
+ showCaseBriefing();
+}
+async function inviteCaregiverToSession(){
+ if(clinicJourney.adultInOffice)return;
+ const adult=adultRigForCase();
+ if(!adult){clinicJourney.adultInOffice=true;return}
+ clinicJourney.phase='inviting-caregiver';
+ screen('استدعاء ولي الأمر','الدكتورة طلبت حضور ولي الأمر بعد ما سمعت جزءًا من الطفل. موظفة الاستقبال هتبلّغه ويرجع لغرفة الجلسة.');
+ setClinicRoom('journey');
+ await walkRigTo(adult,[V3(-8.65,0,.78),V3(-6.6,0,1.15),V3(-4.55,0,1.55),V3(-4.25,0,1.65),V3(-2.4,0,.7),V3(-.35,0,-.42)],3100);
+ await seatRigAtChair(adult,caregiverChair);
+ clinicJourney.adultInOffice=true;clinicJourney.phase='consultation';setClinicRoom('psych');
+}
 function lobby(){
+ clinicJourney={phase:'idle',caseIndex:null,companionMode:'with',adultInOffice:false,token:'',startedAt:0};
+ setClinicRoom('lobby3d');
  setTrust(0);bar.style.width='0%';mood=0;c=null;toolMode=false;
  const count=CASES.filter((x,k)=>done[k]!=null).length;
- screen('اختاري ملف الحالة','ابدئي بسليم. كل ما تكمّلي حالة بتتفتح اللي بعدها تلقائياً، وتقدري ترجعي لأي حالة مفتوحة في أي وقت.');
+ screen('🏛️ استقبال مركز د. رورو — اختاري الحالة','موظفة الاستقبال موجودة في الكاونتر. اختاري ملف الحالة الخيالية، وهي هتسجل وصولها وتوجهها لمنطقة الانتظار قبل مقابلة الدكتورة.');
+ if(H.receptionist)bubble('موظفة الاستقبال','أهلًا بيكي في مركز د. رورو. اختاري ملف الحالة، وأنا هساعدكم في إجراءات الوصول.','patient');
  const grid=document.createElement('div');grid.className='cases-grid';
  CASES.forEach((x,k)=>{
   const open=isUnlocked(k),complete=!!done[k];
@@ -2964,9 +3067,7 @@ function start(k){
  if(!isUnlocked(k)){coach('الحالة دي هتتفتح بعد إكمال الحالة السابقة.');return}
  cur=k;c=CASES[k];i=0;log=[];observations=[];observationSelections=[];observationCorrect=0;observationMistakes=0;selectedTool=null;toolMode=false;planCorrect=0;caseXP=0;sortedPlan=[];sessionNotes=[];freeAnswers=[];currentStreak=0;bestStreak=0;lastDecisionLevel='neutral';caseMemory=freshCaseMemory();parentTrust=.35;schoolTrust=.2;interviewResumeStage=0;
  setTrust(.25);setParentTrust(.35);setSchoolTrust(.2);setProgress();mood=-.25;shirts.forEach(o=>o.material.color.set(c.c));
- screen('مقدمة الحالة',c.story+'\n\nخلي بالك: دي معلومات أولية من الأسرة، مش تفسير نهائي للي بيحصل. اختاري طريقة البدء المناسبة:');
- btn('💬 ابدئي الحوار والأسئلة مباشرة (٣ اختيارات + نسبة الصح)',()=>{i=0;ask()});
- btn('ابدئي تحدي الملاحظة أولًا',observe);notesButton();
+ beginReceptionArrival(k);
 }
 let lastObservedFeedback='';
 function observe(){
@@ -3058,7 +3159,11 @@ function finishOpeningAgreement(option,choices){
  btn('نسمع الطفل بالطريقة اللي تناسبه',ask);
  notesButton();
 }
-function beginFamilyInterview(){
+function beginFamilyInterview(fromReception=false){
+ if(clinicJourney.phase==='consultation'&&!clinicJourney.adultInOffice&&!fromReception){
+  inviteCaregiverToSession().then(()=>beginFamilyInterview(true));return;
+ }
+
  const cfg=CASE_REALISM[cur];
  screen('مقابلة ولي الأمر — رواية الأسرة','بعد ما سمعنا جزءًا من الطفل، هنتكلم مع ولي الأمر بشكل منفصل نسبيًا. هنسمع تجربته من غير لوم، وهنفصل بين اللي شاهده بنفسه واللي استنتجه.');
  if(caseMemory.lastParentMemoryLine)bubble('ذاكرة ولي الأمر',caseMemory.lastParentMemoryLine,'context');
@@ -3968,6 +4073,56 @@ function poseHandToDesk(B,side,target){
  aim(elbow,hand,end.sub(currentElbow));
 }
 function rootCenterX(B){return B.Pelvis.getWorldPosition(V3()).x;}
+function cloneSkinnedCharacter(source){
+ const copy=source.clone(true),clonedBones=new Map();
+ copy.traverse(node=>{if(node.isBone)clonedBones.set(node.name,node)});
+ copy.traverse(node=>{
+  if(!node.isSkinnedMesh||!node.skeleton)return;
+  const original=node.skeleton;
+  const bones=original.bones.map(bone=>clonedBones.get(bone.name));
+  if(bones.some(bone=>!bone))throw new Error('تعذر نسخ هيكل موظفة الاستقبال بصورة مستقلة');
+  const skeleton=new T.Skeleton(bones,original.boneInverses.map(matrix=>matrix.clone()));
+  node.bind(skeleton,node.bindMatrix.clone());
+  node.frustumCulled=false;node.castShadow=true;node.receiveShadow=true;
+ });
+ return copy;
+}
+function createReceptionistAvatar(source,k,sourceBase,sourceModelPosition,standingRootY){
+ if(H.receptionist)return H.receptionist;
+ const model=cloneSkinnedCharacter(source),root=new T.Group(),B={};
+ model.traverse(node=>{
+  const match=node.isBone&&node.name.match(/^Bip\d{2}[ _]/);
+  if(match)B[node.name.slice(6).replace(/[ _]/g,'')]=node;
+ });
+ const missing=['Head','Pelvis','Spine1','RUpperArm','RForearm','RHand','LUpperArm','LForearm','LHand'].filter(name=>!B[name]);
+ if(missing.length)throw new Error('هيكل موظفة الاستقبال ناقص: '+missing.join('، '));
+ root.add(model);S.add(root);
+ root.position.set(-10.1,standingRootY,.28);
+ model.position.copy(sourceModelPosition);
+ root.rotation.y=0;
+ const base={},standingBase={};
+ for(const name in B){
+  const src=sourceBase[name];
+  if(src)standingBase[name]={q:src.q.clone(),p:src.p.clone()};
+  base[name]={q:B[name].quaternion.clone(),p:B[name].position.clone()};
+ }
+ const top=receptionDeskBounds.max.y+.025;
+ poseHandToDesk(B,'L',V3(-10.42,top,.98));
+ poseHandToDesk(B,'R',V3(-9.78,top,.98));
+ model.updateWorldMatrix(true,true);
+ for(const name in B){base[name]={q:B[name].quaternion.clone(),p:B[name].position.clone()};}
+ // A small visitor badge on the upper chest identifies the receptionist.
+ const badge=new T.Mesh(new T.BoxGeometry(.13,.18,.025),new T.MeshStandardMaterial({color:'#b89d76',roughness:.52,metalness:.25}));
+ badge.position.set(-.12,1.22,.19);B.Spine1.add(badge);
+ H.receptionist={
+  name:'receptionist',root,model,B,base,standingBase,motionQ:{},k,
+  standingRootY,standingModelPosition:sourceModelPosition.clone(),
+  standingRootPosition:root.position.clone(),poseMode:'reception',
+  chair:null,seatOffset:0,walking:null,transition:null
+ };
+ for(const name in B)H.receptionist.motionQ[name]=B[name].quaternion.clone();
+ return H.receptionist;
+}
 function person(n,height,x,z,turn){
  const loader=new GLTFLoader(),modelUrl=new URL(n+'.glb',CLINIC_ASSET_BASE).href;
  loader.load(modelUrl,g=>{
@@ -4008,7 +4163,15 @@ function person(n,height,x,z,turn){
    const y=k=>B[k].getWorldPosition(V3()).y;
    const modelHeight=y('Head')-y('LFoot');
    if(!Number.isFinite(modelHeight)||modelHeight<=0)throw new Error('أبعاد مجسم الشخصية غير صالحة');
-   const k=height/(modelHeight*1.17);m.scale.multiplyScalar(k);
+   
+const k=height/(modelHeight*1.17);m.scale.multiplyScalar(k);
+const standingBase={};
+for(const boneName in B)standingBase[boneName]={q:B[boneName].quaternion.clone(),p:B[boneName].position.clone()};
+const standingModelPosition=m.position.clone();
+m.updateWorldMatrix(true,true);root.updateWorldMatrix(true,true);
+const standingToeY=Math.min(B.LToe0.getWorldPosition(V3()).y,B.RToe0.getWorldPosition(V3()).y);
+const standingRootY=.045-standingToeY;
+if(n==='parent'){try{createReceptionistAvatar(m,k,standingBase,standingModelPosition,standingRootY)}catch(receptionError){console.error('Clinic receptionist rig could not be created:',receptionError)}}
    for(const side of['L','R']){
     // Thighs run horizontally over the measured seat; calves are fitted down and forward to the floor.
     aim(B[side+'Thigh'],B[side+'Calf'],V3(side==='L'?-.03:.03,0,1));
@@ -4034,7 +4197,7 @@ function person(n,height,x,z,turn){
    m.updateWorldMatrix(true,true);
    const base={},motionQ={};
    for(const b in B){base[b]={q:B[b].quaternion.clone(),p:B[b].position.clone()};motionQ[b]=B[b].quaternion.clone();}
-   H[n]={root,B,base,motionQ,k,chair,seatOffset,rootBaseY:root.position.y};
+   H[n]={name:n,root,model:m,B,base,standingBase,standingModelPosition,standingRootY,standingRootPosition:V3(root.position.x,standingRootY,root.position.z),motionQ,k,chair,seatOffset,rootBaseY:root.position.y,poseMode:'seated',walking:null,transition:null};
    if(n==='roro')doc.visible=false;
    clinicModelState.loaded++;updateClinicModelStatus();
   }catch(error){markClinicModelFailed(n,error)}
@@ -4045,6 +4208,129 @@ function person(n,height,x,z,turn){
 // Seating is built into the room set above.
 function turnBone(h,n,axis,a){const b=h.B[n];if(!b)return;const ax=axis.clone().applyQuaternion(WQ(b.parent).invert()).normalize();b.quaternion.premultiply(new T.Quaternion().setFromAxisAngle(ax,a))}
 const AX=V3(1,0,0),AY=V3(0,1,0),AZ=V3(0,0,1);
+function cloneRigPose(pose){
+ const copy={};for(const name in pose)copy[name]={q:pose[name].q.clone(),p:pose[name].p.clone()};return copy;
+}
+function applyRigPose(h,pose){
+ for(const name in pose){if(!h.B[name])continue;h.B[name].quaternion.copy(pose[name].q);h.B[name].position.copy(pose[name].p)}
+}
+function setRigStandingAt(h,position,yaw=0){
+ if(!h)return;
+ h.transition=null;h.walking=null;h.poseMode='standing';
+ h.base=cloneRigPose(h.standingBase);h.motionQ={};
+ applyRigPose(h,h.base);
+ h.model.position.copy(h.standingModelPosition);
+ h.root.position.set(position.x,h.standingRootY,position.z);
+ h.root.rotation.set(0,yaw,0);
+ h.root.updateWorldMatrix(true,true);h.model.updateWorldMatrix(true,true);
+ for(const name in h.base)h.motionQ[name]=h.base[name].q.clone();
+}
+function transitionRigPose(h,targetBase,targetRoot,targetModel,duration=720,nextMode='standing'){
+ if(!h)return Promise.resolve();
+ const fromBase=cloneRigPose(h.base),toBase=cloneRigPose(targetBase);
+ return new Promise(resolve=>{
+  h.transition={
+   fromBase,toBase,fromRoot:h.root.position.clone(),toRoot:targetRoot.clone(),
+   fromModel:h.model.position.clone(),toModel:targetModel.clone(),
+   fromRotation:h.root.rotation.clone(),toRotation:new T.Euler(0,0,0),
+   started:performance.now(),duration:Math.max(1,duration),nextMode,onComplete:resolve
+  };
+  h.poseMode=nextMode==='seated'?'sitting':nextMode==='standing'?'standingUp':nextMode;
+ });
+}
+async function standRig(h){
+ if(!h)return;
+ if(h.poseMode==='standing'||h.poseMode==='walking')return;
+ const rootTarget=V3(h.root.position.x,h.standingRootY,h.root.position.z);
+ await transitionRigPose(h,h.standingBase,rootTarget,h.standingModelPosition,680,'standing');
+}
+async function walkRigTo(h,points,duration=1900){
+ if(!h||!Array.isArray(points)||!points.length)return;
+ await standRig(h);
+ const start=V3(h.root.position.x,h.standingRootY,h.root.position.z);
+ const path=[start,...points.map(p=>p.clone())];
+ const lengths=[];let total=0;
+ for(let i=1;i<path.length;i++){const d=path[i].distanceTo(path[i-1]);lengths.push(d);total+=d}
+ if(total<.04)return;
+ await new Promise(resolve=>{
+  h.poseMode='walking';
+  h.walking={path,lengths,total,duration:Math.max(500,duration),started:performance.now(),onComplete:resolve};
+ });
+}
+function rigWalkFrame(h,t){
+ const walk=h.walking;if(!walk)return;
+ const progress=T.MathUtils.clamp((t-walk.started)/walk.duration,0,1);
+ let remaining=walk.total*progress,segment=0;
+ while(segment<walk.lengths.length-1&&remaining>walk.lengths[segment]){remaining-=walk.lengths[segment];segment++}
+ const a=walk.path[segment],b=walk.path[segment+1],length=walk.lengths[segment]||1;
+ const k=T.MathUtils.clamp(remaining/length,0,1);
+ h.root.position.set(T.MathUtils.lerp(a.x,b.x,k),h.standingRootY,T.MathUtils.lerp(a.z,b.z,k));
+ h.root.rotation.y=Math.atan2(b.x-a.x,b.z-a.z);
+ const stride=Math.sin(t*.010);
+ turnBone(h,'LThigh',AX,stride*.34);turnBone(h,'RThigh',AX,-stride*.34);
+ turnBone(h,'LCalf',AX,Math.max(0,-stride)*.55);turnBone(h,'RCalf',AX,Math.max(0,stride)*.55);
+ turnBone(h,'LUpperArm',AX,-stride*.16);turnBone(h,'RUpperArm',AX,stride*.16);
+ if(progress>=1){
+  h.root.position.set(walk.path.at(-1).x,h.standingRootY,walk.path.at(-1).z);
+  h.walking=null;h.poseMode='standing';
+  const done=walk.onComplete;walk.onComplete=null;done?.();
+ }
+}
+async function seatRigAtChair(h,chair){
+ if(!h||!chair)return;
+ await standRig(h);
+ const originalRoot=h.root.position.clone(),originalModel=h.model.position.clone(),originalRotation=h.root.rotation.clone(),originalBase=cloneRigPose(h.base);
+ applyRigPose(h,h.standingBase);h.model.position.copy(h.standingModelPosition);
+ chair.seat.updateWorldMatrix(true,false);chair.back.updateWorldMatrix(true,false);
+ const seatBounds=new T.Box3().setFromObject(chair.seat),backBounds=new T.Box3().setFromObject(chair.back);
+ const seatCenter=seatBounds.getCenter(V3()),seatSize=seatBounds.getSize(V3());
+ h.root.position.set(seatCenter.x,h.standingRootY,seatCenter.z);h.root.rotation.set(0,0,0);
+ h.model.updateWorldMatrix(true,true);h.root.updateWorldMatrix(true,true);
+ for(const side of['L','R']){
+  aim(h.B[side+'Thigh'],h.B[side+'Calf'],V3(side==='L'?.03:-.03,0,1));
+  aim(h.B[side+'Calf'],h.B[side+'Foot'],V3(0,-1,0));
+  aim(h.B[side+'Foot'],h.B[side+'Toe0'],V3(0,0,1));
+  aim(h.B[side+'UpperArm'],h.B[side+'Forearm'],V3(side==='L'?.06:-.06,-.92,.18));
+  aim(h.B[side+'Forearm'],h.B[side+'Hand'],V3(side==='L'?.16:-.16,-.62,.62));
+ }
+ h.model.updateWorldMatrix(true,true);h.root.updateWorldMatrix(true,true);
+ const offset=pelvisSeatContactOffset(h.model,h.B,h.k);
+ const pelvis=h.B.Pelvis.getWorldPosition(V3());
+ const targetPelvis=V3(seatCenter.x,seatBounds.max.y+offset+.006,backBounds.max.z+seatSize.z*.08);
+ h.model.position.add(targetPelvis.sub(pelvis));
+ h.model.updateWorldMatrix(true,true);h.root.updateWorldMatrix(true,true);
+ const seatOffset=fitSeatedLegs(h.B,h.root,chair);
+ h.model.updateWorldMatrix(true,true);
+ const targetRoot=h.root.position.clone(),targetModel=h.model.position.clone(),targetBase={};
+ for(const name in h.B)targetBase[name]={q:h.B[name].quaternion.clone(),p:h.B[name].position.clone()};
+ h.root.position.copy(originalRoot);h.model.position.copy(originalModel);h.root.rotation.copy(originalRotation);
+ h.base=originalBase;applyRigPose(h,originalBase);
+ h.chair=chair;h.seatOffset=seatOffset;
+ await transitionRigPose(h,targetBase,targetRoot,targetModel,760,'seated');
+ h.base=cloneRigPose(targetBase);h.poseMode='seated';
+}
+function updateRigTransition(h,now){
+ const tr=h.transition;if(!tr)return;
+ const p=T.MathUtils.clamp((now-tr.started)/tr.duration,0,1),e=p*p*(3-2*p),next={};
+ for(const name in tr.toBase){
+  const from=tr.fromBase[name]||tr.toBase[name],to=tr.toBase[name];
+  next[name]={q:from.q.clone().slerp(to.q,e),p:from.p.clone().lerp(to.p,e)};
+ }
+ h.base=next;h.root.position.copy(tr.fromRoot).lerp(tr.toRoot,e);
+ h.model.position.copy(tr.fromModel).lerp(tr.toModel,e);
+ h.root.rotation.set(
+  T.MathUtils.lerp(tr.fromRotation.x,tr.toRotation.x,e),
+  T.MathUtils.lerp(tr.fromRotation.y,tr.toRotation.y,e),
+  T.MathUtils.lerp(tr.fromRotation.z,tr.toRotation.z,e),
+  'XYZ'
+ );
+ if(p>=1){
+  h.base=cloneRigPose(tr.toBase);h.root.position.copy(tr.toRoot);h.model.position.copy(tr.toModel);
+  h.poseMode=tr.nextMode;h.transition=null;
+  const done=tr.onComplete;tr.onComplete=null;done?.();
+ }
+}
+
 // Rig-event compatibility: currentActor==='child'&&n===kidKey;
 // family/school/caregiver/teacher map to the active adult character.
 // if(gesture==='fidget'), if(gesture==='look_away'), and if(emotion==='worried'||emotion==='sad')
@@ -4063,7 +4349,7 @@ function liveHumans(t,delta){
  caregiverChair.setOffset(adultPose?.seatOffset||0);
  doctorChair.setOffset(doctorPose?.seatOffset||0);
  kid.visible=false;caregiver.visible=false;doc.visible=false;
- const speakerKey=activeSpeaker==='child'?kidKey:activeSpeaker==='adult'?adult:activeSpeaker==='roro'?'roro':null;
+ const speakerKey=activeSpeaker==='child'?kidKey:activeSpeaker==='adult'?adult:activeSpeaker==='roro'?'roro':activeSpeaker==='receptionist'?'receptionist':null;
  const speaker= speakerKey?H[speakerKey]:null;
  const speakerHead=speaker?.B.Head?.getWorldPosition(V3());
  const smooth=calm?1:1-Math.exp(-Math.max(.001,delta)*10);
@@ -4073,17 +4359,36 @@ function liveHumans(t,delta){
   return T.MathUtils.clamp(Math.atan2(local.x,local.z),-.52,.52);
  };
  for(const n in H){
-  const h=H[n],isKid=['selim','mariam','youssef'].includes(n),isChild=n===kidKey,isAdult=n===adult;
-  h.root.visible=n==='roro'||isChild||isAdult;
+  const h=H[n],isKid=['selim','mariam','youssef'].includes(n),isChild=n===kidKey,isAdult=n===adult,isReceptionist=n==='receptionist';
+  if(h.transition)updateRigTransition(h,performance.now());
+  else if(h.walking){h.base=cloneRigPose(h.standingBase);}
+  else if(h.poseMode==='standing'){h.base=cloneRigPose(h.standingBase);}
+  const receptionVisible=isReceptionist&&['lobby3d','walk','journey'].includes(buildingRoom);
+  const activeJourney=clinicJourney?.phase&&clinicJourney.phase!=='idle'&&clinicJourney.phase!=='finished';
+  const patientVisible=(isChild||isAdult)&&activeJourney&&
+   ['arrival','checkin','waiting','walking-to-session','consultation','inviting-caregiver'].includes(clinicJourney.phase)&&
+   (!isAdult||clinicJourney.phase!=='consultation'||clinicJourney.adultInOffice||buildingRoom==='lobby3d');
+  h.root.visible=receptionVisible||n==='roro'&&buildingRoom!=='lobby3d'&&buildingRoom!=='walk'||patientVisible||
+   (!activeJourney&&(isChild||isAdult)&&buildingRoom==='psych');
   if(!h.root.visible)continue;
   for(const b in h.base){h.B[b].quaternion.copy(h.base[b].q);h.B[b].position.copy(h.base[b].p);}
+  if(h.walking)rigWalkFrame(h,performance.now());
   const isDoctorSpeaking=activeSpeaker==='roro'&&n==='roro';
+  const isReceptionistSpeaking=activeSpeaker==='receptionist'&&isReceptionist;
   const isCurrentCharacter=
    (currentActor==='child'&&n===kidKey&&activeSpeaker==='child')||
    (['family','school','caregiver','teacher'].includes(currentActor)&&n===adult&&activeSpeaker==='adult');
-  const speaking=isDoctorSpeaking||isCurrentCharacter;
-  const phase=n.length*.71+(isKid?0.4:n==='roro'?1.9:3.1);
+  const speaking=isDoctorSpeaking||isReceptionistSpeaking||isCurrentCharacter;
+  const phase=n.length*.71+(isKid?0.4:n==='roro'?1.9:isReceptionist?2.6:3.1);
   const toyGazeActive=lastToyPos&&(performance.now()-lastToyFocusTime)<2600;
+  if(isReceptionist&&!calm&&clinicJourney?.phase!=='idle'){
+   turnBone(h,'Head',AX,Math.sin(t*.8+phase)*.022);
+   turnBone(h,'Head',AY,.05+Math.sin(t*.45+phase)*.035);
+   if(!isReceptionistSpeaking){
+    turnBone(h,'RForearm',AX,-.10);
+    turnBone(h,'RHand',AZ,.025);
+   }
+  }
   // Organic breathing (spine + clavicle lift) and natural idle glance/posture shift, disabled by reduced motion.
   if(!calm){
    const breathWave=Math.sin(t*1.45+phase);
@@ -4098,7 +4403,9 @@ function liveHumans(t,delta){
    }
   }
   // Natural gaze tracking: look at toy when touched, otherwise track the speaker or Dr. Roro.
-  if(toyGazeActive&&(isChild||n==='roro')){
+  if(isReceptionist&&!speaking&&activeSpeaker==='child'&&H[kidKey]){
+   turnBone(h,'Head',AY,yawToward(h,H[kidKey].B.Head.getWorldPosition(V3()))*.82);
+  }else if(toyGazeActive&&(isChild||n==='roro')){
    turnBone(h,'Head',AY,yawToward(h,lastToyPos)*.78);
    turnBone(h,'Head',AX,.14);
   }else if(speakerHead&&!speaking){
@@ -4161,7 +4468,13 @@ function liveHumans(t,delta){
   if(speaking){
    const pulse=calm?0:Math.abs(Math.sin(t*9.5+phase));
    turnBone(h,'MJaw',V3(1,0,0).applyQuaternion(h.root.quaternion),.025+pulse*.068);
-   if(isDoctorSpeaking){
+   if(isReceptionistSpeaking){
+    turnBone(h,'Spine1',AX,-.025);
+    turnBone(h,'RUpperArm',AZ,-.18-pulse*.035);
+    turnBone(h,'RForearm',AX,-.24-(!calm?Math.sin(t*2.2)*.035:0));
+    turnBone(h,'RHand',AZ,.05);
+    turnBone(h,'Head',AX,.015+(!calm?Math.sin(t*3)*.012:0));
+   }else if(isDoctorSpeaking){
     if(H[currentActor==='child'?kidKey:adult]){
      const listener=H[currentActor==='child'?kidKey:adult];
      turnBone(h,'Head',AY,yawToward(h,listener.B.Head.getWorldPosition(V3()))*.72);
@@ -4270,6 +4583,7 @@ function enterBuildingRoom(room){
   btn('🧠 ادخلي غرفة العلاج النفسي',()=>enterBuildingRoom('psych'));
   btn('🗣️ ادخلي عيادة التخاطب والنطق',()=>{location.href='./speech/'});
   btn('💼 ادخلي مكتب د. رورو الإداري',()=>enterBuildingRoom('office'));
+  btn('🧾 ابدئي استقبال حالة',lobby);
  }else if(room==='office'){
   const completedCount=CASES.filter((_,idx)=>done[idx]!=null).length;
   screen('💼 مكتب د. رورو الإداري والتنفيذي','مكتبك الخاص لإدارة الحالات ومتابعة التقارير الإكلينيكية:\n• الحالات المكتملة: '+completedCount+' من '+CASES.length+'\n• تقدري تراجعي إنجازاتك أو ترجعي لبهو المركز أو غرفة الجلسات.');
@@ -4307,7 +4621,7 @@ function updateFloatingHeadBubble(){
  const name=c?c.n:'سليم';
  const kidKey=c?.model||(name==='مريم'?'mariam':name==='يوسف'?'youssef':'selim');
  const adultKey=c?.adultModel||(name==='يوسف'?'father':'parent');
- const key=floatingBubbleState.actor==='roro'?'roro':floatingBubbleState.actor==='adult'?adultKey:kidKey;
+ const key=floatingBubbleState.actor==='roro'?'roro':floatingBubbleState.actor==='receptionist'?'receptionist':floatingBubbleState.actor==='adult'?adultKey:kidKey;
  const rig=H[key];
  if(!rig?.B?.Head){
   if(headBubbleEl)headBubbleEl.style.opacity='0';
@@ -4326,7 +4640,7 @@ function updateFloatingHeadBubble(){
   headBubbleEl=document.createElement('div');
   stageBubblesEl.append(headBubbleEl);
  }
- headBubbleEl.className='head-bubble '+(floatingBubbleState.kind==='doctor'?'doctor':'patient');
+ headBubbleEl.className='head-bubble '+(floatingBubbleState.actor==='receptionist'?'receptionist':floatingBubbleState.kind==='doctor'?'doctor':'patient');
  headBubbleEl.innerHTML='';
  const st=document.createElement('strong');st.textContent=floatingBubbleState.who;
  headBubbleEl.append(st,document.createTextNode(floatingBubbleState.text));
@@ -4385,6 +4699,9 @@ R.setAnimationLoop(()=>{const d=Math.min(clock.getDelta(),.05),t=clock.elapsedTi
   tLookZ=walkPos.z-Math.cos(walkYaw)*3.0;
  }else if(buildingRoom==='lobby3d'){
   tCamX=-9.2;tCamY=2.15;tCamZ=5.3;tLookX=-9.2;tLookY=1.55;tLookZ=-2.2;
+ }else if(buildingRoom==='journey'){
+  const movingRig=clinicJourney?.phase==='inviting-caregiver'?adultRigForCase():childRigForCase();
+  if(movingRig){tCamX=movingRig.root.position.x-.15;tCamY=2.35;tCamZ=movingRig.root.position.z+5.2;tLookX=movingRig.root.position.x;tLookY=1.25;tLookZ=movingRig.root.position.z-.2;}
  }else if(buildingRoom==='office'){
   tCamX=9.2;tCamY=2.05;tCamZ=4.5;tLookX=9.2;tLookY=1.45;tLookZ=-1.2;
  }else if(activeCam==='child'&&H[kidKey]?.B?.Head){
