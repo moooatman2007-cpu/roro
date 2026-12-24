@@ -4232,7 +4232,7 @@ function transitionRigPose(h,targetBase,targetRoot,targetModel,duration=720,next
   h.transition={
    fromBase,toBase,fromRoot:h.root.position.clone(),toRoot:targetRoot.clone(),
    fromModel:h.model.position.clone(),toModel:targetModel.clone(),
-   fromRotation:h.root.rotation.clone(),toRotation:V3(0,0,0),
+   fromRotation:h.root.rotation.clone(),toRotation:new T.Euler(0,0,0),
    started:performance.now(),duration:Math.max(1,duration),nextMode,onComplete:resolve
   };
   h.poseMode=nextMode==='seated'?'sitting':nextMode==='standing'?'standingUp':nextMode;
@@ -4318,7 +4318,12 @@ function updateRigTransition(h,now){
  }
  h.base=next;h.root.position.copy(tr.fromRoot).lerp(tr.toRoot,e);
  h.model.position.copy(tr.fromModel).lerp(tr.toModel,e);
- h.root.rotation.copy(tr.fromRotation).lerp(tr.toRotation,e);
+ h.root.rotation.set(
+  T.MathUtils.lerp(tr.fromRotation.x,tr.toRotation.x,e),
+  T.MathUtils.lerp(tr.fromRotation.y,tr.toRotation.y,e),
+  T.MathUtils.lerp(tr.fromRotation.z,tr.toRotation.z,e),
+  'XYZ'
+ );
  if(p>=1){
   h.base=cloneRigPose(tr.toBase);h.root.position.copy(tr.toRoot);h.model.position.copy(tr.toModel);
   h.poseMode=tr.nextMode;h.transition=null;
