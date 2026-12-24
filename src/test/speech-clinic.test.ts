@@ -51,4 +51,19 @@ describe("Roro 3D Speech Therapy Clinic", () => {
     expect(psychHtml).toContain("updateFloatingHeadBubble");
     expect(speechHtml).toContain("updateFloatingHeadBubble");
   });
+  it("validates speech character rigs and reports loading failures instead of leaving a silent loading state", () => {
+    expect(speechHtml).toContain("const requiredBones = ['Head','Pelvis','Spine1'");
+    expect(speechHtml).toContain("function markModelFailed(name, error)");
+    expect(speechHtml).toContain("Speech clinic character model failed:");
+    expect(speechHtml).toContain("loader.load(url, g =>");
+    expect(speechHtml).toContain("error => markModelFailed(n,error)");
+    expect(speechHtml).toContain("يمكن متابعة الحوار النصي");
+  });
+
+  it("keeps speech navigation controls clear of the header on narrow and landscape screens", () => {
+    expect(speechHtml).toContain("top:calc(env(safe-area-inset-top) + 100px)");
+    expect(speechHtml).toContain("@media(max-height:500px) and (orientation:landscape)");
+    expect(speechHtml).toContain(".header-actions{width:100%;min-width:0;flex-wrap:nowrap");
+  });
+
 });
