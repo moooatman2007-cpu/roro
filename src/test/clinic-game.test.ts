@@ -151,13 +151,17 @@ describe("Roro clinic learning game", () => {
     expect(() => new Function(script)).not.toThrow();
   });
 
-  it("shows a working room view when WebGL startup fails and reports initialization errors", () => {
-    expect(html).toContain("window.__clinicCreateFallbackRenderer");
-    expect(html).toContain("new T.WebGLRenderer");
-    expect(html).toContain("using the compatible 2D room view");
-    expect(html).toContain("window.__clinicShowStartupFallback");
-    expect(html).toContain("window.addEventListener('unhandledrejection'");
-    expect(html).toContain("window.__clinicReady=true");
-    expect(html).toContain("aria-label','مشهد بديل للعيادة'");
+  it("keeps the real WebGL room and Rocketbox characters as the primary scene", () => {
+    expect(html).toContain("new T.WebGLRenderer({");
+    expect(html).toContain("new URL('assets/',document.baseURI).href");
+    expect(html).toContain("new GLTFLoader()");
+    expect(html).toContain("new URL(n+'.glb',CLINIC_ASSET_BASE).href");
+    expect(html).toContain("clinicModelState.loaded");
+    expect(html).toContain("requiredBones");
+    expect(html).toContain("window.__clinicShow3DError");
+    expect(html).not.toContain("__clinicCreateFallbackRenderer");
+    expect(html).not.toContain("clinic-2d-fallback");
+    expect(html).toContain("person('selim',2.05");
+    expect(html).toContain("person('roro',2.65");
   });
 });
