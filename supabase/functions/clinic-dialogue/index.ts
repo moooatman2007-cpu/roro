@@ -159,7 +159,6 @@ Deno.serve(async (req: Request) => {
       },
       body: JSON.stringify({
         model: Deno.env.get("GROQ_MODEL") || "openai/gpt-oss-120b",
-        store: false,
         max_output_tokens: 750,
         instructions,
         input: [{ role: "user", content: JSON.stringify(userPayload) }],
