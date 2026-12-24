@@ -2236,6 +2236,11 @@ function bubble(who,text,kind='patient'){
  const label=document.createElement('span');label.className='who';label.textContent=who;
  const body=document.createElement('div');body.className='message-text';
  const value=String(text??'');
+ // Assign the current interview role from the person who is speaking, so family and teacher rigs animate too.
+ if(kind==='patient'&&caseMemory?.dialogue){
+  caseMemory.dialogue.currentActor=/(المعلمة|معلمة|المدرسة)/.test(who)?'school':
+   /(ماما|الأم|بابا|الأب|ولي الأمر|الأسرة|الأهل)/.test(who)?'family':'child';
+ }
  // Always reveal the complete line immediately; animation is now only for the speaker rig.
  body.textContent=value;b.append(label,body);say.append(b);
  const actor=b.dataset.speaker==='doctor'?'roro':b.dataset.speaker;
@@ -2833,11 +2838,11 @@ const DYNAMIC_DIALOGUE_FACTS=[
  {emotion:["وقت النوم لما الأوضة تسكت، بحس بالخوف وبفتكر الأصوات.","الدبدوب بيساعدني أحس إني مش لوحدي."],timeline:["الأسرة لسه مش متأكدة هل الخوف بدأ بعد تغيير الروتين أو قبله.","محتاجين نمشي في يومي من بعد العشا لحد النوم عشان نفهم التغييرات."],medical:["ماما قالت إني ساعات ببقى مرهقة الصبح؛ لازم نفهم النوم والروتين وأي أعراض تانية بدل ما نفسر الخوف لوحده.","الصوت عند الشباك محتاج تحقق هادي من البيئة، مش تأكيد إن فيه حد بره ولا نفي من غير فحص."],school:["في يوم من الأيام اتضايقت لما بنات ضحكوا على إجابتي؛ محتاجين نفهم هل ده مرتبط بوقت النوم أو موضوع منفصل.","مش كل حاجة بتحصل في المدرسة معناها إنها سبب الخوف، لكن لازم نسمع الموقف."],family:["أنا محتاجة ماما ترد عليا لو ناديت، وماما محتاجة تعرف إيه اللي بيحصل من غير لوم.","ماما تقدر تراجع الشباك معايا في وقت مناسب وتساعدني أعمل روتين متوقع."],peer:["في موقف في المدرسة بنات ضحكوا على إجابتي، وده زعلني.","محتاجين نفهم مين كان موجود وإيه اللي حصل بعد الموقف."],impact:["أوقات بنام متأخر وبصحى مرهقة، وده ممكن يأثر على يومي.","لما أعرف إيه اللي بيعمل الصوت وألاقي طريقة أطلب بيها مساعدة، ببقى أهدى."],strengths:["الدبدوب والقصة القصيرة ووجود اتفاق مع ماما حاجات بتساعدني.","ممكن نراجع الشباك في النهار ونختار روتين هادي قبل النوم."],general:["مش عايزة حد يقول لي إن الصوت حقيقي أو مش حقيقي قبل ما نفهمه.","ممكن أشرح بالدبدوب أو أقول لماما لما أخاف."]},
  {emotion:["أنا بخاف أغلط وأحس إني خيبت أمل ماما.","لما أمسح الإجابة كذا مرة، بكون مش واثقة إنها كفاية."],timeline:["التوتر بيزيد قبل الامتحان، لكن وجع البطن اتقال إنه حصل أحيانًا في الويك إند كمان.","محتاجين نعرف من إمتى المراجعة بتطول وهل حصل تغيير في المدرسة أو التوقعات."],medical:["نور قالت إن وجع البطن بيحصل قبل بعض الامتحانات وأحيانًا في الويك إند؛ ما ينفعش ننسبه للتوتر تلقائيًا.","لو الألم متكرر أو شديد، لازم يتراجع مع طبيب الأطفال حتى لو فيه ضغط امتحانات."],school:["الامتحان بيخليني أعيد الإجابة وأسأل إذا كانت صح؛ نحتاج نفهم المطلوب وطريقة التقييم وملاحظات المدرسة.","ممكن أسأل المعلمة عن وقت الامتحان وطريقة مراجعة الإجابات من غير ما أطلب منها تشخيص."],family:["ماما بتلاحظ إني أراجع لوقت متأخر وبتسأل عن الدرجة؛ محتاجين نفهم التوقعات وكلام الأسرة عن الخطأ.","أنا عايزة أعرف إن الغلط في سؤال مش معناه إني خيبت أملهم."],peer:["محتاجين نعرف هل مقارنة الدرجات مع الأطفال التانيين بتزود الضغط ولا لأ، من غير افتراض.","الامتحان نفسه بيشغلني حتى لو مش بتكلم عن زمايلي."],impact:["المراجعة لوقت متأخر ممكن تأثر على نومي، ووجع البطن ممكن يصعب عليا التركيز.","لما أقسم المذاكرة وأرتاح شوية، ممكن أرجع أركز أحسن."],strengths:["ممكن أعدي السؤال الصعب وأرجع له بعدين بدل ما أفضل أمسحه.","الراحة القصيرة والخطة الواضحة ممكن تساعدني أراجع من غير ما أسهر طول الليل."],general:["أنا محتاجة أفهم إن الإجابة ممكن تكون كفاية حتى لو مش متأكدة مية في المية.","مش عايزة حد يوعدني إني هجيب درجة معينة؛ عايزة نعرف أتعامل مع القلق."]}
 ];
-function buildDynamicPatientReply(result){
+function buildDynamicPatientReply(result,sourceOverride=''){
  const profile=DYNAMIC_DIALOGUE_FACTS[cur]||DYNAMIC_DIALOGUE_FACTS[0];
  const cfg=CASE_REALISM[cur]||{};
  const scene=c.scenes[i]||{};
- const source=dialogueSourceForScene(scene);
+ const source=['child','family','school'].includes(sourceOverride)?sourceOverride:dialogueSourceForScene(scene);
  const topic=result.topic;
  const feminineChild=['مريم','ليلى','نور'].includes(c?.n);
  if(topic==='safety')return 'الشخصية تتوقف لحظة وتقول: «'+(feminineChild?'أنا مترددة':'أنا متردد')+' أحكي، ومحتاج'+(feminineChild?'ة':'')+' أعرف مين ممكن يساعدني وإيه الخطوة الجاية.»';
@@ -2991,7 +2996,7 @@ async function runTypedDialogue(value,retry=false,sourceOverride=''){
  catch(error){liveError=error?.message||'تعذر الاتصال بالنموذج الحي.'}
  pending.remove();
  const topic=live?.topic||localAnalysis.topic;
- const reply=live?.character_reply||buildDynamicPatientReply(localAnalysis);
+ const reply=live?.character_reply||buildDynamicPatientReply(localAnalysis,source);
  const nextQuestion=live?.next_question||adaptiveQuestionForTopic(topic);
  const coachText=live?.coach_note||localAnalysis.coachText;
  const emotion=live?.emotion||(
