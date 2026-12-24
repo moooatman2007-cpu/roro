@@ -256,4 +256,29 @@ describe("Roro clinic learning game", () => {
     expect(html).toContain("window.addEventListener('blur',()=>{Object.keys(walkKeys)");
   });
 
+  it("uses a skinned photo-matched face overlay for Dr. Roro without replacing her rig", () => {
+    expect(html).toContain("function createDoctorPhotoFace(model)");
+    expect(html).toContain("function bindDoctorOverlay(sourceMesh,geometry,material,name)");
+    expect(html).toContain("sourceMesh.skeleton,sourceMesh.bindMatrix.clone()");
+    expect(html).toContain("skinIndex.getComponent(id,slot)");
+    expect(html).toContain("skinWeight.getComponent(id,slot)");
+    expect(html).toContain("RoroPhotoFaceOverlay");
+    expect(html).toContain("if(n==='roro')applyDoctorReferenceLook(m,B)");
+    expect(html).not.toContain("if(n==='roro')m.add(new T.Mesh(new T.PlaneGeometry");
+  });
+
+  it("adds a rigged navy hijab and patterned clothing only to Dr. Roro", () => {
+    expect(html).toContain("function createDoctorHijab(model,B)");
+    expect(html).toContain("RoroHijabCap");
+    expect(html).toContain("RoroHijabFrontDrape");
+    expect(html).toContain("RoroHijabBackDrape");
+    expect(html).toContain("RoroDeepNavyHijab");
+    expect(html).toContain("n==='roro'&&part==='body'?'roro_body_custom.svg'");
+    const faceAsset = readFileSync(resolve(process.cwd(), "public/clinic/assets/roro_face_reference.svg"), "utf8");
+    const bodyAsset = readFileSync(resolve(process.cwd(), "public/clinic/assets/roro_body_custom.svg"), "utf8");
+    expect(faceAsset).toContain("data:image/webp;base64,");
+    expect(bodyAsset).toContain("url(#hound)");
+    expect(bodyAsset).toContain("#111a2d");
+  });
+
 });
