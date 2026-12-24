@@ -699,13 +699,13 @@ R.setPixelRatio(Math.min(devicePixelRatio, mobileGraphics ? 2 : 1.65));
 R.shadowMap.enabled = !mobileGraphics;
 R.shadowMap.type = T.PCFSoftShadowMap;
 R.toneMapping = T.ACESFilmicToneMapping;
-R.toneMappingExposure = 1.04;
+R.toneMappingExposure = 1.18;
 R.outputColorSpace = T.SRGBColorSpace;
 v.append(R.domElement);
 
 const S = new T.Scene();
-S.background = new T.Color('#1c2436');
-S.fog = new T.Fog('#1c2436', 22, 42);
+S.background = new T.Color('#8f95a0');
+S.fog = new T.Fog('#8f95a0', 24, 44);
 const C = new T.PerspectiveCamera(40, 1, 0.1, 60);
 const resize = () => {
   const w = Math.max(1, v.clientWidth), h = Math.max(1, v.clientHeight);
@@ -714,15 +714,15 @@ const resize = () => {
 resize();
 new ResizeObserver(resize).observe(v);
 
-S.add(new T.HemisphereLight('#dce4f2', '#222a3c', 1.16));
-const L = new T.DirectionalLight('#fff2df', 2.08);
+S.add(new T.HemisphereLight('#eef3fa', '#465066', 1.58));
+const L = new T.DirectionalLight('#fff5e6', 2.45);
 L.position.set(-3.8, 7, 5.5); L.castShadow = !mobileGraphics;
 L.shadow.mapSize.set(2048, 2048); L.shadow.camera.left = -7; L.shadow.camera.right = 7;
 L.shadow.camera.top = 7; L.shadow.camera.bottom = -7; L.shadow.bias = -0.00018; L.shadow.normalBias = 0.025;
 S.add(L);
-const fillLight = new T.DirectionalLight('#c3cde0', 0.62); fillLight.position.set(4.2, 3.4, -1.8); S.add(fillLight);
-const windowLight = new T.PointLight('#d4e3f7', 1.38, 11, 1.8); windowLight.position.set(2.5, 3, -2.5); S.add(windowLight);
-const warmLight = new T.PointLight('#ffd9a8', 0.88, 12, 1.8); warmLight.position.set(-0.3, 3.5, 0.2); S.add(warmLight);
+const fillLight = new T.DirectionalLight('#d8e1f0', 0.95); fillLight.position.set(4.2, 3.4, -1.8); S.add(fillLight);
+const windowLight = new T.PointLight('#e2edff', 1.65, 12, 1.6); windowLight.position.set(2.5, 3, -2.5); S.add(windowLight);
+const warmLight = new T.PointLight('#ffe0b5', 1.15, 14, 1.6); warmLight.position.set(-0.3, 3.5, 0.2); S.add(warmLight);
 
 const box = new T.BoxGeometry(1,1,1), ball = new T.SphereGeometry(1,36,24);
 const matCache = new Map();
@@ -766,8 +766,8 @@ function texCanvas(kind){
 }
 const woodTex = texCanvas('wood'), fabricTex = texCanvas('fabric'), plasterTex = texCanvas('plaster');
 const wood = new T.MeshStandardMaterial({ color:'#5b4434', map:woodTex, bumpMap:woodTex, bumpScale:0.018, roughness:0.55, metalness:0.04 });
-const wallMat = new T.MeshStandardMaterial({ color:'#a6a8ad', map:plasterTex, bumpMap:plasterTex, bumpScale:0.042, roughness:0.95 });
-const featureWallMat = new T.MeshStandardMaterial({ color:'#868a90', map:plasterTex, bumpMap:plasterTex, bumpScale:0.05, roughness:0.94 });
+const wallMat = new T.MeshStandardMaterial({ color:'#b8bcc4', map:plasterTex, bumpMap:plasterTex, bumpScale:0.042, roughness:0.92 });
+const featureWallMat = new T.MeshStandardMaterial({ color:'#9ea3ad', map:plasterTex, bumpMap:plasterTex, bumpScale:0.048, roughness:0.90 });
 const upholstery = new T.MeshStandardMaterial({ color:'#1e2f4d', map:fabricTex, bumpMap:fabricTex, bumpScale:0.022, roughness:0.92 });
 const carpet = new T.MeshStandardMaterial({ color:'#3b4e6f', map:fabricTex, bumpMap:fabricTex, bumpScale:0.028, roughness:0.98 });
 const darkWood = mat('#3b2c22', 0.54, 0.04), metal = mat('#161e31', 0.35, 0.68);
@@ -780,7 +780,6 @@ add(S, box, '#868a90', 2.5, 0.775, backZ, 2.1, 1.55, 0.18, featureWallMat);
 add(S, box, '#a6a8ad', -4.42, 2.55, 0, 0.16, 5.1, 7.02, wallMat);
 add(S, box, '#a6a8ad', 4.42, 2.55, 0, 0.16, 5.1, 7.02, wallMat);
 add(S, box, '#c3c2cd', 0, 5.12, 0, 9, 0.18, 7.05, mat('#b9bac3', 0.9));
-add(S, box, '#161e31', -0.9, 1.08, -3.365, 5.1, 1.88, 0.04, mat('#161e31', 0.86));
 
 // Dark walnut hardwood planks
 add(S, box, '#37291f', 0, -0.13, 0, 9, 0.22, 7.05, darkWood);
@@ -800,11 +799,11 @@ const moonGrad = mg.createRadialGradient(195,210,40,256,256,256); moonGrad.addCo
 mg.fillStyle = moonGrad; mg.fillRect(0,0,512,512);
 for(let i=0;i<90;i++){mg.fillStyle=i%3===0?'rgba(22,30,49,0.22)':'rgba(195,194,205,0.18)';mg.beginPath();mg.arc((i*97)%440+36,(i*151)%440+36,6+(i*13)%26,0,Math.PI*2);mg.fill()}
 const moonTex = new T.CanvasTexture(moonCanvas); moonTex.colorSpace = T.SRGBColorSpace;
-const moonFrame = add(S, new T.CylinderGeometry(0.60,0.60,0.04,48), '#161e31', -2.75, 3.75, -3.36, 1,1,1, metal); moonFrame.rotation.x = Math.PI/2;
-const moonArt = new T.Mesh(new T.CircleGeometry(0.56,48), new T.MeshStandardMaterial({ map:moonTex, roughness:0.62 })); moonArt.position.set(-2.75, 3.75, -3.335); S.add(moonArt);
+const moonFrame = add(S, new T.CylinderGeometry(0.52,0.52,0.04,48), '#161e31', -2.85, 2.95, -3.36, 1,1,1, metal); moonFrame.rotation.x = Math.PI/2;
+const moonArt = new T.Mesh(new T.CircleGeometry(0.48,48), new T.MeshStandardMaterial({ map:moonTex, roughness:0.62 })); moonArt.position.set(-2.85, 2.95, -3.335); S.add(moonArt);
 
-const bulbMat = new T.MeshStandardMaterial({ color:'#ffe4b8', emissive:'#ffcb82', emissiveIntensity:1.8, roughness:0.2 });
-[[-0.58,4.05,-0.32,0.14],[0,3.82,-0.12,0.16],[0.54,4.18,-0.28,0.13]].forEach(([px,py,pz,pr]) => {
+const bulbMat = new T.MeshStandardMaterial({ color:'#ffe4b8', emissive:'#ffcb82', emissiveIntensity:2.0, roughness:0.2 });
+[[-0.52,3.15,-0.32,0.13],[0,2.92,-0.12,0.15],[0.48,3.25,-0.28,0.12]].forEach(([px,py,pz,pr]) => {
   add(S, new T.CylinderGeometry(0.06,0.06,0.04,16), '#161e31', px, 5.02, pz, 1,1,1, metal);
   const cord = 5.02 - py;
   add(S, new T.CylinderGeometry(0.012,0.012,cord,10), '#161e31', px, py+cord/2, pz, 1,1,1, metal);
@@ -812,7 +811,7 @@ const bulbMat = new T.MeshStandardMaterial({ color:'#ffe4b8', emissive:'#ffcb82'
   const cage = new T.Mesh(new T.CylinderGeometry(pr*0.65,pr,pr*1.55,10,1,true), new T.MeshStandardMaterial({ color:'#161e31', wireframe:true, roughness:0.45, metalness:0.65 }));
   cage.position.set(px, py-0.08, pz); S.add(cage);
 });
-const pendantGlow = new T.PointLight('#ffd69e', 1.15, 9, 1.8); pendantGlow.position.set(0, 3.68, -0.22); S.add(pendantGlow);
+const pendantGlow = new T.PointLight('#ffd69e', 1.35, 10, 1.6); pendantGlow.position.set(0, 2.85, -0.22); S.add(pendantGlow);
 
 // Woven rug & clickable Speech Therapy tools
 rounded(S, 4.08, 2.34, 0.032, '#161e31', 0.05, 0.024, 1.02, 0.24, mat('#161e31', 0.98));
