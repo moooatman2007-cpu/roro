@@ -3353,7 +3353,7 @@ function person(n,height,x,z,turn){
    const seatBounds=new T.Box3().setFromObject(chair.seat);
    const backBounds=new T.Box3().setFromObject(chair.back);
    const seatCenter=seatBounds.getCenter(V3()),seatSize=seatBounds.getSize(V3());
-   const backContactZ=backBounds.max.z+seatSize.z*.22;
+   const backContactZ=backBounds.max.z+seatSize.z*.08;
    root.add(m);S.add(root);root.rotation.y=chair.kind==='doctor'?0:0;
    root.position.set(seatCenter.x,0,seatCenter.z);
    root.updateWorldMatrix(true,true);m.updateWorldMatrix(true,true);
