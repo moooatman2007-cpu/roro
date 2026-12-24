@@ -1196,13 +1196,134 @@ header button:focus-visible,header a:focus-visible{outline:3px solid #e6ad91;out
  </div>
 </section>
 <details id="sessionInfo"><summary>ⓘ معلومات</summary><div class="info-content"><div class="statusline"><small>تفاعل تمثيلي داخل المشهد — ليس مقياسًا نفسيًا</small><small id="stepNo">الاستقبال</small></div><div id="journeyMeta" class="journey-meta"><div class="journey-meta-head"><strong>رحلة د. رورو</strong><span id="journeyLabel">0 / 36 مرحلة</span></div><div id="journeyTrack" aria-hidden="true"><i id="journeyFill"></i></div><small id="stageGoal">ابدئي الحالة الأولى وافتحي بقية المستويات بالتدريج.</small></div><div id="bar" aria-hidden="true"><i></i></div><small id="info"></small><div id="rapport" class="rapport" aria-live="polite">تفاعل الشخصية داخل السيناريو: متحفّظة</div></div></details><div id="say" aria-live="polite"></div><small class="training-note">محاكاة تدريبية خيالية فقط — ليست تشخيصًا أو علاجًا.</small><div id="opts"></div></div><dialog id="achievementsDialog" aria-labelledby="achievementsTitle"><div class="achievement-dialog-head"><div><small>إنجازات اللعب فقط</small><h2 id="achievementsTitle">إنجازاتي</h2></div><button id="closeAchievements" type="button" aria-label="إغلاق الإنجازات">×</button></div><p>الشارات دي تذكارات مرحة لتقدمك داخل اللعبة، وليست شهادات مهنية.</p><div id="badgeList" class="badge-list"></div><div class="achievement-total" id="xpTotal">0 نقطة تعلم</div><button id="resetProgress" type="button" class="reset-progress">إعادة ضبط تقدم اللعبة</button></dialog>
+<script>
+(()=>{
+ const scene=document.getElementById('v');
+ let fallbackActive=false;
+ function rounded(ctx,x,y,w,h,r,fill,stroke){
+  ctx.beginPath();
+  if(ctx.roundRect)ctx.roundRect(x,y,w,h,r);
+  else{ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r)}
+  if(fill){ctx.fillStyle=fill;ctx.fill()}
+  if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=2;ctx.stroke()}
+ }
+ function ellipse(ctx,x,y,rx,ry,fill){
+  ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fillStyle=fill;ctx.fill();
+ }
+ function person(ctx,x,y,scale,shirt,skin,hair,role){
+  ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
+  ellipse(ctx,0,8,33,14,'#00000018');
+  rounded(ctx,-22,-92,44,74,14,shirt);
+  ctx.strokeStyle=shirt;ctx.lineWidth=13;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(-17,-74);ctx.lineTo(-33,-35);ctx.moveTo(17,-74);ctx.lineTo(32,-35);ctx.stroke();
+  rounded(ctx,-19,-23,15,47,6,'#4d6170');rounded(ctx,4,-23,15,47,6,'#4d6170');
+  ellipse(ctx,0,-119,24,28,skin);
+  ellipse(ctx,0,-137,25,15,hair);
+  ellipse(ctx,-20,-119,6,9,skin);ellipse(ctx,20,-119,6,9,skin);
+  ellipse(ctx,-8,-120,2.5,3,'#342b29');ellipse(ctx,8,-120,2.5,3,'#342b29');
+  ctx.strokeStyle='#9a5c52';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,-108,6,.2,Math.PI-.2);ctx.stroke();
+  if(role==='doctor'){
+   rounded(ctx,-15,-88,30,53,5,'#fffdf8','#d3d9d2');
+   ctx.fillStyle='#b28a4d';ctx.fillRect(-3,-82,6,18);
+  }
+  ctx.restore();
+ }
+ function draw(canvas,ctx){
+  const w=canvas.clientWidth||scene.clientWidth||600,h=canvas.clientHeight||scene.clientHeight||500;
+  const dpr=Math.min(window.devicePixelRatio||1,1.6);
+  const width=Math.max(1,Math.round(w*dpr)),height=Math.max(1,Math.round(h*dpr));
+  if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height}
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
+  const wall=ctx.createLinearGradient(0,0,0,h*.77);wall.addColorStop(0,'#f1eadf');wall.addColorStop(1,'#d9cdbb');ctx.fillStyle=wall;ctx.fillRect(0,0,w,h);
+  // Plaster wall and restrained architectural panelling.
+  ctx.fillStyle='#c9b69a';ctx.fillRect(0,h*.72,w,h*.28);
+  ctx.fillStyle='#a88c6d';ctx.fillRect(0,h*.70,w,h*.018);
+  for(let i=1;i<8;i++){ctx.strokeStyle='#cbbb a0'.replace(' ','');ctx.globalAlpha=.24;ctx.beginPath();ctx.moveTo(i*w/8,h*.08);ctx.lineTo(i*w/8,h*.69);ctx.stroke()}ctx.globalAlpha=1;
+  // Daylight window.
+  const wx=w*.105,wy=h*.13,ww=w*.265,wh=h*.31;
+  const sky=ctx.createLinearGradient(0,wy,0,wy+wh);sky.addColorStop(0,'#a9c8d0');sky.addColorStop(.68,'#dce4d7');sky.addColorStop(1,'#809c7c');
+  rounded(ctx,wx-9,wy-9,ww+18,wh+18,8,'#604936');
+  ctx.fillStyle=sky;ctx.fillRect(wx,wy,ww,wh);
+  ctx.fillStyle='#789276';ctx.beginPath();ctx.moveTo(wx,wy+wh*.72);ctx.lineTo(wx+ww*.28,wy+wh*.57);ctx.lineTo(wx+ww*.52,wy+wh*.74);ctx.lineTo(wx+ww*.8,wy+wh*.55);ctx.lineTo(wx+ww,wy+wh*.72);ctx.lineTo(wx+ww,wy+wh);ctx.lineTo(wx,wy+wh);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#6b523d';ctx.fillRect(wx+ww*.49-3,wy,6,wh);ctx.fillRect(wx,wy+wh*.53,ww,6);
+  // Floorboards in perspective.
+  const floor=ctx.createLinearGradient(0,h*.7,0,h);floor.addColorStop(0,'#b58b64');floor.addColorStop(1,'#8e694b');ctx.fillStyle=floor;ctx.beginPath();ctx.moveTo(0,h*.72);ctx.lineTo(w,h*.72);ctx.lineTo(w,h);ctx.lineTo(0,h);ctx.closePath();ctx.fill();
+  for(let i=0;i<13;i++){const y=h*.73+i*h*.025;ctx.strokeStyle='#634a3730';ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke()}
+  // Bookcase, books and plants.
+  rounded(ctx,w*.81,h*.15,w*.13,h*.43,7,'#75543d');
+  for(let r=0;r<4;r++){ctx.fillStyle='#b18a62';ctx.fillRect(w*.82,h*(.245+r*.085),w*.11,5);for(let j=0;j<5;j++){const colors=['#a65e52','#789080','#d2b36d','#6f8290','#9b89a9'];rounded(ctx,w*(.825+j*.021),h*(.18+r*.085),w*.014,h*.055,2,colors[(j+r)%colors.length])}}
+  // Reception sofa and small coffee table.
+  rounded(ctx,w*.08,h*.58,w*.24,h*.12,15,'#81978a');
+  rounded(ctx,w*.075,h*.51,w*.25,h*.105,15,'#91a69a');
+  rounded(ctx,w*.11,h*.55,w*.07,h*.06,9,'#d9c7aa');rounded(ctx,w*.21,h*.55,w*.07,h*.06,9,'#c7b9a8');
+  rounded(ctx,w*.15,h*.72,w*.16,h*.035,5,'#8b6a4c');
+  // Consultation desk.
+  rounded(ctx,w*.58,h*.55,w*.25,h*.18,10,'#9b704e');
+  rounded(ctx,w*.60,h*.72,w*.055,h*.14,5,'#76523b');rounded(ctx,w*.76,h*.72,w*.055,h*.14,5,'#76523b');
+  rounded(ctx,w*.65,h*.51,w*.08,h*.045,4,'#263a44');
+  // Doctor, child and caregiver.
+  person(ctx,w*.62,h*.78,Math.min(w,h)/620,'#6e7f80','#dda985','#49352d','doctor');
+  person(ctx,w*.47,h*.84,Math.min(w,h)/700,'#d1aa66','#d9a27c','#2e1c14','child');
+  person(ctx,w*.27,h*.84,Math.min(w,h)/760,'#718d86','#c98f70','#49352d','adult');
+  // A small status plaque, without hiding the room.
+  rounded(ctx,14,14,150,30,9,'#ffffffd9','#cdbb98');
+  ctx.fillStyle='#23423a';ctx.font='700 12px Tajawal,system-ui';ctx.textAlign='center';ctx.direction='rtl';ctx.fillText('مشهد العيادة — وضع متوافق',89,34);
+  ctx.textAlign='start';
+ }
+ window.__clinicCreateFallbackRenderer=()=>{
+  const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+  if(!ctx)throw new Error('Canvas 2D is unavailable');
+  canvas.className='clinic-2d-fallback';canvas.setAttribute('aria-label','مشهد بديل للعيادة');
+  let dpr=1,frame=null,drawNow=()=>draw(canvas,ctx);
+  return {
+   isFallback:true,domElement:canvas,shadowMap:{enabled:false,type:null},toneMapping:0,toneMappingExposure:1,outputColorSpace:'srgb',
+   capabilities:{getMaxAnisotropy:()=>1},
+   setPixelRatio(value){dpr=Math.min(Number(value)||1,1.6)},
+   setSize(width,height){canvas.style.width=width+'px';canvas.style.height=height+'px';drawNow()},
+   render(){drawNow()},
+   setAnimationLoop(callback){
+    if(frame!==null)cancelAnimationFrame(frame);
+    const tick=time=>{try{callback(time)}catch(error){window.__clinicShowStartupFallback(error)}frame=requestAnimationFrame(tick)};
+    frame=requestAnimationFrame(tick);
+   }
+  };
+ };
+ window.__clinicShowStartupFallback=(error)=>{
+  if(fallbackActive)return;fallbackActive=true;
+  const target=document.getElementById('v');
+  if(target){target.replaceChildren();const renderer=window.__clinicCreateFallbackRenderer();target.append(renderer.domElement);renderer.setSize(target.clientWidth,target.clientHeight);renderer.render()}
+  document.body.dataset.clinicRenderMode='2d-fallback';
+  const info=document.getElementById('info');if(info)info.textContent='وضع عرض احتياطي';
+  const say=document.getElementById('say'),opts=document.getElementById('opts');
+  if(say&&!say.querySelector('.how-to-play')){
+   say.textContent='حصل تعطل أثناء تهيئة المشهد ثلاثي الأبعاد، فتم تشغيل عرض بديل للغرفة. تقدري تشوفي واجهة الإرشادات، لكن التفاعل ثلاثي الأبعاد قد لا يكون متاحًا في هذا الوضع.';
+  }
+  if(say){const note=document.createElement('div');note.className='coach';note.textContent='تفاصيل تقنية للمراجعة: '+String(error?.message||error||'خطأ غير معروف').slice(0,220);say.append(note)}
+  if(opts&&!opts.children.length){const retry=document.createElement('button');retry.type='button';retry.textContent='إعادة تحميل العيادة';retry.onclick=()=>location.reload();opts.append(retry)}
+ };
+ window.addEventListener('error',event=>{if(!window.__clinicReady)window.__clinicShowStartupFallback(event.error||event.message)});
+ window.addEventListener('unhandledrejection',event=>{if(!window.__clinicReady)window.__clinicShowStartupFallback(event.reason)});
+ window.addEventListener('resize',()=>{if(fallbackActive){const c=scene?.querySelector('canvas');if(c){const ctx=c.getContext('2d');if(ctx)draw(c,ctx)}}});
+})();
+</script>
 <script type="module">
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+try {
 const PHOTO='/__l5e/assets-v1/da2ff9aa-8e8e-49fb-bbfb-151db84ca0e8/her-photo.jpg';
 const mobileGraphics=matchMedia('(max-width: 600px)').matches;
 if(matchMedia('(max-width: 430px)').matches){const birthdayLink=document.querySelector('header .birthday-return');if(birthdayLink)birthdayLink.textContent='الهدية 🎁'}
-const v=document.getElementById('v'),R=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+const v=document.getElementById('v');
+let R;
+try{
+ R=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+ R.isFallback=false;
+ document.body.dataset.clinicRenderMode='webgl';
+}catch(webglError){
+ console.warn('Clinic WebGL unavailable; using the compatible 2D room view.',webglError);
+ R=window.__clinicCreateFallbackRenderer();
+ document.body.dataset.clinicRenderMode='2d-fallback';
+}
 R.setPixelRatio(Math.min(devicePixelRatio,mobileGraphics?2:1.55));R.shadowMap.enabled=!mobileGraphics;R.shadowMap.type=T.PCFSoftShadowMap;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.08;R.outputColorSpace=T.SRGBColorSpace;v.append(R.domElement);
 const S=new T.Scene();S.background=new T.Color('#e8e1d6');S.fog=new T.Fog('#e8e1d6',20,38);const C=new T.PerspectiveCamera(40,1,.1,60);
 new ResizeObserver(()=>{const w=v.clientWidth,h=v.clientHeight;R.setSize(w,h);C.aspect=w/h;C.updateProjectionMatrix()}).observe(v);
@@ -3053,6 +3174,7 @@ function end(){
 // toys react to touch
 const ray=new T.Raycaster();
 R.domElement.onpointerdown=e=>{
+ if(R.isFallback){if(toolMode)selectPlayTool(Math.min(3,Math.max(0,Math.floor((e.offsetY/Math.max(1,R.domElement.clientHeight))*4))));else{mood=.6;tone(587)}return}
  const r=R.domElement.getBoundingClientRect();
  ray.setFromCamera(new T.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),C);
  const h=ray.intersectObjects(toys,true)[0];
@@ -3077,7 +3199,9 @@ function person(n,height,x,z,turn){new GLTFLoader().load(`assets/${n}.glb`,g=>{c
  const base={};for(const b in B)base[b]={q:B[b].quaternion.clone(),p:B[b].position.clone()};H[n]={root,B,base,k};
  if(n=='roro')S.remove(doc);
 },undefined,()=>coach('تعذر تحميل مجسم '+n+' — افتحي المشروع من خادم محلي.'))}
-person('selim',2.05,-.7,-.5,.25);person('mariam',2.15,-.7,-.5,.25);person('youssef',1.9,-.7,-.5,.25);person('roro',2.65,.9,-.72,-.3);person('parent',2.65,-1.75,-.55,.45);person('father',2.75,-1.75,-.55,.45);
+if(!R.isFallback){
+ person('selim',2.05,-.7,-.5,.25);person('mariam',2.15,-.7,-.5,.25);person('youssef',1.9,-.7,-.5,.25);person('roro',2.65,.9,-.72,-.3);person('parent',2.65,-1.75,-.55,.45);person('father',2.75,-1.75,-.55,.45);
+}
 // Seating is built into the room set above.
 function turnBone(h,n,axis,a){const b=h.B[n];if(!b)return;const ax=axis.clone().applyQuaternion(WQ(b.parent).invert()).normalize();b.quaternion.premultiply(new T.Quaternion().setFromAxisAngle(ax,a))}
 const AX=V3(1,0,0),AY=V3(0,1,0),AZ=V3(0,0,1);
@@ -3103,4 +3227,6 @@ R.setAnimationLoop(()=>{const d=Math.min(clock.getDelta(),.05),t=clock.elapsedTi
  S.children.forEach(o=>{if(o.userData.fall){o.position.y-=o.userData.fall*d;if(o.position.y<0)o.visible=false}});
  walk+=(enter-walk)*Math.min(d*1.2,1);const narrowViewport=matchMedia('(max-width: 430px)').matches;const fitDistance=5.2/Math.max(C.aspect,.1);const mobileFar=Math.sqrt(Math.max(.1,fitDistance*fitDistance-.94*.94))-.5;const far=narrowViewport?Math.max(4,mobileFar):Math.max(4.85,5.1/C.aspect)+(calm?0:(1-walk)*.45);
  C.position.set(-.42+Math.sin(t*.12)*.025,narrowViewport?2.12:2.05,far);C.lookAt(-.42,1.18,-.5);liveHumans(t);R.render(S,C)});
+window.__clinicReady=true;
+}catch(startupError){console.error('Clinic startup failed:',startupError);window.__clinicShowStartupFallback(startupError)}
 </script></body></html>
