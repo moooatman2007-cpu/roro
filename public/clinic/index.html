@@ -2678,7 +2678,7 @@ function speakClinicVoice(text,actor){
   const u=new SpeechSynthesisUtterance(text);
   u.lang='ar-EG';
   u.rate=actor==='child'?.96:.92;
-  u.pitch=actor==='child'?1.28:actor==='roro'?1.06:.96;
+  u.pitch=actor==='child'?1.28:actor==='receptionist'?1.02:actor==='roro'?1.06:.96;
   window.speechSynthesis.speak(u);
  }catch(_){}
 }
@@ -2691,12 +2691,13 @@ function showFloatingHeadBubble(who,text,kind,actor){
 }
 function bubble(who,text,kind='patient'){
  const b=document.createElement('div');b.className='bubble '+kind;
- b.setAttribute('data-speaker',kind==='patient'?(/(ماما|الأم|بابا|الأب|ولي الأمر|الأسرة|الأهل|المعلمة|معلمة|المدرسة)/.test(who)?'adult':'child'):kind==='doctor'?'doctor':'context');
+ const isReceptionistSpeaker=/(موظفة الاستقبال|الاستقبال)/.test(who);
+ b.setAttribute('data-speaker',kind==='patient'?(isReceptionistSpeaker?'receptionist':/(ماما|الأم|بابا|الأب|ولي الأمر|الأسرة|الأهل|المعلمة|معلمة|المدرسة)/.test(who)?'adult':'child'):kind==='doctor'?'doctor':'context');
  const label=document.createElement('span');label.className='who';label.textContent=who;
  const body=document.createElement('div');body.className='message-text';
  const value=String(text??'');
  // Assign the current interview role from the person who is speaking, so family and teacher rigs animate too.
- if(kind==='patient'&&caseMemory?.dialogue){
+ if(kind==='patient'&&caseMemory?.dialogue&&!isReceptionistSpeaker){
   caseMemory.dialogue.currentActor=/(المعلمة|معلمة|المدرسة)/.test(who)?'school':
    /(ماما|الأم|بابا|الأب|ولي الأمر|الأسرة|الأهل)/.test(who)?'family':'child';
  }
@@ -4255,17 +4256,36 @@ function liveHumans(t,delta){
   return T.MathUtils.clamp(Math.atan2(local.x,local.z),-.52,.52);
  };
  for(const n in H){
-  const h=H[n],isKid=['selim','mariam','youssef'].includes(n),isChild=n===kidKey,isAdult=n===adult;
-  h.root.visible=n==='roro'||isChild||isAdult;
+  const h=H[n],isKid=['selim','mariam','youssef'].includes(n),isChild=n===kidKey,isAdult=n===adult,isReceptionist=n==='receptionist';
+  if(h.transition)updateRigTransition(h,performance.now());
+  else if(h.walking){h.base=cloneRigPose(h.standingBase);}
+  else if(h.poseMode==='standing'){h.base=cloneRigPose(h.standingBase);}
+  const receptionVisible=isReceptionist&&['lobby3d','walk','journey'].includes(buildingRoom);
+  const activeJourney=clinicJourney?.phase&&clinicJourney.phase!=='idle'&&clinicJourney.phase!=='finished';
+  const patientVisible=(isChild||isAdult)&&activeJourney&&
+   ['arrival','checkin','waiting','walking-to-session','consultation'].includes(clinicJourney.phase)&&
+   (!isAdult||clinicJourney.phase!=='consultation'||clinicJourney.adultInOffice||buildingRoom==='lobby3d');
+  h.root.visible=receptionVisible||n==='roro'&&buildingRoom!=='lobby3d'&&buildingRoom!=='walk'||patientVisible||
+   (!activeJourney&&(isChild||isAdult)&&buildingRoom==='psych');
   if(!h.root.visible)continue;
   for(const b in h.base){h.B[b].quaternion.copy(h.base[b].q);h.B[b].position.copy(h.base[b].p);}
+  if(h.walking)rigWalkFrame(h,performance.now());
   const isDoctorSpeaking=activeSpeaker==='roro'&&n==='roro';
+  const isReceptionistSpeaking=activeSpeaker==='receptionist'&&isReceptionist;
   const isCurrentCharacter=
    (currentActor==='child'&&n===kidKey&&activeSpeaker==='child')||
    (['family','school','caregiver','teacher'].includes(currentActor)&&n===adult&&activeSpeaker==='adult');
-  const speaking=isDoctorSpeaking||isCurrentCharacter;
-  const phase=n.length*.71+(isKid?0.4:n==='roro'?1.9:3.1);
+  const speaking=isDoctorSpeaking||isReceptionistSpeaking||isCurrentCharacter;
+  const phase=n.length*.71+(isKid?0.4:n==='roro'?1.9:isReceptionist?2.6:3.1);
   const toyGazeActive=lastToyPos&&(performance.now()-lastToyFocusTime)<2600;
+  if(isReceptionist&&!calm&&clinicJourney?.phase!=='idle'){
+   turnBone(h,'Head',AX,Math.sin(t*.8+phase)*.022);
+   turnBone(h,'Head',AY,.05+Math.sin(t*.45+phase)*.035);
+   if(!isReceptionistSpeaking){
+    turnBone(h,'RForearm',AX,-.10);
+    turnBone(h,'RHand',AZ,.025);
+   }
+  }
   // Organic breathing (spine + clavicle lift) and natural idle glance/posture shift, disabled by reduced motion.
   if(!calm){
    const breathWave=Math.sin(t*1.45+phase);
@@ -4280,7 +4300,9 @@ function liveHumans(t,delta){
    }
   }
   // Natural gaze tracking: look at toy when touched, otherwise track the speaker or Dr. Roro.
-  if(toyGazeActive&&(isChild||n==='roro')){
+  if(isReceptionist&&!speaking&&activeSpeaker==='child'&&H[kidKey]){
+   turnBone(h,'Head',AY,yawToward(h,H[kidKey].B.Head.getWorldPosition(V3()))*.82);
+  }else if(toyGazeActive&&(isChild||n==='roro')){
    turnBone(h,'Head',AY,yawToward(h,lastToyPos)*.78);
    turnBone(h,'Head',AX,.14);
   }else if(speakerHead&&!speaking){
@@ -4343,7 +4365,13 @@ function liveHumans(t,delta){
   if(speaking){
    const pulse=calm?0:Math.abs(Math.sin(t*9.5+phase));
    turnBone(h,'MJaw',V3(1,0,0).applyQuaternion(h.root.quaternion),.025+pulse*.068);
-   if(isDoctorSpeaking){
+   if(isReceptionistSpeaking){
+    turnBone(h,'Spine1',AX,-.025);
+    turnBone(h,'RUpperArm',AZ,-.18-pulse*.035);
+    turnBone(h,'RForearm',AX,-.24-(!calm?Math.sin(t*2.2)*.035:0));
+    turnBone(h,'RHand',AZ,.05);
+    turnBone(h,'Head',AX,.015+(!calm?Math.sin(t*3)*.012:0));
+   }else if(isDoctorSpeaking){
     if(H[currentActor==='child'?kidKey:adult]){
      const listener=H[currentActor==='child'?kidKey:adult];
      turnBone(h,'Head',AY,yawToward(h,listener.B.Head.getWorldPosition(V3()))*.72);
@@ -4489,7 +4517,7 @@ function updateFloatingHeadBubble(){
  const name=c?c.n:'سليم';
  const kidKey=c?.model||(name==='مريم'?'mariam':name==='يوسف'?'youssef':'selim');
  const adultKey=c?.adultModel||(name==='يوسف'?'father':'parent');
- const key=floatingBubbleState.actor==='roro'?'roro':floatingBubbleState.actor==='adult'?adultKey:kidKey;
+ const key=floatingBubbleState.actor==='roro'?'roro':floatingBubbleState.actor==='receptionist'?'receptionist':floatingBubbleState.actor==='adult'?adultKey:kidKey;
  const rig=H[key];
  if(!rig?.B?.Head){
   if(headBubbleEl)headBubbleEl.style.opacity='0';
