@@ -137,9 +137,9 @@ Deno.serve(async (req: Request) => {
     return new Response(JSON.stringify({ code: "invalid_payload" }), { status: 400, headers });
   }
 
-  const apiKey = Deno.env.get("OPENAI_API_KEY");
+  const apiKey = Deno.env.get("GROQ_API_KEY");
   if (!apiKey) {
-    return new Response(JSON.stringify({ code: "missing_openai_key" }), { status: 503, headers });
+    return new Response(JSON.stringify({ code: "missing_groq_key" }), { status: 503, headers });
   }
 
   const userPayload = {
@@ -151,14 +151,14 @@ Deno.serve(async (req: Request) => {
   };
 
   try {
-    const upstream = await fetch("https://api.openai.com/v1/responses", {
+    const upstream = await fetch("https://api.groq.com/openai/v1/responses", {
       method: "POST",
       headers: {
         "Authorization": "Bearer " + apiKey,
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        model: Deno.env.get("OPENAI_MODEL") || "gpt-6.2-sol",
+        model: Deno.env.get("GROQ_MODEL") || "openai/gpt-oss-120b",
         store: false,
         max_output_tokens: 750,
         instructions,
@@ -167,8 +167,7 @@ Deno.serve(async (req: Request) => {
           format: {
             type: "json_schema",
             name: "clinic_dialogue_turn",
-            strict: true,
-            schema,
+                schema,
           },
         },
       }),
@@ -177,7 +176,7 @@ Deno.serve(async (req: Request) => {
 
     if (!upstream.ok) {
       const status = upstream.status;
-      console.error("OpenAI request failed with status", status);
+      console.error("Groq request failed with status", status);
       return new Response(JSON.stringify({
         code: status === 429 ? "provider_rate_limited" : "provider_request_failed",
       }), { status: status === 429 ? 429 : 502, headers });
