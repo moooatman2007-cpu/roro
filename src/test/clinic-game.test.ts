@@ -203,4 +203,22 @@ describe("Roro clinic learning game", () => {
     expect(html).toContain("if(emotion==='worried'||emotion==='sad')");
     expect(html).toContain("talk=Math.max(talk,.24)");
   });
+
+  it("shows the direct conversation action before scripted answer choices", () => {
+    expect(html).toContain("💬 افتحي محادثة مباشرة مع ");
+    expect(html).toContain("direct-chat-choice");
+    const sceneStart=html.indexOf("function ask(){");
+    const direct=html.indexOf("direct-chat-choice",sceneStart);
+    const options=html.indexOf("shuffled.forEach",sceneStart);
+    expect(direct).toBeGreaterThan(sceneStart);
+    expect(direct).toBeLessThan(options);
+  });
+
+  it("animates the actual speaking doctor, child, and family/school adult", () => {
+    expect(html).toContain("activeSpeaker==='roro'&&n==='roro'");
+    expect(html).toContain("currentActor==='child'&&n===kidKey");
+    expect(html).toContain("['family','school','caregiver','teacher'].includes(currentActor)&&n===adult");
+    expect(html).toContain("if(isDoctorSpeaking)");
+    expect(html).toContain("if(isCurrentCharacter&&gesture==='fidget')");
+  });
 });
