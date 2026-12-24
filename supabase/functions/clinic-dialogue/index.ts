@@ -1,11 +1,12 @@
 const PREVIEW_ORIGIN = "https://id-preview--28de6ea1-9632-4f2b-910b-12d25d0178be.lovable.app";
+const PRODUCTION_ORIGIN = "https://roro.lovable.app";
 const corsOrigin = (origin: string) => {
   if (!origin) return null;
   const configured = (Deno.env.get("CLINIC_ALLOWED_ORIGINS") || "")
     .split(",")
     .map((item) => item.trim())
     .filter(Boolean);
-  const allowed = new Set([PREVIEW_ORIGIN, ...configured]);
+  const allowed = new Set([PREVIEW_ORIGIN, PRODUCTION_ORIGIN, ...configured]);
   return allowed.has(origin) ? origin : null;
 };
 
