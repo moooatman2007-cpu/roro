@@ -2874,14 +2874,15 @@ function updateGameHud(){
  const caseLabel=document.getElementById('hudCaseLabel'),stageLabel=document.getElementById('hudStageLabel');
  const xp=document.getElementById('hudXp'),goal=document.getElementById('hudGoal');
  const stageFill=document.getElementById('hudStageFill'),trustLabel=document.getElementById('hudTrustLabel');
- if(caseLabel)caseLabel.textContent=c?'الحالة '+(cur+1)+' / '+CASES.length+' · '+c.n:'رحلة العيادة';
- if(stageLabel)stageLabel.textContent=c?'المرحلة '+Math.min(i+1,c.scenes.length)+' من '+c.scenes.length+' · '+(c.scenes[i]?.title||'مراجعة الحالة'):'اختاري حالة لبدء اللعب';
+ const room=window.__clinicRoom||'psych';
+ if(caseLabel)caseLabel.textContent=c?'الحالة '+(cur+1)+' / '+CASES.length+' · '+c.n:room==='office'?'إدارة المركز':room==='lobby3d'?'بهو الاستقبال':'رحلة العيادة';
+ if(stageLabel)stageLabel.textContent=c?'المرحلة '+Math.min(i+1,c.scenes.length)+' من '+c.scenes.length+' · '+(c.scenes[i]?.title||'مراجعة الحالة'):room==='office'?'مكتب د. رورو جاهز':room==='lobby3d'?'اختاري ملف الحالة':'اختاري حالة لبدء اللعب';
  if(xp)xp.textContent=String(caseXP);
- if(goal)goal.textContent=c?(STAGE_GOALS[cur]?.[i]||'واصلي الاستكشاف بهدوء'):'ابدئي أول حكاية واكتشفي فروعها.';
+ if(goal)goal.textContent=c?(STAGE_GOALS[cur]?.[i]||'واصلي الاستكشاف بهدوء'):room==='office'?'راجعي التقارير والإنجازات أو عودي إلى غرفة الجلسات.':room==='lobby3d'?'اختاري حالة من ملفات الاستقبال لبدء الرحلة.':'ابدئي أول حكاية واكتشفي فروعها.';
  if(stageFill)stageFill.style.width=(c?Math.max(4,Math.min(100,((i+1)/c.scenes.length)*100)):0)+'%';
- if(trustLabel)trustLabel.textContent=!c?'—':trust<.28?'متحفّظ ويحتاج وقتًا':trust<.62?'بدأ يشارك بحذر':'يشارك براحة أكبر';
+ if(trustLabel)trustLabel.textContent=!c?'لا توجد جلسة نشطة':trust<.28?'متحفّظ ويحتاج وقتًا':trust<.62?'بدأ يشارك بحذر':'يشارك براحة أكبر';
  const parentLabel=document.getElementById('hudParentTrustLabel');
- if(parentLabel)parentLabel.textContent=!caseMemory?'لم يبدأ الحوار':parentTrust<.28?'متحفظة وتحتاج احتواء':parentTrust<.62?'بدأت تتعاون':'مشاركة أكثر انفتاحًا';
+ if(parentLabel)parentLabel.textContent=!c?'لا توجد جلسة نشطة':!caseMemory?'لم يبدأ الحوار':parentTrust<.28?'متحفظة وتحتاج احتواء':parentTrust<.62?'بدأت تتعاون':'مشاركة أكثر انفتاحًا';
 }
 function awardDecisionPoints(level,attempt=1,improved=false){
  let points=0,streakBonus=0;
@@ -2936,10 +2937,38 @@ async function waitForClinicRigs(names,timeout=12000){
  }
  return names.every(name=>!!H[name]);
 }
+function syncDoctorOfficePresence(room){
+ const doctor=H.roro;
+ if(!doctor)return;
+ if(!doctor.officeHome){
+  doctor.officeHome={
+   root:doctor.root.position.clone(),
+   model:doctor.model.position.clone(),
+   rotation:doctor.root.rotation.clone()
+  };
+ }
+ if(room==='office'&&!c){
+  // Put the seated doctor behind the executive desk; its scale and seated arm pose match this desk.
+  doctor.root.position.set(9.3,0,-1.25);
+  doctor.root.rotation.set(0,0,0);
+ }else{
+  doctor.root.position.copy(doctor.officeHome.root);
+  doctor.model.position.copy(doctor.officeHome.model);
+  doctor.root.rotation.copy(doctor.officeHome.rotation);
+ }
+ doctor.root.updateWorldMatrix(true,true);
+ doctor.model.updateWorldMatrix(true,true);
+}
 function setClinicRoom(room){
- buildingRoom=room;
+ const changed=buildingRoom!==room;
+ buildingRoom=room;window.__clinicRoom=room;
+ if(changed&&['office','lobby3d','psych'].includes(room)){
+  camTargetYaw=0;camTargetPitch=0;camYaw=0;camPitch=0;
+ }
+ syncDoctorOfficePresence(room);
  if(roomBarEl)roomBarEl.querySelectorAll('.room-btn').forEach(button=>button.classList.toggle('active',button.dataset.room===room));
  if(walkPadEl)walkPadEl.classList.toggle('visible',room==='walk');
+ updateGameHud();
 }
 function childRigForCase(){return H[c?.model||(c?.n==='مريم'?'mariam':c?.n==='يوسف'?'youssef':'selim')]}
 function adultRigForCase(){return H[c?.adultModel||(c?.n==='يوسف'?'father':'parent')]}
@@ -4198,7 +4227,7 @@ if(n==='parent'){try{createReceptionistAvatar(m,k,standingBase,standingModelPosi
    const base={},motionQ={};
    for(const b in B){base[b]={q:B[b].quaternion.clone(),p:B[b].position.clone()};motionQ[b]=B[b].quaternion.clone();}
    H[n]={name:n,root,model:m,B,base,standingBase,standingModelPosition,standingRootY,standingRootPosition:V3(root.position.x,standingRootY,root.position.z),motionQ,k,chair,seatOffset,rootBaseY:root.position.y,poseMode:'seated',walking:null,transition:null};
-   if(n==='roro')doc.visible=false;
+   if(n==='roro'){syncDoctorOfficePresence(buildingRoom);doc.visible=false;}
    clinicModelState.loaded++;updateClinicModelStatus();
   }catch(error){markClinicModelFailed(n,error)}
  },event=>{
@@ -4534,7 +4563,7 @@ function liveHumans(t,delta){
  }
 }
 // Building room navigation + Free-Walk Exploration + Camera presets + floating 3D head bubbles
-let buildingRoom='psych';
+let buildingRoom='psych';window.__clinicRoom='psych';
 let walkPos=V3(-.42,1.72,3.4),walkYaw=0,walkPitch=-.06,walkTarget=null;
 const walkKeys={fwd:false,back:false,left:false,right:false};
 const walkPadEl=document.getElementById('walkPad');
@@ -4566,7 +4595,7 @@ window.addEventListener('keyup',e=>{
 const roomBarEl=document.getElementById('roomBar');
 function enterBuildingRoom(room){
  if(room==='speech'){location.href='./speech/';return}
- buildingRoom=room;
+ setClinicRoom(room);
  if(roomBarEl)roomBarEl.querySelectorAll('.room-btn').forEach(b=>b.classList.toggle('active',b.dataset.room===room));
  if(walkPadEl)walkPadEl.classList.toggle('visible',room==='walk');
  if(room==='walk'){
@@ -4703,7 +4732,7 @@ R.setAnimationLoop(()=>{const d=Math.min(clock.getDelta(),.05),t=clock.elapsedTi
   const movingRig=clinicJourney?.phase==='inviting-caregiver'?adultRigForCase():childRigForCase();
   if(movingRig){tCamX=movingRig.root.position.x-.15;tCamY=2.35;tCamZ=movingRig.root.position.z+5.2;tLookX=movingRig.root.position.x;tLookY=1.25;tLookZ=movingRig.root.position.z-.2;}
  }else if(buildingRoom==='office'){
-  tCamX=9.2;tCamY=2.05;tCamZ=4.5;tLookX=9.2;tLookY=1.45;tLookZ=-1.2;
+  tCamX=9.2;tCamY=2.3;tCamZ=3.05;tLookX=9.2;tLookY=1.42;tLookZ=-.45;
  }else if(activeCam==='child'&&H[kidKey]?.B?.Head){
   const hp=H[kidKey].B.Head.getWorldPosition(V3());
   tCamX=hp.x+.25;tCamY=hp.y+.12;tCamZ=hp.z+2.25;tLookX=hp.x;tLookY=hp.y-.12;tLookZ=hp.z;
