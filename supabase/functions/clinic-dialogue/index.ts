@@ -195,6 +195,7 @@ Deno.serve(async (req: Request) => {
   }
 
   const source = body.source;
+  const clinicType = body.clinic_type === "speech" ? "speech" : "psychology";
   const caseContext = body.case_context;
   const userMessage = typeof body.user_message === "string" ? body.user_message.trim() : "";
   const history = Array.isArray(body.history) ? body.history.slice(-12) : [];
@@ -211,7 +212,17 @@ Deno.serve(async (req: Request) => {
     return new Response(JSON.stringify({ code: "missing_groq_key" }), { status: 503, headers });
   }
 
+  const speechInstructions = clinicType === "speech"
+    ? "\n" + [
+        "سياق الجلسة الحالي: عيادة تخاطب وتواصل ونطق (Speech-Language Pathology Clinic).",
+        "تقمص الحالة النطقية أو اللغوية بدقة وواقعية: مثل الإبدال الصوتي أو اللدغة (مثل نطق الراء لام أو السين ثاء إذا ورد في الحالة)، أو التردد والتلعثم الخفيف في بداية الجملة، أو الجمل القصيرة في التأخر التعبيري، أو البحة الصوتية.",
+        "إذا قدّمت الأخصائية نموذجًا نطقيًا هادئًا أو تقسيمًا للمقاطع أو وقتًا مريحًا دون ضغط، استجب بتدرّج واقعي؛ وإذا ضغطت أو طلبت التكرار القسري، أظهر ترددًا أو انسحابًا طبيعيًا.",
+        "اجعل next_question سؤال تقييم أو متابعة إكلينيكيًا يخدم تقييم النطق أو اللغة أو الطلاقة أو السمع والتاريخ التطوري.",
+      ].join("\n")
+    : "";
+
   const userPayload = {
+    clinic_type: clinicType,
     source,
     case_context: caseContext,
     current_message_from_clinician: userMessage,
@@ -229,7 +240,7 @@ Deno.serve(async (req: Request) => {
       body: JSON.stringify({
         model: Deno.env.get("GROQ_MODEL") || "openai/gpt-oss-120b",
         max_output_tokens: 750,
-        instructions,
+        instructions: instructions + speechInstructions,
         input: [{ role: "user", content: JSON.stringify(userPayload) }],
         text: {
           format: {
