@@ -196,8 +196,10 @@ textarea{display:block;width:100%;min-height:94px;resize:vertical;border:1px sol
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 @media print{body{height:auto;overflow:visible;background:#fff;color:#111}header,#v,#snd,#bar,#opts,#journeyMeta{display:none!important}#ui{position:static;max-height:none;overflow:visible;width:100%;border:0;background:#fff;color:#111;box-shadow:none;padding:0}#say{font-size:12pt;color:#111}.bubble,.coach{break-inside:avoid;box-shadow:none;color:#111}}
-#opts .level-choice{min-height:60px;border-right:3px solid var(--mint);background:linear-gradient(100deg,#5ee0c114,#ffffff0b)}
-#opts .level-choice:disabled{border-right-color:#8291a3;background:#ffffff06}
+#opts .level-choice,
+.cases-grid .case-card-btn{min-height:60px;border-right:3px solid var(--mint);background:linear-gradient(100deg,#5ee0c114,#ffffff0b)}
+#opts .level-choice:disabled,
+.cases-grid .case-card-btn:disabled{border-right-color:#8291a3;background:#ffffff06}
 
 /* -------------------------------------------------------
    Clinic presentation refresh — layout and visual layer
@@ -832,7 +834,8 @@ header button:focus-visible,header a:focus-visible{outline:3px solid #e6ad91;out
 }
 #ui .how-step strong{color:#161E31!important;font-size:15px!important}
 #ui .how-step small{color:#4B5568!important;font-size:13px!important;line-height:1.6}
-#opts .level-choice{
+#opts .level-choice,
+.cases-grid .case-card-btn{
   order:-1;
   min-height:54px!important;
   padding:13px 16px!important;
@@ -847,14 +850,68 @@ header button:focus-visible,header a:focus-visible{outline:3px solid #e6ad91;out
   filter:none!important;
   transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease,background .18s ease!important;
 }
-#opts .level-choice:hover:not(:disabled){
+.cases-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:9px;
+  margin:10px 0 12px;
+}
+@media(max-width:420px){.cases-grid{grid-template-columns:1fr}}
+.cases-grid .case-card-btn{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:flex-start!important;
+  justify-content:space-between!important;
+  gap:5px!important;
+  min-height:88px!important;
+  padding:11px 12px!important;
+  text-align:right!important;
+  margin:0!important;
+}
+.case-card-top{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  width:100%;
+  gap:6px;
+}
+.case-badge{
+  display:inline-flex;
+  align-items:center;
+  padding:2px 8px;
+  border-radius:999px;
+  font-size:11px;
+  font-weight:700;
+}
+.case-badge.open{background:#1E2F4D!important;color:#FFFFFF!important}
+.case-badge.done{background:#D9F4EC!important;color:#145242!important}
+.case-badge.locked{background:#E2E6EE!important;color:#5D6677!important}
+.case-age{font-size:11px;color:#5C6577!important;font-weight:600}
+.case-name{font-size:16px;font-weight:800;color:#161E31!important;line-height:1.3}
+.case-why{font-size:12px;font-weight:500;color:#4B5568!important;line-height:1.45}
+.lobby-actions-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:8px;
+  grid-column:1/-1;
+}
+.lobby-actions-grid button{
+  min-height:42px!important;
+  padding:8px 10px!important;
+  font-size:13px!important;
+  justify-content:center!important;
+  text-align:center!important;
+}
+#opts .level-choice:hover:not(:disabled),
+.cases-grid .case-card-btn:hover:not(:disabled){
   background:linear-gradient(135deg,#F2F6FC,#E8EEF8)!important;
   border-color:#3B4E6F!important;
   border-right-color:#161E31!important;
   transform:translateY(-2px)!important;
   box-shadow:0 8px 22px #161E3122!important;
 }
-#opts .level-choice:disabled{
+#opts .level-choice:disabled,
+.cases-grid .case-card-btn:disabled{
   background:#ECEFF4!important;
   color:#6A7385!important;
   border-color:#D5DAE4!important;
@@ -2608,16 +2665,35 @@ function intro(){
 function lobby(){
  setTrust(0);bar.style.width='0%';mood=0;c=null;toolMode=false;
  const count=CASES.filter((x,k)=>done[k]!=null).length;
- screen('اختاري أول حكاية','ابدئي بسليم. كل ما تكمّلي حكاية هتتفتح اللي بعدها، لحد ما تكمّلي الست حالات. تقدري ترجعي لأي حالة مفتوحة وتلعبيها تاني.');
+ screen('اختاري ملف الحالة','ابدئي بسليم. كل ما تكمّلي حالة بتتفتح اللي بعدها تلقائياً، وتقدري ترجعي لأي حالة مفتوحة في أي وقت.');
+ const grid=document.createElement('div');grid.className='cases-grid';
  CASES.forEach((x,k)=>{
   const open=isUnlocked(k),complete=!!done[k];
-  const label=(complete?'✓ خلصتيها — ':open?'ابدئي من هنا — ':'🔒 هتتفتح بعدين — ')+x.n+' · '+x.why;
-  const b=btn(label,()=>start(k));b.disabled=!open;b.setAttribute('aria-disabled',String(!open));b.classList.add('level-choice');
+  const b=document.createElement('button');b.type='button';
+  b.className='level-choice case-card-btn';
+  b.disabled=!open;b.setAttribute('aria-disabled',String(!open));
+  b.onclick=()=>start(k);
+  const top=document.createElement('div');top.className='case-card-top';
+  const badge=document.createElement('span');
+  badge.className='case-badge '+(complete?'done':open?'open':'locked');
+  badge.textContent=complete?'✓ مكتملة':open?'متاح الآن':'🔒 لاحقاً';
+  const age=document.createElement('span');age.className='case-age';age.textContent=x.age;
+  top.append(badge,age);
+  const name=document.createElement('strong');name.className='case-name';name.textContent=x.n;
+  const why=document.createElement('small');why.className='case-why';why.textContent=x.why;
+  b.append(top,name,why);
+  grid.append(b);
  });
- if(count)btn(freeMode?'إيقاف اللعب الحر':'اللعب الحر — جرّبي اختيارات مختلفة',()=>{freeMode=!freeMode;lobby()});
- btn('🗣️ الانتقال إلى عيادة التخاطب والنطق',()=>{location.href='./speech/'});
- btn('إزاي ألعب؟',intro);btn('🏅 إنجازاتي',openAchievements);btn('مبادئ المحاكاة',principles);
- if(count)btn('مسح سجل الإنجاز',clearProgress);
+ say.append(grid);
+ const actions=document.createElement('div');actions.className='lobby-actions-grid';
+ const addAct=(label,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=fn;actions.append(b);return b};
+ addAct('🗣️ عيادة التخاطب',()=>{location.href='./speech/'});
+ addAct('🏅 إنجازاتي',openAchievements);
+ addAct('إزاي ألعب؟',intro);
+ addAct('مبادئ المحاكاة',principles);
+ if(count)addAct(freeMode?'إيقاف اللعب الحر':'اللعب الحر',()=>{freeMode=!freeMode;lobby()});
+ if(count)addAct('مسح السجل',clearProgress);
+ opts.append(actions);
  updateJourney();
 }
 function principles(){screen('مبادئ العمل داخل المحاكاة',`١) افصلي بين الملاحظة والتفسير.
