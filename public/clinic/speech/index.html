@@ -167,9 +167,37 @@ button.opt-btn.primary{border-color:#6de0c566;background:#6de0c51f;font-weight:7
 }
 
 @media(max-width:720px){
-  header{padding:8px 12px;flex-wrap:wrap}
-  .header-title{font-size:13px}
+  header{
+    top:calc(env(safe-area-inset-top) + 8px);left:8px;right:8px;
+    display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;
+    gap:6px;padding:8px 10px;min-height:0;border-radius:14px;
+  }
+  .header-title{font-size:12.5px;line-height:1.35;gap:5px 8px;flex-wrap:wrap}
+  .header-badge{font-size:10px;padding:2px 7px}
+  .header-actions{
+    width:100%;min-width:0;flex-wrap:nowrap;justify-content:flex-start;gap:5px;
+    overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:none;
+    padding-bottom:2px;
+  }
+  .header-actions::-webkit-scrollbar{display:none}
+  .hdr-btn,.hdr-link{flex:0 0 auto;min-height:34px;padding:6px 9px;font-size:11px}
+  .cam-bar{
+    top:calc(env(safe-area-inset-top) + 100px);left:8px;right:8px;
+    transform:none;width:auto;max-width:none;border-radius:13px;justify-content:flex-start;
+  }
   #ui{max-height:52dvh;padding:12px}
+}
+@media(max-height:500px) and (orientation:landscape){
+  header{
+    top:6px;left:8px;right:8px;min-height:42px;max-height:44px;
+    display:flex;flex-direction:row;flex-wrap:nowrap;gap:7px;padding:5px 8px;border-radius:12px;
+  }
+  .header-title{font-size:11px;line-height:1.25;white-space:nowrap}
+  .header-actions{width:auto;max-width:68vw;flex:1 1 auto;flex-wrap:nowrap;overflow-x:auto;justify-content:flex-end}
+  .hdr-btn,.hdr-link{min-height:30px;padding:4px 7px;font-size:10px}
+  .cam-bar{top:54px;left:8px;right:8px;transform:none;width:auto;max-width:none;padding:3px 6px}
+  .cam-btn{padding:3px 8px;font-size:10px}
+  #ui{bottom:6px;max-height:48dvh;min-height:108px;padding:9px 12px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @media print{
@@ -941,63 +969,106 @@ function poseHandToDesk(B,side,target){
   aim(elbow,hand,end.sub(elbow.getWorldPosition(V3())));
 }
 
-const loadedModels = { count: 0 };
+const loadedModels = { count: 0, failed: [], total: 6 };
+function updateModelStatus(){
+  const status = $('sceneStatus');
+  if(!status) return;
+  if(loadedModels.failed.length){
+    status.textContent = \`تم تحميل \${loadedModels.count} من \${loadedModels.total} شخصيات ثلاثية الأبعاد. تعذر تحميل: \${loadedModels.failed.join('، ')}. يمكن متابعة الحوار النصي\`;
+    status.classList.add('scene-status-error');
+    status.hidden = false;
+    return;
+  }
+  if(loadedModels.count < loadedModels.total){
+    status.textContent = \`جاري تحميل شخصيات التخاطب \${loadedModels.count}/\${loadedModels.total}\`;
+    status.classList.remove('scene-status-error');
+    status.hidden = false;
+    return;
+  }
+  status.textContent = 'اكتمل تحميل شخصيات عيادة التخاطب';
+  status.classList.remove('scene-status-error');
+  window.setTimeout(() => { if(!loadedModels.failed.length) status.hidden = true; }, 1500);
+}
+function markModelFailed(name, error){
+  if(loadedModels.failed.some(entry => entry.startsWith(name+':'))) return;
+  const detail = String(error?.message || error || 'خطأ غير معروف').slice(0,140);
+  loadedModels.failed.push(name+': '+detail);
+  console.error('Speech clinic character model failed:', name, error);
+  updateModelStatus();
+}
 function loadPerson(n, height){
   const loader = new GLTFLoader(), url = new URL(n+'.glb', CLINIC_ASSET_BASE).href;
   loader.load(url, g => {
-    const m = g.scene, root = new T.Group(), B = {};
-    m.traverse(o => {
-      if(/^Bip\d{2}[ _]/.test(o.name)) B[o.name.slice(6).replace(/[ _]/g,'')] = o;
-      if(o.isMesh){
-        o.castShadow = true; o.frustumCulled = false;
-        const fix = sm => {
-          const part = sm.name.split('_').pop(), alpha = part === 'opacity';
-          const tx = new T.TextureLoader().load(new URL(n+'_'+part+'.'+(alpha?'png':'jpg'), CLINIC_ASSET_BASE).href);
-          tx.flipY = false; tx.colorSpace = T.SRGBColorSpace; tx.anisotropy = Math.min(8, R.capabilities.getMaxAnisotropy());
-          if(part === 'head'){
-            return new T.MeshPhysicalMaterial({ name:sm.name, map:tx, roughness:0.52, metalness:0, sheen:0.32, sheenRoughness:0.6, sheenColor:new T.Color('#ffccb8'), clearcoat:0.06, envMapIntensity:0.8, side:sm.side });
-          }
-          if(alpha){
-            return new T.MeshStandardMaterial({ name:sm.name, map:tx, roughness:0.45, metalness:0, transparent:true, alphaTest:0.35, envMapIntensity:0.85, side:sm.side });
-          }
-          return new T.MeshStandardMaterial({ name:sm.name, map:tx, roughness:0.88, metalness:0.02, envMapIntensity:0.55, side:sm.side });
-        };
-        o.material = Array.isArray(o.material) ? o.material.map(fix) : fix(o.material);
+    try{
+      const m = g.scene, root = new T.Group(), B = {};
+      m.traverse(o => {
+        if(/^Bip\d{2}[ _]/.test(o.name)) B[o.name.slice(6).replace(/[ _]/g,'')] = o;
+        if(o.isMesh){
+          o.castShadow = true; o.frustumCulled = false;
+          const fix = sm => {
+            const part = sm.name.split('_').pop(), alpha = part === 'opacity';
+            const textureUrl = new URL(n+'_'+part+'.'+(alpha?'png':'jpg'), CLINIC_ASSET_BASE).href;
+            const tx = new T.TextureLoader().load(textureUrl, undefined, undefined, error => console.warn('Speech clinic texture failed:', n, part, error));
+            tx.flipY = false; tx.colorSpace = T.SRGBColorSpace; tx.anisotropy = Math.min(8, R.capabilities.getMaxAnisotropy());
+            if(part === 'head'){
+              return new T.MeshPhysicalMaterial({ name:sm.name, map:tx, roughness:0.52, metalness:0, sheen:0.32, sheenRoughness:0.6, sheenColor:new T.Color('#ffccb8'), clearcoat:0.06, envMapIntensity:0.8, side:sm.side });
+            }
+            if(alpha){
+              return new T.MeshStandardMaterial({ name:sm.name, map:tx, roughness:0.45, metalness:0, transparent:true, alphaTest:0.35, envMapIntensity:0.85, side:sm.side });
+            }
+            return new T.MeshStandardMaterial({ name:sm.name, map:tx, roughness:0.88, metalness:0.02, envMapIntensity:0.55, side:sm.side });
+          };
+          o.material = Array.isArray(o.material) ? o.material.map(fix) : fix(o.material);
+        }
+      });
+      const requiredBones = ['Head','Pelvis','Spine1','LThigh','RThigh','LCalf','RCalf','LFoot','RFoot','LToe0','RToe0','LUpperArm','RUpperArm','LForearm','RForearm','LHand','RHand'];
+      const missingBones = requiredBones.filter(name => !B[name]);
+      if(missingBones.length) throw new Error('هيكل الشخصية ناقص: '+missingBones.join('، '));
+      const chair = chairAnchors[n] || childChair;
+      chair.seat.updateWorldMatrix(true, false); chair.back.updateWorldMatrix(true, false);
+      const seatBounds = new T.Box3().setFromObject(chair.seat), backBounds = new T.Box3().setFromObject(chair.back);
+      const seatCenter = seatBounds.getCenter(V3());
+      root.add(m); S.add(root);
+      root.position.set(seatCenter.x, 0, seatCenter.z);
+      root.updateWorldMatrix(true, true); m.updateWorldMatrix(true, true);
+      const mh = B.Head.getWorldPosition(V3()).y - B.LFoot.getWorldPosition(V3()).y;
+      if(!Number.isFinite(mh) || mh <= 0) throw new Error('أبعاد مجسم الشخصية غير صالحة');
+      const k = height / (mh * 1.17); m.scale.multiplyScalar(k);
+      for(const side of ['L','R']){
+        aim(B[side+'Thigh'], B[side+'Calf'], V3(side==='L'?-0.03:0.03,0,1));
+        aim(B[side+'Calf'], B[side+'Foot'], V3(0,-1,0));
+        aim(B[side+'Foot'], B[side+'Toe0'], V3(0,0,1));
+        aim(B[side+'UpperArm'], B[side+'Forearm'], V3(side==='L'?0.06:-0.06,-0.92,0.18));
+        aim(B[side+'Forearm'], B[side+'Hand'], V3(side==='L'?-0.16:0.16,-0.62,0.62));
       }
-    });
-    const chair = chairAnchors[n] || childChair;
-    chair.seat.updateWorldMatrix(true, false); chair.back.updateWorldMatrix(true, false);
-    const seatBounds = new T.Box3().setFromObject(chair.seat), backBounds = new T.Box3().setFromObject(chair.back);
-    const seatCenter = seatBounds.getCenter(V3());
-    root.add(m); S.add(root);
-    root.position.set(seatCenter.x, 0, seatCenter.z);
-    root.updateWorldMatrix(true, true); m.updateWorldMatrix(true, true);
-    const mh = B.Head.getWorldPosition(V3()).y - B.LFoot.getWorldPosition(V3()).y;
-    const k = height / (mh * 1.17); m.scale.multiplyScalar(k);
-    for(const side of ['L','R']){
-      aim(B[side+'Thigh'], B[side+'Calf'], V3(side==='L'?-0.03:0.03,0,1));
-      aim(B[side+'Calf'], B[side+'Foot'], V3(0,-1,0));
-      aim(B[side+'Foot'], B[side+'Toe0'], V3(0,0,1));
-      aim(B[side+'UpperArm'], B[side+'Forearm'], V3(side==='L'?0.06:-0.06,-0.92,0.18));
-      aim(B[side+'Forearm'], B[side+'Hand'], V3(side==='L'?-0.16:0.16,-0.62,0.62));
+      m.updateWorldMatrix(true, true);
+      const pelvis = B.Pelvis.getWorldPosition(V3());
+      m.position.add(V3(seatCenter.x, seatBounds.max.y + 0.08, backBounds.max.z + 0.08).sub(pelvis));
+      if(n === 'roro'){
+        const deskCenter = doctorDeskBounds.getCenter(V3());
+        const deskTop = doctorDeskBounds.max.y + 0.025;
+        const deskBack = doctorDeskBounds.min.z + 0.18;
+        poseHandToDesk(B, 'L', V3(deskCenter.x + 0.31, deskTop, deskBack));
+        poseHandToDesk(B, 'R', V3(deskCenter.x - 0.31, deskTop, deskBack));
+      }
+      m.updateWorldMatrix(true, true);
+      const base = {}, motionQ = {};
+      for(const b in B){ base[b] = { q:B[b].quaternion.clone(), p:B[b].position.clone() }; motionQ[b] = B[b].quaternion.clone(); }
+      H[n] = { root, B, base, motionQ };
+      loadedModels.count++;
+      updateModelStatus();
+    }catch(error){
+      markModelFailed(n,error);
     }
-    m.updateWorldMatrix(true, true);
-    const pelvis = B.Pelvis.getWorldPosition(V3());
-    m.position.add(V3(seatCenter.x, seatBounds.max.y + 0.08, backBounds.max.z + 0.08).sub(pelvis));
-    if(n === 'roro'){
-      const deskCenter = doctorDeskBounds.getCenter(V3());
-      const deskTop = doctorDeskBounds.max.y + 0.025;
-      const deskBack = doctorDeskBounds.min.z + 0.18;
-      poseHandToDesk(B, 'L', V3(deskCenter.x + 0.31, deskTop, deskBack));
-      poseHandToDesk(B, 'R', V3(deskCenter.x - 0.31, deskTop, deskBack));
+  }, event => {
+    if(event.lengthComputable && loadedModels.count + loadedModels.failed.length < loadedModels.total){
+      const status = $('sceneStatus');
+      if(status && !loadedModels.failed.length){
+        status.textContent = \`تحميل شخصية \${n} — \${Math.round(event.loaded/event.total*100)}%\`;
+        status.hidden = false;
+      }
     }
-    m.updateWorldMatrix(true, true);
-    const base = {}, motionQ = {};
-    for(const b in B){ base[b] = { q:B[b].quaternion.clone(), p:B[b].position.clone() }; motionQ[b] = B[b].quaternion.clone(); }
-    H[n] = { root, B, base, motionQ };
-    loadedModels.count++;
-    if(loadedModels.count >= 6){ const st = $('sceneStatus'); if(st) st.hidden = true; }
-  });
+  }, error => markModelFailed(n,error));
 }
 loadPerson('selim', 2.05); loadPerson('mariam', 2.15); loadPerson('youssef', 1.9);
 loadPerson('roro', 2.65); loadPerson('parent', 2.65); loadPerson('father', 2.75);
