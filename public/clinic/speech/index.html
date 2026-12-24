@@ -137,6 +137,33 @@ button.opt-btn.primary{border-color:#6de0c566;background:#6de0c51f;font-weight:7
 .disclaimer{font-size:11px;color:var(--grey-light);margin-top:8px;line-height:1.6}
 .asset-status{display:block;text-align:center;font-size:11px;color:var(--grey-mist);margin-bottom:6px}
 .scene-status-error{color:#ffb4a8}
+.cam-bar{
+  position:absolute;z-index:11;top:82px;left:50%;transform:translateX(-50%);
+  display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center;
+  padding:5px 10px;border-radius:999px;border:1px solid #C3C2CD38;background:#161E31d9;
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 8px 26px #090e1a66;
+}
+.cam-btn{
+  padding:4px 10px;border-radius:999px;border:1px solid transparent;background:transparent;
+  color:#C3C2CD;font:600 11.5px/1.3 Tajawal,system-ui,sans-serif;cursor:pointer;transition:.18s;white-space:nowrap;
+}
+.cam-btn:hover{background:#3B4E6F66;color:#fff}
+.cam-btn.active{background:#6de0c526;border-color:#6de0c588;color:#c7f7eb}
+.stage-bubbles{position:absolute;inset:0;z-index:9;pointer-events:none;overflow:hidden}
+.head-bubble{
+  position:absolute;max-width:min(240px,46vw);padding:8px 12px;border-radius:14px;
+  background:#161E31eb;color:#f2f4f8;border:1px solid #6de0c588;
+  box-shadow:0 10px 28px #080d1877;backdrop-filter:blur(10px);
+  font-size:12px;line-height:1.55;text-align:right;transform:translate(-50%,-100%);transition:opacity .22s ease;
+}
+.head-bubble.patient{border-color:#ff9684aa;background:#1E2F4Df0}
+.head-bubble.doctor{border-color:#6de0c5aa;background:#161E31f2}
+.head-bubble strong{display:block;font-size:10.5px;color:#6de0c5;margin-bottom:2px}
+.head-bubble.patient strong{color:#ffb4a6}
+.head-bubble::after{
+  content:"";position:absolute;left:50%;bottom:-7px;transform:translateX(-50%);
+  border-width:7px 7px 0;border-style:solid;border-color:#161E31eb transparent transparent;
+}
 
 @media(max-width:720px){
   header{padding:8px 12px;flex-wrap:wrap}
@@ -153,7 +180,7 @@ button.opt-btn.primary{border-color:#6de0c566;background:#6de0c51f;font-weight:7
 </style>
 </head>
 <body>
-<div id="v" aria-label="غرفة عيادة التخاطب ثلاثية الأبعاد"></div>
+<div id="v" aria-label="غرفة عيادة التخاطب ثلاثية الأبعاد"><div id="stageBubbles" class="stage-bubbles" aria-hidden="true"></div><div id="camBar" class="cam-bar" role="group" aria-label="زوايا الكاميرا"><button type="button" class="cam-btn active" data-cam="auto">🎥 تلقائي</button><button type="button" class="cam-btn" data-cam="wide">🏠 الغرفة</button><button type="button" class="cam-btn" data-cam="child">🧒 الطفل</button><button type="button" class="cam-btn" data-cam="roro">👩‍⚕️ د. رورو</button><button type="button" class="cam-btn" data-cam="adult">👪 ولي الأمر</button></div></div>
 
 <header>
   <div class="header-title">
@@ -399,6 +426,13 @@ function speakText(text, actor){
   }catch(_){}
 }
 
+let floatingBubbleState={actor:'none',who:'',text:'',kind:'patient',until:0};
+function showFloatingHeadBubble(who,text,kind,actor){
+  const clean=String(text||'').trim();
+  if(!clean||actor==='context')return;
+  const shortText=clean.length>110?clean.slice(0,107)+'…':clean;
+  floatingBubbleState={actor,who,text:shortText,kind,until:performance.now()+Math.max(3200,Math.min(6800,shortText.length*55))};
+}
 function bubble(who, text, kind){
   const d = document.createElement('div');
   d.className = 'bubble ' + kind;
@@ -407,6 +441,8 @@ function bubble(who, text, kind){
   w.textContent = who;
   d.append(w, document.createTextNode(text));
   sayEl.append(d);
+  if(kind === 'doctor') showFloatingHeadBubble(who, text, 'doctor', 'roro');
+  else if(kind === 'patient') showFloatingHeadBubble(who, text, 'patient', /(ماما|بابا|ولي الأمر|الأم|الأب)/.test(who) ? 'adult' : 'child');
 }
 
 function coachNote(text){
@@ -1041,25 +1077,78 @@ function liveHumans(t, delta){
   }
 }
 
+let camPreset = 'auto';
+const camBarEl = $('camBar');
+if(camBarEl){
+  camBarEl.querySelectorAll('.cam-btn').forEach(btnEl => {
+    btnEl.onclick = () => {
+      camPreset = btnEl.dataset.cam || 'auto';
+      camBarEl.querySelectorAll('.cam-btn').forEach(x => x.classList.toggle('active', x === btnEl));
+    };
+  });
+}
+const stageBubblesEl = $('stageBubbles');
+let headBubbleEl = null;
+function updateFloatingHeadBubble(){
+  if(!stageBubblesEl) return;
+  const now = performance.now();
+  if(!floatingBubbleState.text || now > floatingBubbleState.until){
+    if(headBubbleEl) headBubbleEl.style.opacity = '0';
+    return;
+  }
+  const item = SPEECH_CASES[curCaseIdx];
+  const kidKey = item?.model || 'selim';
+  const adultKey = item?.adultModel || 'parent';
+  const key = floatingBubbleState.actor === 'roro' ? 'roro' : floatingBubbleState.actor === 'adult' ? adultKey : kidKey;
+  const rig = H[key];
+  if(!rig?.B?.Head){ if(headBubbleEl) headBubbleEl.style.opacity = '0'; return; }
+  const wp = rig.B.Head.getWorldPosition(V3()).add(V3(0, 0.34, 0));
+  wp.project(C);
+  const rect = v.getBoundingClientRect();
+  const sx = (wp.x * 0.5 + 0.5) * rect.width;
+  const sy = (-wp.y * 0.5 + 0.5) * rect.height;
+  if(wp.z > 1 || sx < 20 || sx > rect.width - 20 || sy < 20 || sy > rect.height - 20){
+    if(headBubbleEl) headBubbleEl.style.opacity = '0';
+    return;
+  }
+  if(!headBubbleEl){ headBubbleEl = document.createElement('div'); stageBubblesEl.append(headBubbleEl); }
+  headBubbleEl.className = 'head-bubble ' + (floatingBubbleState.kind === 'doctor' ? 'doctor' : 'patient');
+  headBubbleEl.innerHTML = '';
+  const st = document.createElement('strong'); st.textContent = floatingBubbleState.who;
+  headBubbleEl.append(st, document.createTextNode(floatingBubbleState.text));
+  headBubbleEl.style.left = Math.round(sx) + 'px';
+  headBubbleEl.style.top = Math.round(sy) + 'px';
+  headBubbleEl.style.opacity = '1';
+}
+
 const clock = new T.Clock();
 let camX = -0.42, camY = 2.05, camZ = 5.1, lookX = -0.42, lookY = 1.18, lookZ = -0.5;
 R.setAnimationLoop(() => {
   const d = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
   toys.forEach(o => { const u = o.userData; u.y ??= o.position.y; u.hop = Math.max(0, (u.hop||0)-d); o.position.y = u.y + Math.sin(u.hop*Math.PI)*0.25; });
   const item = SPEECH_CASES[curCaseIdx];
-  const kidHead = H[item?.model || 'selim']?.B?.Head?.getWorldPosition(V3());
-  const tx = zoomArticulation && kidHead ? kidHead.x + 0.15 : -0.42;
-  const ty = zoomArticulation && kidHead ? kidHead.y + 0.08 : 2.05;
-  const tz = zoomArticulation && kidHead ? kidHead.z + 1.85 : Math.max(4.85, 5.1 / Math.max(C.aspect, 0.1));
-  const lx = zoomArticulation && kidHead ? kidHead.x : -0.42;
-  const ly = zoomArticulation && kidHead ? kidHead.y - 0.04 : 1.18;
-  const lz = zoomArticulation && kidHead ? kidHead.z : -0.5;
+  const kidKey = item?.model || 'selim';
+  const adultKey = item?.adultModel || 'parent';
+  const kidHead = H[kidKey]?.B?.Head?.getWorldPosition(V3());
+  const activeCam = zoomArticulation ? 'child' : camPreset === 'auto' ? (activeSpeaker === 'roro' ? 'roro' : activeSpeaker === 'child' ? 'child' : activeSpeaker === 'adult' ? 'adult' : 'wide') : camPreset;
+  let tx = -0.42, ty = 2.05, tz = Math.max(4.85, 5.1 / Math.max(C.aspect, 0.1)), lx = -0.42, ly = 1.18, lz = -0.5;
+  if(activeCam === 'child' && kidHead){
+    tx = kidHead.x + (zoomArticulation ? 0.15 : 0.25); ty = kidHead.y + (zoomArticulation ? 0.08 : 0.12); tz = kidHead.z + (zoomArticulation ? 1.85 : 2.25);
+    lx = kidHead.x; ly = kidHead.y - (zoomArticulation ? 0.04 : 0.12); lz = kidHead.z;
+  }else if(activeCam === 'roro' && H.roro?.B?.Head){
+    const hp = H.roro.B.Head.getWorldPosition(V3());
+    tx = hp.x - 0.25; ty = hp.y + 0.12; tz = hp.z + 2.45; lx = hp.x; ly = hp.y - 0.12; lz = hp.z;
+  }else if(activeCam === 'adult' && H[adultKey]?.B?.Head){
+    const hp = H[adultKey].B.Head.getWorldPosition(V3());
+    tx = hp.x + 0.15; ty = hp.y + 0.12; tz = hp.z + 2.35; lx = hp.x; ly = hp.y - 0.12; lz = hp.z;
+  }
   const k = Math.min(d * 4, 1);
   camX += (tx - camX) * k; camY += (ty - camY) * k; camZ += (tz - camZ) * k;
   lookX += (lx - lookX) * k; lookY += (ly - lookY) * k; lookZ += (lz - lookZ) * k;
   C.position.set(camX + (calm ? 0 : Math.sin(t*0.12)*0.02), camY, camZ);
   C.lookAt(lookX, lookY, lookZ);
   liveHumans(t, d);
+  updateFloatingHeadBubble();
   R.render(S, C);
 });
 

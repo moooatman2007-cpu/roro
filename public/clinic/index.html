@@ -1376,9 +1376,42 @@ header .birthday-return{background:#e9dfd1!important;border-color:#e9dfd1!import
  header{background:linear-gradient(112deg,#20263f,#293550)!important}
  #ui{background:linear-gradient(155deg,#eee5d9,#e5dbce)!important}
 }
+#v{position:relative}
+.cam-bar{
+  position:absolute;z-index:11;bottom:14px;left:50%;transform:translateX(-50%);
+  display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center;
+  padding:6px 10px;border-radius:999px;
+  border:1px solid #C3C2CD38;background:#161E31d9;
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  box-shadow:0 8px 26px #090e1a66;
+}
+.cam-btn{
+  width:auto!important;min-height:30px!important;margin:0!important;
+  padding:4px 10px!important;border-radius:999px!important;border:1px solid transparent!important;
+  background:transparent!important;color:#C3C2CD!important;font:600 11.5px/1.3 Tajawal,system-ui,sans-serif!important;
+  cursor:pointer;transition:.18s;white-space:nowrap;box-shadow:none!important;
+}
+.cam-btn:hover{background:#3B4E6F66!important;color:#fff!important}
+.cam-btn.active{background:#6de0c526!important;border-color:#6de0c588!important;color:#c7f7eb!important}
+.stage-bubbles{position:absolute;inset:0;z-index:9;pointer-events:none;overflow:hidden}
+.head-bubble{
+  position:absolute;max-width:min(240px,46vw);padding:8px 12px;border-radius:14px;
+  background:#161E31eb;color:#f2f4f8;border:1px solid #6de0c588;
+  box-shadow:0 10px 28px #080d1877;backdrop-filter:blur(10px);
+  font-size:12px;line-height:1.55;text-align:right;
+  transform:translate(-50%,-100%);transition:opacity .22s ease;
+}
+.head-bubble.patient{border-color:#ff9684aa;background:#1E2F4Df0}
+.head-bubble.doctor{border-color:#6de0c5aa;background:#161E31f2}
+.head-bubble strong{display:block;font-size:10.5px;color:#6de0c5;margin-bottom:2px}
+.head-bubble.patient strong{color:#ffb4a6}
+.head-bubble::after{
+  content:"";position:absolute;left:50%;bottom:-7px;transform:translateX(-50%);
+  border-width:7px 7px 0;border-style:solid;border-color:#161E31eb transparent transparent;
+}
 </style>
 <script type="importmap">{"imports":{"three":"./assets/vendor/three.module.js","three/addons/":"./assets/vendor/"}}</script>
-</head><body><header><span class="clinic-brand">🧠 عيادة د. رورو لنفسية الطفل</span><button id="snd" type="button" aria-label="تشغيل الصوت">🔇</button><button id="achievementsBtn" type="button" aria-haspopup="dialog">🏅 الإنجازات</button><a class="speech-clinic-link" href="./speech/" style="margin-inline:6px;padding:4px 10px;border-radius:10px;background:#6de0c522;border:1px solid #6de0c555;color:#c7f7eb;font-size:12px;text-decoration:none;white-space:nowrap">🗣️ عيادة التخاطب</a><a class="birthday-return" href="/">ارجعي لهدية عيد ميلادك</a></header><div id="v"><div id="sceneStatus" role="status" aria-live="polite">جاري تجهيز الغرفة ثلاثية الأبعاد وتحميل الشخصيات...</div></div><div id="ui">
+</head><body><header><span class="clinic-brand">🧠 عيادة د. رورو لنفسية الطفل</span><button id="snd" type="button" aria-label="تشغيل الصوت">🔇</button><button id="achievementsBtn" type="button" aria-haspopup="dialog">🏅 الإنجازات</button><a class="speech-clinic-link" href="./speech/" style="margin-inline:6px;padding:4px 10px;border-radius:10px;background:#6de0c522;border:1px solid #6de0c555;color:#c7f7eb;font-size:12px;text-decoration:none;white-space:nowrap">🗣️ عيادة التخاطب</a><a class="birthday-return" href="/">ارجعي لهدية عيد ميلادك</a></header><div id="v"><div id="sceneStatus" role="status" aria-live="polite">جاري تجهيز الغرفة ثلاثية الأبعاد وتحميل الشخصيات...</div><div id="stageBubbles" class="stage-bubbles" aria-hidden="true"></div><div id="camBar" class="cam-bar" role="group" aria-label="زوايا الكاميرا"><button type="button" class="cam-btn active" data-cam="auto">🎥 تلقائي</button><button type="button" class="cam-btn" data-cam="wide">🏠 الغرفة</button><button type="button" class="cam-btn" data-cam="child">🧒 الطفل</button><button type="button" class="cam-btn" data-cam="roro">👩‍⚕️ د. رورو</button><button type="button" class="cam-btn" data-cam="adult">👪 ولي الأمر</button></div></div><div id="ui">
 <section id="gameHud" aria-label="حالة اللعبة">
  <div class="game-hud-top">
   <div class="game-hud-title"><small id="hudCaseLabel">رحلة العيادة</small><strong id="hudStageLabel">اختاري حالة لبدء اللعب</strong></div>
@@ -2440,6 +2473,13 @@ function speakClinicVoice(text,actor){
   window.speechSynthesis.speak(u);
  }catch(_){}
 }
+let floatingBubbleState={actor:'none',who:'',text:'',kind:'patient',until:0};
+function showFloatingHeadBubble(who,text,kind,actor){
+ const clean=String(text||'').trim();
+ if(!clean||actor==='context')return;
+ const shortText=clean.length>110?clean.slice(0,107)+'…':clean;
+ floatingBubbleState={actor,who,text:shortText,kind,until:performance.now()+Math.max(3200,Math.min(6800,shortText.length*55))};
+}
 function bubble(who,text,kind='patient'){
  const b=document.createElement('div');b.className='bubble '+kind;
  b.setAttribute('data-speaker',kind==='patient'?(/(ماما|الأم|بابا|الأب|ولي الأمر|الأسرة|الأهل|المعلمة|معلمة|المدرسة)/.test(who)?'adult':'child'):kind==='doctor'?'doctor':'context');
@@ -2462,6 +2502,7 @@ function bubble(who,text,kind='patient'){
    dialogueQueue.push({body,actor,duration,started:false,token:dialogueToken});
    if(!dialogueRunning){dialogueRunning=true;runPatientTypewriter()}
    speakClinicVoice(value,actor);
+   showFloatingHeadBubble(who,value,kind,actor);
   }
  }
  const ui=document.getElementById('ui');
@@ -3027,7 +3068,14 @@ function ask(){
  const shuffled=s.options.map((o,k)=>({o,k}));
  for(let x=shuffled.length-1;x>0;x--){const y=Math.floor(Math.random()*(x+1));[shuffled[x],shuffled[y]]=[shuffled[y],shuffled[x]]}
  shuffled.forEach(({o,k},index)=>{const b=btn(o.text,()=>pick(k));b.classList.add('answer-option');b.dataset.choice=String(index+1)});
- btn('✍️ أجرب صياغة تانية',()=>{caseMemory.dialogue.activeQuestion=adaptive.prompt;freePractice()});notesButton();
+ const quickAskBox=document.createElement('div');quickAskBox.className='dialogueEngine';
+ const qLbl=document.createElement('strong');qLbl.textContent='✍️ أو اكتبي سؤالك الخاص لـ '+targetLabel+' الآن (وتظهر إجابته فوق رأسه في المشهد):';
+ const qInput=document.createElement('textarea');qInput.style.minHeight='68px';
+ qInput.placeholder=targetSource==='family'?'مثال: هل لاحظتي توتره في مواقف تانية غير الحضانة؟':'مثال: تحب تقولي إيه أكتر حاجة مضايقاك يا '+c.n+'؟';
+ const qSend=document.createElement('button');qSend.type='button';qSend.textContent='إرسال سؤالي إلى '+targetLabel;
+ qSend.onclick=()=>{const val=qInput.value.trim();if(!val){qInput.focus();return}qSend.disabled=true;qSend.textContent=targetLabel+' بيفكر في الرد…';caseMemory.dialogue.activeQuestion=adaptive.prompt;runTypedDialogue(val,false,targetSource);};
+ quickAskBox.append(qLbl,qInput,qSend);say.append(quickAskBox);
+ notesButton();
 }
 
 function normalizeArabic(value){
@@ -3949,6 +3997,57 @@ function liveHumans(t,delta){
   }
  }
 }
+// Camera presets + floating 3D head bubbles
+let camPreset='auto';
+const camBarEl=document.getElementById('camBar');
+if(camBarEl){
+ camBarEl.querySelectorAll('.cam-btn').forEach(btnEl=>{
+  btnEl.onclick=()=>{
+   camPreset=btnEl.dataset.cam||'auto';
+   camBarEl.querySelectorAll('.cam-btn').forEach(x=>x.classList.toggle('active',x===btnEl));
+  };
+ });
+}
+const stageBubblesEl=document.getElementById('stageBubbles');
+let headBubbleEl=null;
+function updateFloatingHeadBubble(){
+ if(!stageBubblesEl)return;
+ const now=performance.now();
+ if(!floatingBubbleState.text||now>floatingBubbleState.until){
+  if(headBubbleEl)headBubbleEl.style.opacity='0';
+  return;
+ }
+ const name=c?c.n:'سليم';
+ const kidKey=c?.model||(name==='مريم'?'mariam':name==='يوسف'?'youssef':'selim');
+ const adultKey=c?.adultModel||(name==='يوسف'?'father':'parent');
+ const key=floatingBubbleState.actor==='roro'?'roro':floatingBubbleState.actor==='adult'?adultKey:kidKey;
+ const rig=H[key];
+ if(!rig?.B?.Head){
+  if(headBubbleEl)headBubbleEl.style.opacity='0';
+  return;
+ }
+ const wp=rig.B.Head.getWorldPosition(V3()).add(V3(0,.34,0));
+ wp.project(C);
+ const rect=v.getBoundingClientRect();
+ const sx=(wp.x*.5+.5)*rect.width;
+ const sy=(-wp.y*.5+.5)*rect.height;
+ if(wp.z>1||sx<20||sx>rect.width-20||sy<20||sy>rect.height-20){
+  if(headBubbleEl)headBubbleEl.style.opacity='0';
+  return;
+ }
+ if(!headBubbleEl){
+  headBubbleEl=document.createElement('div');
+  stageBubblesEl.append(headBubbleEl);
+ }
+ headBubbleEl.className='head-bubble '+(floatingBubbleState.kind==='doctor'?'doctor':'patient');
+ headBubbleEl.innerHTML='';
+ const st=document.createElement('strong');st.textContent=floatingBubbleState.who;
+ headBubbleEl.append(st,document.createTextNode(floatingBubbleState.text));
+ headBubbleEl.style.left=Math.round(sx)+'px';
+ headBubbleEl.style.top=Math.round(sy)+'px';
+ headBubbleEl.style.opacity='1';
+}
+let curCamX=-.42,curCamY=2.05,curCamZ=5.1,curLookX=-.42,curLookY=1.18,curLookZ=-.5;
 R.setAnimationLoop(()=>{const d=Math.min(clock.getDelta(),.05),t=clock.elapsedTime,e=Math.min(d*3,1);mixer?.update(d);talk-=d;
  L.intensity=2.08+Math.sin(t*.12)*.08;
  const trustWarmth=T.MathUtils.clamp((trust-.3)/.55,0,1);
@@ -3974,9 +4073,26 @@ R.setAnimationLoop(()=>{const d=Math.min(clock.getDelta(),.05),t=clock.elapsedTi
  S.children.forEach(o=>{if(o.userData.fall){o.position.y-=o.userData.fall*d;if(o.position.y<0)o.visible=false}});
  walk+=(enter-walk)*Math.min(d*1.2,1);const narrowViewport=matchMedia('(max-width: 430px)').matches;const fitDistance=5.2/Math.max(C.aspect,.1);const mobileFar=Math.sqrt(Math.max(.1,fitDistance*fitDistance-.94*.94))-.5;const far=narrowViewport?Math.max(4,mobileFar):Math.max(4.85,5.1/C.aspect)+(calm?0:(1-walk)*.45);
  camYaw+=(camTargetYaw-camYaw)*Math.min(d*4.5,1);camPitch+=(camTargetPitch-camPitch)*Math.min(d*4.5,1);
- const speakerFocusX=activeSpeaker==='roro'?.22:activeSpeaker==='child'?-.18:activeSpeaker==='adult'?-.08:0;
- C.position.set(-.42+speakerFocusX*.55+camYaw*1.4+(calm?0:Math.sin(t*.12)*.025),(narrowViewport?2.12:2.05)+camPitch*.8,far);
- C.lookAt(-.42+speakerFocusX*.35,1.18+camPitch*.35,-.5);liveHumans(t,d);R.render(S,C);
+ const name=c?c.n:'سليم';
+ const kidKey=c?.model||(name==='مريم'?'mariam':name==='يوسف'?'youssef':'selim');
+ const adultKey=c?.adultModel||(name==='يوسف'?'father':'parent');
+ const activeCam=camPreset==='auto'?(activeSpeaker==='roro'?'roro':activeSpeaker==='child'?'child':activeSpeaker==='adult'?'adult':'wide'):camPreset;
+ let tCamX=-.42,tCamY=narrowViewport?2.12:2.05,tCamZ=far,tLookX=-.42,tLookY=1.18,tLookZ=-.5;
+ if(activeCam==='child'&&H[kidKey]?.B?.Head){
+  const hp=H[kidKey].B.Head.getWorldPosition(V3());
+  tCamX=hp.x+.25;tCamY=hp.y+.12;tCamZ=hp.z+2.25;tLookX=hp.x;tLookY=hp.y-.12;tLookZ=hp.z;
+ }else if(activeCam==='roro'&&H.roro?.B?.Head){
+  const hp=H.roro.B.Head.getWorldPosition(V3());
+  tCamX=hp.x-.25;tCamY=hp.y+.12;tCamZ=hp.z+2.45;tLookX=hp.x;tLookY=hp.y-.12;tLookZ=hp.z;
+ }else if(activeCam==='adult'&&H[adultKey]?.B?.Head){
+  const hp=H[adultKey].B.Head.getWorldPosition(V3());
+  tCamX=hp.x+.15;tCamY=hp.y+.12;tCamZ=hp.z+2.35;tLookX=hp.x;tLookY=hp.y-.12;tLookZ=hp.z;
+ }
+ const camK=Math.min(d*4.2,1);
+ curCamX+=(tCamX+camYaw*1.4-curCamX)*camK;curCamY+=(tCamY+camPitch*.8-curCamY)*camK;curCamZ+=(tCamZ-curCamZ)*camK;
+ curLookX+=(tLookX+camYaw*.4-curLookX)*camK;curLookY+=(tLookY+camPitch*.35-curLookY)*camK;curLookZ+=(tLookZ-curLookZ)*camK;
+ C.position.set(curCamX+(calm?0:Math.sin(t*.12)*.022),curCamY,curCamZ);
+ C.lookAt(curLookX,curLookY,curLookZ);liveHumans(t,d);updateFloatingHeadBubble();R.render(S,C);
  if(!window.__clinicHasRendered){
   window.__clinicHasRendered=true;document.body.dataset.clinicRenderMode='webgl';updateClinicModelStatus();
  }
