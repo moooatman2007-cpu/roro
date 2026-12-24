@@ -1425,9 +1425,22 @@ header .birthday-return{background:#e9dfd1!important;border-color:#e9dfd1!import
 }
 .room-btn:hover{background:#3B4E6F66!important;color:#fff!important}
 .room-btn.active{background:linear-gradient(135deg,#6de0c533,#e5c2872a)!important;border-color:#e5c28788!important;color:#fff6e3!important}
+.walk-pad{
+  position:absolute;z-index:11;bottom:62px;right:14px;
+  display:none;grid-template-columns:repeat(3,36px);grid-template-rows:repeat(2,36px);gap:4px;
+  padding:6px;border-radius:14px;border:1px solid #C3C2CD38;background:#161E31d9;
+  backdrop-filter:blur(12px);box-shadow:0 8px 24px #090e1a66;
+}
+.walk-pad.visible{display:grid}
+.walk-pad button{
+  width:36px!important;height:36px!important;min-height:36px!important;margin:0!important;padding:0!important;
+  border-radius:9px!important;border:1px solid #C3C2CD30!important;background:#3B4E6F55!important;
+  color:#fff!important;font-size:14px!important;display:grid!important;place-items:center!important;
+}
+.walk-pad button:active{background:#6de0c555!important}
 </style>
 <script type="importmap">{"imports":{"three":"./assets/vendor/three.module.js","three/addons/":"./assets/vendor/"}}</script>
-</head><body><header><span class="clinic-brand">🧠 عيادة د. رورو لنفسية الطفل</span><button id="snd" type="button" aria-label="تشغيل الصوت">🔇</button><button id="achievementsBtn" type="button" aria-haspopup="dialog">🏅 الإنجازات</button><a class="speech-clinic-link" href="./speech/" style="margin-inline:6px;padding:4px 10px;border-radius:10px;background:#6de0c522;border:1px solid #6de0c555;color:#c7f7eb;font-size:12px;text-decoration:none;white-space:nowrap">🗣️ عيادة التخاطب</a><a class="birthday-return" href="/">ارجعي لهدية عيد ميلادك</a></header><div id="v"><div id="sceneStatus" role="status" aria-live="polite">جاري تجهيز الغرفة ثلاثية الأبعاد وتحميل الشخصيات...</div><div id="stageBubbles" class="stage-bubbles" aria-hidden="true"></div><div id="roomBar" class="room-bar" role="navigation" aria-label="غرف مركز د. رورو"><button type="button" class="room-btn" data-room="lobby3d">🏛️ بهو المركز</button><button type="button" class="room-btn active" data-room="psych">🧠 العلاج النفسي</button><button type="button" class="room-btn" data-room="speech">🗣️ التخاطب</button><button type="button" class="room-btn" data-room="office">🎂 مكتب د. رورو</button></div><div id="camBar" class="cam-bar" role="group" aria-label="زوايا الكاميرا"><button type="button" class="cam-btn active" data-cam="auto">🎥 تلقائي</button><button type="button" class="cam-btn" data-cam="wide">🏠 الغرفة</button><button type="button" class="cam-btn" data-cam="child">🧒 الطفل</button><button type="button" class="cam-btn" data-cam="roro">👩‍⚕️ د. رورو</button><button type="button" class="cam-btn" data-cam="adult">👪 ولي الأمر</button></div></div><div id="ui">
+</head><body><header><span class="clinic-brand">🧠 عيادة د. رورو لنفسية الطفل</span><button id="snd" type="button" aria-label="تشغيل الصوت">🔇</button><button id="achievementsBtn" type="button" aria-haspopup="dialog">🏅 الإنجازات</button><a class="speech-clinic-link" href="./speech/" style="margin-inline:6px;padding:4px 10px;border-radius:10px;background:#6de0c522;border:1px solid #6de0c555;color:#c7f7eb;font-size:12px;text-decoration:none;white-space:nowrap">🗣️ عيادة التخاطب</a><a class="birthday-return" href="/">ارجعي لهدية عيد ميلادك</a></header><div id="v"><div id="sceneStatus" role="status" aria-live="polite">جاري تجهيز الغرفة ثلاثية الأبعاد وتحميل الشخصيات...</div><div id="stageBubbles" class="stage-bubbles" aria-hidden="true"></div><div id="roomBar" class="room-bar" role="navigation" aria-label="غرف مركز د. رورو"><button type="button" class="room-btn" data-room="lobby3d">🏛️ بهو المركز</button><button type="button" class="room-btn active" data-room="psych">🧠 العلاج النفسي</button><button type="button" class="room-btn" data-room="speech">🗣️ التخاطب</button><button type="button" class="room-btn" data-room="office">🎂 مكتب د. رورو</button><button type="button" class="room-btn" data-room="walk">🚶 تجوّل حر</button></div><div id="walkPad" class="walk-pad" aria-label="التحرك داخل المركز"><button type="button" data-dir="fwd" style="grid-column:2;grid-row:1">⬆️</button><button type="button" data-dir="left" style="grid-column:1;grid-row:2">⬅️</button><button type="button" data-dir="back" style="grid-column:2;grid-row:2">⬇️</button><button type="button" data-dir="right" style="grid-column:3;grid-row:2">➡️</button></div><div id="camBar" class="cam-bar" role="group" aria-label="زوايا الكاميرا"><button type="button" class="cam-btn active" data-cam="auto">🎥 تلقائي</button><button type="button" class="cam-btn" data-cam="wide">🏠 الغرفة</button><button type="button" class="cam-btn" data-cam="child">🧒 الطفل</button><button type="button" class="cam-btn" data-cam="roro">👩‍⚕️ د. رورو</button><button type="button" class="cam-btn" data-cam="adult">👪 ولي الأمر</button></div></div><div id="ui">
 <section id="gameHud" aria-label="حالة اللعبة">
  <div class="game-hud-top">
   <div class="game-hud-title"><small id="hudCaseLabel">رحلة العيادة</small><strong id="hudStageLabel">اختاري حالة لبدء اللعب</strong></div>
@@ -1571,7 +1584,14 @@ function wall(x,y,z,w,h,d,material=wallMat){return add(S,box,'#a6a8ad',x,y,z,w,h
 // Concrete-textured slate rear wall + cool light-grey side walls + soft mist ceiling.
 wall(-1.525,2.55,backZ,5.95,5.1,.18,featureWallMat);wall(4.025,2.55,backZ,.95,5.1,.18,featureWallMat);
 wall(2.5,4.475,backZ,2.1,1.25,.18,featureWallMat);wall(2.5,.775,backZ,2.1,1.55,.18,featureWallMat);
-wall(-4.42,2.55,0,.16,5.1,7.02,wallMat);wall(4.42,2.55,0,.16,5.1,7.02,wallMat);
+// Open archways connecting Lobby (x=-9.2) <-> Psych Room (x=0) <-> Office (x=+9.2)
+wall(-4.42,2.55,-1.9,.16,5.1,3.2,wallMat);wall(-4.42,4.35,1.6,.16,1.5,3.8,wallMat);
+wall(4.42,2.55,-1.9,.16,5.1,3.2,wallMat);wall(4.42,4.35,1.6,.16,1.5,3.8,wallMat);
+// Continuous corridor floor & subtle brass threshold strips
+add(S,box,'#37291f',-4.42,-.125,1.6,.18,.22,3.8,darkWood);
+add(S,box,'#37291f',4.42,-.125,1.6,.18,.22,3.8,darkWood);
+add(S,box,'#e5c287',-4.42,.005,1.6,.08,.012,3.6,brass);
+add(S,box,'#e5c287',4.42,.005,1.6,.08,.012,3.6,brass);
 const roomCeiling=add(S,box,'#c3c2cd',0,5.12,0,9,.18,7.05,mat('#d2d4dc',.9));roomCeiling.castShadow=false;
 // Subtle architectural concrete tie-holes (without blocking wall certificates or photo).
 for(const hx of[-2.8,-1.8,-.8,.2,1.1])for(const hy of[1.65,2.15]){add(S,new T.CylinderGeometry(.016,.016,.02,10),'#6a707a',hx,hy,-3.37,1,1,1,mat('#6a707a',.9)).rotation.x=Math.PI/2}
@@ -1777,9 +1797,10 @@ function makeSignPlate(w,h,bg,fg,border,lines,fontSizes){
 
 // --- WING 1: RECEPTION LOBBY (x = -9.2) ---
 const lobbyGroup=new T.Group();lobbyGroup.position.set(-9.2,0,0);S.add(lobbyGroup);
-add(lobbyGroup,box,'#9ea3ad',0,2.55,-3.47,8.8,5.1,.18,featureWallMat);
+add(lobbyGroup,box,'#9ea3ad',0,2.55,-3.47,9.6,5.1,.18,featureWallMat);
 add(lobbyGroup,box,'#b8bcc4',-4.38,2.55,0,.16,5.1,7.02,wallMat);
-add(lobbyGroup,box,'#37291f',0,-.13,0,8.8,.22,7.05,darkWood);
+const walkFloorA=add(lobbyGroup,box,'#37291f',0,-.13,0,9.6,.22,7.05,darkWood);
+walkFloorA.userData.walkFloor=true;
 const lobbyCeiling=add(lobbyGroup,box,'#d2d4dc',0,5.12,0,8.8,.18,7.05,mat('#d2d4dc',.9));lobbyCeiling.castShadow=false;
 const lobbyLight=new T.PointLight('#ffe4bc',1.45,12,1.5);lobbyLight.position.set(0,3.8,.2);lobbyGroup.add(lobbyLight);
 // Illuminated Center Sign
@@ -1808,9 +1829,10 @@ doorSpecs.forEach(d=>{
 
 // --- WING 3: DR. RORO'S PRIVATE BIRTHDAY OFFICE (x = +9.2) ---
 const officeGroup=new T.Group();officeGroup.position.set(9.2,0,0);S.add(officeGroup);
-add(officeGroup,box,'#9ea3ad',0,2.55,-3.47,8.8,5.1,.18,featureWallMat);
+add(officeGroup,box,'#9ea3ad',0,2.55,-3.47,9.6,5.1,.18,featureWallMat);
 add(officeGroup,box,'#b8bcc4',4.38,2.55,0,.16,5.1,7.02,wallMat);
-add(officeGroup,box,'#37291f',0,-.13,0,8.8,.22,7.05,darkWood);
+const walkFloorB=add(officeGroup,box,'#37291f',0,-.13,0,9.6,.22,7.05,darkWood);
+walkFloorB.userData.walkFloor=true;
 const officeCeiling=add(officeGroup,box,'#d2d4dc',0,5.12,0,8.8,.18,7.05,mat('#d2d4dc',.9));officeCeiling.castShadow=false;
 const officeLight=new T.PointLight('#ffdca8',1.65,12,1.4);officeLight.position.set(0,3.8,.4);officeGroup.add(officeLight);
 // Executive Desk & Rug
@@ -3739,10 +3761,24 @@ R.domElement.onpointerdown=e=>{
   lastToyFocusTime=performance.now();
   return;
  }
+ if(buildingRoom==='walk'){
+  const floorHits=ray.intersectObjects(S.children,true).filter(hit=>hit.point&&hit.point.y<.12&&hit.point.y>-.2);
+  if(floorHits.length&&e.detail===2){
+   walkTarget=V3(T.MathUtils.clamp(floorHits[0].point.x,-12.8,12.8),1.72,T.MathUtils.clamp(floorHits[0].point.z,-2.2,3.4));
+   return;
+  }
+ }
  camDragActive=true;camDragStartX=e.clientX;camDragStartY=e.clientY;
 };
 window.addEventListener('pointermove',e=>{
  if(!camDragActive)return;
+ if(buildingRoom==='walk'){
+  const dx=e.clientX-camDragStartX,dy=e.clientY-camDragStartY;
+  camDragStartX=e.clientX;camDragStartY=e.clientY;
+  walkYaw-=dx*.0045;
+  walkPitch=T.MathUtils.clamp(walkPitch-dy*.0032,-.65,.55);
+  return;
+ }
  camTargetYaw=T.MathUtils.clamp((e.clientX-camDragStartX)*.0022,-.32,.32);
  camTargetPitch=T.MathUtils.clamp((e.clientY-camDragStartY)*.0014,-.16,.16);
 });
@@ -4100,13 +4136,51 @@ function liveHumans(t,delta){
   }
  }
 }
-// Building room navigation + Camera presets + floating 3D head bubbles
+// Building room navigation + Free-Walk Exploration + Camera presets + floating 3D head bubbles
 let buildingRoom='psych';
+let walkPos=V3(-.42,1.72,3.4),walkYaw=0,walkPitch=-.06,walkTarget=null;
+const walkKeys={fwd:false,back:false,left:false,right:false};
+const walkPadEl=document.getElementById('walkPad');
+if(walkPadEl){
+ walkPadEl.querySelectorAll('button').forEach(b=>{
+  const dir=b.dataset.dir;
+  const set=(v)=>{if(dir)walkKeys[dir]=v;walkTarget=null};
+  b.addEventListener('pointerdown',()=>set(true));
+  b.addEventListener('pointerup',()=>set(false));
+  b.addEventListener('pointerleave',()=>set(false));
+ });
+}
+window.addEventListener('keydown',e=>{
+ if(buildingRoom!=='walk'||['TEXTAREA','INPUT'].includes(document.activeElement?.tagName))return;
+ const k=e.key.toLowerCase();
+ if(k==='w'||e.key==='ArrowUp')walkKeys.fwd=true;
+ if(k==='s'||e.key==='ArrowDown')walkKeys.back=true;
+ if(k==='a'||e.key==='ArrowLeft')walkKeys.left=true;
+ if(k==='d'||e.key==='ArrowRight')walkKeys.right=true;
+ walkTarget=null;
+});
+window.addEventListener('keyup',e=>{
+ const k=e.key.toLowerCase();
+ if(k==='w'||e.key==='ArrowUp')walkKeys.fwd=false;
+ if(k==='s'||e.key==='ArrowDown')walkKeys.back=false;
+ if(k==='a'||e.key==='ArrowLeft')walkKeys.left=false;
+ if(k==='d'||e.key==='ArrowRight')walkKeys.right=false;
+});
 const roomBarEl=document.getElementById('roomBar');
 function enterBuildingRoom(room){
  if(room==='speech'){location.href='./speech/';return}
  buildingRoom=room;
  if(roomBarEl)roomBarEl.querySelectorAll('.room-btn').forEach(b=>b.classList.toggle('active',b.dataset.room===room));
+ if(walkPadEl)walkPadEl.classList.toggle('visible',room==='walk');
+ if(room==='walk'){
+  walkPos.set(curCamX,1.72,Math.min(3.4,Math.max(-2.0,curCamZ)));
+  walkTarget=null;
+  screen('🚶 وضع التجوّل الحر في مركز د. رورو','تقدري دلوقتي تتحركي بحرية جوه المركز كله! اسحبي بالماوس عشان تلفي الكاميرا 360°، واستخدمي أسهم الكيبورد (أو أزرار الاتجاهات أسفل اليمين) أو اضغطي على الأرضية للمشي بين بهو الاستقبال وغرفة العلاج النفسي ومكتب د. رورو.');
+  btn('🏛️ بهو المركز',()=>enterBuildingRoom('lobby3d'));
+  btn('🧠 غرفة العلاج النفسي',()=>enterBuildingRoom('psych'));
+  btn('🎂 مكتب د. رورو الخاص',()=>enterBuildingRoom('office'));
+  return;
+ }
  if(room==='lobby3d'){
   screen('🏛️ بهو مركز د. رورو التخصصي','أهلاً بيكي في عيادتك المتكاملة! تقدري تضغطي على أي باب قدامك في المشهد ثلاثي الأبعاد أو من الشريط بالأعلى عشان تدخلي:\n• غرفة العلاج النفسي واللعب\n• عيادة التخاطب ومخارج الحروف\n• مكتب د. رورو الخاص وكعكة عيد الميلاد 🎂');
   btn('🧠 ادخلي غرفة العلاج النفسي',()=>enterBuildingRoom('psych'));
@@ -4212,7 +4286,25 @@ R.setAnimationLoop(()=>{const d=Math.min(clock.getDelta(),.05),t=clock.elapsedTi
  }
  const activeCam=camPreset==='auto'?(activeSpeaker==='roro'?'roro':activeSpeaker==='child'?'child':activeSpeaker==='adult'?'adult':'wide'):camPreset;
  let tCamX=-.42,tCamY=narrowViewport?2.12:2.05,tCamZ=far,tLookX=-.42,tLookY=1.18,tLookZ=-.5;
- if(buildingRoom==='lobby3d'){
+ if(buildingRoom==='walk'){
+  const speed=3.4*d;
+  const fwdX=-Math.sin(walkYaw),fwdZ=-Math.cos(walkYaw),rightX=Math.cos(walkYaw),rightZ=-Math.sin(walkYaw);
+  if(walkKeys.fwd){walkPos.x+=fwdX*speed;walkPos.z+=fwdZ*speed;}
+  if(walkKeys.back){walkPos.x-=fwdX*speed;walkPos.z-=fwdZ*speed;}
+  if(walkKeys.right){walkPos.x+=rightX*speed;walkPos.z+=rightZ*speed;}
+  if(walkKeys.left){walkPos.x-=rightX*speed;walkPos.z-=rightZ*speed;}
+  if(walkTarget){
+   const toT=walkTarget.clone().sub(walkPos);toT.y=0;
+   if(toT.length()<.12)walkTarget=null;
+   else{toT.normalize();walkPos.x+=toT.x*speed;walkPos.z+=toT.z*speed;}
+  }
+  walkPos.x=T.MathUtils.clamp(walkPos.x,-12.8,12.8);
+  walkPos.z=T.MathUtils.clamp(walkPos.z,-2.2,3.4);
+  tCamX=walkPos.x;tCamY=walkPos.y;tCamZ=walkPos.z;
+  tLookX=walkPos.x-Math.sin(walkYaw)*3.0;
+  tLookY=walkPos.y+Math.sin(walkPitch)*2.2;
+  tLookZ=walkPos.z-Math.cos(walkYaw)*3.0;
+ }else if(buildingRoom==='lobby3d'){
   tCamX=-9.2;tCamY=2.15;tCamZ=5.3;tLookX=-9.2;tLookY=1.55;tLookZ=-2.2;
  }else if(buildingRoom==='office'){
   tCamX=9.2;tCamY=2.05;tCamZ=4.5;tLookX=9.2;tLookY=1.45;tLookZ=-1.2;
