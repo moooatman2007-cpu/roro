@@ -176,4 +176,30 @@ describe("Roro clinic learning game", () => {
     expect(html).toContain("المحادثة بتحاول الاتصال بنموذج Groq عبر الخادم الآمن");
     expect(html).not.toContain("المحرك محلي داخل الصفحة");
   });
+
+  it("returns a character affect and gesture for expressive dialogue", () => {
+    expect(edge).toContain('emotion: {');
+    expect(edge).toContain('gesture: {');
+    expect(edge).toContain('اجعل character_reply حوارًا حيًا قصيرًا بصوت الشخصية فقط');
+    expect(edge).toContain('emotion: ["neutral"');
+    expect(edge).toContain('gesture: ["still"');
+  });
+
+  it("shows the doctor message, a typing state, and a speaking character without clearing the exchange", () => {
+    expect(html).toContain("if(!retry)bubble('د. رورو',value,'doctor')");
+    expect(html).toContain("const pending=typingIndicator(sourceLabel)");
+    expect(html).toContain("bubble(sourceLabel,reply,'patient')");
+    expect(html).toContain("اسمعي رد '+sourceLabel");
+    const liveTurn = html.slice(html.indexOf("async function runTypedDialogue("), html.indexOf("\\nfunction pick("));
+    expect(liveTurn).not.toContain("screen(live?");
+  });
+
+  it("animates the actual 3D character from the generated emotion and gesture", () => {
+    expect(html).toContain("currentEmotion=emotion");
+    expect(html).toContain("currentGesture=gesture");
+    expect(html).toContain("if(gesture==='fidget')");
+    expect(html).toContain("if(gesture==='look_away')");
+    expect(html).toContain("if(emotion==='worried'||emotion==='sad')");
+    expect(html).toContain("talk=Math.max(talk,.24)");
+  });
 });
