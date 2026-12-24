@@ -119,7 +119,7 @@ describe("Roro clinic learning game", () => {
     expect(html).toContain("https://uevccntxjchswppgasmb.supabase.co/functions/v1/clinic-dialogue");
     expect(html).not.toContain("'Authorization':'Bearer '+CLINIC_SUPABASE_PUBLIC_KEY");
     expect(html).toContain("requestLiveClinicResponse");
-    expect(html).toContain("الرد الظاهر الآن من المحرك المحلي الاحتياطي");
+    expect(html).toContain("الرد الظاهر من المحرك المحلي الاحتياطي");
     expect(edge).toContain("https://api.groq.com/openai/v1/responses");
     expect(edge).toContain('Deno.env.get("GROQ_API_KEY")');
     expect(edge).not.toContain("store: false");
