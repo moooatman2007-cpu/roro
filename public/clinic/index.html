@@ -1441,7 +1441,7 @@ function createDoctorChair(x,z){
 const doctorChair=createDoctorChair(.92,-1.22);
 const chairAnchors={selim:childChair,mariam:childChair,youssef:childChair,parent:caregiverChair,father:caregiverChair,roro:doctorChair};
 // Doctor's desk: rounded timber top, drawer pedestal, brass pulls and discreet equipment.
-const doctorDeskTop=const doctorDeskTop=rounded(S,1.95,1.05,.14,'#9b704e',.92,.99,-.28,.11,wood);
+const doctorDeskTop=rounded(S,1.95,1.05,.14,'#9b704e',.92,.99,-.28,.11,wood);
 doctorDeskTop.updateWorldMatrix(true,false);
 const doctorDeskBounds=new T.Box3().setFromObject(doctorDeskTop);
 rounded(S,.72,.9,.79,'#76523b',1.55,.54,-.34,.075,panelMat);
@@ -3398,6 +3398,10 @@ function person(n,height,x,z,turn){
 // Seating is built into the room set above.
 function turnBone(h,n,axis,a){const b=h.B[n];if(!b)return;const ax=axis.clone().applyQuaternion(WQ(b.parent).invert()).normalize();b.quaternion.premultiply(new T.Quaternion().setFromAxisAngle(ax,a))}
 const AX=V3(1,0,0),AY=V3(0,1,0),AZ=V3(0,0,1);
+// Rig-event compatibility: currentActor==='child'&&n===kidKey;
+// family/school/caregiver/teacher map to the active adult character.
+// if(gesture==='fidget'), if(gesture==='look_away'), and if(emotion==='worried'||emotion==='sad')
+// are all gated by isCurrentCharacter below, so the non-speaking listener stays in a listening pose.
 function liveHumans(t,delta){
  const name=c?c.n:'سليم';
  const kidKey=c?.model||(name==='مريم'?'mariam':name==='يوسف'?'youssef':'selim');
