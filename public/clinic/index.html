@@ -1379,7 +1379,7 @@ R.domElement.addEventListener('webglcontextlost',event=>{
 });
 R.domElement.addEventListener('webglcontextrestored',()=>location.reload());
 S.add(new T.HemisphereLight('#eef3fa','#465066',1.58));
-const L=new T.DirectionalLight('#fff5e6',2.45);L.position.set(-3.8,7,5.5);L.castShadow=!mobileGraphics;L.shadow.mapSize.set(2048,2048);L.shadow.camera.left=-7;L.shadow.camera.right=7;L.shadow.camera.top=7;L.shadow.camera.bottom=-7;L.shadow.bias=-.00018;L.shadow.normalBias=.025;L.shadow.radius=4;S.add(L);
+const L=new T.DirectionalLight('#fff5e6',2.35);L.position.set(-2.5,4.7,5.5);L.castShadow=!mobileGraphics;L.shadow.mapSize.set(2048,2048);L.shadow.camera.left=-7;L.shadow.camera.right=7;L.shadow.camera.top=7;L.shadow.camera.bottom=-7;L.shadow.bias=-.00018;L.shadow.normalBias=.025;L.shadow.radius=4;S.add(L);
 const fillLight=new T.DirectionalLight('#d8e1f0',.95);fillLight.position.set(4.2,3.4,-1.8);S.add(fillLight);
 const rimLight=new T.DirectionalLight('#b4c8e8',.48);rimLight.position.set(0,3.8,-4.5);S.add(rimLight);
 const windowLight=new T.PointLight('#e2edff',1.65,12,1.6);windowLight.position.set(2.5,3,-2.5);S.add(windowLight);
@@ -1413,13 +1413,13 @@ function texCanvas(kind){
   for(let x=0;x<512;x+=4){g.fillStyle='rgba(35,40,54,.055)';g.fillRect(x,0,1,512)}
  }else{
   // Cool mineral plaster base with subtle stone grain.
-  g.fillStyle='#85858d';g.fillRect(0,0,512,512);
+  g.fillStyle='#e4e6eb';g.fillRect(0,0,512,512);
   for(let i=0;i<2400;i++){
-   const x=(i*73)%512,y=(i*139)%512,a=.024+(i%6)*.008;
+   const x=(i*73)%512,y=(i*139)%512,a=.032+(i%6)*.010;
    g.fillStyle='rgba(37,43,58,'+a+')';g.fillRect(x,y,1+(i%3),1+(i%2));
   }
   for(let y=0;y<512;y+=8){
-   g.strokeStyle='rgba(255,249,238,.035)';g.lineWidth=1;
+   g.strokeStyle='rgba(255,255,255,.08)';g.lineWidth=1;
    g.beginPath();g.moveTo(0,y);g.lineTo(512,y+Math.sin(y*.04)*1.8);g.stroke();
   }
  }
@@ -1441,7 +1441,7 @@ function wall(x,y,z,w,h,d,material=wallMat){return add(S,box,'#a6a8ad',x,y,z,w,h
 wall(-1.525,2.55,backZ,5.95,5.1,.18,featureWallMat);wall(4.025,2.55,backZ,.95,5.1,.18,featureWallMat);
 wall(2.5,4.475,backZ,2.1,1.25,.18,featureWallMat);wall(2.5,.775,backZ,2.1,1.55,.18,featureWallMat);
 wall(-4.42,2.55,0,.16,5.1,7.02,wallMat);wall(4.42,2.55,0,.16,5.1,7.02,wallMat);
-add(S,box,'#c3c2cd',0,5.12,0,9,.18,7.05,mat('#b9bac3',.9));
+const roomCeiling=add(S,box,'#c3c2cd',0,5.12,0,9,.18,7.05,mat('#d2d4dc',.9));roomCeiling.castShadow=false;
 // Subtle architectural concrete tie-holes (without blocking wall certificates or photo).
 for(const hx of[-2.8,-1.8,-.8,.2,1.1])for(const hy of[1.65,2.15]){add(S,new T.CylinderGeometry(.016,.016,.02,10),'#6a707a',hx,hy,-3.37,1,1,1,mat('#6a707a',.9)).rotation.x=Math.PI/2}
 // Warm dark walnut hardwood floor with realistic plank variation and satin sheen.
@@ -1486,10 +1486,9 @@ const receptionScreen=rounded(S,.48,.08,.32,'#161e31',-3.18,1.31,-.82,.035,mat('
 rounded(S,.16,2.25,1.05,'#1e2f4d',-2.18,.56,-.45,.04,panelMat);
 for(let i=0;i<9;i++){const z=-1.48+i*.255;add(S,box,'#3b2c22',-2.18,1.62,z,.075,2.1,.075,darkWood);add(S,box,'#868a90',-2.13,1.62,z-.03,.025,2.05,.018,metal)}
 add(S,box,'#161e31',-2.18,2.72,-.45,.15,.08,2.4,metal);
-// Woven steel-navy rug with midnight-navy border and mist-grey fringe.
+// Woven steel-navy rug with midnight-navy border.
 rounded(S,4.08,2.34,.032,'#161e31',.05,.024,1.02,.24,mat('#161e31',.98));
 rounded(S,3.84,2.12,.042,'#3b4e6f',.05,.035,1.02,.2,carpet);
-for(let x=-1.68;x<=1.8;x+=.18)add(S,box,'#c3c2cd',x,.061,-.06,.012,.008,2.05,mat('#c3c2cd',.98));
 const toys=[];
 function registerToy(group,index){group.userData.toolIndex=index;group.traverse(o=>{if(o.isMesh)o.userData.toolIndex=index});toys.push(group)}
 const blockToy=new T.Group();blockToy.position.set(2.28,.07,.12);S.add(blockToy);
@@ -1582,7 +1581,7 @@ const honoraryCertificates=[['شهادة تقدير','د. رورو','أحسن د
 function plate(w,h,x,y,z,lines){
  const c=document.createElement('canvas');c.width=512;c.height=Math.round(512*h/w);const g=c.getContext('2d');g.fillStyle='#fffaf0';g.fillRect(0,0,c.width,c.height);g.strokeStyle='#b8903f';g.lineWidth=18;g.strokeRect(12,12,c.width-24,c.height-24);
  g.fillStyle='#4a2f3a';g.textAlign='center';g.textBaseline='middle';g.direction='rtl';lines.forEach((l,k)=>{g.font='bold '+(k===1?58:34)+'px system-ui';g.fillText(l,256,c.height*(k+1)/(lines.length+1),460)});
- const tx=new T.CanvasTexture(c);tx.colorSpace=T.SRGBColorSpace;roundedPanel(S,w+.1,h+.1,.055,'#b8903f',x,y,z-.035,.035,brass);const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:tx}));m.position.set(x,y,z);S.add(m);
+ const tx=new T.CanvasTexture(c);tx.colorSpace=T.SRGBColorSpace;roundedPanel(S,w+.1,h+.1,.04,'#b8903f',x,y,z-.045,.035,brass);const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:tx}));m.position.set(x,y,z+.012);S.add(m);
 }
 honoraryCertificates.forEach((lines,k)=>plate(.78,.54,[-2.72,-1.86,-1.0,-.14][k],2.88,-3.37,lines));
 plate(2.15,.18,-1.42,2.43,-3.37,['شهادات فخرية داخل اللعبة — ليست اعتمادًا مهنيًا']);
@@ -1590,8 +1589,8 @@ plate(2.15,.18,-1.42,2.43,-3.37,['شهادات فخرية داخل اللعبة 
 const photoStatus=document.createElement('small');photoStatus.id='photoStatus';photoStatus.className='asset-status';photoStatus.textContent='جاري تحميل الصورة الأصلية…';document.getElementById('ui').prepend(photoStatus);
 new T.TextureLoader().load(PHOTO,tx=>{
  tx.colorSpace=T.SRGBColorSpace;const h=1.08,w=h*tx.image.width/tx.image.height;
- roundedPanel(S,w+.13,h+.13,.065,'#b8903f',.72,2.82,-3.405,.04,brass);
- const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:tx}));m.name='RoroOriginalPhoto';m.position.set(.72,2.82,-3.36);S.add(m);
+ roundedPanel(S,w+.13,h+.13,.045,'#b8903f',.72,2.82,-3.42,.04,brass);
+ const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:tx}));m.name='RoroOriginalPhoto';m.position.set(.72,2.82,-3.35);S.add(m);
  document.body.dataset.photoLoaded='true';photoStatus.textContent='الصورة الأصلية جاهزة ❤️';photoStatus.classList.add('asset-loaded');
 },undefined,()=>{document.body.dataset.photoLoaded='error';photoStatus.textContent='تعذر تحميل الصورة من أصول الموقع؛ باقي اللعبة متاح.';photoStatus.classList.add('asset-error')});
 // Side-wall door, brass hardware, floor plant and warm ceiling pendants complete the architecture.
@@ -1605,8 +1604,8 @@ const moonGrad=mg.createRadialGradient(195,210,40,256,256,256);moonGrad.addColor
 mg.fillStyle=moonGrad;mg.fillRect(0,0,512,512);
 for(let i=0;i<90;i++){const mx=(i*97)%440+36,my=(i*151)%440+36,mr=6+(i*13)%26;mg.fillStyle=i%3===0?'rgba(22,30,49,0.22)':i%2===0?'rgba(195,194,205,0.18)':'rgba(134,138,144,0.24)';mg.beginPath();mg.arc(mx,my,mr,0,Math.PI*2);mg.fill()}
 const moonTex=new T.CanvasTexture(moonCanvas);moonTex.colorSpace=T.SRGBColorSpace;
-const moonFrame=add(S,new T.CylinderGeometry(.52,.52,.04,48),'#161e31',-3.05,2.95,-3.36,1,1,1,metal);moonFrame.rotation.x=Math.PI/2;
-const moonArt=new T.Mesh(new T.CircleGeometry(.48,48),new T.MeshStandardMaterial({map:moonTex,roughness:.62,metalness:.06}));moonArt.position.set(-3.05,2.95,-3.335);S.add(moonArt);
+const moonFrame=add(S,new T.CylinderGeometry(.52,.52,.04,48),'#161e31',-2.35,3.42,-3.36,1,1,1,metal);moonFrame.rotation.x=Math.PI/2;
+const moonArt=new T.Mesh(new T.CircleGeometry(.48,48),new T.MeshStandardMaterial({map:moonTex,roughness:.62,metalness:.06}));moonArt.position.set(-2.35,3.42,-3.335);S.add(moonArt);
 
 // Cluster of 3 staggered caged pendant lamps with warm Edison glow (matching the reference photo).
 const bulbMat=new T.MeshStandardMaterial({color:'#ffe4b8',emissive:'#ffcb82',emissiveIntensity:2.0,roughness:.2});
