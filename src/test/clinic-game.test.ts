@@ -150,4 +150,14 @@ describe("Roro clinic learning game", () => {
     const script = (match?.[1] ?? "").replace(/^import\s+.*?;\s*/gm, "");
     expect(() => new Function(script)).not.toThrow();
   });
+
+  it("shows a working room view when WebGL startup fails and reports initialization errors", () => {
+    expect(html).toContain("window.__clinicCreateFallbackRenderer");
+    expect(html).toContain("new T.WebGLRenderer");
+    expect(html).toContain("using the compatible 2D room view");
+    expect(html).toContain("window.__clinicShowStartupFallback");
+    expect(html).toContain("window.addEventListener('unhandledrejection'");
+    expect(html).toContain("window.__clinicReady=true");
+    expect(html).toContain("aria-label','مشهد بديل للعيادة'");
+  });
 });
