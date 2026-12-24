@@ -190,7 +190,7 @@ describe("Roro clinic learning game", () => {
     expect(html).toContain("const pending=typingIndicator(sourceLabel)");
     expect(html).toContain("bubble(sourceLabel,reply,'patient')");
     expect(html).toContain("اسمعي رد '+sourceLabel");
-    const liveTurn = html.slice(html.indexOf("async function runTypedDialogue("), html.indexOf("\\nfunction pick("));
+    const liveTurn = html.slice(html.indexOf("async function runTypedDialogue("), html.indexOf("function pick(", html.indexOf("async function runTypedDialogue(")));
     expect(liveTurn).not.toContain("screen(live?");
   });
 
