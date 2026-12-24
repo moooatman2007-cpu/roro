@@ -2720,8 +2720,9 @@ function start(k){
  if(!isUnlocked(k)){coach('الحالة دي هتتفتح بعد إكمال الحالة السابقة.');return}
  cur=k;c=CASES[k];i=0;log=[];observations=[];observationSelections=[];observationCorrect=0;observationMistakes=0;selectedTool=null;toolMode=false;planCorrect=0;caseXP=0;sortedPlan=[];sessionNotes=[];freeAnswers=[];currentStreak=0;bestStreak=0;lastDecisionLevel='neutral';caseMemory=freshCaseMemory();parentTrust=.35;schoolTrust=.2;interviewResumeStage=0;
  setTrust(.25);setParentTrust(.35);setSchoolTrust(.2);setProgress();mood=-.25;shirts.forEach(o=>o.material.color.set(c.c));
- screen('مقدمة الحالة',c.story+'\n\nخلي بالك: دي معلومات أولية من الأسرة، مش تفسير نهائي للي بيحصل. اختاري الملاحظة قبل ما تستنتجي معناها، ومفيش مؤقت أو إجابة بتقيس مهارتك المهنية.');
- btn('ابدئي تحدي الملاحظة',observe);notesButton();
+ screen('مقدمة الحالة',c.story+'\n\nخلي بالك: دي معلومات أولية من الأسرة، مش تفسير نهائي للي بيحصل. اختاري طريقة البدء المناسبة:');
+ btn('💬 ابدئي الحوار والأسئلة مباشرة (٣ اختيارات + نسبة الصح)',()=>{i=0;ask()});
+ btn('ابدئي تحدي الملاحظة أولًا',observe);notesButton();
 }
 let lastObservedFeedback='';
 function observe(){
@@ -3340,6 +3341,8 @@ function pick(k){
  else if(level==='partial')bubble('لغة الجسد',(s.from||c.n)+' بيتردد لحظة، لكنه لسه مستعد يكمل لو سمع سؤال أوضح.','context');
  else bubble('لغة الجسد',(s.from||c.n)+' يسكت ويبص بعيد شوية. محتاجين نرجع للأمان قبل ما نطلب منه تفاصيل أكتر.','context');
  const result=choiceFeedback(s.options,o,reward.points,reward.streakBonus);
+ const pct=Math.round((Number(o.score)||0)*100);
+ coach('نسبة الصح في اختيارك: '+pct+'% — '+(pct>=90?'استجابة دقيقة وممتازة!':pct>=30?'استجابة متوسطة — يمكن صياغتها بشكل أدق.':'استجابة غير مناسبة للموقف — جربي خياراً أكثر تعاطفاً.'));
  if((result.level==='wrong'||o.trust<-.07)&&s.repair)btn('أراجع ردي وأحاول أصلّح الموقف',repair);
  if(result.level!=='best')btn('أعيد المحاولة وأختار ردًا آخر',ask);
  btn('أكمل الحوار وأشوف أثر اختياري',followUp);notesButton();
