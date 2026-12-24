@@ -1200,6 +1200,10 @@ header button:focus-visible,header a:focus-visible{outline:3px solid #e6ad91;out
 #sceneStatus[hidden]{display:none!important}
 #sceneStatus.scene-status-error{background:#682f2fef;border-color:#d99b8d}
 #v canvas{display:block;width:100%;height:100%}
+
+#say .bubble .message-text{display:block!important;min-height:1.5em;max-width:100%;white-space:pre-wrap;overflow-wrap:anywhere;opacity:1!important;visibility:visible!important;color:inherit!important}
+#say .bubble.patient .message-text,#say .bubble.doctor .message-text{display:block!important;opacity:1!important;visibility:visible!important}
+#say .bubble.patient,#say .bubble.doctor{display:block!important;min-height:48px;opacity:1!important;visibility:visible!important}
 </style>
 <script type="importmap">{"imports":{"three":"./assets/vendor/three.module.js","three/addons/":"./assets/vendor/"}}</script>
 </head><body><header><span class="clinic-brand">🧠 عيادة د. رورو لنفسية الطفل</span><button id="snd" type="button" aria-label="تشغيل الصوت">🔇</button><button id="achievementsBtn" type="button" aria-haspopup="dialog">🏅 الإنجازات</button><a class="birthday-return" href="/">ارجعي لهدية عيد ميلادك</a></header><div id="v"><div id="sceneStatus" role="status" aria-live="polite">جاري تجهيز الغرفة ثلاثية الأبعاد وتحميل الشخصيات...</div></div><div id="ui">
@@ -2182,27 +2186,41 @@ function screen(small,text){
 }
 function runPatientTypewriter(){
  const job=dialogueQueue[0];
- if(!job){dialogueRunning=false;dialogueTimer=null;activeSpeaker='none';return}
- if(job.token!==dialogueToken||!job.body.isConnected){dialogueQueue.shift();runPatientTypewriter();return}
- if(job.index===0)activeSpeaker=job.actor;
- if(job.index>=job.chars.length){dialogueQueue.shift();dialogueTimer=setTimeout(runPatientTypewriter,95);return}
- const character=job.chars[job.index++];
- job.body.textContent+=character;
- talk=Math.max(talk,.24);
- const punctuation=/[،؛.!؟…]/.test(character);
- dialogueTimer=setTimeout(runPatientTypewriter,(job.chars.length>150?13:19)+(punctuation?105:0));
+ if(!job){
+  dialogueRunning=false;dialogueTimer=null;activeSpeaker='none';talk=0;return;
+ }
+ if(job.token!==dialogueToken||!job.body.isConnected){
+  dialogueQueue.shift();runPatientTypewriter();return;
+ }
+ if(!job.started){
+  job.started=true;activeSpeaker=job.actor;
+  talk=Math.max(talk,Math.min(4.2,job.duration/1000));
+  dialogueTimer=setTimeout(runPatientTypewriter,job.duration);
+  return;
+ }
+ dialogueQueue.shift();
+ dialogueTimer=setTimeout(runPatientTypewriter,110);
 }
 function bubble(who,text,kind='patient'){
  const b=document.createElement('div');b.className='bubble '+kind;
+ b.setAttribute('data-speaker',kind==='patient'?(/(ماما|الأم|بابا|الأب|ولي الأمر|الأسرة|الأهل|المعلمة|معلمة|المدرسة)/.test(who)?'adult':'child'):kind==='doctor'?'doctor':'context');
  const label=document.createElement('span');label.className='who';label.textContent=who;
- const body=document.createElement('div');b.append(label,body);say.append(b);
+ const body=document.createElement('div');body.className='message-text';
  const value=String(text??'');
- const actor=kind==='patient'?(/(ماما|الأم|بابا|الأب|ولي الأمر|الأسرة|الأهل|المعلمة|معلمة|المدرسة)/.test(who)?'adult':'child'):kind==='doctor'?'roro':'none';
- if((kind==='patient'||kind==='doctor')&&value.length>28&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
-  body.textContent='';dialogueQueue.push({body,chars:Array.from(value),index:0,token:dialogueToken,actor});
-  if(!dialogueRunning){dialogueRunning=true;runPatientTypewriter()}
- }else{body.textContent=value;if(actor!=='none'){activeSpeaker=actor;talk=Math.max(talk,Math.min(2.6,value.length*.025))}}
- const ui=document.getElementById('ui');if(ui)ui.scrollTop=ui.scrollHeight;
+ // Always reveal the complete line immediately; animation is now only for the speaker rig.
+ body.textContent=value;b.append(label,body);say.append(b);
+ const actor=b.dataset.speaker==='doctor'?'roro':b.dataset.speaker;
+ if(actor!=='context'&&value.trim()){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){
+   activeSpeaker='none';talk=0;
+  }else{
+   const duration=Math.max(650,Math.min(4200,Array.from(value).length*42));
+   dialogueQueue.push({body,actor,duration,started:false,token:dialogueToken});
+   if(!dialogueRunning){dialogueRunning=true;runPatientTypewriter()}
+  }
+ }
+ const ui=document.getElementById('ui');
+ if(ui){ui.scrollTop=ui.scrollHeight;say.scrollIntoView({block:'nearest',behavior:'smooth'})}
  return b;
 }
 function typingIndicator(who){
