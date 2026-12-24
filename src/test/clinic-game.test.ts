@@ -124,6 +124,8 @@ describe("Roro clinic learning game", () => {
     expect(edge).not.toContain("OPENAI_API_KEY");
     expect(edge).toContain("MAX_REQUESTS = 30");
     expect(edge).toContain("PREVIEW_ORIGIN");
+    expect(edge).toContain("PRODUCTION_ORIGIN");
+    expect(edge).toContain("https://roro.lovable.app");
     expect(edge).toContain('["child", "caregiver", "teacher"]');
     expect(html).toContain("source:source==='school'?'teacher':source==='family'?'caregiver':'child'");
     expect(config).toContain("[functions.clinic-dialogue]");
