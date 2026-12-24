@@ -4157,6 +4157,120 @@ function createReceptionistAvatar(source,k,sourceBase,sourceModelPosition,standi
  for(const name in B)H.receptionist.motionQ[name]=B[name].quaternion.clone();
  return H.receptionist;
 }
+function findDoctorSkinnedMesh(model){
+ let result=null;
+ model.traverse(node=>{if(node.isSkinnedMesh&&!result&&node.geometry?.attributes?.skinIndex&&node.geometry?.attributes?.skinWeight)result=node;});
+ if(!result)throw new Error('لم يتم العثور على مجسم د. رورو القابل للتحريك');
+ return result;
+}
+function bindDoctorOverlay(sourceMesh,geometry,material,name){
+ const overlay=new T.SkinnedMesh(geometry,material);
+ overlay.name=name;overlay.position.copy(sourceMesh.position);overlay.quaternion.copy(sourceMesh.quaternion);
+ overlay.scale.copy(sourceMesh.scale);overlay.bindMode=sourceMesh.bindMode;
+ overlay.bind(sourceMesh.skeleton,sourceMesh.bindMatrix.clone());
+ overlay.frustumCulled=false;overlay.renderOrder=8;sourceMesh.parent.add(overlay);
+ return overlay;
+}
+function createDoctorPhotoFace(model){
+ const source=findDoctorSkinnedMesh(model),geo=source.geometry;
+ const position=geo.attributes.position,skinIndex=geo.attributes.skinIndex,skinWeight=geo.attributes.skinWeight,index=geo.index;
+ const headGroup=geo.groups?.find(group=>group.materialIndex===1);
+ if(!position||!skinIndex||!skinWeight||!index||!headGroup)throw new Error('خريطة وجه المجسم لا تحتوي على مجموعة الرأس المطلوبة');
+ const points=[],normals=[],uvs=[],indices=[],skinIndices=[],skinWeights=[];
+ const minX=-.073,maxX=.073,minZ=1.39,maxZ=1.705;
+ const a=V3(),b=V3(),c=V3(),ab=V3(),ac=V3(),normal=V3();
+ const end=Math.min(index.count,headGroup.start+headGroup.count);
+ for(let tri=headGroup.start;tri+2<end;tri+=3){
+  const ids=[index.getX(tri),index.getX(tri+1),index.getX(tri+2)];
+  a.fromBufferAttribute(position,ids[0]);b.fromBufferAttribute(position,ids[1]);c.fromBufferAttribute(position,ids[2]);
+  ab.copy(b).sub(a);ac.copy(c).sub(a);normal.crossVectors(ab,ac);
+  const length=normal.length();if(length<1e-8)continue;normal.multiplyScalar(1/length);
+  const cx=(a.x+b.x+c.x)/3,cy=(a.y+b.y+c.y)/3,cz=(a.z+b.z+c.z)/3;
+  if(cy<.12||cz<1.39||cz>1.70||Math.abs(cx)>.078||normal.y<.2)continue;
+  for(const id of ids){
+   const px=position.getX(id),py=position.getY(id),pz=position.getZ(id);
+   points.push(px*1.2+normal.x*.0009,py+normal.y*.0009,pz+normal.z*.0009);
+   const n=geo.attributes.normal;
+   if(n)normals.push(n.getX(id),n.getY(id),n.getZ(id));
+   uvs.push(T.MathUtils.clamp((px-minX)/(maxX-minX),0,1),T.MathUtils.clamp((pz-minZ)/(maxZ-minZ),0,1));
+   for(let slot=0;slot<4;slot++){skinIndices.push(skinIndex.getComponent(id,slot));skinWeights.push(skinWeight.getComponent(id,slot));}
+   indices.push(indices.length);
+  }
+ }
+ if(indices.length<240)throw new Error('سطح الوجه الأمامي صغير جدًا لتركيب الصورة');
+ const faceGeometry=new T.BufferGeometry();
+ faceGeometry.setAttribute('position',new T.Float32BufferAttribute(points,3));
+ if(normals.length===points.length)faceGeometry.setAttribute('normal',new T.Float32BufferAttribute(normals,3));
+ faceGeometry.setAttribute('uv',new T.Float32BufferAttribute(uvs,2));
+ faceGeometry.setAttribute('skinIndex',new T.Uint16BufferAttribute(skinIndices,4));
+ faceGeometry.setAttribute('skinWeight',new T.Float32BufferAttribute(skinWeights,4));
+ faceGeometry.setIndex(indices);if(normals.length!==points.length)faceGeometry.computeVertexNormals();
+ const faceTexture=new T.TextureLoader().load(new URL('roro_face_reference.svg',CLINIC_ASSET_BASE).href);
+ faceTexture.colorSpace=T.SRGBColorSpace;faceTexture.flipY=true;faceTexture.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy());
+ const faceMaterial=new T.MeshStandardMaterial({
+  name:'RoroPhotoMatchedFace',map:faceTexture,transparent:true,alphaTest:.08,roughness:.58,metalness:0,
+  side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,depthWrite:false
+ });
+ bindDoctorOverlay(source,faceGeometry,faceMaterial,'RoroPhotoFaceOverlay');
+}
+function createDoctorHijab(model,B){
+ const source=findDoctorSkinnedMesh(model),skeleton=source.skeleton;
+ const joint=name=>skeleton.bones.findIndex(bone=>bone===B[name]);
+ const head=joint('Head'),neck=joint('Neck'),spine2=joint('Spine2'),spine1=joint('Spine1');
+ if([head,neck,spine2,spine1].some(i=>i<0))throw new Error('عظام الرأس والرقبة غير مكتملة لربط الحجاب');
+ const material=new T.MeshPhysicalMaterial({
+  name:'RoroDeepNavyHijab',color:new T.Color('#10192d'),roughness:.94,metalness:0,
+  sheen:.34,sheenRoughness:.88,sheenColor:new T.Color('#29354f'),side:T.DoubleSide
+ });
+ function createGrid(name,rows,cols,pointAt,weightsAt){
+  const positions=[],uvs=[],jointData=[],weightData=[],indices=[];
+  for(let row=0;row<=rows;row++){
+   const v=row/rows;
+   for(let col=0;col<=cols;col++){
+    const u=col/cols,p=pointAt(u,v),w=weightsAt(v);
+    positions.push(p.x,p.y,p.z);uvs.push(u,1-v);
+    jointData.push(w[0],w[1],w[2],w[3]);weightData.push(w[4],w[5],w[6],w[7]);
+   }
+  }
+  for(let row=0;row<rows;row++)for(let col=0;col<cols;col++){
+   const a=row*(cols+1)+col,b=a+1,c=a+cols+1,d=c+1;
+   indices.push(a,c,b,b,c,d);
+  }
+  const geometry=new T.BufferGeometry();
+  geometry.setAttribute('position',new T.Float32BufferAttribute(positions,3));
+  geometry.setAttribute('uv',new T.Float32BufferAttribute(uvs,2));
+  geometry.setAttribute('skinIndex',new T.Uint16BufferAttribute(jointData,4));
+  geometry.setAttribute('skinWeight',new T.Float32BufferAttribute(weightData,4));
+  geometry.setIndex(indices);geometry.computeVertexNormals();
+  return bindDoctorOverlay(source,geometry,material,name);
+ }
+ const rigidHead=()=>[head,0,0,0,1,0,0,0];
+ createGrid('RoroHijabCap',22,42,(u,v)=>{
+  const theta=.035+v*2.03,phi=.66+u*(Math.PI*2-1.32);
+  return V3(.094*Math.sin(theta)*Math.sin(phi),.012+.145*Math.sin(theta)*Math.cos(phi),1.558+.19*Math.cos(theta));
+ },rigidHead);
+ const drapeWeights=v=>{
+  if(v<.24)return [head,neck,0,0,.42,.58,0,0];
+  if(v<.68)return [neck,spine2,0,0,.48,.52,0,0];
+  return [spine2,spine1,0,0,.52,.48,0,0];
+ };
+ createGrid('RoroHijabFrontDrape',28,18,(u,v)=>{
+  const across=u*2-1,width=.082+.102*v;
+  const fold=Math.cos((u*5.2+v*.75)*Math.PI)*(.008+.012*v);
+  return V3(across*width,.171+fold,1.375-.475*v+.006*Math.cos(u*6*Math.PI));
+ },drapeWeights);
+ createGrid('RoroHijabBackDrape',28,18,(u,v)=>{
+  const across=u*2-1,width=.09+.135*v;
+  const fold=Math.cos((u*5+v)*Math.PI)*(.009+.012*v);
+  return V3(across*width,-.125-fold,1.49-.53*v);
+ },drapeWeights);
+}
+function applyDoctorReferenceLook(model,B){
+ if(model.getObjectByName('RoroPhotoFaceOverlay')&&model.getObjectByName('RoroHijabCap'))return;
+ createDoctorPhotoFace(model);
+ createDoctorHijab(model,B);
+}
+
 function person(n,height,x,z,turn){
  const loader=new GLTFLoader(),modelUrl=new URL(n+'.glb',CLINIC_ASSET_BASE).href;
  loader.load(modelUrl,g=>{
@@ -4168,7 +4282,8 @@ function person(n,height,x,z,turn){
      o.castShadow=true;o.frustumCulled=false;
      const fix=sourceMaterial=>{
       const part=sourceMaterial.name.split('_').pop(),alpha=part==='opacity';
-      const textureUrl=new URL(n+'_'+part+'.'+(alpha?'png':'jpg'),CLINIC_ASSET_BASE).href;
+      const textureFile=n==='roro'&&part==='body'?'roro_body_custom.svg':n+'_'+part+'.'+(alpha?'png':'jpg');
+      const textureUrl=new URL(textureFile,CLINIC_ASSET_BASE).href;
       const tx=new T.TextureLoader().load(textureUrl,undefined,undefined,error=>console.warn('Clinic character texture failed:',n,part,error));
       tx.flipY=false;tx.colorSpace=T.SRGBColorSpace;tx.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy());
       if(part==='head'){
@@ -4199,6 +4314,7 @@ function person(n,height,x,z,turn){
    if(!Number.isFinite(modelHeight)||modelHeight<=0)throw new Error('أبعاد مجسم الشخصية غير صالحة');
    
 const k=height/(modelHeight*1.17);m.scale.multiplyScalar(k);
+if(n==='roro')applyDoctorReferenceLook(m,B);
 const standingBase={};
 for(const boneName in B)standingBase[boneName]={q:B[boneName].quaternion.clone(),p:B[boneName].position.clone()};
 const standingModelPosition=m.position.clone();
