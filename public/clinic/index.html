@@ -1450,8 +1450,7 @@ for(let i=0;i<3;i++){rounded(S,.58,.04,.18,'#b48a60',1.55,.72+i*.22,.12,.025,mat
 for(const x of[.15,1.7])for(const z of[-.66,.12])add(S,new T.CylinderGeometry(.038,.05,.88,12),'#654b38',x,.51,z,1,1,1,darkWood);
 rounded(S,.54,.43,.035,'#263a44',.58,1.11,-.32,.025,mat('#263a44',.35,.18));rounded(S,.08,.08,.24,'#788b91',.58,.97,-.32,.02,metal);
 rounded(S,.42,.29,.035,'#eee8dc',1.22,1.08,-.32,.025,mat('#eee8dc',.94));add(S,new T.CylinderGeometry(.025,.025,.2,12),'#b28a4d',1.2,1.22,-.31,1,1,1,brass);
-doctorDeskTop.updateWorldMatrix(true,false);
-const doctorDeskBounds=new T.Box3().setFromObject(doctorDeskTop);
+
 // Bookcase, framed certificates and small room details.
 rounded(S,.88,.42,2.2,'#70503b',-4.02,1.17,-3.12,.055,panelMat);
 for(const x of[-4.42,-3.62])add(S,box,'#624735',x,1.2,-3.08,.08,2.3,.48,darkWood);
