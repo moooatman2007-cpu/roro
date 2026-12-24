@@ -1253,7 +1253,7 @@ function updateClinicModelStatus(){
  setTimeout(()=>{if(!clinicModelState.failed.length)status.hidden=true},1600);
 }
 function markClinicModelFailed(name,error){
- clinicModelState.failed.push(name);console.error('Clinic character model failed:',name,error);updateClinicModelStatus();
+ const detail=String(error?.message||error||'خطأ غير معروف').slice(0,150);clinicModelState.failed.push(name+': '+detail);console.error('Clinic character model failed:',name,error);updateClinicModelStatus();
 }
 const mobileGraphics=matchMedia('(max-width: 600px)').matches;
 if(matchMedia('(max-width: 430px)').matches){const birthdayLink=document.querySelector('header .birthday-return');if(birthdayLink)birthdayLink.textContent='الهدية 🎁'}
@@ -3332,7 +3332,7 @@ function person(n,height,x,z,turn){
   try{
    const m=g.scene,root=new T.Group(),B={};
    m.traverse(o=>{
-    if(/^Bip\\d\\d[ _]/.test(o.name))B[o.name.slice(6).replace(/[ _]/g,'')]=o;
+    if(/^Bip\d{2}[ _]/.test(o.name))B[o.name.slice(6).replace(/[ _]/g,'')]=o;
     if(o.isMesh){
      o.castShadow=true;o.frustumCulled=false;
      const fix=sourceMaterial=>{
