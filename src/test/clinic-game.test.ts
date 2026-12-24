@@ -155,7 +155,8 @@ describe("Roro clinic learning game", () => {
     expect(html).toContain("new T.WebGLRenderer({");
     expect(html).toContain("new URL('assets/',document.baseURI).href");
     expect(html).toContain("new GLTFLoader()");
-    expect(html).toContain("new URL(n+'.glb',CLINIC_ASSET_BASE).href");
+    expect(html).toContain("new URL(assetName+'.glb',CLINIC_ASSET_BASE).href");
+    expect(html).toContain("const assetName=n==='roro'?'parent':n");
     expect(html).toContain("clinicModelState.loaded");
     expect(html).toContain("requiredBones");
     expect(html).toContain("window.__clinicShow3DError");
