@@ -2876,20 +2876,6 @@ function pick(k){
 }
 
 function repair(){const s=c.scenes[i],r=s.repair;if(log[i])log[i].repair=true;if(caseMemory?.dialogue?.flags)caseMemory.dialogue.flags.repairNeeded=false;const parentSpeaking=/(ماما|بابا|الأم|الأب|ولي الأمر)/.test(s.from||'');if(parentSpeaking)setParentTrust(parentTrust+.07);else setTrust(trust+.07);if(caseMemory)caseMemory.lastMemoryLine='فاكر إنك رجعتي واعتذرتي وسمعتيه من غير لوم.';addCaseEvent('repair',r.text);mood=.45;talk=1.8;screen('محاولة إصلاح العلاقة','');bubble('إنتِ',r.text,'doctor');bubble(s.from,r.reply,'patient');coach(r.coach);btn('أكمل الاستكشاف بهدوء',followUp);notesButton()}
-function adaptiveFollowupQuestion(scene,previous,cfg){
- if(trust<.28)return '«حاسس إن الكلام بقى تقيل شوية. تحب نرجع لنقطة أسهل، أو تختار ترسم/تشاور بدل ما تجاوب؟»';
- if(previous&&Number(previous.score)<.3)return '«عايزة أتأكد إني ما استعجلتش عليك. إيه الجزء اللي تحب أوضحه أو نرجع له بهدوء؟»';
- if(caseMemory?.differences.length&&caseMemory.interviews.family){
-  return '«سمعنا وصفًا من الطفل ووصفًا من الأسرة، ومش بنفترض إن واحد فيهم غلط. '+cfg.perspectiveDifference+' ممكن نفتكر موقفًا واحدًا ونحدد إمتى وفين حصل؟»';
- }
- if(previous&&Number(previous.score)>=.85){
-  return '«ذكرت تفصيلة مهمة. ممكن تحكيلي عن آخر مرة حصل فيها ده: كان مين موجود، وإيه اللي حصل قبلها وبعدها؟»';
- }
- if(previous&&Number(previous.score)>=.3){
-  return '«خلينا نمسك موقفًا واحدًا بدل ما نعمم. إيه أول حاجة حصلت؟ وبعدها إيه اللي اتغير؟»';
- }
- return '«تحب تبدأ من أكتر جزء شاغل بالك، بالكلام أو اللعب أو الإشارة؟»';
-}
 function followUp(){
  const s=c.scenes[i],f=s.followup,previous=log[i];
  screen('متابعة الحوار — دور إضافي','');
