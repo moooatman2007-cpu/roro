@@ -4157,8 +4157,92 @@ function createReceptionistAvatar(source,k,sourceBase,sourceModelPosition,standi
  for(const name in B)H.receptionist.motionQ[name]=B[name].quaternion.clone();
  return H.receptionist;
 }
+function createDoctorHoundstoothTexture(sourceTexture){
+ const image=sourceTexture.image;
+ if(!image?.width||!image?.height)return sourceTexture;
+ const canvas=document.createElement('canvas');canvas.width=image.width;canvas.height=image.height;
+ const ctx=canvas.getContext('2d');if(!ctx)return sourceTexture;
+ ctx.drawImage(image,0,0);
+ const tile=document.createElement('canvas');tile.width=tile.height=32;
+ const patternCtx=tile.getContext('2d');
+ patternCtx.fillStyle='#f2f0eb';patternCtx.fillRect(0,0,32,32);
+ patternCtx.fillStyle='#111319';
+ const motif=(ox,oy)=>{
+  patternCtx.beginPath();
+  patternCtx.moveTo(ox,oy);patternCtx.lineTo(ox+12,oy);patternCtx.lineTo(ox+12,oy+7);
+  patternCtx.lineTo(ox+20,oy+7);patternCtx.lineTo(ox+20,oy+18);patternCtx.lineTo(ox+13,oy+18);
+  patternCtx.lineTo(ox+13,oy+27);patternCtx.lineTo(ox+2,oy+27);patternCtx.lineTo(ox+2,oy+20);
+  patternCtx.lineTo(ox-5,oy+20);patternCtx.lineTo(ox-5,oy+9);patternCtx.lineTo(ox,oy+9);
+  patternCtx.closePath();patternCtx.fill();
+ };
+ motif(1,1);motif(17,17);
+ const pattern=ctx.createPattern(tile,'repeat');
+ ctx.save();
+ ctx.beginPath();
+ // UV islands for the knitted torso and both sleeves. Skin and jeans islands remain untouched.
+ ctx.rect(338,0,350,795);ctx.rect(0,292,338,510);ctx.rect(686,292,338,510);ctx.clip();
+ ctx.fillStyle=pattern;ctx.fillRect(0,0,canvas.width,canvas.height);
+ ctx.restore();
+ // A dark inner blouse remains visible between the two patterned jacket fronts.
+ ctx.fillStyle='#11131a';ctx.fillRect(444,118,138,650);
+ ctx.fillStyle='#d8d4ce';ctx.fillRect(430,118,12,650);ctx.fillRect(584,118,12,650);
+ const texture=new T.CanvasTexture(canvas);
+ texture.flipY=false;texture.colorSpace=T.SRGBColorSpace;texture.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy());texture.needsUpdate=true;
+ return texture;
+}
+function createDoctorHijab(model,B,k){
+ const dark=new T.MeshStandardMaterial({color:'#10131c',roughness:.94,metalness:0,side:T.DoubleSide});
+ const fold=new T.MeshStandardMaterial({color:'#242834',roughness:.98,metalness:0,side:T.DoubleSide});
+ // Rocketbox's face looks along local +X. Leave that sector open so the face and facial rig remain visible.
+ const capGeometry=new T.SphereGeometry(.132,48,32,Math.PI+.66,Math.PI*2-1.32,0,1.86);
+ const cap=new T.Mesh(capGeometry,dark);cap.name='Roro black hijab crown';
+ cap.position.set(.012,.074,0);cap.scale.set(1.08,1.16,1.08);cap.castShadow=true;cap.receiveShadow=true;
+ B.Head.add(cap);
+ // The rear scarf volume hides the model's original dark hair and wraps the nape.
+ const rear=new T.Mesh(new T.SphereGeometry(1,36,24),dark);
+ rear.name='Roro hijab nape';rear.position.set(-.082,-.105,0);rear.scale.set(.105,.235,.172);
+ model.add(rear);
+ model.updateWorldMatrix(true,true);
+ const headWorld=B.Head.getWorldPosition(V3());
+ const headCenter=model.worldToLocal(headWorld.clone());
+ // Front drape: a soft curved sheet that begins below the chin and rests over the upper chest.
+ const rows=18,cols=18,positions=[],uvs=[],indices=[];
+ for(let row=0;row<=rows;row++){
+  const v=row/rows, y=headCenter.y-.075-v*.47, half=.052+.17*Math.pow(v,.82);
+  for(let col=0;col<=cols;col++){
+   const u=col/cols, across=(u-.5)*2;
+   const z=across*half;
+   const x=headCenter.x+.052+.028*(1-Math.abs(across))+.012*Math.sin(v*Math.PI*2+across*2)*v;
+   positions.push(x,y,z);uvs.push(u,v);
+  }
+ }
+ for(let row=0;row<rows;row++)for(let col=0;col<cols;col++){
+  const a=row*(cols+1)+col,b=a+cols+1;indices.push(a,b,a+1,b,b+1,a+1);
+ }
+ const drapeGeometry=new T.BufferGeometry();
+ drapeGeometry.setAttribute('position',new T.Float32BufferAttribute(positions,3));
+ drapeGeometry.setAttribute('uv',new T.Float32BufferAttribute(uvs,2));
+ drapeGeometry.setIndex(indices);drapeGeometry.computeVertexNormals();
+ const drape=new T.Mesh(drapeGeometry,dark);drape.name='Roro black hijab front drape';drape.castShadow=true;drape.receiveShadow=true;
+ model.add(drape);
+ // Side folds fall from the temples over both shoulders without crossing the face.
+ for(const side of[-1,1]){
+  const points=[];
+  for(let n=0;n<=8;n++){
+   const v=n/8;
+   points.push(V3(headCenter.x-.035+.018*Math.sin(v*Math.PI),headCenter.y+.015-v*.39,side*(.09+v*.14)));
+  }
+  const curve=new T.CatmullRomCurve3(points);
+  const seam=new T.Mesh(new T.TubeGeometry(curve,30,.006,7,false),fold);
+  seam.name=side<0?'Roro hijab left fold':'Roro hijab right fold';
+  model.add(seam);
+ }
+ model.updateWorldMatrix(true,true);
+}
+
 function person(n,height,x,z,turn){
- const loader=new GLTFLoader(),modelUrl=new URL(n+'.glb',CLINIC_ASSET_BASE).href;
+ const assetName=n==='roro'?'parent':n;
+ const loader=new GLTFLoader(),modelUrl=new URL(assetName+'.glb',CLINIC_ASSET_BASE).href;
  loader.load(modelUrl,g=>{
   try{
    const m=g.scene,root=new T.Group(),B={};
@@ -4168,16 +4252,24 @@ function person(n,height,x,z,turn){
      o.castShadow=true;o.frustumCulled=false;
      const fix=sourceMaterial=>{
       const part=sourceMaterial.name.split('_').pop(),alpha=part==='opacity';
-      const textureUrl=new URL(n+'_'+part+'.'+(alpha?'png':'jpg'),CLINIC_ASSET_BASE).href;
-      const tx=new T.TextureLoader().load(textureUrl,undefined,undefined,error=>console.warn('Clinic character texture failed:',n,part,error));
+      const textureUrl=new URL(assetName+'_'+part+'.'+(alpha?'png':'jpg'),CLINIC_ASSET_BASE).href;
+      let material;
+      const tx=new T.TextureLoader().load(textureUrl,loaded=>{
+       if(n==='roro'&&part==='body'&&material){
+        material.map=createDoctorHoundstoothTexture(loaded);material.needsUpdate=true;
+       }
+      },undefined,error=>console.warn('Clinic character texture failed:',n,part,error));
       tx.flipY=false;tx.colorSpace=T.SRGBColorSpace;tx.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy());
       if(part==='head'){
-       return new T.MeshPhysicalMaterial({name:sourceMaterial.name,map:tx,roughness:.52,metalness:0,sheen:.32,sheenRoughness:.6,sheenColor:new T.Color('#ffccb8'),clearcoat:.06,envMapIntensity:.8,side:sourceMaterial.side});
+       material=new T.MeshPhysicalMaterial({name:sourceMaterial.name,map:tx,roughness:.52,metalness:0,sheen:.32,sheenRoughness:.6,sheenColor:new T.Color('#ffccb8'),clearcoat:.06,envMapIntensity:.8,side:sourceMaterial.side});
+       return material;
       }
       if(alpha){
-       return new T.MeshStandardMaterial({name:sourceMaterial.name,map:tx,roughness:.45,metalness:0,transparent:true,alphaTest:.35,envMapIntensity:.85,side:sourceMaterial.side});
+       material=new T.MeshStandardMaterial({name:sourceMaterial.name,map:tx,roughness:.45,metalness:0,transparent:true,alphaTest:.35,envMapIntensity:.85,side:sourceMaterial.side});
+       return material;
       }
-      return new T.MeshStandardMaterial({name:sourceMaterial.name,map:tx,roughness:.88,metalness:.02,envMapIntensity:.55,side:sourceMaterial.side});
+      material=new T.MeshStandardMaterial({name:sourceMaterial.name,map:tx,roughness:.88,metalness:.02,envMapIntensity:.55,side:sourceMaterial.side});
+      return material;
      };
      o.material=Array.isArray(o.material)?o.material.map(fix):fix(o.material);
     }
@@ -4199,6 +4291,7 @@ function person(n,height,x,z,turn){
    if(!Number.isFinite(modelHeight)||modelHeight<=0)throw new Error('أبعاد مجسم الشخصية غير صالحة');
    
 const k=height/(modelHeight*1.17);m.scale.multiplyScalar(k);
+if(n==='roro'){m.updateWorldMatrix(true,true);createDoctorHijab(m,B,k);}
 const standingBase={};
 for(const boneName in B)standingBase[boneName]={q:B[boneName].quaternion.clone(),p:B[boneName].position.clone()};
 const standingModelPosition=m.position.clone();
