@@ -2194,6 +2194,7 @@ function runPatientTypewriter(){
  }
  if(!job.started){
   job.started=true;activeSpeaker=job.actor;
+  talk=Math.max(talk,.24);
   talk=Math.max(talk,Math.min(4.2,job.duration/1000));
   dialogueTimer=setTimeout(runPatientTypewriter,job.duration);
   return;
