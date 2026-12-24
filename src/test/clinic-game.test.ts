@@ -164,4 +164,8 @@ describe("Roro clinic learning game", () => {
     expect(html).toContain("person('selim',2.05");
     expect(html).toContain("person('roro',2.65");
   });
+
+  it("declares adaptiveFollowupQuestion exactly once", () => {
+    expect((html.match(/function\\s+adaptiveFollowupQuestion\\s*\\(/g) || []).length).toBe(1);
+  });
 });
