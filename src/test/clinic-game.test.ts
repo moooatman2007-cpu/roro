@@ -262,6 +262,9 @@ describe("Roro clinic learning game", () => {
     expect(html).toContain("sourceMesh.skeleton,sourceMesh.bindMatrix.clone()");
     expect(html).toContain("skinIndex.getComponent(id,slot)");
     expect(html).toContain("skinWeight.getComponent(id,slot)");
+    expect(html).toContain("const minX=-.083,maxX=.083,minZ=1.375,maxZ=1.715");
+    expect(html).toContain("if(cy<.045||cz<1.38||cz>1.71||Math.abs(cx)>.09||normal.y<.08)continue");
+    expect(html).toContain("const cheekWidth=1.38+0.10*Math.exp");
     expect(html).toContain("RoroPhotoFaceOverlay");
     expect(html).toContain("if(n==='roro'){try{applyDoctorReferenceLook(m,B);doctorReferenceLookApplied=true");
     expect(html).not.toContain("if(n==='roro')m.add(new T.Mesh(new T.PlaneGeometry");
@@ -272,6 +275,8 @@ describe("Roro clinic learning game", () => {
     expect(html).toContain("RoroHijabCap");
     expect(html).toContain("RoroHijabFrontDrape");
     expect(html).toContain("RoroHijabBackDrape");
+    expect(html).toContain("RoroHijabLeftFaceFrame");
+    expect(html).toContain("RoroHijabRightFaceFrame");
     expect(html).toContain("RoroDeepNavyHijab");
     expect(html).toContain("n==='roro'&&part==='body'?'roro_body_custom.svg'");
     const faceAsset = readFileSync(resolve(process.cwd(), "public/clinic/assets/roro_face_reference.svg"), "utf8");

@@ -4177,7 +4177,8 @@ function createDoctorPhotoFace(model){
  const headGroup=geo.groups?.find(group=>group.materialIndex===1);
  if(!position||!skinIndex||!skinWeight||!index||!headGroup)throw new Error('خريطة وجه المجسم لا تحتوي على مجموعة الرأس المطلوبة');
  const points=[],normals=[],uvs=[],indices=[],skinIndices=[],skinWeights=[];
- const minX=-.073,maxX=.073,minZ=1.39,maxZ=1.705;
+ // Widen the photo projection to match the reference's fuller cheek and oval-face proportions.
+ const minX=-.083,maxX=.083,minZ=1.375,maxZ=1.715;
  const a=V3(),b=V3(),c=V3(),ab=V3(),ac=V3(),normal=V3();
  const end=Math.min(index.count,headGroup.start+headGroup.count);
  for(let tri=headGroup.start;tri+2<end;tri+=3){
@@ -4186,10 +4187,12 @@ function createDoctorPhotoFace(model){
   ab.copy(b).sub(a);ac.copy(c).sub(a);normal.crossVectors(ab,ac);
   const length=normal.length();if(length<1e-8)continue;normal.multiplyScalar(1/length);
   const cx=(a.x+b.x+c.x)/3,cy=(a.y+b.y+c.y)/3,cz=(a.z+b.z+c.z)/3;
-  if(cy<.12||cz<1.39||cz>1.70||Math.abs(cx)>.078||normal.y<.2)continue;
+  // Include cheeks, jawline and forehead; the previous .12/.2 cut clipped most of the face.
+  if(cy<.045||cz<1.38||cz>1.71||Math.abs(cx)>.09||normal.y<.08)continue;
   for(const id of ids){
    const px=position.getX(id),py=position.getY(id),pz=position.getZ(id);
-   points.push(px*1.2+normal.x*.0009,py+normal.y*.0009,pz+normal.z*.0009);
+   const cheekWidth=1.38+0.10*Math.exp(-Math.pow((pz-1.55)/.075,2));
+   points.push(px*cheekWidth+normal.x*.0015,py+normal.y*.0015,pz+normal.z*.0015);
    const n=geo.attributes.normal;
    if(n)normals.push(n.getX(id),n.getY(id),n.getZ(id));
    uvs.push(T.MathUtils.clamp((px-minX)/(maxX-minX),0,1),T.MathUtils.clamp((pz-minZ)/(maxZ-minZ),0,1));
@@ -4246,8 +4249,8 @@ function createDoctorHijab(model,B){
  }
  const rigidHead=()=>[head,0,0,0,1,0,0,0];
  createGrid('RoroHijabCap',22,42,(u,v)=>{
-  const theta=.035+v*2.03,phi=.66+u*(Math.PI*2-1.32);
-  return V3(.094*Math.sin(theta)*Math.sin(phi),.012+.145*Math.sin(theta)*Math.cos(phi),1.558+.19*Math.cos(theta));
+  const theta=.02+v*2.22,phi=.57+u*(Math.PI*2-1.14);
+  return V3(.105*Math.sin(theta)*Math.sin(phi),.006+.158*Math.sin(theta)*Math.cos(phi),1.558+.205*Math.cos(theta));
  },rigidHead);
  const drapeWeights=v=>{
   if(v<.24)return [head,neck,0,0,.42,.58,0,0];
@@ -4264,6 +4267,16 @@ function createDoctorHijab(model,B){
   const fold=Math.cos((u*5+v)*Math.PI)*(.009+.012*v);
   return V3(across*width,-.125-fold,1.49-.53*v);
  },drapeWeights);
+ // Side framing panels cover the original avatar's blonde temple hair without covering the photo face.
+ for(const side of [-1,1]){
+  createGrid(side<0?'RoroHijabLeftFaceFrame':'RoroHijabRightFaceFrame',26,7,(u,v)=>{
+   const z=1.704-.315*v;
+   const innerX=.079+.008*v,outerX=.104+.018*v;
+   const x=side*(innerX+(outerX-innerX)*u);
+   const y=.112+.018*Math.sin(u*Math.PI)+.008*Math.cos(v*4*Math.PI);
+   return V3(x,y,z);
+  },v=>v<.15?[head,neck,0,0,.78,.22,0,0]:v<.72?[head,neck,0,0,.34,.66,0,0]:[neck,spine2,spine1,0,.35,.50,.15,0]);
+ }
 }
 function applyDoctorReferenceLook(model,B){
  if(model.getObjectByName('RoroPhotoFaceOverlay')&&model.getObjectByName('RoroHijabCap'))return;
