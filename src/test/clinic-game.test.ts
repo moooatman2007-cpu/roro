@@ -342,21 +342,23 @@ describe("Roro clinic learning game", () => {
   });
 
 
-  it("loads the supplied 3D face mesh and stitched hijab on the GLB head and neck bones", () => {
+  it("loads the supplied photo-derived face mesh on an enlarged chin-anchored head group", () => {
     const appearanceRoute = html.slice(html.indexOf("function applyDoctorReferenceLook(model,B)"), html.indexOf("function person("));
     expect(appearanceRoute).toContain("dressDrRoro(model,B)");
     expect(html).toContain("const headRoot = new T.Group()");
     expect(html).toContain("headRoot.name = 'RoroSculptedHead'");
     expect(html).toContain("B.Head.attach(headRoot)");
-    expect(html).toContain("B.Neck.attach(neckRoot)");
-    expect(html).toContain("import(new URL('roro_head.js', CLINIC_ASSET_BASE).href)");
-    expect(html).toContain("module.fillRoroHead(T, headRoot, neckRoot, hijabMat, CLINIC_ASSET_BASE, roroInteractiveTargets)");
+    expect(html).toContain("module.fillRoroHead(T, headRoot, B.Neck, hijabMat, CLINIC_ASSET_BASE, roroInteractiveTargets, m, B)");
     expect(html).toContain("window.__clinicDoctorLookPending = true");
     expect(html).toContain("window.__clinicDoctorLookError = String(error?.message || error)");
     const headModule = readFileSync(resolve(process.cwd(), "public/clinic/assets/roro_head.js"), "utf8");
+    expect(headModule).toContain("const headScale = 1.17");
+    expect(headModule).toContain("head.position.y += (1 - headScale) * chinY");
     expect(headModule).toContain("RoroReferenceFacePatch");
-    expect(headModule).toContain("RoroHijabCap");
-    expect(headModule).toContain("RoroHijabWrap");
+    expect(headModule).toContain("RoroFaceDepthBack");
+    expect(headModule).toContain("RoroHairPartLeft");
+    expect(headModule).toContain("RoroHairPartRight");
+    expect(headModule).toContain("emissiveIntensity: 0.025");
     const faceData = JSON.parse(readFileSync(resolve(process.cwd(), "public/clinic/assets/roro_face3d.json"), "utf8"));
     expect(faceData.pos.length / 3).toBe(504);
     expect(faceData.idx.length / 3).toBe(926);
@@ -365,15 +367,33 @@ describe("Roro clinic learning game", () => {
     expect(faceData.idx.every((i:number)=>i>=0&&i<faceData.pos.length/3)).toBe(true);
   });
 
-  it("uses the same supplied head mesh and hijab module in the speech clinic", () => {
+  it("builds one continuous matte hijab skinned across Head, Neck and Spine2 without old ring meshes", () => {
+    const headModule = readFileSync(resolve(process.cwd(), "public/clinic/assets/roro_head.js"), "utf8");
+    expect(headModule).toContain("new T.SkinnedMesh(fabricGeometry, hijabMat)");
+    expect(headModule).toContain("sourceSkinnedMesh.skeleton");
+    expect(headModule).toContain("skinIndex");
+    expect(headModule).toContain("skinWeight");
+    expect(headModule).toContain("headIndex, neckIndex, spineIndex");
+    expect(headModule).toContain("const drapeColumns = jawSourceIndices.length");
+    expect(headModule).toContain("RoroContinuousHijab");
+    expect(headModule).toContain("weaveTexture");
+    expect(headModule).not.toContain("T.TorusGeometry");
+    expect(headModule).not.toContain("T.CylinderGeometry");
+    expect(html).toContain("poseRoroHandToDesk(doctor.B,'L',V3(deskCenter.x+.20,deskTop,deskBack+.018))");
+    expect(html).toContain("poseRoroHandToDesk(doctor.B,'R',V3(deskCenter.x-.20,deskTop,deskBack+.018))");
+    expect(html).toContain("const elbowTarget=shoulder.clone().addScaledVector(direction,along).addScaledVector(normal,height*.76)");
+  });
+
+  it("uses the same weighted 3D hijab and relaxed Roro-only hand pose in the speech clinic", () => {
     const speech = readFileSync(resolve(process.cwd(), "public/clinic/speech/index.html"), "utf8");
     expect(speech).toContain("headRoot.name = 'RoroSculptedHead'");
-    expect(speech).toContain("import(new URL('roro_head.js', CLINIC_ASSET_BASE).href)");
-    expect(speech).toContain("module.fillRoroHead(T, headRoot, neckRoot, hijabMat, CLINIC_ASSET_BASE, roroInteractiveTargets)");
-    expect(speech).toContain("RoroHijabAnchor");
+    expect(speech).toContain("module.fillRoroHead(T, headRoot, B.Neck, hijabMat, CLINIC_ASSET_BASE, roroInteractiveTargets, m, B)");
+    expect(speech).toContain("function poseRoroHandToDesk(B,side,target)");
+    expect(speech).toContain("poseRoroHandToDesk(B, 'L', V3(deskCenter.x + 0.21, deskTop, deskBack + 0.018))");
+    expect(speech).toContain("poseRoroHandToDesk(B, 'R', V3(deskCenter.x - 0.21, deskTop, deskBack + 0.018))");
+    expect(speech).not.toContain("T.TorusGeometry");
+    expect(speech).not.toContain("T.CylinderGeometry");
     expect(html).toContain("lapel.position.set(spineP.x+side*.048,spineP.y+.065,spineP.z+.095)");
-    expect(html).toContain("poseHandToDesk(doctor.B,'L',V3(deskCenter.x+.24,deskTop,deskBack))");
-    expect(html).toContain("poseHandToDesk(doctor.B,'R',V3(deskCenter.x-.24,deskTop,deskBack))");
   });
 
 
