@@ -297,7 +297,7 @@ export async function fillRoroHead(T, head, neckBone, hijabMat, base, targets, m
   const forward = new T.Vector3(0, 0, 1).transformDirection(model.matrixWorld);
   const spineWorld = bones.Spine2.getWorldPosition(new T.Vector3());
   const chestCenter = spineWorld.clone()
-    .addScaledVector(up, -0.26)
+    .addScaledVector(up, -0.38)
     .addScaledVector(forward, 0.18);
 
   for (let row = 0; row <= drapeRows; row++) {
