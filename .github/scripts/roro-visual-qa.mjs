@@ -125,7 +125,51 @@ try {
   await page.evaluate(status => {
     window.__roroQaReport = status;
   }, status);
-  console.log(JSON.stringify({ status, focus, screenshots: views.map(v => v.name + '.png'), pageErrors }, null, 2));
+
+  // Validate the standalone full-body viewer as well as the seated clinic camera.
+  const previewPage = await browser.newPage({
+    viewport: { width: 1200, height: 1000 },
+    deviceScaleFactor: 1
+  });
+  const previewErrors = [];
+  previewPage.on('pageerror', error => {
+    previewErrors.push(String(error?.message || error));
+    console.log('[qa] full-body preview pageerror:', String(error?.message || error));
+  });
+  previewPage.on('console', message => {
+    if (message.type() === 'error') console.log('[qa] full-body preview console error:', message.text());
+  });
+  previewPage.on('response', response => {
+    if (response.status() >= 400) console.log('[qa] full-body preview HTTP', response.status(), response.url());
+  });
+  console.log('[qa] opening full-body 360 preview');
+  await previewPage.goto('http://127.0.0.1:5173/clinic/character-preview.html?qa=full-body', {
+    waitUntil: 'domcontentloaded',
+    timeout: 30000
+  });
+  await previewPage.waitForFunction(
+    () => Boolean(window.__roroPreview?.model && window.__roroPreview?.result),
+    undefined,
+    { timeout: 30000 }
+  );
+  const fullBody = await previewPage.evaluate(() => ({
+    headScale: window.__roroPreview.result.headScale,
+    faceVertices: window.__roroPreview.result.vertices,
+    hijabVertices: window.__roroPreview.result.hijabVertices,
+    hijabTriangles: window.__roroPreview.result.hijabTriangles,
+    status: document.getElementById('status')?.textContent || ''
+  }));
+  if (!fullBody.faceVertices || !fullBody.hijabVertices || !fullBody.hijabTriangles) {
+    throw new Error('The full-body viewer did not create the face and skinned hijab geometry');
+  }
+  await previewPage.waitForTimeout(500);
+  await previewPage.screenshot({ path: `${outputDir}/05-full-body.png` });
+  console.log('[qa] full-body preview captured:', JSON.stringify(fullBody));
+  if (previewErrors.length) throw new Error('Full-body preview errors: ' + previewErrors.join(' | '));
+  await previewPage.close();
+
+  const screenshots = [...views.map(v => v.name + '.png'), '05-full-body.png'];
+  console.log(JSON.stringify({ status, focus, fullBody, screenshots, pageErrors }, null, 2));
   if (pageErrors.length) throw new Error('Browser page errors: ' + pageErrors.join(' | '));
 } finally {
   await browser.close();
