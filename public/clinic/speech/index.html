@@ -209,7 +209,7 @@ button.opt-btn.primary{border-color:#6de0c566;background:#6de0c51f;font-weight:7
 </style>
 </head>
 <body>
-<div id="v" aria-label="غرفة عيادة التخاطب ثلاثية الأبعاد"><div id="stageBubbles" class="stage-bubbles" aria-hidden="true"></div><div id="camBar" class="cam-bar" role="group" aria-label="زوايا الكاميرا"><button type="button" class="cam-btn active" data-cam="auto">🎥 تلقائي</button><button type="button" class="cam-btn" data-cam="wide">🏠 الغرفة</button><button type="button" class="cam-btn" data-cam="child">🧒 الطفل</button><button type="button" class="cam-btn" data-cam="roro">👩‍⚕️ د. رورو</button><button type="button" class="cam-btn" data-cam="adult">👪 ولي الأمر</button></div></div>
+<div id="v" aria-label="غرفة عيادة التخاطب ثلاثية الأبعاد"><div id="stageBubbles" class="stage-bubbles" aria-hidden="true"></div><div id="camBar" class="cam-bar" role="group" aria-label="زوايا الكاميرا"><button type="button" class="cam-btn active" data-cam="auto">🎥 تلقائي</button><button type="button" class="cam-btn" data-cam="wide">🏠 الغرفة</button><button type="button" class="cam-btn" data-cam="child">🧒 الطفل</button><button type="button" class="cam-btn" data-cam="roro">👩‍⚕️ د. رورو</button><button type="button" class="cam-btn" data-cam="roro360" title="اسحبي المشهد لمشاهدة د. رورو من جميع الزوايا">🔄 استعراض 360°</button><button type="button" class="cam-btn" data-cam="adult">👪 ولي الأمر</button></div></div>
 
 <header>
   <div class="header-title">
@@ -1180,6 +1180,10 @@ loadPerson('roro', 2.65); loadPerson('parent', 2.65); loadPerson('father', 2.75)
 // Raycaster for 3D Speech Tools
 const ray = new T.Raycaster();
 R.domElement.onpointerdown = e => {
+  if(camPreset === 'roro360'){
+    roroOrbitDrag = true; roroOrbitLastX = e.clientX; roroOrbitLastY = e.clientY;
+    R.domElement.setPointerCapture?.(e.pointerId); e.preventDefault(); return;
+  }
   const r = R.domElement.getBoundingClientRect();
   ray.setFromCamera(new T.Vector2((e.clientX-r.left)/r.width*2-1, 1-(e.clientY-r.top)/r.height*2), C);
   const h = ray.intersectObjects(toys, true)[0];
@@ -1204,11 +1208,19 @@ R.domElement.onpointerdown = e => {
   }
 };
 R.domElement.addEventListener('pointermove', e => {
+  if(roroOrbitDrag){
+    const dx=e.clientX-roroOrbitLastX,dy=e.clientY-roroOrbitLastY;
+    roroOrbitLastX=e.clientX;roroOrbitLastY=e.clientY;
+    roroOrbitYaw-=dx*.0075;roroOrbitPitch=T.MathUtils.clamp(roroOrbitPitch+dy*.0045,-.48,.48);
+    return;
+  }
   if(!roroInteractiveTargets.length) return;
   const r = R.domElement.getBoundingClientRect();
   ray.setFromCamera(new T.Vector2((e.clientX-r.left)/r.width*2-1, 1-(e.clientY-r.top)/r.height*2), C);
   R.domElement.style.cursor = ray.intersectObjects(roroInteractiveTargets, false).length ? 'pointer' : '';
 });
+R.domElement.addEventListener('pointerup',()=>{roroOrbitDrag=false;});
+R.domElement.addEventListener('pointercancel',()=>{roroOrbitDrag=false;});
 
 function liveHumans(t, delta){
   const item = SPEECH_CASES[curCaseIdx];
@@ -1275,11 +1287,15 @@ function liveHumans(t, delta){
 }
 
 let camPreset = 'auto';
+let roroOrbitYaw=0,roroOrbitPitch=0,roroOrbitDrag=false,roroOrbitLastX=0,roroOrbitLastY=0;
 const camBarEl = $('camBar');
 if(camBarEl){
   camBarEl.querySelectorAll('.cam-btn').forEach(btnEl => {
     btnEl.onclick = () => {
       camPreset = btnEl.dataset.cam || 'auto';
+      if(camPreset === 'roro360'){
+        roroOrbitYaw=0;roroOrbitPitch=0;zoomArticulation=false;R.domElement.style.touchAction='none';
+      }else R.domElement.style.touchAction='manipulation';
       camBarEl.querySelectorAll('.cam-btn').forEach(x => x.classList.toggle('active', x === btnEl));
     };
   });
@@ -1329,7 +1345,14 @@ R.setAnimationLoop(() => {
   const kidHead = H[kidKey]?.B?.Head?.getWorldPosition(V3());
   const activeCam = zoomArticulation ? 'child' : camPreset === 'auto' ? (activeSpeaker === 'roro' ? 'roro' : activeSpeaker === 'child' ? 'child' : activeSpeaker === 'adult' ? 'adult' : 'wide') : camPreset;
   let tx = -0.42, ty = 2.05, tz = Math.max(4.85, 5.1 / Math.max(C.aspect, 0.1)), lx = -0.42, ly = 1.18, lz = -0.5;
-  if(activeCam === 'child' && kidHead){
+  if(activeCam === 'roro360' && H.roro?.B?.Pelvis){
+    const pelvis=H.roro.B.Pelvis.getWorldPosition(V3()),target=V3(pelvis.x,pelvis.y+.68,pelvis.z);
+    const radius=4.15,elevation=roroOrbitPitch;
+    tx=target.x+Math.sin(roroOrbitYaw)*radius*Math.cos(elevation);
+    ty=target.y+Math.sin(elevation)*radius;
+    tz=target.z+Math.cos(roroOrbitYaw)*radius*Math.cos(elevation);
+    lx=target.x;ly=target.y;lz=target.z;
+  }else if(activeCam === 'child' && kidHead){
     tx = kidHead.x + (zoomArticulation ? 0.15 : 0.25); ty = kidHead.y + (zoomArticulation ? 0.08 : 0.12); tz = kidHead.z + (zoomArticulation ? 1.85 : 2.25);
     lx = kidHead.x; ly = kidHead.y - (zoomArticulation ? 0.04 : 0.12); lz = kidHead.z;
   }else if(activeCam === 'roro' && H.roro?.B?.Head){
