@@ -189,6 +189,9 @@ try {
   }
 
   const [x, y, z] = focus;
+  await page.locator('.cam-btn[data-cam="roro360"]').evaluate(el=>el.click());
+  await page.waitForFunction(()=>window.__roroQaOrbitSnapshot?.().preset==='roro360',undefined,{timeout:10000});
+  await page.waitForTimeout(180);
   const views = [
     { name: '01-front', position: [x, y + 0.08, z + 3.15] },
     { name: '02-three-quarter-left', position: [x - 2.05, y + 0.08, z + 2.55] },
@@ -270,6 +273,9 @@ try {
     throw new Error('Speech clinic: could not determine Dr. Roro head position');
   }
   const [sx, sy, sz] = speechFocus;
+  await page.locator('.cam-btn[data-cam="roro360"]').evaluate(el=>el.click());
+  await page.waitForFunction(()=>window.__roroSpeechQaOrbitSnapshot?.().preset==='roro360',undefined,{timeout:10000});
+  await page.waitForTimeout(180);
   const speechViews = [
     { name: 'speech-01-front', position: [sx, sy + 0.08, sz + 3.15] },
     { name: 'speech-02-three-quarter-left', position: [sx - 2.05, sy + 0.08, sz + 2.55] },
