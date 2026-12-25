@@ -14,6 +14,8 @@
 - [x] Trace the active character path in both clinic pages; confirm both load `roro_head.js` and identify unused legacy face/hijab helpers
 - [ ] Inspect the supplied character and hijab reference images and obtain a complete identity-matched GLB/FBX with a compatible humanoid rig if the images are references only
 - [ ] Integrate one shared full 3D character/head/hijab implementation into both clinic pages, preserve existing dialogue and interactions, and add an all-angle preview
+- [x] Refine the existing weighted hijab into a narrower, softer chest drape and add a standalone full-body 360-degree preview using the shared GLB and head module
+- [ ] Obtain a complete identity-matched GLB/FBX; the preview still uses the current Rocketbox-derived body rig with the photo-derived head patch
 - [ ] Verify front/side/rear silhouette, head/body motion, seated pose, hands/desk contact, face/scarf/neck intersections, both pages, tests and production build
 
 ## Clinic gift connection
