@@ -82,16 +82,16 @@ export async function fillRoroHead(T, head, neckBone, hijabMat, base, targets, m
   // Add a shallow skin backing and a closed rim. This gives the cheek and jaw a real side profile.
   const backPositions = facePositions.map((value, index) => {
     const axis = index % 3;
-    if (axis === 0) return value * 0.965;
-    if (axis === 1) return value * 0.975;
-    return value - 0.024;
+    if (axis === 0) return value * 0.992;
+    if (axis === 1) return value * 0.99;
+    return value - 0.02;
   });
   const reverseIndices = [];
   for (let i = 0; i < data.idx.length; i += 3) {
     reverseIndices.push(data.idx[i], data.idx[i + 2], data.idx[i + 1]);
   }
   const faceBackMaterial = new T.MeshStandardMaterial({
-    color: '#b98476',
+    color: '#9b746a',
     roughness: 0.86,
     metalness: 0,
     side: T.DoubleSide
@@ -116,7 +116,7 @@ export async function fillRoroHead(T, head, neckBone, hijabMat, base, targets, m
     edgeIndices.push(a, a + 2, a + 1, a + 1, a + 2, a + 3);
   }
   const faceEdgeMaterial = new T.MeshStandardMaterial({
-    color: '#a9796c',
+    color: '#806057',
     roughness: 0.88,
     metalness: 0,
     side: T.DoubleSide
@@ -168,19 +168,19 @@ export async function fillRoroHead(T, head, neckBone, hijabMat, base, targets, m
   weaveCanvas.height = 64;
   const weaveContext = weaveCanvas.getContext('2d');
   if (!weaveContext) throw new Error('Unable to create the hijab fabric texture');
-  weaveContext.fillStyle = '#17181d';
+  weaveContext.fillStyle = '#111319';
   weaveContext.fillRect(0, 0, 64, 64);
   for (let y = 0; y < 64; y += 4) {
-    weaveContext.fillStyle = y % 8 === 0 ? 'rgba(255,255,255,.10)' : 'rgba(0,0,0,.18)';
+    weaveContext.fillStyle = y % 8 === 0 ? 'rgba(255,255,255,.055)' : 'rgba(0,0,0,.16)';
     weaveContext.fillRect(0, y, 64, 1);
   }
   for (let x = 0; x < 64; x += 4) {
-    weaveContext.fillStyle = x % 8 === 0 ? 'rgba(255,255,255,.07)' : 'rgba(0,0,0,.15)';
+    weaveContext.fillStyle = x % 8 === 0 ? 'rgba(255,255,255,.04)' : 'rgba(0,0,0,.14)';
     weaveContext.fillRect(x, 0, 1, 64);
   }
   for (let y = 2; y < 64; y += 8) {
     for (let x = 2 + ((y / 8) % 2) * 4; x < 64; x += 8) {
-      weaveContext.fillStyle = 'rgba(255,255,255,.08)';
+      weaveContext.fillStyle = 'rgba(255,255,255,.045)';
       weaveContext.fillRect(x, y, 2, 1);
     }
   }
@@ -286,7 +286,7 @@ export async function fillRoroHead(T, head, neckBone, hijabMat, base, targets, m
   }
 
   // The chest panel reuses the jaw-rim vertices above, so cap and drape are one joined surface.
-  const jawSourceIndices = data.rim.slice(10, 27);
+  const jawSourceIndices = data.rim.slice(5, 31);
   const drapeColumns = jawSourceIndices.length;
   const drapeRows = 24;
   const drapeGrid = [];
@@ -295,8 +295,8 @@ export async function fillRoroHead(T, head, neckBone, hijabMat, base, targets, m
   const forward = new T.Vector3(0, 0, 1).transformDirection(model.matrixWorld);
   const spineWorld = bones.Spine2.getWorldPosition(new T.Vector3());
   const chestCenter = spineWorld.clone()
-    .addScaledVector(up, -0.145)
-    .addScaledVector(forward, 0.125);
+    .addScaledVector(up, -0.075)
+    .addScaledVector(forward, 0.15);
 
   for (let row = 0; row <= drapeRows; row++) {
     const t = row / drapeRows;
@@ -317,8 +317,8 @@ export async function fillRoroHead(T, head, neckBone, hijabMat, base, targets, m
         );
         const topWorld = sourceSkinnedMesh.localToWorld(topLocal);
         const bottomWorld = chestCenter.clone()
-          .addScaledVector(right, s * 0.235)
-          .addScaledVector(up, 0.012 * (1 - Math.abs(s)) - 0.01 * Math.abs(s))
+           .addScaledVector(right, s * 0.285)
+          .addScaledVector(up, 0.018 * (1 - Math.abs(s)) - 0.004 * Math.abs(s))
           .addScaledVector(forward, 0.018 * (1 - Math.abs(s)));
 
         const point = topWorld.lerp(bottomWorld, t);
