@@ -4191,7 +4191,7 @@ function createDoctorPhotoFace(model){
   if(cy<.045||cz<1.38||cz>1.71||Math.abs(cx)>.09||normal.y<.08)continue;
   for(const id of ids){
    const px=position.getX(id),py=position.getY(id),pz=position.getZ(id);
-   const cheekWidth=1.38+0.10*Math.exp(-Math.pow((pz-1.55)/.075,2));
+   const cheekWidth=1.46+0.08*Math.exp(-Math.pow((pz-1.55)/.075,2));
    points.push(px*cheekWidth+normal.x*.0015,py+normal.y*.0015,pz+normal.z*.0015);
    const n=geo.attributes.normal;
    if(n)normals.push(n.getX(id),n.getY(id),n.getZ(id));
@@ -4209,7 +4209,7 @@ function createDoctorPhotoFace(model){
  faceGeometry.setAttribute('skinWeight',new T.Float32BufferAttribute(skinWeights,4));
  faceGeometry.setIndex(indices);if(normals.length!==points.length)faceGeometry.computeVertexNormals();
  const faceTexture=new T.TextureLoader().load(new URL('roro_face_reference.svg',CLINIC_ASSET_BASE).href);
- faceTexture.colorSpace=T.SRGBColorSpace;faceTexture.flipY=true;faceTexture.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy());
+ faceTexture.colorSpace=T.SRGBColorSpace;faceTexture.flipY=true;faceTexture.wrapS=T.ClampToEdgeWrapping;faceTexture.wrapT=T.ClampToEdgeWrapping;faceTexture.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy());
  const faceMaterial=new T.MeshStandardMaterial({
   name:'RoroPhotoMatchedFace',map:faceTexture,transparent:true,alphaTest:.08,roughness:.58,metalness:0,
   side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,depthWrite:false
@@ -4355,8 +4355,8 @@ if(n==='parent'){try{createReceptionistAvatar(m,k,standingBase,standingModelPosi
     const deskCenter=doctorDeskBounds.getCenter(V3());
     const deskTop=doctorDeskBounds.max.y+.025;
     const deskBack=doctorDeskBounds.min.z+.18;
-    poseHandToDesk(B,'L',V3(deskCenter.x+.31,deskTop,deskBack));
-    poseHandToDesk(B,'R',V3(deskCenter.x-.31,deskTop,deskBack));
+    poseHandToDesk(B,'L',V3(deskCenter.x+.13,deskTop,deskBack));
+    poseHandToDesk(B,'R',V3(deskCenter.x-.13,deskTop,deskBack));
    }
    m.updateWorldMatrix(true,true);
    const base={},motionQ={};
