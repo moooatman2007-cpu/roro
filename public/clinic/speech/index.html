@@ -1297,6 +1297,7 @@ function liveHumans(t, delta){
 let camPreset = 'auto';
 let roroOrbitYaw=0,roroOrbitPitch=0,roroOrbitDrag=false,roroOrbitLastX=0,roroOrbitLastY=0;
 let roroInspectionSavedChildren=null;
+let roroInspectionKeep=null;
 let roroInspectionFloor=null;
 let roroInspectionBackground=null;
 let roroInspectionFog=null;
@@ -1307,6 +1308,7 @@ function setRoroInspectionMode(active){
   const chair=doctor?.chair||chairAnchors.roro;
   const keep=new Set(S.children.filter(object=>object.isLight));
   if(doctor?.root)keep.add(doctor.root);
+  roroInspectionKeep=keep;
   if(chair){
    if(chair.seat)keep.add(chair.seat);
    if(chair.back)keep.add(chair.back);
@@ -1337,6 +1339,7 @@ function setRoroInspectionMode(active){
   S.background=roroInspectionBackground;
   S.fog=roroInspectionFog;
   roroInspectionSavedChildren=null;
+  roroInspectionKeep=null;
   roroInspectionBackground=null;
   roroInspectionFog=null;
  }
@@ -1402,7 +1405,7 @@ R.setAnimationLoop(() => {
   let tx = -0.42, ty = 2.05, tz = Math.max(4.85, 5.1 / Math.max(C.aspect, 0.1)), lx = -0.42, ly = 1.18, lz = -0.5;
   if(activeCam === 'roro360' && H.roro?.B?.Pelvis){
     const pelvis=H.roro.B.Pelvis.getWorldPosition(V3()),target=V3(pelvis.x,pelvis.y+.68,pelvis.z);
-    const radius=4.15,elevation=roroOrbitPitch;
+    const radius=5.0,elevation=roroOrbitPitch;
     tx=target.x+Math.sin(roroOrbitYaw)*radius*Math.cos(elevation);
     ty=target.y+Math.sin(elevation)*radius;
     tz=target.z+Math.cos(roroOrbitYaw)*radius*Math.cos(elevation);
@@ -1423,6 +1426,9 @@ R.setAnimationLoop(() => {
   C.position.set(camX + (calm ? 0 : Math.sin(t*0.12)*0.02), camY, camZ);
   C.lookAt(lookX, lookY, lookZ);
   liveHumans(t, d);
+  if(roroInspectionKeep){
+    for(const object of S.children)if(object!==roroInspectionFloor)object.visible=roroInspectionKeep.has(object);
+  }
   updateFloatingHeadBubble();
   R.render(S, C);
 });
