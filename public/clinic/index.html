@@ -4957,6 +4957,7 @@ window.addEventListener('keyup',e=>{
 window.addEventListener('blur',()=>{Object.keys(walkKeys).forEach(key=>{walkKeys[key]=false});walkTarget=null});
 const roomBarEl=document.getElementById('roomBar');
 function enterBuildingRoom(room){
+ if(camPreset==='roro360'&&room!=='office'){camPreset='auto';setRoroInspectionMode(false);}
  if(room==='speech'){location.href='./speech/';return}
  setClinicRoom(room);
  if(roomBarEl)roomBarEl.querySelectorAll('.room-btn').forEach(b=>b.classList.toggle('active',b.dataset.room===room));
@@ -4993,13 +4994,62 @@ if(roomBarEl){
 }
 let camPreset='auto';
 let roroOrbitYaw=0,roroOrbitPitch=0;
+let roroInspectionSavedChildren=null;
+let roroInspectionFloor=null;
+let roroInspectionBackground=null;
+let roroInspectionFog=null;
+function setRoroInspectionMode(active){
+ if(active){
+  if(roroInspectionSavedChildren)return;
+  const doctor=H.roro;
+  const chair=doctor?.chair||doctorChair;
+  const keep=new Set(S.children.filter(object=>object.isLight));
+  if(doctor?.root)keep.add(doctor.root);
+  if(chair){
+   if(chair.seat)keep.add(chair.seat);
+   if(chair.back)keep.add(chair.back);
+   if(Array.isArray(chair.parts))chair.parts.forEach(part=>keep.add(part));
+  }
+  roroInspectionSavedChildren=S.children.map(object=>({object,visible:object.visible}));
+  S.children.forEach(object=>{object.visible=keep.has(object)});
+  roroInspectionBackground=S.background;
+  roroInspectionFog=S.fog;
+  S.background=new T.Color('#dce2eb');
+  S.fog=null;
+  if(!roroInspectionFloor){
+   roroInspectionFloor=new T.Mesh(
+    new T.PlaneGeometry(8,8),
+    new T.MeshStandardMaterial({color:'#c5cbd5',roughness:.92,metalness:0})
+   );
+   roroInspectionFloor.name='Roro360InspectionFloor';
+   roroInspectionFloor.rotation.x=-Math.PI/2;
+   roroInspectionFloor.receiveShadow=true;
+   S.add(roroInspectionFloor);
+  }
+  if(doctor?.root)roroInspectionFloor.position.set(doctor.root.position.x,-.14,doctor.root.position.z);
+  else roroInspectionFloor.position.set(9.2,-.14,0);
+  roroInspectionFloor.visible=true;
+ }else if(roroInspectionSavedChildren){
+  for(const entry of roroInspectionSavedChildren)entry.object.visible=entry.visible;
+  if(roroInspectionFloor)roroInspectionFloor.visible=false;
+  S.background=roroInspectionBackground;
+  S.fog=roroInspectionFog;
+  roroInspectionSavedChildren=null;
+  roroInspectionBackground=null;
+  roroInspectionFog=null;
+ }
+}
+
 const camBarEl=document.getElementById('camBar');
 if(camBarEl){
  camBarEl.querySelectorAll('.cam-btn').forEach(btnEl=>{
   btnEl.onclick=()=>{
    camPreset=btnEl.dataset.cam||'auto';
-   if(camPreset==='roro360'){roroOrbitYaw=0;roroOrbitPitch=0;R.domElement.style.touchAction='none';if(buildingRoom!=='office')enterBuildingRoom('office');}
-   else R.domElement.style.touchAction='manipulation';
+   if(camPreset==='roro360'){
+    roroOrbitYaw=0;roroOrbitPitch=0;R.domElement.style.touchAction='none';
+    if(buildingRoom!=='office')enterBuildingRoom('office');
+    setRoroInspectionMode(true);
+   }else{R.domElement.style.touchAction='manipulation';setRoroInspectionMode(false);}
    camBarEl.querySelectorAll('.cam-btn').forEach(x=>x.classList.toggle('active',x===btnEl));
   };
  });
