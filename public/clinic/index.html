@@ -2957,8 +2957,8 @@ function syncDoctorOfficePresence(room){
   const deskCenter=officeDeskBounds.getCenter(V3());
   const deskTop=officeDeskBounds.max.y+.025;
   const deskBack=officeDeskBounds.min.z+.18;
-  poseHandToDesk(doctor.B,'L',V3(deskCenter.x+.24,deskTop,deskBack));
-  poseHandToDesk(doctor.B,'R',V3(deskCenter.x-.24,deskTop,deskBack));
+  poseRoroHandToDesk(doctor.B,'L',V3(deskCenter.x+.16,deskTop,deskBack+.035));
+  poseRoroHandToDesk(doctor.B,'R',V3(deskCenter.x-.16,deskTop,deskBack+.035));
   doctor.base={};doctor.motionQ={};
   for(const name in doctor.B){
    doctor.base[name]={q:doctor.B[name].quaternion.clone(),p:doctor.B[name].position.clone()};
@@ -4165,6 +4165,26 @@ function poseHandToDesk(B,side,target){
  const currentElbow=elbow.getWorldPosition(V3());
  aim(elbow,hand,end.sub(currentElbow));
 }
+function poseRoroHandToDesk(B,side,target){
+ const upper=B[side+'UpperArm'],elbow=B[side+'Forearm'],hand=B[side+'Hand'];
+ if(!upper||!elbow||!hand)return;
+ upper.updateWorldMatrix(true,true);elbow.updateWorldMatrix(true,true);hand.updateWorldMatrix(true,true);
+ const shoulder=upper.getWorldPosition(V3()),elbowStart=elbow.getWorldPosition(V3()),handStart=hand.getWorldPosition(V3());
+ const upperLength=shoulder.distanceTo(elbowStart),forearmLength=elbowStart.distanceTo(handStart);
+ let direction=target.clone().sub(shoulder);
+ let distance=T.MathUtils.clamp(direction.length(),Math.abs(upperLength-forearmLength)+.015,upperLength+forearmLength-.018);
+ direction.normalize();
+ const end=shoulder.clone().addScaledVector(direction,distance);
+ const along=(upperLength*upperLength-forearmLength*forearmLength+distance*distance)/(2*distance);
+ const height=Math.sqrt(Math.max(.0001,upperLength*upperLength-along*along));
+ const sideOut=Math.sign(shoulder.x-rootCenterX(B))||(side==='L'?1:-1);
+ let normal=V3(-sideOut,0,0);
+ normal.addScaledVector(direction,-normal.dot(direction)).normalize();
+ if(normal.lengthSq()<.1)normal=V3(0,0,1).cross(direction).normalize();
+ const elbowTarget=shoulder.clone().addScaledVector(direction,along).addScaledVector(normal,height*.76);
+ aim(upper,elbow,elbowTarget.sub(shoulder));
+ aim(elbow,hand,end.sub(elbow.getWorldPosition(V3())));
+}
 function rootCenterX(B){return B.Pelvis.getWorldPosition(V3()).x;}
 function cloneSkinnedCharacter(source){
  const copy=source.clone(true),clonedBones=new Map();
@@ -4409,10 +4429,6 @@ function dressDrRoro(m,B){
   headRoot.name = 'RoroSculptedHead';
   headRoot.position.set(headP.x, headP.y + 0.098, headP.z + 0.006);
   B.Head.attach(headRoot);
-  const neckRoot = new T.Group();
-  neckRoot.name = 'RoroHijabAnchor';
-  neckRoot.position.set(neckP.x, neckP.y, neckP.z);
-  B.Neck.attach(neckRoot);
   const hijabMat = new T.MeshPhysicalMaterial({
     color:'#121318', roughness:0.92, metalness:0.01,
     sheen:0.3, sheenRoughness:0.75, sheenColor:new T.Color('#343a48'),
@@ -4422,7 +4438,7 @@ function dressDrRoro(m,B){
   window.__clinicDoctorLookApplied = false;
   window.__clinicDoctorLookError = null;
   import(new URL('roro_head.js', CLINIC_ASSET_BASE).href)
-    .then(module => module.fillRoroHead(T, headRoot, neckRoot, hijabMat, CLINIC_ASSET_BASE, roroInteractiveTargets))
+    .then(module => module.fillRoroHead(T, headRoot, B.Neck, hijabMat, CLINIC_ASSET_BASE, roroInteractiveTargets, m, B))
     .then(() => {
       window.__clinicDoctorLookPending = false;
       window.__clinicDoctorLookApplied = true;
@@ -4535,8 +4551,8 @@ if(n==='parent'){try{createReceptionistAvatar(m,k,standingBase,standingModelPosi
     const deskCenter=doctorDeskBounds.getCenter(V3());
     const deskTop=doctorDeskBounds.max.y+.025;
     const deskBack=doctorDeskBounds.min.z+.18;
-    poseHandToDesk(B,'L',V3(deskCenter.x+.13,deskTop,deskBack));
-    poseHandToDesk(B,'R',V3(deskCenter.x-.13,deskTop,deskBack));
+    poseRoroHandToDesk(B,'L',V3(deskCenter.x+.16,deskTop,deskBack+.035));
+    poseRoroHandToDesk(B,'R',V3(deskCenter.x-.16,deskTop,deskBack+.035));
    }
    let doctorReferenceLookApplied=false;
    if(n==='roro'){

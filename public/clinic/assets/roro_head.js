@@ -1,19 +1,22 @@
-// Dr. Roro: photo-derived 3D face mesh and a hijab cap stitched to its facial rim.
-export async function fillRoroHead(T, head, neck, hijabMat, base, targets) {
+// Dr. Roro: photo-derived 3D face shell with one continuous, three-bone skinned hijab.
+export async function fillRoroHead(T, head, neckBone, hijabMat, base, targets, model, bones) {
+  if (!head || !neckBone || !model || !bones?.Head || !bones?.Neck || !bones?.Spine2) {
+    throw new Error('The Dr. Roro head, neck, or torso rig is missing');
+  }
+
   const response = await fetch(new URL('roro_face3d.json', base));
   if (!response.ok) throw new Error(`Face mesh request failed (${response.status})`);
-  const d = await response.json();
-
-  const vertexCount = Array.isArray(d?.pos) ? d.pos.length / 3 : 0;
+  const data = await response.json();
+  const vertexCount = Array.isArray(data?.pos) ? data.pos.length / 3 : 0;
   if (!Number.isInteger(vertexCount) || vertexCount < 100 ||
-      !Array.isArray(d.uv) || d.uv.length !== vertexCount * 2 ||
-      !Array.isArray(d.idx) || d.idx.length < 300 || d.idx.length % 3 !== 0 ||
-      !Array.isArray(d.rim) || d.rim.length < 12) {
+      !Array.isArray(data.uv) || data.uv.length !== vertexCount * 2 ||
+      !Array.isArray(data.idx) || data.idx.length < 300 || data.idx.length % 3 !== 0 ||
+      !Array.isArray(data.rim) || data.rim.length < 24) {
     throw new Error('Invalid roro_face3d.json structure');
   }
-  if (![...d.pos, ...d.uv].every(Number.isFinite) ||
-      !d.idx.every(i => Number.isInteger(i) && i >= 0 && i < vertexCount) ||
-      !d.rim.every(i => Number.isInteger(i) && i >= 0 && i < vertexCount)) {
+  if (![...data.pos, ...data.uv].every(Number.isFinite) ||
+      !data.idx.every(i => Number.isInteger(i) && i >= 0 && i < vertexCount) ||
+      !data.rim.every(i => Number.isInteger(i) && i >= 0 && i < vertexCount)) {
     throw new Error('The 3D face mesh contains invalid coordinates or indices');
   }
 
@@ -28,17 +31,26 @@ export async function fillRoroHead(T, head, neck, hijabMat, base, targets) {
   texture.colorSpace = T.SRGBColorSpace;
   texture.anisotropy = 8;
 
-  const add = (parent, mesh, name) => {
+  const headScale = 1.17;
+  let chinY = Infinity;
+  for (let i = 1; i < data.pos.length; i += 3) chinY = Math.min(chinY, data.pos[i]);
+  // Scale around the chin, not the centre of the skull, so the jaw stays seated on the neck.
+  head.scale.setScalar(headScale);
+  head.position.y += (1 - headScale) * chinY;
+  head.updateWorldMatrix(true, true);
+  model.updateWorldMatrix(true, true);
+
+  const addHeadMesh = (mesh, name) => {
     mesh.name = name;
     mesh.castShadow = true;
     mesh.receiveShadow = true;
     mesh.frustumCulled = false;
     mesh.userData.roroInteractive = true;
     targets.push(mesh);
-    parent.add(mesh);
+    head.add(mesh);
     return mesh;
   };
-  const geometry = (positions, indices, uvs) => {
+  const makeGeometry = (positions, indices, uvs) => {
     const g = new T.BufferGeometry();
     g.setAttribute('position', new T.Float32BufferAttribute(positions, 3));
     if (uvs) g.setAttribute('uv', new T.Float32BufferAttribute(uvs, 2));
@@ -48,91 +60,329 @@ export async function fillRoroHead(T, head, neck, hijabMat, base, targets) {
     return g;
   };
 
-  // The supplied UV-mapped portrait is clipped to the actual facial silhouette.
-  const facePositions = d.pos.map((value, index) => index % 3 === 2 ? value + 0.018 : value);
-  const skin = new T.MeshStandardMaterial({
+  // Keep the submitted facial topology and identity; use normal scene lighting for natural skin.
+  const facePositions = data.pos.slice();
+  for (let i = 2; i < facePositions.length; i += 3) facePositions[i] += 0.005;
+  const faceMaterial = new T.MeshPhysicalMaterial({
     map: texture,
-    color: '#8c8c8c',
-    emissive: '#ffffff',
-    emissiveMap: texture,
-    emissiveIntensity: 0.42,
-    roughness: 0.7,
+    color: '#ffffff',
+    roughness: 0.76,
+    metalness: 0,
+    clearcoat: 0.025,
+    clearcoatRoughness: 0.9,
+    sheen: 0.045,
+    emissive: new T.Color('#3b2925'),
+    emissiveIntensity: 0.025,
+    side: T.DoubleSide
+  });
+  const faceMesh = new T.Mesh(makeGeometry(facePositions, data.idx, data.uv), faceMaterial);
+  faceMesh.renderOrder = 2;
+  addHeadMesh(faceMesh, 'RoroReferenceFacePatch');
+
+  // Add a shallow skin backing and a closed rim. This gives the cheek and jaw a real side profile.
+  const backPositions = facePositions.map((value, index) => {
+    const axis = index % 3;
+    if (axis === 0) return value * 0.982;
+    if (axis === 1) return value * 0.99;
+    return value - 0.034;
+  });
+  const reverseIndices = [];
+  for (let i = 0; i < data.idx.length; i += 3) {
+    reverseIndices.push(data.idx[i], data.idx[i + 2], data.idx[i + 1]);
+  }
+  const faceBackMaterial = new T.MeshStandardMaterial({
+    color: '#9b746a',
+    roughness: 0.86,
     metalness: 0,
     side: T.DoubleSide
   });
-  add(head, new T.Mesh(geometry(facePositions, d.idx, d.uv), skin), 'RoroReferenceFacePatch');
+  addHeadMesh(new T.Mesh(makeGeometry(backPositions, reverseIndices), faceBackMaterial), 'RoroFaceDepthBack');
 
-  // Stitch one continuous fabric cap from the face rim around the back of the skull.
-  const rim = d.rim.map(index => new T.Vector3(
+  const rimCount = data.rim.length;
+  const edgePositions = [];
+  const edgeIndices = [];
+  for (let i = 0; i < rimCount; i++) {
+    const current = data.rim[i];
+    const next = data.rim[(i + 1) % rimCount];
+    const currentOffset = current * 3;
+    const nextOffset = next * 3;
+    const a = edgePositions.length / 3;
+    edgePositions.push(
+      facePositions[currentOffset], facePositions[currentOffset + 1], facePositions[currentOffset + 2],
+      facePositions[nextOffset], facePositions[nextOffset + 1], facePositions[nextOffset + 2],
+      backPositions[currentOffset], backPositions[currentOffset + 1], backPositions[currentOffset + 2],
+      backPositions[nextOffset], backPositions[nextOffset + 1], backPositions[nextOffset + 2]
+    );
+    edgeIndices.push(a, a + 2, a + 1, a + 1, a + 2, a + 3);
+  }
+  const faceEdgeMaterial = new T.MeshStandardMaterial({
+    color: '#a17a6d',
+    roughness: 0.88,
+    metalness: 0,
+    side: T.DoubleSide
+  });
+  addHeadMesh(new T.Mesh(makeGeometry(edgePositions, edgeIndices), faceEdgeMaterial), 'RoroFaceJawEdge');
+
+  // Two fine dark wisps expose a restrained centre part under the front edge of the hijab.
+  const hairMaterial = new T.MeshStandardMaterial({ color: '#21191b', roughness: 0.97, metalness: 0, side: T.DoubleSide });
+  const addHairWisp = (points, name) => {
+    const vertices = [];
+    const indices = [];
+    for (let i = 0; i < points.length; i++) {
+      const point = points[i];
+      const previous = points[Math.max(0, i - 1)];
+      const next = points[Math.min(points.length - 1, i + 1)];
+      const tangent = new T.Vector2(next[0] - previous[0], next[1] - previous[1]).normalize();
+      const normalX = -tangent.y;
+      const normalY = tangent.x;
+      const width = point[3];
+      vertices.push(
+        point[0] + normalX * width, point[1] + normalY * width, point[2],
+        point[0] - normalX * width, point[1] - normalY * width, point[2]
+      );
+      if (i < points.length - 1) {
+        const a = i * 2;
+        indices.push(a, a + 2, a + 1, a + 1, a + 2, a + 3);
+      }
+    }
+    const strand = new T.Mesh(makeGeometry(vertices, indices), hairMaterial);
+    strand.renderOrder = 3;
+    addHeadMesh(strand, name);
+  };
+  addHairWisp([
+    [0, 0.101, 0.081, 0.0012],
+    [-0.006, 0.099, 0.084, 0.0015],
+    [-0.014, 0.096, 0.087, 0.0012],
+    [-0.023, 0.091, 0.087, 0.00065]
+  ], 'RoroHairPartLeft');
+  addHairWisp([
+    [0, 0.101, 0.081, 0.0012],
+    [0.006, 0.099, 0.084, 0.0015],
+    [0.014, 0.096, 0.087, 0.0012],
+    [0.023, 0.091, 0.087, 0.00065]
+  ], 'RoroHairPartRight');
+
+  // A subtle woven canvas texture gives the black scarf matte fibres instead of a plastic shine.
+  const weaveCanvas = document.createElement('canvas');
+  weaveCanvas.width = 64;
+  weaveCanvas.height = 64;
+  const weaveContext = weaveCanvas.getContext('2d');
+  if (!weaveContext) throw new Error('Unable to create the hijab fabric texture');
+  weaveContext.fillStyle = '#111319';
+  weaveContext.fillRect(0, 0, 64, 64);
+  for (let y = 0; y < 64; y += 4) {
+    weaveContext.fillStyle = y % 8 === 0 ? 'rgba(255,255,255,.055)' : 'rgba(0,0,0,.16)';
+    weaveContext.fillRect(0, y, 64, 1);
+  }
+  for (let x = 0; x < 64; x += 4) {
+    weaveContext.fillStyle = x % 8 === 0 ? 'rgba(255,255,255,.04)' : 'rgba(0,0,0,.14)';
+    weaveContext.fillRect(x, 0, 1, 64);
+  }
+  for (let y = 2; y < 64; y += 8) {
+    for (let x = 2 + ((y / 8) % 2) * 4; x < 64; x += 8) {
+      weaveContext.fillStyle = 'rgba(255,255,255,.045)';
+      weaveContext.fillRect(x, y, 2, 1);
+    }
+  }
+  const weaveTexture = new T.CanvasTexture(weaveCanvas);
+  weaveTexture.colorSpace = T.SRGBColorSpace;
+  weaveTexture.wrapS = weaveTexture.wrapT = T.RepeatWrapping;
+  weaveTexture.repeat.set(3, 4);
+  weaveTexture.anisotropy = 4;
+  hijabMat.map = weaveTexture;
+  hijabMat.color.set('#ffffff');
+  hijabMat.roughness = 0.88;
+  hijabMat.metalness = 0;
+  hijabMat.sheen = 0.17;
+  hijabMat.sheenRoughness = 0.9;
+  hijabMat.sheenColor.set('#45434b');
+  hijabMat.clearcoat = 0.035;
+  hijabMat.clearcoatRoughness = 0.96;
+  hijabMat.emissive.set('#000000');
+  hijabMat.emissiveIntensity = 0;
+  hijabMat.side = T.DoubleSide;
+  hijabMat.needsUpdate = true;
+
+  // Bind the cloth to the exact character skeleton and mesh transform used by the GLB.
+  let sourceSkinnedMesh = null;
+  model.traverse(node => {
+    if (!sourceSkinnedMesh && node.isSkinnedMesh && node.skeleton) sourceSkinnedMesh = node;
+  });
+  if (!sourceSkinnedMesh) throw new Error('The Dr. Roro GLB has no skinned mesh to bind the hijab');
+  const skeleton = sourceSkinnedMesh.skeleton;
+  const headIndex = skeleton.bones.indexOf(bones.Head);
+  const neckIndex = skeleton.bones.indexOf(bones.Neck);
+  const spineIndex = skeleton.bones.indexOf(bones.Spine2);
+  if ([headIndex, neckIndex, spineIndex].some(index => index < 0)) {
+    throw new Error('The Head, Neck, and Spine2 bones are not in the Dr. Roro skeleton');
+  }
+
+  const clothPositions = [];
+  const clothIndices = [];
+  const clothSkinIndices = [];
+  const clothSkinWeights = [];
+  const pushClothVertex = (sourceLocalPosition, headWeight, neckWeight, spineWeight) => {
+    const id = clothPositions.length / 3;
+    clothPositions.push(sourceLocalPosition.x, sourceLocalPosition.y, sourceLocalPosition.z);
+    const total = Math.max(0.000001, headWeight + neckWeight + spineWeight);
+    clothSkinIndices.push(headIndex, neckIndex, spineIndex, headIndex);
+    clothSkinWeights.push(headWeight / total, neckWeight / total, spineWeight / total, 0);
+    return id;
+  };
+  const toSourceLocalFromHead = point => {
+    const world = head.localToWorld(point.clone());
+    return sourceSkinnedMesh.worldToLocal(world);
+  };
+  const toSourceLocalFromWorld = point => sourceSkinnedMesh.worldToLocal(point.clone());
+
+  // Cap starts exactly at the face rim and wraps over the crown and rear skull.
+  const faceRim = data.rim.map(index => new T.Vector3(
     facePositions[index * 3],
     facePositions[index * 3 + 1],
     facePositions[index * 3 + 2]
   ));
-  const count = rim.length;
-  const rows = 18;
-  const capPositions = [];
-  const capIndices = [];
-  const rx = 0.104, ry = 0.132, rz = 0.116;
-  for (let row = 0; row <= rows; row++) {
-    for (const point of rim) {
-      const angle = Math.atan2(point.y / ry, point.x / rx);
-      const start = Math.asin(Math.min(0.97, Math.hypot(point.x / rx, point.y / ry) * 1.08));
+  const capRows = 20;
+  const capGrid = [];
+  const rimVertexBySourceIndex = new Map();
+  const rx = 0.112;
+  const ry = 0.142;
+  const rz = 0.126;
+  for (let row = 0; row <= capRows; row++) {
+    const rowIds = [];
+    for (let column = 0; column < rimCount; column++) {
+      const point = faceRim[column];
       let vertex;
       if (row === 0) {
-        vertex = point.clone();
+        vertex = point.clone().add(new T.Vector3(0, 0, 0.002));
       } else {
-        const t = (row - 1) / (rows - 1);
+        const angle = Math.atan2(point.y / ry, point.x / rx);
+        // Match the cap start to the face-rim depth, then sweep the fabric behind the face.
+        const start = Math.acos(T.MathUtils.clamp(point.z / rz, -0.98, 0.98));
+        const t = row / capRows;
         const phi = start + (Math.PI - start) * t;
-        const fold = 1 + 0.035 * Math.sin(t * 22 + angle * 2) * Math.sin(Math.PI * t);
+        const asymmetry = Math.sin(angle * 2.1 + 0.35) * 0.012;
+        const fold = 1 + (0.018 * Math.sin(t * 19 + angle * 2.7) +
+          0.009 * Math.sin(t * 31 - angle * 3.4)) * Math.sin(Math.PI * t);
         vertex = new T.Vector3(
           rx * Math.sin(phi) * Math.cos(angle) * fold,
-          ry * Math.sin(phi) * Math.sin(angle) * fold,
+          ry * Math.sin(phi) * Math.sin(angle) * fold + asymmetry * Math.sin(Math.PI * t),
           rz * Math.cos(phi) * fold
         );
-        if (row === 1) vertex.z = Math.max(vertex.z, point.z + 0.004);
+        if (row === 1) vertex.z = Math.min(vertex.z, point.z - 0.002);
       }
-      capPositions.push(vertex.x, vertex.y, vertex.z);
+      const id = pushClothVertex(toSourceLocalFromHead(vertex), 1, 0, 0);
+      rowIds.push(id);
+      if (row === 0) rimVertexBySourceIndex.set(data.rim[column], id);
+    }
+    capGrid.push(rowIds);
+  }
+  for (let row = 0; row < capRows; row++) {
+    for (let column = 0; column < rimCount; column++) {
+      const a = capGrid[row][column];
+      const b = capGrid[row][(column + 1) % rimCount];
+      const c = capGrid[row + 1][column];
+      const d = capGrid[row + 1][(column + 1) % rimCount];
+      clothIndices.push(a, c, b, b, c, d);
     }
   }
-  for (let row = 0; row < rows; row++) {
-    for (let column = 0; column < count; column++) {
-      const a = row * count + column;
-      const b = row * count + (column + 1) % count;
-      const c = a + count;
-      const e = b + count;
-      capIndices.push(a, c, b, b, c, e);
-    }
-  }
-  add(head, new T.Mesh(geometry(capPositions, capIndices), hijabMat), 'RoroHijabCap');
 
-  // A rippled wrap continues from beneath the chin down around the neck and shoulders.
-  const widthSegments = 64;
-  const heightSegments = 30;
-  const wrapPositions = [];
-  const wrapIndices = [];
-  for (let row = 0; row <= heightSegments; row++) {
-    const v = row / heightSegments;
-    for (let column = 0; column <= widthSegments; column++) {
-      const angle = column / widthSegments * Math.PI * 2;
-      const front = Math.max(0, Math.cos(angle));
-      const ripple = 0.007 * Math.sin(v * 30 + 2.2 * Math.sin(angle)) * Math.sin(Math.PI * v * 0.9 + 0.15);
-      const wide = 0.062 + 0.085 * v * v + ripple;
-      const deep = 0.070 + 0.035 * v * v + ripple;
-      wrapPositions.push(
-        Math.sin(angle) * wide,
-        0.085 - 0.155 * v - 0.035 * front * v,
-        Math.cos(angle) * deep + 0.008
-      );
+  // The chest panel reuses the jaw-rim vertices above, so cap and drape are one joined surface.
+  const jawSourceIndices = data.rim.slice(5, 31).reverse();
+  // The rim list runs right cheek -> chin -> left cheek; reverse it for left-to-right cloth columns.
+  const drapeColumns = jawSourceIndices.length;
+  const drapeRows = 24;
+  const drapeGrid = [];
+  const up = new T.Vector3(0, 1, 0).transformDirection(model.matrixWorld);
+  const right = new T.Vector3(1, 0, 0).transformDirection(model.matrixWorld);
+  const forward = new T.Vector3(0, 0, 1).transformDirection(model.matrixWorld);
+  const spineWorld = bones.Spine2.getWorldPosition(new T.Vector3());
+  const chestCenter = spineWorld.clone()
+    .addScaledVector(up, -0.38)
+    .addScaledVector(forward, 0.18);
+
+  for (let row = 0; row <= drapeRows; row++) {
+    const t = row / drapeRows;
+    const rowIds = [];
+    for (let column = 0; column < drapeColumns; column++) {
+      const sourceRimIndex = jawSourceIndices[column];
+      let id;
+      if (row === 0) {
+        id = rimVertexBySourceIndex.get(sourceRimIndex);
+        if (id === undefined) throw new Error('The jaw edge could not be stitched to the hijab cap');
+      } else {
+        const s = (column / (drapeColumns - 1)) * 2 - 1;
+        const topVertexId = rimVertexBySourceIndex.get(sourceRimIndex);
+        const topLocal = new T.Vector3(
+          clothPositions[topVertexId * 3],
+          clothPositions[topVertexId * 3 + 1],
+          clothPositions[topVertexId * 3 + 2]
+        );
+        const topWorld = sourceSkinnedMesh.localToWorld(topLocal);
+        const bottomWorld = chestCenter.clone()
+           .addScaledVector(right, s * 0.36)
+          .addScaledVector(up, -0.018 + 0.034 * Math.abs(s))
+          .addScaledVector(forward, 0.018 * (1 - Math.abs(s)));
+
+        const point = topWorld.lerp(bottomWorld, t);
+        const envelope = Math.sin(Math.PI * t);
+        const asymmetry = s < 0 ? 1.18 : 0.82;
+        const foldA = Math.sin(t * 15.7 + s * 8.9 + 0.65) * 0.009;
+        const foldB = Math.sin(t * 27.3 - s * 5.7 + 1.8) * 0.0045;
+        const foldC = Math.sin(t * 8.2 + s * 13.1 + 0.3) * 0.0032;
+        point.addScaledVector(forward, (foldA + foldB) * envelope * asymmetry);
+        point.addScaledVector(right, foldC * envelope);
+        point.addScaledVector(up, Math.sin(t * 10.8 + s * 6.2) * 0.0018 * envelope);
+
+        const smoothHead = T.MathUtils.smoothstep(t, 0, 0.34);
+        const headWeight = 1 - smoothHead;
+        const spineWeight = 0.72 * T.MathUtils.smoothstep(t, 0.48, 1);
+        const neckWeight = Math.max(0, 1 - headWeight - spineWeight);
+        id = pushClothVertex(toSourceLocalFromWorld(point), headWeight, neckWeight, spineWeight);
+      }
+      rowIds.push(id);
+    }
+    drapeGrid.push(rowIds);
+  }
+  for (let row = 0; row < drapeRows; row++) {
+    for (let column = 0; column < drapeColumns - 1; column++) {
+      const a = drapeGrid[row][column];
+      const b = drapeGrid[row][column + 1];
+      const c = drapeGrid[row + 1][column];
+      const d = drapeGrid[row + 1][column + 1];
+      clothIndices.push(a, c, b, b, c, d);
     }
   }
-  for (let row = 0; row < heightSegments; row++) {
-    for (let column = 0; column < widthSegments; column++) {
-      const a = row * (widthSegments + 1) + column;
-      const b = a + 1;
-      const c = a + widthSegments + 1;
-      const e = c + 1;
-      wrapIndices.push(a, c, b, b, c, e);
-    }
-  }
-  add(neck, new T.Mesh(geometry(wrapPositions, wrapIndices), hijabMat), 'RoroHijabWrap');
+
+  const fabricGeometry = new T.BufferGeometry();
+  fabricGeometry.setAttribute('position', new T.Float32BufferAttribute(clothPositions, 3));
+  fabricGeometry.setAttribute('skinIndex', new T.Uint16BufferAttribute(clothSkinIndices, 4));
+  fabricGeometry.setAttribute('skinWeight', new T.Float32BufferAttribute(clothSkinWeights, 4));
+  fabricGeometry.setIndex(clothIndices);
+  fabricGeometry.computeVertexNormals();
+  fabricGeometry.computeBoundingSphere();
+
+  const fabric = new T.SkinnedMesh(fabricGeometry, hijabMat);
+  fabric.name = 'RoroContinuousHijab';
+  fabric.castShadow = true;
+  fabric.receiveShadow = true;
+  fabric.frustumCulled = false;
+  fabric.userData.roroInteractive = true;
+  fabric.position.copy(sourceSkinnedMesh.position);
+  fabric.quaternion.copy(sourceSkinnedMesh.quaternion);
+  fabric.scale.copy(sourceSkinnedMesh.scale);
+  fabric.matrix.copy(sourceSkinnedMesh.matrix);
+  fabric.matrixAutoUpdate = sourceSkinnedMesh.matrixAutoUpdate;
+  sourceSkinnedMesh.parent.add(fabric);
+  sourceSkinnedMesh.parent.updateWorldMatrix(true, true);
+  fabric.bind(skeleton, sourceSkinnedMesh.bindMatrix.clone());
+  fabric.normalizeSkinWeights();
+  targets.push(fabric);
+
+  return {
+    headScale,
+    vertices: vertexCount,
+    hijabVertices: clothPositions.length / 3,
+    hijabTriangles: clothIndices.length / 3,
+    weightedBones: ['Head', 'Neck', 'Spine2']
+  };
 }
