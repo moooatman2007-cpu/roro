@@ -359,7 +359,11 @@ describe("Roro clinic learning game", () => {
     expect(headModule).toContain("RoroFaceDepthBack");
     expect(headModule).toContain("RoroHairPartLeft");
     expect(headModule).toContain("RoroHairPartRight");
-    expect(headModule).toContain("emissiveIntensity: 0.025");
+    expect(headModule).toContain("emissiveIntensity: 0.008");
+    expect(headModule).toContain("const rx = 0.100");
+    expect(headModule).toContain("const ry = 0.126");
+    expect(headModule).toContain("return value * 0.94");
+    expect(headModule).toContain("return value - 0.042");
     const faceData = JSON.parse(readFileSync(resolve(process.cwd(), "public/clinic/assets/roro_face3d.json"), "utf8"));
     expect(faceData.pos.length / 3).toBe(504);
     expect(faceData.idx.length / 3).toBe(926);
