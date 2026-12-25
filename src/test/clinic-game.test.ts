@@ -421,6 +421,7 @@ describe("Roro clinic learning game", () => {
   it("provides an interactive full-body 360-degree preview using the same Dr. Roro rig and head assets", () => {
     const preview = readFileSync(resolve(process.cwd(), "public/clinic/character-preview.html"), "utf8");
     expect(preview).toContain("new URL('roro.glb', ASSET_BASE)");
+    expect(preview).toContain('"three":"./assets/vendor/three.module.js"');
     expect(preview).toContain("roro_body_custom.svg");
     expect(preview).toContain("headModule.fillRoroHead(");
     expect(preview).toContain("pointermove");
