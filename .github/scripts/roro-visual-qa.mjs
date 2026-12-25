@@ -1,0 +1,108 @@
+import { chromium } from '../../.qa/node_modules/playwright/index.mjs';
+import { mkdir } from 'node:fs/promises';
+
+const outputDir = 'artifacts/roro-views';
+await mkdir(outputDir, { recursive: true });
+const browser = await chromium.launch({
+  headless: true,
+  args: [
+    '--no-sandbox',
+    '--disable-dev-shm-usage',
+    '--use-gl=angle',
+    '--use-angle=swiftshader',
+    '--enable-webgl',
+    '--enable-unsafe-swiftshader',
+    '--ignore-gpu-blocklist',
+    '--disable-gpu-sandbox'
+  ]
+});
+const page = await browser.newPage({
+  viewport: { width: 1600, height: 1000 },
+  deviceScaleFactor: 1
+});
+const pageErrors = [];
+page.on('pageerror', error => pageErrors.push(String(error?.message || error)));
+
+await page.route('**/clinic/index.html*', async route => {
+  const response = await route.fetch();
+  let html = await response.text();
+
+  const assignment = "H[n]={name:n,root,model:m,B,base,standingBase,standingModelPosition,standingRootY,standingRootPosition:V3(root.position.x,standingRootY,root.position.z),motionQ,k,chair,seatOffset,rootBaseY:root.position.y,doctorReferenceLookApplied,poseMode:'seated',walking:null,transition:null};";
+  if (!html.includes(assignment)) throw new Error('Could not locate the Roro model registration for visual QA');
+  html = html.replace(assignment, assignment + `
+   if(n==='roro'){
+    window.__roroQaGetFocus=()=>{
+     const d=H.roro;
+     d.root.updateWorldMatrix(true,true);
+     d.model.updateWorldMatrix(true,true);
+     const anchor=d.B.Head.getObjectByName('RoroSculptedHead');
+     anchor.updateWorldMatrix(true,true);
+     const p=anchor.getWorldPosition(V3());
+     return [p.x,p.y-0.16,p.z];
+    };
+   }
+  `);
+
+  const cameraBlock = "C.position.set(curCamX+(calm?0:Math.sin(t*.12)*.022),curCamY,curCamZ);\\n C.lookAt(curLookX,curLookY,curLookZ);";
+  if (!html.includes(cameraBlock)) throw new Error('Could not locate the render-loop camera block for test-only view capture');
+  const cameraOverride = `if(window.__roroQaView){
+   C.position.fromArray(window.__roroQaView.position);
+   C.lookAt(window.__roroQaView.target[0],window.__roroQaView.target[1],window.__roroQaView.target[2]);
+  }else{
+   C.position.set(curCamX+(calm?0:Math.sin(t*.12)*.022),curCamY,curCamZ);
+   C.lookAt(curLookX,curLookY,curLookZ);
+  }`;
+  html = html.replace(cameraBlock, cameraOverride);
+  await route.fulfill({ response, body: html });
+});
+
+try {
+  await page.goto('http://127.0.0.1:5173/clinic/index.html?qa=roro-views', {
+    waitUntil: 'domcontentloaded',
+    timeout: 45000
+  });
+  await page.locator('.room-btn[data-room="office"]').click({ timeout: 20000 });
+  await page.locator('.cam-btn[data-cam="roro"]').click({ timeout: 20000 });
+  await page.waitForFunction(
+    () => window.__clinicDoctorLookApplied === true || Boolean(window.__clinicDoctorLookError),
+    { timeout: 90000 }
+  );
+  const status = await page.evaluate(() => ({
+    applied: window.__clinicDoctorLookApplied === true,
+    error: window.__clinicDoctorLookError || null,
+    pending: window.__clinicDoctorLookPending === true,
+    room: window.__clinicRoom
+  }));
+  if (!status.applied) throw new Error('Dr. Roro head/hijab did not finish loading: ' + (status.error || 'unknown error'));
+
+  await page.waitForFunction(() => typeof window.__roroQaGetFocus === 'function', { timeout: 30000 });
+  await page.waitForTimeout(1200);
+  const focus = await page.evaluate(() => window.__roroQaGetFocus());
+  if (!Array.isArray(focus) || focus.length !== 3 || focus.some(v => !Number.isFinite(v))) {
+    throw new Error('Could not determine the Dr. Roro head position');
+  }
+
+  const [x, y, z] = focus;
+  const views = [
+    { name: '01-front', position: [x, y + 0.08, z + 3.15] },
+    { name: '02-three-quarter-left', position: [x - 2.05, y + 0.08, z + 2.55] },
+    { name: '03-three-quarter-right', position: [x + 2.05, y + 0.08, z + 2.55] },
+    { name: '04-side', position: [x + 3.25, y + 0.08, z + 0.08] }
+  ];
+  const canvas = page.locator('#v canvas');
+  await canvas.waitFor({ state: 'visible', timeout: 30000 });
+  for (const view of views) {
+    await page.evaluate(({ position, target }) => {
+      window.__roroQaView = { position, target };
+    }, { position: view.position, target: [x, y, z] });
+    await page.waitForTimeout(1200);
+    await canvas.screenshot({ path: `${outputDir}/${view.name}.png` });
+  }
+  await page.evaluate(status => {
+    window.__roroQaReport = status;
+  }, status);
+  console.log(JSON.stringify({ status, focus, screenshots: views.map(v => v.name + '.png'), pageErrors }, null, 2));
+  if (pageErrors.length) throw new Error('Browser page errors: ' + pageErrors.join(' | '));
+} finally {
+  await browser.close();
+}
