@@ -90,6 +90,7 @@ await page.route('**/clinic/index.html*', async route => {
 });
 
 await page.route('**/clinic/speech/**', async route => {
+  if(route.request().resourceType() !== 'document') return route.continue();
   const response = await route.fetch();
   let html = await response.text();
   const cameraState = "let camPreset = 'auto';";
