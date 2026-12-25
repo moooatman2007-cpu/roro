@@ -1397,7 +1397,7 @@ header .birthday-return{background:#e9dfd1!important;border-color:#e9dfd1!import
 }
 .walk-pad{
   position:absolute;z-index:11;bottom:48px;right:10px;touch-action:none;
-  display:none;grid-template-columns:repeat(3,36px);grid-template-rows:repeat(2,36px);gap:4px;
+  display:none;grid-template-columns:repeat(3,44px);grid-template-rows:repeat(2,44px);gap:5px;
   padding:5px;border-radius:14px;border:1px solid #C3C2CD38;background:#161E31d9;
   backdrop-filter:blur(12px);box-shadow:0 8px 24px #090e1a66;
 }
@@ -1474,7 +1474,7 @@ header .birthday-return{background:#e9dfd1!important;border-color:#e9dfd1!import
 }
 .walk-pad{
   position:absolute;z-index:11;bottom:48px;right:10px;touch-action:none;
-  display:none;grid-template-columns:repeat(3,36px);grid-template-rows:repeat(2,36px);gap:4px;
+  display:none;grid-template-columns:repeat(3,44px);grid-template-rows:repeat(2,44px);gap:5px;
   padding:5px;border-radius:14px;border:1px solid #C3C2CD38;background:#161E31d9;
   backdrop-filter:blur(12px);box-shadow:0 8px 24px #090e1a66;
 }
@@ -1490,9 +1490,9 @@ header .birthday-return{background:#e9dfd1!important;border-color:#e9dfd1!import
 }
 .walk-pad.visible{display:grid}
 .walk-pad button{
-  width:36px!important;height:36px!important;min-height:36px!important;margin:0!important;padding:0!important;
+  width:44px!important;height:44px!important;min-height:44px!important;margin:0!important;padding:0!important;
   border-radius:9px!important;border:1px solid #C3C2CD30!important;background:#3B4E6F55!important;
-  color:#fff!important;font-size:14px!important;display:grid!important;place-items:center!important;
+  color:#fff!important;font-size:17px!important;display:grid!important;place-items:center!important;
 }
 .walk-pad button:active{background:#6de0c555!important}
 
@@ -1502,8 +1502,8 @@ header .birthday-return{background:#e9dfd1!important;border-color:#e9dfd1!import
 #v #camBar{display:none!important}
 #v .walk-pad{bottom:56px;right:12px}
 #v .walk-pad button{background:#536e5cdd!important;border-color:#e5d0a788!important}
-#v #walkHint{position:absolute;z-index:8;left:14px;bottom:18px;max-width:calc(100% - 130px);padding:7px 11px;border:1px solid #d7c6aa66;border-radius:11px;background:#273b31c9;color:#fff7e8;font:500 11px/1.6 Tajawal,system-ui,sans-serif;pointer-events:none;box-shadow:0 5px 16px #1a271f33}
-@media(max-width:600px){#v #roomBar{top:7px!important;max-width:calc(100% - 16px)!important;padding:4px 10px!important}#v .building-flow-label{font-size:9px}#v .walk-pad{bottom:48px;right:8px}#v #walkHint{left:8px;bottom:12px;max-width:calc(100% - 125px);font-size:9px;padding:5px 7px}}
+#v #walkHint{position:absolute;z-index:8;left:14px;bottom:18px;max-width:calc(100% - 190px);padding:7px 11px;border:1px solid #d7c6aa66;border-radius:11px;background:#273b31e8;color:#fff7e8;font:600 11px/1.6 Tajawal,system-ui,sans-serif;pointer-events:none;box-shadow:0 5px 16px #1a271f33}
+ @media(max-width:600px){#v #roomBar{top:7px!important;max-width:calc(100% - 16px)!important;padding:4px 10px!important}#v .building-flow-label{font-size:9px}#v .walk-pad{bottom:48px;right:8px}#v #walkHint{left:8px;bottom:12px;max-width:calc(100% - 175px);font-size:9px;padding:5px 7px}}
 
 #ui .speech-soap-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0}
 #ui .speech-soap-cell{display:flex;flex-direction:column;gap:6px;padding:10px;border:1px solid #d8c8b1;border-radius:13px;background:#fffaf2;color:#355246;font-size:12px;font-weight:700}
@@ -1515,7 +1515,7 @@ header .birthday-return{background:#e9dfd1!important;border-color:#e9dfd1!import
 @media(max-width:620px){#ui .speech-soap-grid{grid-template-columns:1fr}}
 </style>
 <script type="importmap">{"imports":{"three":"./assets/vendor/three.module.js","three/addons/":"./assets/vendor/"}}</script>
-</head><body><header><span class="clinic-brand">🧠 مركز رورو الصغير · الكلام والمشاعر</span><button id="snd" type="button" aria-label="تشغيل الصوت">🔇</button><button id="achievementsBtn" type="button" aria-haspopup="dialog">🏅 الإنجازات</button><button id="speechWingBtn" type="button" class="speech-clinic-link" style="margin-inline:6px;padding:4px 10px;border-radius:10px;background:#6de0c522;border:1px solid #6de0c555;color:#c7f7eb;font-size:12px;font-family:inherit;cursor:pointer;white-space:nowrap">🗣️ جناح التخاطب</button><a class="birthday-return" href="/">ارجعي لهدية عيد ميلادك</a></header><div id="v"><div id="sceneStatus" role="status" aria-live="polite">جاري تجهيز مركز رورو الصغير وتحميل الشخصيات...</div><div id="stageBubbles" class="stage-bubbles" aria-hidden="true"></div><div id="walkHint" aria-hidden="true">اسحبي لتلفّي · اضغطي على الأرض للمشي · الأسهم للتحرك</div><div id="roomBar" class="room-bar" role="status" aria-label="مسار المبنى"><span class="building-flow-label">🏥 مبنى واحد متصل · الاستقبال ← العلاج النفسي ← التخاطب ← المكتب</span></div><div id="walkPad" class="walk-pad" aria-label="التحرك داخل المركز"><button type="button" data-dir="fwd" style="grid-column:2;grid-row:1">⬆️</button><button type="button" data-dir="left" style="grid-column:1;grid-row:2">⬅️</button><button type="button" data-dir="back" style="grid-column:2;grid-row:2">⬇️</button><button type="button" data-dir="right" style="grid-column:3;grid-row:2">➡️</button></div><div id="camBar" class="cam-bar" role="group" aria-label="زوايا الكاميرا"></div></div><div id="ui">
+</head><body><header><span class="clinic-brand">🧠 مركز رورو الصغير · الكلام والمشاعر</span><button id="snd" type="button" aria-label="تشغيل الصوت">🔇</button><button id="achievementsBtn" type="button" aria-haspopup="dialog">🏅 الإنجازات</button><button id="speechWingBtn" type="button" class="speech-clinic-link" style="margin-inline:6px;padding:4px 10px;border-radius:10px;background:#6de0c522;border:1px solid #6de0c555;color:#c7f7eb;font-size:12px;font-family:inherit;cursor:pointer;white-space:nowrap">🗣️ جناح التخاطب</button><a class="birthday-return" href="/">ارجعي لهدية عيد ميلادك</a></header><div id="v"><div id="sceneStatus" role="status" aria-live="polite">جاري تجهيز مركز رورو الصغير وتحميل الشخصيات...</div><div id="stageBubbles" class="stage-bubbles" aria-hidden="true"></div><div id="walkHint" aria-hidden="true">اسحبي لتدوير الكاميرا · الأسهم أو WASD للحركة · ↻ لإعادة النظر</div><div id="roomBar" class="room-bar" role="status" aria-label="مسار المبنى"><span class="building-flow-label">🏥 مبنى واحد متصل · الاستقبال ← العلاج النفسي ← التخاطب ← المكتب</span></div><div id="walkPad" class="walk-pad" aria-label="التحكم في الحركة والكاميرا"><button type="button" data-action="reset-camera" aria-label="إعادة توجيه الكاميرا" title="إعادة توجيه الكاميرا" style="grid-column:1;grid-row:1">↻</button><button type="button" data-dir="fwd" aria-label="تحرك للأمام" style="grid-column:2;grid-row:1">⬆️</button><button type="button" data-dir="left" aria-label="تحرك لليسار" style="grid-column:1;grid-row:2">⬅️</button><button type="button" data-dir="back" aria-label="تحرك للخلف" style="grid-column:2;grid-row:2">⬇️</button><button type="button" data-dir="right" aria-label="تحرك لليمين" style="grid-column:3;grid-row:2">➡️</button></div><div id="camBar" class="cam-bar" role="group" aria-label="زوايا الكاميرا"></div></div><div id="ui">
 <section id="gameHud" aria-label="حالة اللعبة">
  <div class="game-hud-top">
   <div class="game-hud-title"><small id="hudCaseLabel">رحلة العيادة</small><strong id="hudStageLabel">اختاري حالة لبدء اللعب</strong></div>
@@ -5569,18 +5569,20 @@ function liveHumans(t,delta){
 }
 // Building room navigation + Free-Walk Exploration + Camera presets + floating 3D head bubbles
 let buildingRoom='walk';window.__clinicRoom='walk';
-let walkPos=V3(-9.2,1.72,5.35),walkYaw=0,walkPitch=-.08,walkTarget=null;
+let walkPos=V3(-9.2,1.72,2.05),walkYaw=0,walkPitch=-.08,walkTarget=null;
 const walkKeys={fwd:false,back:false,left:false,right:false};
 const walkPadEl=document.getElementById('walkPad');
 if(walkPadEl){
  walkPadEl.querySelectorAll('button').forEach(b=>{
   const dir=b.dataset.dir;
   const set=(v)=>{if(dir)walkKeys[dir]=v;walkTarget=null};
-  b.addEventListener('pointerdown',event=>{set(true);try{b.setPointerCapture(event.pointerId)}catch(_){}});
+  b.addEventListener('click',()=>{if(b.dataset.action==='reset-camera'){walkYaw=0;walkPitch=-.08;walkTarget=null;camTargetYaw=0;camTargetPitch=0}});
+  b.addEventListener('pointerdown',event=>{if(b.dataset.action==='reset-camera')return;set(true);try{b.setPointerCapture(event.pointerId)}catch(_){}});
   b.addEventListener('pointerup',()=>set(false));
   b.addEventListener('pointercancel',()=>set(false));
   b.addEventListener('lostpointercapture',()=>set(false));
  });
+ walkPadEl.classList.add('visible');
 }
 window.addEventListener('keydown',e=>{
  if(buildingRoom!=='walk'||['TEXTAREA','INPUT'].includes(document.activeElement?.tagName))return;
@@ -5751,7 +5753,7 @@ function updateFloatingHeadBubble(){
  headBubbleEl.style.top=Math.round(sy)+'px';
  headBubbleEl.style.opacity='1';
 }
-let curCamX=-9.2,curCamY=2.8,curCamZ=3.05,curLookX=-9.2,curLookY=1.45,curLookZ=-1.35;
+let curCamX=-9.2,curCamY=2.38,curCamZ=2.05,curLookX=-9.2,curLookY=1.36,curLookZ=-1.25;
 R.setAnimationLoop(()=>{const d=Math.min(clock.getDelta(),.05),t=clock.elapsedTime,e=Math.min(d*3,1);mixer?.update(d);talk-=d;
  L.intensity=2.08+Math.sin(t*.12)*.08;
  const trustWarmth=T.MathUtils.clamp((trust-.3)/.55,0,1);
