@@ -3439,6 +3439,14 @@ function syncDoctorOfficePresence(room){
    doctor.base[name]={q:doctor.B[name].quaternion.clone(),p:doctor.B[name].position.clone()};
    doctor.motionQ[name]=doctor.B[name].quaternion.clone();
   }
+ }else if(room==='walk'){
+  restoreHome();
+  doctor.root.position.set(walkPos.x,doctor.standingRootY,walkPos.z);
+  doctor.model.position.copy(doctor.standingModelPosition);
+  doctor.root.rotation.set(0,walkPlayerYaw,0);
+  doctor.base=cloneRigPose(doctor.standingBase);applyRigPose(doctor,doctor.base);
+  doctor.transition=null;doctor.walking=null;doctor.poseMode='standing';doctor.chair=doctorChair;
+  doctor.motionQ={};for(const name in doctor.base)doctor.motionQ[name]=doctor.base[name].q.clone();
  }else{
   doctor.chair=doctorChair;
   restoreHome();
@@ -3472,10 +3480,10 @@ function faceRigTowardWorldPoint(h,target){
 }
 
 function setClinicRoom(room){
- // Keep the logical workflow, but never swap the physical scene or snap the camera to another room.
+ // Keep one physical building; let the camera travel to the selected room anchor.
  const changed=window.__clinicRoom!==room;
  window.__clinicRoom=room;
- buildingRoom='walk';
+ buildingRoom=room;
  if(changed){
   const destinations={
    lobby3d:V3(-9.2,1.72,2.55),
@@ -3485,11 +3493,12 @@ function setClinicRoom(room){
    journey:V3(-3.55,1.72,2.55)
   };
   if(destinations[room])walkTarget=destinations[room];
+  else if(room==='walk')walkTarget=null;
   if(room==='lobby3d'&&Math.abs(walkPos.x+9.2)<2.0){walkYaw=0;walkPitch=-.08;}
  }
  syncDoctorOfficePresence(room);
  if(roomBarEl)roomBarEl.querySelectorAll('.room-btn').forEach(button=>button.classList.toggle('active',false));
- if(walkPadEl)walkPadEl.classList.add('visible');
+ if(walkPadEl)walkPadEl.classList.toggle('visible',room==='walk');
  updateGameHud();
 }
 function childRigForCase(){return H[c?.model||(c?.n==='مريم'?'mariam':c?.n==='يوسف'?'youssef':'selim')]}
@@ -5303,23 +5312,38 @@ async function walkRigTo(h,points,duration=1900){
  if(total<.04)return;
  await new Promise(resolve=>{
   h.poseMode='walking';
-  h.walking={path,lengths,total,duration:Math.max(500,duration),started:performance.now(),onComplete:resolve};
+  h.walking={path,lengths,total,duration:Math.max(650,duration,total/1.30*1000),started:performance.now(),onComplete:resolve};
  });
 }
-function rigWalkFrame(h,t){
+function applyWalkGait(h,stridePhase){
+ const leftSwing=Math.sin(stridePhase),rightSwing=Math.sin(stridePhase+Math.PI);
+ turnBone(h,'LThigh',AX,leftSwing*.43);turnBone(h,'RThigh',AX,rightSwing*.43);
+ turnBone(h,'LCalf',AX,Math.max(0,-leftSwing)*.68);turnBone(h,'RCalf',AX,Math.max(0,-rightSwing)*.68);
+ turnBone(h,'LFoot',AX,Math.max(0,leftSwing)*.10);turnBone(h,'RFoot',AX,Math.max(0,rightSwing)*.10);
+ turnBone(h,'LUpperArm',AX,-leftSwing*.19);turnBone(h,'RUpperArm',AX,-rightSwing*.19);
+ turnBone(h,'Spine1',AX,Math.sin(stridePhase*2)*.014);
+}
+function rigWalkFrame(h,t,delta){
  const walk=h.walking;if(!walk)return;
- const progress=T.MathUtils.clamp((t-walk.started)/walk.duration,0,1);
- let remaining=walk.total*progress,segment=0;
+ const rawProgress=T.MathUtils.clamp((t-walk.started)/walk.duration,0,1);
+ const progress=rawProgress*rawProgress*(3-2*rawProgress);
+ const distance=walk.total*progress;
+ let remaining=distance,segment=0;
  while(segment<walk.lengths.length-1&&remaining>walk.lengths[segment]){remaining-=walk.lengths[segment];segment++}
  const a=walk.path[segment],b=walk.path[segment+1],length=walk.lengths[segment]||1;
  const k=T.MathUtils.clamp(remaining/length,0,1);
- h.root.position.set(T.MathUtils.lerp(a.x,b.x,k),h.standingRootY,T.MathUtils.lerp(a.z,b.z,k));
- h.root.rotation.y=Math.atan2(b.x-a.x,b.z-a.z);
- const stride=Math.sin(t*.010);
- turnBone(h,'LThigh',AX,stride*.34);turnBone(h,'RThigh',AX,-stride*.34);
- turnBone(h,'LCalf',AX,Math.max(0,-stride)*.55);turnBone(h,'RCalf',AX,Math.max(0,stride)*.55);
- turnBone(h,'LUpperArm',AX,-stride*.16);turnBone(h,'RUpperArm',AX,stride*.16);
- if(progress>=1){
+ const stridePhase=distance/1.18*Math.PI*2;
+ let lookRemaining=Math.min(walk.total,distance+.32),lookSegment=0;
+ while(lookSegment<walk.lengths.length-1&&lookRemaining>walk.lengths[lookSegment]){lookRemaining-=walk.lengths[lookSegment];lookSegment++}
+ const lookA=walk.path[lookSegment],lookB=walk.path[lookSegment+1],lookLength=walk.lengths[lookSegment]||1,lookK=T.MathUtils.clamp(lookRemaining/lookLength,0,1);
+ const lookX=T.MathUtils.lerp(lookA.x,lookB.x,lookK),lookZ=T.MathUtils.lerp(lookA.z,lookB.z,lookK);
+ let targetYaw=Math.atan2(lookX-T.MathUtils.lerp(a.x,b.x,k),lookZ-T.MathUtils.lerp(a.z,b.z,k));
+ if(Math.hypot(lookX-T.MathUtils.lerp(a.x,b.x,k),lookZ-T.MathUtils.lerp(a.z,b.z,k))<.02)targetYaw=Math.atan2(b.x-a.x,b.z-a.z);
+ const yawDelta=Math.atan2(Math.sin(targetYaw-h.root.rotation.y),Math.cos(targetYaw-h.root.rotation.y));
+ h.root.rotation.y+=yawDelta*(1-Math.exp(-Math.max(.001,delta)*8));
+ h.root.position.set(T.MathUtils.lerp(a.x,b.x,k),h.standingRootY+Math.abs(Math.sin(stridePhase))*.012,T.MathUtils.lerp(a.z,b.z,k));
+ applyWalkGait(h,stridePhase);
+ if(rawProgress>=1){
   h.root.position.set(walk.path.at(-1).x,h.standingRootY,walk.path.at(-1).z);
   h.walking=null;h.poseMode='standing';
   const done=walk.onComplete;walk.onComplete=null;done?.();
@@ -5416,19 +5440,20 @@ function liveHumans(t,delta){
   const h=H[n],isKid=['selim','mariam','youssef'].includes(n),isChild=n===kidKey,isAdult=n===adult,isReceptionist=n==='receptionist';
   if(h.transition)updateRigTransition(h,performance.now());
   else if(h.walking){h.base=cloneRigPose(h.standingBase);}
-  else if(h.poseMode==='standing'){h.base=cloneRigPose(h.standingBase);}
+  else if(h.poseMode==='standing'||(n==='roro'&&logicalRoom==='walk')){h.base=cloneRigPose(h.standingBase);}
   const receptionVisible=isReceptionist&&['lobby3d','walk','journey'].includes(logicalRoom);
   const activeJourney=clinicJourney?.phase&&clinicJourney.phase!=='idle'&&clinicJourney.phase!=='finished';
   const patientVisible=!speechModeActive&&(isChild||isAdult)&&activeJourney&&
    ['arrival','checkin','waiting','walking-to-session','consultation','inviting-caregiver'].includes(clinicJourney.phase)&&
    (!isAdult||clinicJourney.phase!=='consultation'||clinicJourney.adultInOffice||logicalRoom==='lobby3d');
   const speechCharactersVisible=speechModeActive&&speechCaseSelected&&(isChild||isAdult);
-  const roroVisible=n==='roro'&&['psych','office','speech'].includes(logicalRoom);
+   const roroVisible=n==='roro'&&['psych','office','speech','walk'].includes(logicalRoom);
   const psychCharactersVisible=!speechModeActive&&logicalRoom==='psych'&&(isChild||isAdult);
   h.root.visible=receptionVisible||roroVisible||patientVisible||speechCharactersVisible||psychCharactersVisible;
   if(!h.root.visible)continue;
   for(const b in h.base){h.B[b].quaternion.copy(h.base[b].q);h.B[b].position.copy(h.base[b].p);}
-  if(h.walking)rigWalkFrame(h,performance.now());
+  if(h.walking)rigWalkFrame(h,performance.now(),delta);
+  else if(n==='roro'&&logicalRoom==='walk'&&walkPlayerSpeed>.08)applyWalkGait(h,walkCycleDistance/1.18*Math.PI*2);
   const isDoctorSpeaking=activeSpeaker==='roro'&&n==='roro';
   const isReceptionistSpeaking=activeSpeaker==='receptionist'&&isReceptionist;
   const isCurrentCharacter=
@@ -5598,14 +5623,14 @@ function liveHumans(t,delta){
 }
 // Building room navigation + Free-Walk Exploration + Camera presets + floating 3D head bubbles
 let buildingRoom='walk';window.__clinicRoom='walk';
-let walkPos=V3(-9.2,1.72,2.05),walkYaw=0,walkPitch=-.08,walkTarget=null;
+let walkPos=V3(-9.2,.045,.45),walkYaw=0,walkPitch=-.08,walkTarget=null,walkVelocityX=0,walkVelocityZ=0,walkPlayerYaw=0,walkCycleDistance=0,walkPlayerSpeed=0;
 const walkKeys={fwd:false,back:false,left:false,right:false};
 const walkPadEl=document.getElementById('walkPad');
 if(walkPadEl){
  walkPadEl.querySelectorAll('button').forEach(b=>{
   const dir=b.dataset.dir;
   const set=(v)=>{if(dir)walkKeys[dir]=v;walkTarget=null};
-  b.addEventListener('click',()=>{if(b.dataset.action==='reset-camera'){walkYaw=0;walkPitch=-.08;walkTarget=null;camTargetYaw=0;camTargetPitch=0}});
+  b.addEventListener('click',()=>{if(b.dataset.action==='reset-camera'){walkYaw=0;walkPitch=-.08;walkTarget=null;walkVelocityX=0;walkVelocityZ=0;camTargetYaw=0;camTargetPitch=0}});
   b.addEventListener('pointerdown',event=>{if(b.dataset.action==='reset-camera')return;set(true);try{b.setPointerCapture(event.pointerId)}catch(_){}});
   b.addEventListener('pointerup',()=>set(false));
   b.addEventListener('pointercancel',()=>set(false));
@@ -5632,6 +5657,7 @@ window.addEventListener('keyup',e=>{
 window.addEventListener('blur',()=>{Object.keys(walkKeys).forEach(key=>{walkKeys[key]=false});walkTarget=null});
 const roomBarEl=document.getElementById('roomBar');
 function enterBuildingRoom(room){
+ const previousRoom=window.__clinicRoom,previousPlayer=H.roro?.root.position.clone(),previousYaw=H.roro?.root.rotation.y||walkYaw;
  if(camPreset==='roro360'&&room!=='office'){camPreset='auto';setRoroInspectionMode(false);}
  if(room!=='speech'){speechModeActive=false;speechCaseSelected=false;speechSetHud(true);}
  if(room==='speech'){speechModeActive=true;setClinicRoom('speech');speechLobby();return}
@@ -5639,8 +5665,10 @@ function enterBuildingRoom(room){
  if(roomBarEl)roomBarEl.querySelectorAll('.room-btn').forEach(b=>b.classList.toggle('active',b.dataset.room===room));
  if(walkPadEl)walkPadEl.classList.toggle('visible',room==='walk');
  if(room==='walk'){
-  walkPos.set(curCamX,1.72,Math.min(5.35,Math.max(-3.0,curCamZ)));
-  walkTarget=null;
+  if(previousRoom!=='walk'&&previousPlayer){walkPos.set(previousPlayer.x,.045,previousPlayer.z);walkYaw=previousYaw;walkPlayerYaw=previousYaw;walkCycleDistance=0;}
+  walkTarget=null;walkVelocityX=0;walkVelocityZ=0;
+  walkPlayerSpeed=0;
+  if(H.roro){const doctor=H.roro;doctor.root.position.set(walkPos.x,doctor.standingRootY,walkPos.z);doctor.model.position.copy(doctor.standingModelPosition);doctor.root.rotation.set(0,walkPlayerYaw,0);doctor.base=cloneRigPose(doctor.standingBase);applyRigPose(doctor,doctor.base);doctor.transition=null;doctor.walking=null;doctor.poseMode='standing';doctor.motionQ={};for(const name in doctor.base)doctor.motionQ[name]=doctor.base[name].q.clone();}
   screen('🚶 وضع التجوّل الحر في مركز د. رورو','المركز مبنى واحد متصل. اسحبي المشهد لتلفّي الكاميرا، واضغطي على الأرضية للمشي، أو استخدمي الأسهم. هتوصلي للاستقبال وغرف الجلسات والمكتب وجناح التخاطب عبر الممر الداخلي من غير قفز بين مشاهد.');
   btn('🏛️ بهو المركز',()=>enterBuildingRoom('lobby3d'));
   btn('🧠 غرفة العلاج النفسي',()=>enterBuildingRoom('psych'));
@@ -5782,7 +5810,7 @@ function updateFloatingHeadBubble(){
  headBubbleEl.style.top=Math.round(sy)+'px';
  headBubbleEl.style.opacity='1';
 }
-let curCamX=-9.2,curCamY=2.38,curCamZ=2.05,curLookX=-9.2,curLookY=1.36,curLookZ=-1.25;
+let curCamX=-9.2,curCamY=2.05,curCamZ=3.0,curLookX=-9.2,curLookY=1.20,curLookZ=.45;
 R.setAnimationLoop(()=>{const d=Math.min(clock.getDelta(),.05),t=clock.elapsedTime,e=Math.min(d*3,1);mixer?.update(d);talk-=d;
  L.intensity=2.08+Math.sin(t*.12)*.08;
  const doorAngle=Math.abs(walkPos.x+9.2)<1.7&&walkPos.z>2.25?1.02:.62,doorEase=calm?1:Math.min(d*2.4,1);
@@ -5822,41 +5850,62 @@ R.setAnimationLoop(()=>{const d=Math.min(clock.getDelta(),.05),t=clock.elapsedTi
  const adultKey=activeSpeechCase?.adultModel||c?.adultModel||(name==='يوسف'?'father':'parent');
  const activeCam=camPreset==='auto'?(activeSpeaker==='roro'?'roro':activeSpeaker==='child'?'child':activeSpeaker==='adult'?'adult':'wide'):camPreset;
  const logicalRoom=window.__clinicRoom||'psych';
- const lobbyFov=logicalRoom==='lobby3d'?58:logicalRoom==='speech'?46:40;
+ const lobbyFov=logicalRoom==='lobby3d'?58:logicalRoom==='speech'?46:logicalRoom==='walk'?52:40;
  if(Math.abs(C.fov-lobbyFov)>.01){C.fov=lobbyFov;C.updateProjectionMatrix();}
  let tCamX=-.42,tCamY=narrowViewport?2.12:2.05,tCamZ=far,tLookX=-.42,tLookY=1.18,tLookZ=-.5;
  if(buildingRoom==='walk'){
   const previousX=walkPos.x,previousZ=walkPos.z;
-  const speed=2.55*d;
-  const fwdX=-Math.sin(walkYaw),fwdZ=-Math.cos(walkYaw),rightX=Math.cos(walkYaw),rightZ=-Math.sin(walkYaw);
-  if(walkKeys.fwd){walkPos.x+=fwdX*speed;walkPos.z+=fwdZ*speed;}
-  if(walkKeys.back){walkPos.x-=fwdX*speed;walkPos.z-=fwdZ*speed;}
-  if(walkKeys.right){walkPos.x+=rightX*speed;walkPos.z+=rightZ*speed;}
-  if(walkKeys.left){walkPos.x-=rightX*speed;walkPos.z-=rightZ*speed;}
+  const speed=1.55*d,fwdX=-Math.sin(walkYaw),fwdZ=-Math.cos(walkYaw),rightX=Math.cos(walkYaw),rightZ=-Math.sin(walkYaw);
+  let desiredX=(walkKeys.fwd?fwdX:0)-(walkKeys.back?fwdX:0)+(walkKeys.right?rightX:0)-(walkKeys.left?rightX:0);
+  let desiredZ=(walkKeys.fwd?fwdZ:0)-(walkKeys.back?fwdZ:0)+(walkKeys.right?rightZ:0)-(walkKeys.left?rightZ:0);
   if(walkTarget){
    const toT=walkTarget.clone().sub(walkPos);toT.y=0;
-   if(toT.length()<.12)walkTarget=null;
-   else{toT.normalize();walkPos.x+=toT.x*speed;walkPos.z+=toT.z*speed;}
+   if(toT.length()<.16)walkTarget=null;
+   else{
+    toT.normalize();desiredX=toT.x;desiredZ=toT.z;
+    const desiredYaw=Math.atan2(-toT.x,-toT.z),turnDelta=Math.atan2(Math.sin(desiredYaw-walkYaw),Math.cos(desiredYaw-walkYaw));
+    walkYaw+=turnDelta*(1-Math.exp(-d*5.5));
+   }
   }
+  const inputLength=Math.hypot(desiredX,desiredZ);
+  if(inputLength>1){desiredX/=inputLength;desiredZ/=inputLength;}
+  const moveEase=1-Math.exp(-d*(inputLength>.001?8:12));
+  walkVelocityX+=(desiredX-walkVelocityX)*moveEase;walkVelocityZ+=(desiredZ-walkVelocityZ)*moveEase;
+  walkPos.x+=walkVelocityX*speed;walkPos.z+=walkVelocityZ*speed;
   let nextWalkX=T.MathUtils.clamp(walkPos.x,-13.05,23.05);
   let nextWalkZ=T.MathUtils.clamp(walkPos.z,-3.08,5.45);
+  if(nextWalkX!==walkPos.x)walkVelocityX=0;
+  if(nextWalkZ!==walkPos.z)walkVelocityZ=0;
   // Keep the camera inside the building shell. Only the reception's double entrance is passable.
   const crossesFront=(previousZ<=3.42&&nextWalkZ>3.42)||(previousZ>3.42&&nextWalkZ<=3.42);
   const throughMainEntrance=nextWalkX>=-10.55&&nextWalkX<=-7.85;
-  if(crossesFront&&!throughMainEntrance)nextWalkZ=previousZ;
+  if(crossesFront&&!throughMainEntrance){nextWalkZ=previousZ;walkVelocityZ=0;}
   // Internal partitions contain wide physical openings at the front-side circulation spine.
   const partitionCross=[-4.42,4.42,13.98,22.82].find(boundary=>(previousX-boundary)*(nextWalkX-boundary)<0);
   if(partitionCross){
    const withinOpening=partitionCross===13.98
     ? nextWalkZ>=-.20&&nextWalkZ<=3.55
     : partitionCross===22.82?false:nextWalkZ>=-.28;
-   if(!withinOpening)nextWalkX=previousX;
+   if(!withinOpening){nextWalkX=previousX;walkVelocityX=0;}
   }
   walkPos.x=nextWalkX;walkPos.z=nextWalkZ;
-  tCamX=walkPos.x;tCamY=walkPos.y;tCamZ=walkPos.z;
-  tLookX=walkPos.x-Math.sin(walkYaw)*3.0;
-  tLookY=walkPos.y+Math.sin(walkPitch)*2.2;
-  tLookZ=walkPos.z-Math.cos(walkYaw)*3.0;
+  walkPlayerSpeed=Math.hypot(walkVelocityX,walkVelocityZ)*1.55;
+  if(H.roro){
+   const doctor=H.roro;
+   doctor.root.position.set(walkPos.x,doctor.standingRootY,walkPos.z);
+   if(walkPlayerSpeed>.08){
+    const desiredYaw=Math.atan2(walkVelocityX,walkVelocityZ),turnDelta=Math.atan2(Math.sin(desiredYaw-walkPlayerYaw),Math.cos(desiredYaw-walkPlayerYaw));
+    walkPlayerYaw+=turnDelta*(1-Math.exp(-d*7));walkCycleDistance+=walkPlayerSpeed*d;
+    doctor.poseMode='walking';
+   }else doctor.poseMode='standing';
+   doctor.root.rotation.set(0,walkPlayerYaw,0);
+  }
+  else walkPlayerSpeed=0;
+  const orbitElevation=.35+walkPitch,orbitDistance=2.65*Math.cos(orbitElevation);
+  tCamX=walkPos.x+Math.sin(walkYaw)*orbitDistance;
+  tCamY=walkPos.y+1.12+2.65*Math.sin(orbitElevation);
+  tCamZ=walkPos.z+Math.cos(walkYaw)*orbitDistance;
+  tLookX=walkPos.x;tLookY=walkPos.y+1.12;tLookZ=walkPos.z;
  }else if(buildingRoom==='lobby3d'&&clinicJourney?.phase!=='idle'&&camPreset==='child'&&childRigForCase()?.B?.Head){
   const hp=childRigForCase().B.Head.getWorldPosition(V3());
   tCamX=hp.x+.2;tCamY=hp.y+.18;tCamZ=Math.min(3.15,hp.z+1.3);tLookX=hp.x;tLookY=hp.y-.12;tLookZ=hp.z;
@@ -5882,7 +5931,7 @@ R.setAnimationLoop(()=>{const d=Math.min(clock.getDelta(),.05),t=clock.elapsedTi
   }
  }else if(buildingRoom==='journey'){
   const movingRig=clinicJourney?.phase==='inviting-caregiver'?adultRigForCase():childRigForCase();
-  if(movingRig){tCamX=movingRig.root.position.x-.15;tCamY=2.35;tCamZ=movingRig.root.position.z+5.2;tLookX=movingRig.root.position.x;tLookY=1.25;tLookZ=movingRig.root.position.z-.2;}
+  if(movingRig){tCamX=movingRig.root.position.x-.15;tCamY=2.35;tCamZ=Math.min(3.05,movingRig.root.position.z+3.0);tLookX=movingRig.root.position.x;tLookY=1.25;tLookZ=movingRig.root.position.z-.2;}
  }else if(buildingRoom==='office'&&camPreset==='roro360'&&H.roro?.B?.Pelvis){
   const pelvis=H.roro.B.Pelvis.getWorldPosition(V3()),targetY=pelvis.y+.68,radius=5.0,elevation=roroOrbitPitch;
   tCamX=pelvis.x+Math.sin(roroOrbitYaw)*radius*Math.cos(elevation);tCamY=targetY+Math.sin(elevation)*radius;tCamZ=pelvis.z+Math.cos(roroOrbitYaw)*radius*Math.cos(elevation);
@@ -5892,6 +5941,10 @@ R.setAnimationLoop(()=>{const d=Math.min(clock.getDelta(),.05),t=clock.elapsedTi
   tCamX=hp.x-.2;tCamY=hp.y+.15;tCamZ=hp.z+2.8;tLookX=hp.x;tLookY=hp.y-.12;tLookZ=hp.z;
  }else if(buildingRoom==='office'){
   tCamX=9.2;tCamY=2.3;tCamZ=3.05;tLookX=9.2;tLookY=1.42;tLookZ=-.45;
+ }else if(buildingRoom==='speech'){
+  tCamX=18.4;tCamY=2.35;tCamZ=2.90;tLookX=18.4;tLookY=1.20;tLookZ=-.35;
+ }else if(buildingRoom==='psych'){
+  tCamX=-.42;tCamY=2.18;tCamZ=2.45;tLookX=-.42;tLookY=1.18;tLookZ=-.70;
  }else if(activeCam==='child'&&H[kidKey]?.B?.Head){
   const hp=H[kidKey].B.Head.getWorldPosition(V3());
   tCamX=hp.x+.25;tCamY=hp.y+.12;tCamZ=hp.z+2.25;tLookX=hp.x;tLookY=hp.y-.12;tLookZ=hp.z;
@@ -5902,7 +5955,7 @@ R.setAnimationLoop(()=>{const d=Math.min(clock.getDelta(),.05),t=clock.elapsedTi
   const hp=H[adultKey].B.Head.getWorldPosition(V3());
   tCamX=hp.x+.15;tCamY=hp.y+.12;tCamZ=hp.z+2.35;tLookX=hp.x;tLookY=hp.y-.12;tLookZ=hp.z;
  }
- const camK=Math.min(d*3.2,1);
+ const camK=1-Math.exp(-d*4.8);
  curCamX+=(tCamX+camYaw*1.4-curCamX)*camK;curCamY+=(tCamY+camPitch*.8-curCamY)*camK;curCamZ+=(tCamZ-curCamZ)*camK;
  curLookX+=(tLookX+camYaw*.4-curLookX)*camK;curLookY+=(tLookY+camPitch*.35-curLookY)*camK;curLookZ+=(tLookZ-curLookZ)*camK;
  C.position.set(curCamX+(calm?0:Math.sin(t*.12)*.022),curCamY,curCamZ);
