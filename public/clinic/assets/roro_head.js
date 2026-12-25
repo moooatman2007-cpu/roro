@@ -296,8 +296,8 @@ export async function fillRoroHead(T, head, neckBone, hijabMat, base, targets, m
   const forward = new T.Vector3(0, 0, 1).transformDirection(model.matrixWorld);
   const spineWorld = bones.Spine2.getWorldPosition(new T.Vector3());
   const chestCenter = spineWorld.clone()
-    .addScaledVector(up, -0.075)
-    .addScaledVector(forward, 0.15);
+    .addScaledVector(up, -0.145)
+    .addScaledVector(forward, 0.17);
 
   for (let row = 0; row <= drapeRows; row++) {
     const t = row / drapeRows;
@@ -318,16 +318,16 @@ export async function fillRoroHead(T, head, neckBone, hijabMat, base, targets, m
         );
         const topWorld = sourceSkinnedMesh.localToWorld(topLocal);
         const bottomWorld = chestCenter.clone()
-           .addScaledVector(right, s * 0.285)
-          .addScaledVector(up, 0.018 * (1 - Math.abs(s)) - 0.004 * Math.abs(s))
+           .addScaledVector(right, s * 0.345)
+          .addScaledVector(up, -0.018 + 0.034 * Math.abs(s))
           .addScaledVector(forward, 0.018 * (1 - Math.abs(s)));
 
         const point = topWorld.lerp(bottomWorld, t);
         const envelope = Math.sin(Math.PI * t);
         const asymmetry = s < 0 ? 1.18 : 0.82;
-        const foldA = Math.sin(t * 15.7 + s * 8.9 + 0.65) * 0.0045;
-        const foldB = Math.sin(t * 27.3 - s * 5.7 + 1.8) * 0.0023;
-        const foldC = Math.sin(t * 8.2 + s * 13.1 + 0.3) * 0.0017;
+        const foldA = Math.sin(t * 15.7 + s * 8.9 + 0.65) * 0.009;
+        const foldB = Math.sin(t * 27.3 - s * 5.7 + 1.8) * 0.0045;
+        const foldC = Math.sin(t * 8.2 + s * 13.1 + 0.3) * 0.0032;
         point.addScaledVector(forward, (foldA + foldB) * envelope * asymmetry);
         point.addScaledVector(right, foldC * envelope);
         point.addScaledVector(up, Math.sin(t * 10.8 + s * 6.2) * 0.0018 * envelope);
