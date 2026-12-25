@@ -1,5 +1,5 @@
 import { chromium } from '../../.qa/node_modules/playwright/index.mjs';
-import { mkdir } from 'node:fs/promises';
+import { mkdir, writeFile } from 'node:fs/promises';
 
 const outputDir = 'artifacts/roro-views';
 await mkdir(outputDir, { recursive: true });
@@ -105,6 +105,7 @@ try {
   ];
   const canvas = page.locator('#v canvas');
   await canvas.waitFor({ state: 'visible', timeout: 30000 });
+  const cdp = await page.context().newCDPSession(page);
   for (const view of views) {
     await page.evaluate(({ position, target }) => {
       window.__roroQaView = { position, target };
@@ -113,7 +114,13 @@ try {
     console.log('[qa] capturing ' + view.name);
     const box = await canvas.boundingBox();
     if (!box) throw new Error('The 3D canvas has no visible bounds for ' + view.name);
-    await page.screenshot({ path: `${outputDir}/${view.name}.png`, clip: box, animations: 'disabled', timeout: 30000 });
+    const captured = await cdp.send('Page.captureScreenshot', {
+      format: 'png',
+      fromSurface: true,
+      captureBeyondViewport: false,
+      clip: { x: box.x, y: box.y, width: box.width, height: box.height, scale: 1 }
+    });
+    await writeFile(`${outputDir}/${view.name}.png`, Buffer.from(captured.data, 'base64'));
   }
   await page.evaluate(status => {
     window.__roroQaReport = status;
