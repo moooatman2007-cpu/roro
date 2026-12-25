@@ -283,7 +283,10 @@ describe("Roro clinic learning game", () => {
     const bodyAsset = readFileSync(resolve(process.cwd(), "public/clinic/assets/roro_body_custom.svg"), "utf8");
     expect(faceAsset).toContain("../../review-images/doctor-reference/WhatsApp%20Image%202026-12-25%20at%2012.35.28%20AM.jpeg");
     expect(faceAsset).toContain('mask="url(#faceSilhouette)"');
-    expect(faceAsset).toContain('viewBox="0 0 580 800"');
+    expect(faceAsset).toContain('viewBox="75 90 570 770"');
+    expect(faceAsset).toContain("M360 145");
+    expect(html).toContain("const cheekWidth=1.46+0.08*Math.exp");
+    expect(html).toContain("poseHandToDesk(B,'L',V3(deskCenter.x+.13,deskTop,deskBack))");
     expect(bodyAsset).toContain("url(#hound)");
     expect(bodyAsset).toContain("../../review-images/doctor-reference/WhatsApp%20Image%202026-12-25%20at%2012.35.28%20AM.jpeg");
     expect(bodyAsset).toContain('fill="#10192d"');
