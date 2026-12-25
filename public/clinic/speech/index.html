@@ -1150,8 +1150,8 @@ function loadPerson(n, height){
         const deskCenter = doctorDeskBounds.getCenter(V3());
         const deskTop = doctorDeskBounds.max.y + 0.025;
         const deskBack = doctorDeskBounds.min.z + 0.18;
-        poseRoroHandToDesk(B, 'L', V3(deskCenter.x + 0.21, deskTop, deskBack + 0.018));
-        poseRoroHandToDesk(B, 'R', V3(deskCenter.x - 0.21, deskTop, deskBack + 0.018));
+        poseRoroHandToDesk(B, 'L', V3(deskCenter.x + 0.17, deskTop, deskBack + 0.035));
+        poseRoroHandToDesk(B, 'R', V3(deskCenter.x - 0.17, deskTop, deskBack + 0.035));
         m.updateWorldMatrix(true, true);
         dressDrRoro(m, B);
       }
