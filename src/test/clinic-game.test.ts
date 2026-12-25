@@ -344,7 +344,7 @@ describe("Roro clinic learning game", () => {
     expect(appearanceRoute).toContain("dressDrRoro(model,B)");
     expect(appearanceRoute).not.toContain("createDoctorPhotoFace(model)");
     expect(html).toContain("headGeo.rotateY(Math.PI / 2)");
-    expect(html).toContain("new URL('roro_face_reference.svg',CLINIC_ASSET_BASE)");
+    expect(html).toContain("new URL('roro_face_reference.svg', CLINIC_ASSET_BASE)");
     expect(html).toContain("RoroReferenceFacePatch");
     expect(html).toContain("faceGeo.rotateY(Math.PI / 2)");
   });
