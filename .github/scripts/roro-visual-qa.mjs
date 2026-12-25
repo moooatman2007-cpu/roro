@@ -111,7 +111,9 @@ try {
     }, { position: view.position, target: [x, y, z] });
     await page.waitForTimeout(700);
     console.log('[qa] capturing ' + view.name);
-    await canvas.screenshot({ path: `${outputDir}/${view.name}.png` });
+    const box = await canvas.boundingBox();
+    if (!box) throw new Error('The 3D canvas has no visible bounds for ' + view.name);
+    await page.screenshot({ path: `${outputDir}/${view.name}.png`, clip: box, animations: 'disabled', timeout: 30000 });
   }
   await page.evaluate(status => {
     window.__roroQaReport = status;
