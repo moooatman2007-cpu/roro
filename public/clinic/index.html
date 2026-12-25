@@ -1536,6 +1536,7 @@ const CLINIC_ASSET_BASE=new URL('assets/',document.baseURI).href;
 const clinicModelState={loaded:0,failed:[],total:6};
 function updateClinicModelStatus(){
  const status=document.getElementById('sceneStatus');if(!status)return;
+ if(window.__clinicDoctorLookError){status.textContent='تعذر تطبيق مظهر د. رورو: '+window.__clinicDoctorLookError;status.classList.add('scene-status-error');status.hidden=false;return;}
  if(clinicModelState.failed.length){
   status.textContent='تم تحميل '+clinicModelState.loaded+' من 6 شخصيات ثلاثية الأبعاد. تعذر تحميل: '+clinicModelState.failed.join('، ');
   status.classList.add('scene-status-error');status.hidden=false;return;
@@ -4157,11 +4158,21 @@ function createReceptionistAvatar(source,k,sourceBase,sourceModelPosition,standi
  for(const name in B)H.receptionist.motionQ[name]=B[name].quaternion.clone();
  return H.receptionist;
 }
-function findDoctorSkinnedMesh(model){
- let result=null;
- model.traverse(node=>{if(node.isSkinnedMesh&&!result&&node.geometry?.attributes?.skinIndex&&node.geometry?.attributes?.skinWeight)result=node;});
- if(!result)throw new Error('لم يتم العثور على مجسم د. رورو القابل للتحريك');
- return result;
+function findDoctorSkinnedMesh(model,materialPart='head'){
+ const candidates=[];
+ model.traverse(node=>{
+  if(!node.isSkinnedMesh||!node.geometry?.attributes?.skinIndex||!node.geometry?.attributes?.skinWeight)return;
+  const materials=Array.isArray(node.material)?node.material:[node.material];
+  const materialNames=materials.map(material=>String(material?.name||'').toLowerCase());
+  const nodeName=String(node.name||'').toLowerCase();
+  const match=materialNames.some(name=>name.includes('f001_'+materialPart)||name.endsWith('_'+materialPart))||nodeName.includes('f001_'+materialPart);
+  candidates.push({node,match,materialNames,nodeName});
+ });
+ const found=candidates.find(candidate=>candidate.match)?.node;
+ if(found)return found;
+ if(materialPart==='head'&&candidates.length===1)return candidates[0].node;
+ const inventory=candidates.map(candidate=>(candidate.materialNames.join('/')||candidate.nodeName||'unnamed')).join(', ');
+ throw new Error('لم يتم العثور على جزء '+materialPart+' القابل للتحريك. الأجزاء المتاحة: '+(inventory||'لا يوجد'));
 }
 function bindDoctorOverlay(sourceMesh,geometry,material,name){
  const overlay=new T.SkinnedMesh(geometry,material);
@@ -4172,16 +4183,15 @@ function bindDoctorOverlay(sourceMesh,geometry,material,name){
  return overlay;
 }
 function createDoctorPhotoFace(model){
- const source=findDoctorSkinnedMesh(model),geo=source.geometry;
+ const source=findDoctorSkinnedMesh(model,'head'),geo=source.geometry;
  const position=geo.attributes.position,skinIndex=geo.attributes.skinIndex,skinWeight=geo.attributes.skinWeight,index=geo.index;
- const headGroup=geo.groups?.find(group=>group.materialIndex===1);
- if(!position||!skinIndex||!skinWeight||!index||!headGroup)throw new Error('خريطة وجه المجسم لا تحتوي على مجموعة الرأس المطلوبة');
+ if(!position||!skinIndex||!skinWeight||!index)throw new Error('جزء الرأس لا يحتوي على بيانات الوجه أو العظام المطلوبة');
  const points=[],normals=[],uvs=[],indices=[],skinIndices=[],skinWeights=[];
  // Widen the photo projection to match the reference's fuller cheek and oval-face proportions.
  const minX=-.083,maxX=.083,minZ=1.375,maxZ=1.715;
  const a=V3(),b=V3(),c=V3(),ab=V3(),ac=V3(),normal=V3();
- const end=Math.min(index.count,headGroup.start+headGroup.count);
- for(let tri=headGroup.start;tri+2<end;tri+=3){
+ const end=index.count;
+ for(let tri=0;tri+2<end;tri+=3){
   const ids=[index.getX(tri),index.getX(tri+1),index.getX(tri+2)];
   a.fromBufferAttribute(position,ids[0]);b.fromBufferAttribute(position,ids[1]);c.fromBufferAttribute(position,ids[2]);
   ab.copy(b).sub(a);ac.copy(c).sub(a);normal.crossVectors(ab,ac);
@@ -4217,15 +4227,14 @@ function createDoctorPhotoFace(model){
  bindDoctorOverlay(source,faceGeometry,faceMaterial,'RoroPhotoFaceOverlay');
 }
 function createDoctorHijab(model,B){
- const source=findDoctorSkinnedMesh(model),skeleton=source.skeleton,geo=source.geometry;
- const headGroup=geo.groups?.find(group=>group.materialIndex===1);
+ const source=findDoctorSkinnedMesh(model,'head'),skeleton=source.skeleton,geo=source.geometry;
  const position=geo.attributes.position,skinIndex=geo.attributes.skinIndex,skinWeight=geo.attributes.skinWeight,index=geo.index;
- if(!headGroup||!position||!skinIndex||!skinWeight||!index)throw new Error('تعذر قراءة سطح الرأس لعمل حجاب مطابق للمجسم');
+ if(!position||!skinIndex||!skinWeight||!index)throw new Error('تعذر قراءة سطح الرأس لعمل حجاب مطابق للمجسم');
  // Build the crown and side cover directly from the original head surface so it cannot float behind the hair.
  const capPositions=[],capNormals=[],capSkinIndices=[],capSkinWeights=[],capIndices=[];
  const a=V3(),b=V3(),c=V3(),ab=V3(),ac=V3(),normal=V3();
- const groupEnd=Math.min(index.count,headGroup.start+headGroup.count);
- for(let tri=headGroup.start;tri+2<groupEnd;tri+=3){
+ const groupEnd=index.count;
+ for(let tri=0;tri+2<groupEnd;tri+=3){
   const ids=[index.getX(tri),index.getX(tri+1),index.getX(tri+2)];
   a.fromBufferAttribute(position,ids[0]);b.fromBufferAttribute(position,ids[1]);c.fromBufferAttribute(position,ids[2]);
   ab.copy(b).sub(a);ac.copy(c).sub(a);normal.crossVectors(ab,ac);
@@ -4357,7 +4366,16 @@ function person(n,height,x,z,turn){
    
 const k=height/(modelHeight*1.17);m.scale.multiplyScalar(k);
 let doctorReferenceLookApplied=false;
-if(n==='roro'){try{applyDoctorReferenceLook(m,B);doctorReferenceLookApplied=true}catch(referenceError){console.error('Dr. Roro photo-matched visual could not be attached; retaining the original animated rig:',referenceError)}}
+if(n==='roro'){
+ try{
+  applyDoctorReferenceLook(m,B);doctorReferenceLookApplied=true;window.__clinicDoctorLookApplied=true;window.__clinicDoctorLookError=null;
+ }catch(referenceError){
+  doctorReferenceLookApplied=false;window.__clinicDoctorLookApplied=false;window.__clinicDoctorLookError=String(referenceError?.message||referenceError);
+  console.error('Dr. Roro reference look was not applied:',referenceError);
+  const status=document.getElementById('sceneStatus');
+  if(status){status.textContent='تعذر تطبيق مظهر الدكتورة: '+window.__clinicDoctorLookError;status.classList.add('scene-status-error');status.hidden=false;}
+ }
+}
 const standingBase={};
 for(const boneName in B)standingBase[boneName]={q:B[boneName].quaternion.clone(),p:B[boneName].position.clone()};
 const standingModelPosition=m.position.clone();
