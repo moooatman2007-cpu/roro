@@ -2957,8 +2957,8 @@ function syncDoctorOfficePresence(room){
   const deskCenter=officeDeskBounds.getCenter(V3());
   const deskTop=officeDeskBounds.max.y+.025;
   const deskBack=officeDeskBounds.min.z+.18;
-  poseHandToDesk(doctor.B,'L',V3(deskCenter.x+.13,deskTop,deskBack));
-  poseHandToDesk(doctor.B,'R',V3(deskCenter.x-.13,deskTop,deskBack));
+  poseHandToDesk(doctor.B,'L',V3(deskCenter.x+.24,deskTop,deskBack));
+  poseHandToDesk(doctor.B,'R',V3(deskCenter.x-.24,deskTop,deskBack));
   doctor.base={};doctor.motionQ={};
   for(const name in doctor.B){
    doctor.base[name]={q:doctor.B[name].quaternion.clone(),p:doctor.B[name].position.clone()};
@@ -4429,12 +4429,11 @@ function dressDrRoro(m,B){
    pos.setXYZ(i, x, y, z);
  }
  // The GLB's nose bone points +X. Rotating +90 degrees (not -90) turns the sculpted face forward.
- headGeo.rotateY(Math.PI / 2);
- headGeo.computeVertexNormals();
+  headGeo.computeVertexNormals();
  const headMat = new T.MeshStandardMaterial({ color:'#d2a08e', roughness:0.78, metalness:0, side:T.DoubleSide });
  const headMesh = new T.Mesh(headGeo, headMat);
  headMesh.name = 'RoroSculptedHead';
- headMesh.position.set(headP.x + 0.006, headP.y + 0.098, headP.z);
+ headMesh.position.set(headP.x, headP.y + 0.098, headP.z + 0.006);
  headMesh.castShadow = true; headMesh.userData.roroInteractive = true;
  roroInteractiveTargets.push(headMesh);
  B.Head.attach(headMesh);
@@ -4447,8 +4446,7 @@ function dressDrRoro(m,B){
  faceTexture.anisotropy = Math.min(8, R.capabilities.getMaxAnisotropy());
  const faceGeo = new T.SphereGeometry(1, 48, 40, Math.PI / 2 - 0.775, 1.55, 0.55, 2.05);
  faceGeo.scale(0.1045, 0.1285, 0.1125);
- faceGeo.rotateY(Math.PI / 2);
- faceGeo.computeVertexNormals();
+  faceGeo.computeVertexNormals();
  const faceMaterial = new T.MeshStandardMaterial({
    map:faceTexture, transparent:true, alphaTest:0.045, roughness:0.72,
    side:T.DoubleSide, polygonOffset:true, polygonOffsetFactor:-1, depthWrite:false
@@ -4472,21 +4470,20 @@ function dressDrRoro(m,B){
   hp.setXYZ(i,x,y,z);
  }
  // Align the flattened face opening of the hood to the same +X direction.
- outerHoodGeo.rotateY(Math.PI / 2);
- outerHoodGeo.computeVertexNormals();
+  outerHoodGeo.computeVertexNormals();
  const outerHood=new T.Mesh(outerHoodGeo,hijabMat);
- outerHood.name='RoroHijabCap';outerHood.position.set(headP.x+.002,headP.y+.098,headP.z);
+ outerHood.name='RoroHijabCap';outerHood.position.set(headP.x,headP.y+.098,headP.z+.002);
  outerHood.castShadow=true;outerHood.userData.roroInteractive=true;roroInteractiveTargets.push(outerHood);
  B.Head.attach(outerHood);
  for(const [idx,ry,rz,sx,sy,ang] of [[0,-.006,.022,1.08,1.16,.04],[1,-.026,.026,1.16,1.24,-.04],[2,-.046,.030,1.24,1.32,.03]]){
   const fold=new T.Mesh(new T.TorusGeometry(.082,.011,14,32),hijabMat);
-  fold.position.set(neckP.x+rz,neckP.y+ry,neckP.z);
+  fold.position.set(neckP.x,neckP.y+ry,neckP.z+rz);
   fold.rotation.set(Math.PI*.44,0,ang);
   fold.scale.set(sx,sy,.80);fold.castShadow=true;
   B.Neck.attach(fold);
  }
  const drape=new T.Mesh(new T.CylinderGeometry(.068,.018,.155,20,1,false,-Math.PI*.38,Math.PI*.76),hijabMat);
- drape.position.set(spineP.x+.065,spineP.y+.102,spineP.z);
+ drape.position.set(spineP.x,spineP.y+.102,spineP.z+.055);
  drape.rotation.x=.20;drape.scale.set(1.24,1.0,.68);drape.castShadow=true;B.Spine2.attach(drape);
  // 3. Houndstooth 3D Blazer Lapels & Silver Wristwatch
  const htCanvas=document.createElement('canvas');htCanvas.width=64;htCanvas.height=64;
@@ -4494,7 +4491,7 @@ function dressDrRoro(m,B){
  for(let py=0;py<64;py+=4)for(let px=0;px<64;px+=4){hg.fillStyle=pat[(py>>2)&3][(px>>2)&3]?'#eaecef':'#16181d';hg.fillRect(px,py,4,4);}
  const htTex=new T.CanvasTexture(htCanvas);htTex.wrapS=htTex.wrapT=T.RepeatWrapping;htTex.repeat.set(2,4);htTex.colorSpace=T.SRGBColorSpace;
  const lapelMat=new T.MeshStandardMaterial({map:htTex,roughness:.85,metalness:.02});
- for(const side of[-1,1]){const lapel=new T.Mesh(new T.BoxGeometry(.032,.145,.012),lapelMat);lapel.position.set(spineP.x+.095,spineP.y+.065,spineP.z+side*.048);lapel.rotation.set(-.18,Math.PI/2+side*.22,side*-.24);lapel.castShadow=true;B.Spine2.attach(lapel);}
+ for(const side of[-1,1]){const lapel=new T.Mesh(new T.BoxGeometry(.032,.145,.012),lapelMat);lapel.position.set(spineP.x+side*.048,spineP.y+.065,spineP.z+.095);lapel.rotation.set(-.18,side*.22,side*-.24);lapel.castShadow=true;B.Spine2.attach(lapel);}
  if(B.LForearm&&B.LHand){
   const faP=B.LForearm.getWorldPosition(V3()),haP=B.LHand.getWorldPosition(V3()),wristP=faP.clone().lerp(haP,.84),armDir=haP.clone().sub(faP).normalize();
   const wg=new T.Group();wg.position.copy(wristP);wg.quaternion.setFromUnitVectors(V3(0,1,0),armDir);
