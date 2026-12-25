@@ -348,13 +348,16 @@ describe("Roro clinic learning game", () => {
 
 
 
-  it("faces Dr. Roro toward the patient-side office camera using the verified head-mesh front axis", () => {
-    expect(html).toContain("function faceRigTowardWorldPoint(h,target)");
-    expect(html).toContain("V3(0,1,0).transformDirection(headMesh.matrixWorld)");
+  it("faces Dr. Roro using the skinned anatomical nose bone and keeps both hands on the office desk", () => {
+    expect(html).toContain("h.B.MNose?.getWorldPosition(V3())");
+    expect(html).toContain("const forward=feature.sub(head)");
     expect(html).toContain("faceRigTowardWorldPoint(doctor,V3(9.2,1.2,3.05))");
-    const officePresence = html.slice(html.indexOf("function syncDoctorOfficePresence(room)"), html.indexOf("function faceRigTowardWorldPoint(h,target)"));
-    expect(officePresence).toContain("doctor.root.rotation.set(0,0,0)");
-    expect(officePresence).toContain("faceRigTowardWorldPoint(doctor,V3(9.2,1.2,3.05))");
+    expect(html).toContain("const officeDeskTop=rounded(officeGroup,2.45,1.1,.12");
+    expect(html).toContain("poseHandToDesk(doctor.B,'L',V3(deskCenter.x+.13,deskTop,deskBack))");
+    expect(html).toContain("poseHandToDesk(doctor.B,'R',V3(deskCenter.x-.13,deskTop,deskBack))");
+    expect(html).toContain("doctor.base={};doctor.motionQ={}");
+    expect(html).toContain("base:cloneRigPose(doctor.base)");
+    expect(html).toContain("doctor.base=cloneRigPose(doctor.officeHome.base)");
   });
 
 });

@@ -1917,7 +1917,7 @@ add(officeGroup,box,'#3b2c22',0,.13,-3.31,9.4,.2,.14,darkWood);
 const officeLight=new T.PointLight('#ffe8c8',1.65,13,1.4);officeLight.position.set(0,3.8,.4);officeGroup.add(officeLight);
 // Office Rug & Executive Walnut Desk
 rounded(officeGroup,4.1,2.6,.04,'#1e2f4d',0,.03,.45,.2,upholstery);
-rounded(officeGroup,2.45,1.1,.12,'#5b4434',.1,.95,-.35,.1,wood);
+const officeDeskTop=rounded(officeGroup,2.45,1.1,.12,'#5b4434',.1,.95,-.35,.1,wood);officeDeskTop.updateWorldMatrix(true,true);const officeDeskBounds=new T.Box3().setFromObject(officeDeskTop);
 rounded(officeGroup,2.25,.85,.82,'#1e2f4d',.1,.52,-.40,.08,panelMat);
 // Executive Chair behind desk + 2 Visitor Chairs in front
 rounded(officeGroup,.78,.68,.16,'#161e31',.1,.44,-1.25,.12,upholstery);
@@ -2945,39 +2945,62 @@ function syncDoctorOfficePresence(room){
   doctor.officeHome={
    root:doctor.root.position.clone(),
    model:doctor.model.position.clone(),
-   rotation:doctor.root.rotation.clone()
+   rotation:doctor.root.rotation.clone(),
+   base:cloneRigPose(doctor.base)
   };
  }
  if(room==='office'){
   // Put the seated doctor behind the executive desk; its scale and seated arm pose match this desk.
   doctor.root.position.set(9.3,0,-1.25);
   doctor.root.rotation.set(0,0,0);
-  // The head texture is projected onto the source head mesh's local +Y-facing surface.
-  // Aim that verified front axis at the patient-side camera instead of assuming the GLB yaw.
   faceRigTowardWorldPoint(doctor,V3(9.2,1.2,3.05));
+  const deskCenter=officeDeskBounds.getCenter(V3());
+  const deskTop=officeDeskBounds.max.y+.025;
+  const deskBack=officeDeskBounds.min.z+.18;
+  poseHandToDesk(doctor.B,'L',V3(deskCenter.x+.13,deskTop,deskBack));
+  poseHandToDesk(doctor.B,'R',V3(deskCenter.x-.13,deskTop,deskBack));
+  doctor.base={};doctor.motionQ={};
+  for(const name in doctor.B){
+   doctor.base[name]={q:doctor.B[name].quaternion.clone(),p:doctor.B[name].position.clone()};
+   doctor.motionQ[name]=doctor.B[name].quaternion.clone();
+  }
  }else{
   doctor.root.position.copy(doctor.officeHome.root);
   doctor.model.position.copy(doctor.officeHome.model);
   doctor.root.rotation.copy(doctor.officeHome.rotation);
+  if(doctor.officeHome.base){
+   doctor.base=cloneRigPose(doctor.officeHome.base);
+   applyRigPose(doctor,doctor.base);
+   doctor.motionQ={};
+   for(const name in doctor.base)doctor.motionQ[name]=doctor.base[name].q.clone();
+  }
  }
  doctor.root.updateWorldMatrix(true,true);
  doctor.model.updateWorldMatrix(true,true);
 }
 function faceRigTowardWorldPoint(h,target){
  if(!h?.root||!h?.model||!h?.B?.Head||!target)return;
- const headMesh=findDoctorSkinnedMesh(h.model,'head');
  h.root.updateWorldMatrix(true,true);
- const origin=h.root.getWorldPosition(V3());
- // createDoctorPhotoFace selects the front of this exact mesh with normal.y > 0.08.
- const forward=V3(0,1,0).transformDirection(headMesh.matrixWorld);
- const desired=target.clone().sub(origin);
+ h.model.updateWorldMatrix(true,true);
+ const head=h.B.Head.getWorldPosition(V3());
+ // Read the real anatomical forward vector from the skinned nose bone.
+ // Mesh-node transforms alone do not include the skeleton's bind/rest rotations.
+ let feature=h.B.MNose?.getWorldPosition(V3());
+ if(!feature&&h.B.REye&&h.B.LEye){
+  feature=h.B.REye.getWorldPosition(V3()).add(h.B.LEye.getWorldPosition(V3())).multiplyScalar(.5);
+ }
+ if(!feature)return;
+ const forward=feature.sub(head);
+ const desired=target.clone().sub(head);
  forward.y=0;desired.y=0;
  if(forward.lengthSq()<.0001||desired.lengthSq()<.0001)return;
  forward.normalize();desired.normalize();
  const yawDelta=Math.atan2(forward.z*desired.x-forward.x*desired.z,forward.dot(desired));
  h.root.rotation.y+=yawDelta;
  h.root.updateWorldMatrix(true,true);
+ h.model.updateWorldMatrix(true,true);
 }
+
 function setClinicRoom(room){
  const changed=buildingRoom!==room;
  buildingRoom=room;window.__clinicRoom=room;
