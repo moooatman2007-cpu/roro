@@ -1515,7 +1515,7 @@ header .birthday-return{background:#e9dfd1!important;border-color:#e9dfd1!import
 @media(max-width:620px){#ui .speech-soap-grid{grid-template-columns:1fr}}
 </style>
 <script type="importmap">{"imports":{"three":"./assets/vendor/three.module.js","three/addons/":"./assets/vendor/"}}</script>
-</head><body><header><span class="clinic-brand">🧠 عيادة د. رورو لنفسية الطفل</span><button id="snd" type="button" aria-label="تشغيل الصوت">🔇</button><button id="achievementsBtn" type="button" aria-haspopup="dialog">🏅 الإنجازات</button><button id="speechWingBtn" type="button" class="speech-clinic-link" style="margin-inline:6px;padding:4px 10px;border-radius:10px;background:#6de0c522;border:1px solid #6de0c555;color:#c7f7eb;font-size:12px;font-family:inherit;cursor:pointer;white-space:nowrap">🗣️ جناح التخاطب</button><a class="birthday-return" href="/">ارجعي لهدية عيد ميلادك</a></header><div id="v"><div id="sceneStatus" role="status" aria-live="polite">جاري تجهيز مبنى مركز د. رورو المتصل وتحميل الشخصيات...</div><div id="stageBubbles" class="stage-bubbles" aria-hidden="true"></div><div id="walkHint" aria-hidden="true">اسحبي لتلفّي · اضغطي على الأرض للمشي · الأسهم للتحرك</div><div id="roomBar" class="room-bar" role="status" aria-label="مسار المبنى"><span class="building-flow-label">🏥 مبنى واحد متصل · الاستقبال ← الممر الداخلي ← غرف العلاج والمكتب</span></div><div id="walkPad" class="walk-pad" aria-label="التحرك داخل المركز"><button type="button" data-dir="fwd" style="grid-column:2;grid-row:1">⬆️</button><button type="button" data-dir="left" style="grid-column:1;grid-row:2">⬅️</button><button type="button" data-dir="back" style="grid-column:2;grid-row:2">⬇️</button><button type="button" data-dir="right" style="grid-column:3;grid-row:2">➡️</button></div><div id="camBar" class="cam-bar" role="group" aria-label="زوايا الكاميرا"></div></div><div id="ui">
+</head><body><header><span class="clinic-brand">🧠 عيادة د. رورو لنفسية الطفل</span><button id="snd" type="button" aria-label="تشغيل الصوت">🔇</button><button id="achievementsBtn" type="button" aria-haspopup="dialog">🏅 الإنجازات</button><button id="speechWingBtn" type="button" class="speech-clinic-link" style="margin-inline:6px;padding:4px 10px;border-radius:10px;background:#6de0c522;border:1px solid #6de0c555;color:#c7f7eb;font-size:12px;font-family:inherit;cursor:pointer;white-space:nowrap">🗣️ جناح التخاطب</button><a class="birthday-return" href="/">ارجعي لهدية عيد ميلادك</a></header><div id="v"><div id="sceneStatus" role="status" aria-live="polite">جاري تجهيز مبنى مركز د. رورو المتصل وتحميل الشخصيات...</div><div id="stageBubbles" class="stage-bubbles" aria-hidden="true"></div><div id="walkHint" aria-hidden="true">اسحبي لتلفّي · اضغطي على الأرض للمشي · الأسهم للتحرك</div><div id="roomBar" class="room-bar" role="status" aria-label="مسار المبنى"><span class="building-flow-label">🏥 مبنى واحد متصل · الاستقبال ← العلاج النفسي ← التخاطب ← المكتب</span></div><div id="walkPad" class="walk-pad" aria-label="التحرك داخل المركز"><button type="button" data-dir="fwd" style="grid-column:2;grid-row:1">⬆️</button><button type="button" data-dir="left" style="grid-column:1;grid-row:2">⬅️</button><button type="button" data-dir="back" style="grid-column:2;grid-row:2">⬇️</button><button type="button" data-dir="right" style="grid-column:3;grid-row:2">➡️</button></div><div id="camBar" class="cam-bar" role="group" aria-label="زوايا الكاميرا"></div></div><div id="ui">
 <section id="gameHud" aria-label="حالة اللعبة">
  <div class="game-hud-top">
   <div class="game-hud-title"><small id="hudCaseLabel">رحلة العيادة</small><strong id="hudStageLabel">اختاري حالة لبدء اللعب</strong></div>
@@ -3371,31 +3371,48 @@ function syncDoctorOfficePresence(room){
    base:cloneRigPose(doctor.base)
   };
  }
- if(room==='office'){
-  // Put the seated doctor behind the executive desk; its scale and seated arm pose match this desk.
-  doctor.root.position.set(9.3,0,-1.25);
-  doctor.root.rotation.set(0,0,0);
-  faceRigTowardWorldPoint(doctor,V3(9.2,1.2,3.05));
-  const deskCenter=officeDeskBounds.getCenter(V3());
-  const deskTop=officeDeskBounds.max.y+.025;
-  const deskBack=officeDeskBounds.min.z+.18;
-  poseRoroHandToDesk(doctor.B,'L',V3(deskCenter.x+.16,deskTop,deskBack+.035));
-  poseRoroHandToDesk(doctor.B,'R',V3(deskCenter.x-.16,deskTop,deskBack+.035));
-  doctor.base={};doctor.motionQ={};
-  for(const name in doctor.B){
-   doctor.base[name]={q:doctor.B[name].quaternion.clone(),p:doctor.B[name].position.clone()};
-   doctor.motionQ[name]=doctor.B[name].quaternion.clone();
-  }
- }else{
+ const restoreHome=()=>{
   doctor.root.position.copy(doctor.officeHome.root);
   doctor.model.position.copy(doctor.officeHome.model);
   doctor.root.rotation.copy(doctor.officeHome.rotation);
   if(doctor.officeHome.base){
    doctor.base=cloneRigPose(doctor.officeHome.base);
    applyRigPose(doctor,doctor.base);
-   doctor.motionQ={};
-   for(const name in doctor.base)doctor.motionQ[name]=doctor.base[name].q.clone();
   }
+ };
+ if(room==='office'||room==='speech'){
+  restoreHome();
+  if(room==='office'){
+   doctor.root.position.set(9.3,0,-1.25);
+   doctor.root.rotation.set(0,0,0);
+   faceRigTowardWorldPoint(doctor,V3(9.2,1.2,3.05));
+   const deskCenter=officeDeskBounds.getCenter(V3());
+   const deskTop=officeDeskBounds.max.y+.025;
+   const deskBack=officeDeskBounds.min.z+.18;
+   poseRoroHandToDesk(doctor.B,'L',V3(deskCenter.x+.16,deskTop,deskBack+.035));
+   poseRoroHandToDesk(doctor.B,'R',V3(deskCenter.x-.16,deskTop,deskBack+.035));
+   doctor.chair=doctorChair;
+  }else{
+   doctor.root.position.set(18.4+.92,0,-1.25);
+   doctor.root.rotation.set(0,0,0);
+   faceRigTowardWorldPoint(doctor,V3(18.4-1.55,1.2,-.48));
+   const deskCenter=speechDeskBounds.getCenter(V3());
+   const deskTop=speechDeskBounds.max.y+.025;
+   const deskBack=speechDeskBounds.min.z+.18;
+   poseRoroHandToDesk(doctor.B,'L',V3(deskCenter.x+.16,deskTop,deskBack+.035));
+   poseRoroHandToDesk(doctor.B,'R',V3(deskCenter.x-.16,deskTop,deskBack+.035));
+   doctor.chair=speechDoctorChair;
+  }
+  doctor.base={};doctor.motionQ={};
+  for(const name in doctor.B){
+   doctor.base[name]={q:doctor.B[name].quaternion.clone(),p:doctor.B[name].position.clone()};
+   doctor.motionQ[name]=doctor.B[name].quaternion.clone();
+  }
+ }else{
+  doctor.chair=doctorChair;
+  restoreHome();
+  doctor.motionQ={};
+  for(const name in doctor.base)doctor.motionQ[name]=doctor.base[name].q.clone();
  }
  doctor.root.updateWorldMatrix(true,true);
  doctor.model.updateWorldMatrix(true,true);
@@ -3433,6 +3450,7 @@ function setClinicRoom(room){
    lobby3d:V3(-9.2,1.72,2.55),
    psych:V3(-.42,1.72,2.55),
    office:V3(9.2,1.72,2.55),
+   speech:V3(18.4,1.72,1.55),
    journey:V3(-3.55,1.72,2.55)
   };
   if(destinations[room])walkTarget=destinations[room];
@@ -5370,7 +5388,7 @@ function liveHumans(t,delta){
   else if(h.poseMode==='standing'){h.base=cloneRigPose(h.standingBase);}
   const receptionVisible=isReceptionist&&['lobby3d','walk','journey'].includes(logicalRoom);
   const activeJourney=clinicJourney?.phase&&clinicJourney.phase!=='idle'&&clinicJourney.phase!=='finished';
-  const patientVisible=(isChild||isAdult)&&activeJourney&&
+  const patientVisible=!speechModeActive&&(isChild||isAdult)&&activeJourney&&
    ['arrival','checkin','waiting','walking-to-session','consultation','inviting-caregiver'].includes(clinicJourney.phase)&&
    (!isAdult||clinicJourney.phase!=='consultation'||clinicJourney.adultInOffice||logicalRoom==='lobby3d');
   const speechCharactersVisible=speechModeActive&&speechCaseSelected&&(isChild||isAdult);
@@ -5582,6 +5600,7 @@ window.addEventListener('blur',()=>{Object.keys(walkKeys).forEach(key=>{walkKeys
 const roomBarEl=document.getElementById('roomBar');
 function enterBuildingRoom(room){
  if(camPreset==='roro360'&&room!=='office'){camPreset='auto';setRoroInspectionMode(false);}
+ if(room!=='speech'){speechModeActive=false;speechCaseSelected=false;speechSetHud(true);}
  if(room==='speech'){speechModeActive=true;setClinicRoom('speech');speechLobby();return}
  setClinicRoom(room);
  if(roomBarEl)roomBarEl.querySelectorAll('.room-btn').forEach(b=>b.classList.toggle('active',b.dataset.room===room));
@@ -5589,7 +5608,7 @@ function enterBuildingRoom(room){
  if(room==='walk'){
   walkPos.set(curCamX,1.72,Math.min(5.35,Math.max(-3.0,curCamZ)));
   walkTarget=null;
-  screen('🚶 وضع التجوّل الحر في مركز د. رورو','المركز مبنى واحد متصل. اسحبي المشهد لتلفّي الكاميرا، واضغطي على الأرضية للمشي، أو استخدمي الأسهم. هتوصلي للاستقبال وغرف الجلسات والمكتب عبر الممر الداخلي من غير قفز بين مشاهد.');
+  screen('🚶 وضع التجوّل الحر في مركز د. رورو','المركز مبنى واحد متصل. اسحبي المشهد لتلفّي الكاميرا، واضغطي على الأرضية للمشي، أو استخدمي الأسهم. هتوصلي للاستقبال وغرف الجلسات والمكتب وجناح التخاطب عبر الممر الداخلي من غير قفز بين مشاهد.');
   btn('🏛️ بهو المركز',()=>enterBuildingRoom('lobby3d'));
   btn('🧠 غرفة العلاج النفسي',()=>enterBuildingRoom('psych'));
   btn('🗣️ جناح التخاطب والنطق',()=>enterBuildingRoom('speech'));
