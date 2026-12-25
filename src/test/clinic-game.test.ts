@@ -263,7 +263,6 @@ describe("Roro clinic learning game", () => {
     expect(html).toContain("const end=index.count");
     expect(html).not.toContain("geo.groups?.find(group=>group.materialIndex===1)");
     expect(html).toContain("GLTFLoader creates one SkinnedMesh per primitive/material");
-    expect(html).toContain("const headGroup=geo.groups?.find(group=>group.materialIndex===1)");
     expect(html).not.toContain("geo.groups?.find(group=>group.materialIndex===0)");
     expect(html).toContain("function bindDoctorOverlay(sourceMesh,geometry,material,name)");
     expect(html).toContain("sourceMesh.skeleton,sourceMesh.bindMatrix.clone()");
