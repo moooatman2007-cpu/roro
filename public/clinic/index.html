@@ -2957,8 +2957,8 @@ function syncDoctorOfficePresence(room){
   const deskCenter=officeDeskBounds.getCenter(V3());
   const deskTop=officeDeskBounds.max.y+.025;
   const deskBack=officeDeskBounds.min.z+.18;
-  poseRoroHandToDesk(doctor.B,'L',V3(deskCenter.x+.20,deskTop,deskBack+.018));
-  poseRoroHandToDesk(doctor.B,'R',V3(deskCenter.x-.20,deskTop,deskBack+.018));
+  poseRoroHandToDesk(doctor.B,'L',V3(deskCenter.x+.16,deskTop,deskBack+.035));
+  poseRoroHandToDesk(doctor.B,'R',V3(deskCenter.x-.16,deskTop,deskBack+.035));
   doctor.base={};doctor.motionQ={};
   for(const name in doctor.B){
    doctor.base[name]={q:doctor.B[name].quaternion.clone(),p:doctor.B[name].position.clone()};
@@ -4551,8 +4551,8 @@ if(n==='parent'){try{createReceptionistAvatar(m,k,standingBase,standingModelPosi
     const deskCenter=doctorDeskBounds.getCenter(V3());
     const deskTop=doctorDeskBounds.max.y+.025;
     const deskBack=doctorDeskBounds.min.z+.18;
-    poseRoroHandToDesk(B,'L',V3(deskCenter.x+.20,deskTop,deskBack+.018));
-    poseRoroHandToDesk(B,'R',V3(deskCenter.x-.20,deskTop,deskBack+.018));
+    poseRoroHandToDesk(B,'L',V3(deskCenter.x+.16,deskTop,deskBack+.035));
+    poseRoroHandToDesk(B,'R',V3(deskCenter.x-.16,deskTop,deskBack+.035));
    }
    let doctorReferenceLookApplied=false;
    if(n==='roro'){
