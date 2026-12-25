@@ -1028,7 +1028,9 @@ function dressDrRoro(m, B){
       const mats = Array.isArray(o.material) ? o.material : [o.material];
       for(const mat of mats){
         const nm = String(mat?.name || '').toLowerCase();
-        if(nm.includes('head') || nm.includes('opacity')) mat.visible = false;
+        // Keep the GLB's real, fully volumetric head shell. The photo-derived facial patch is only a front-surface detail, never the whole head.
+        if(nm.includes('head')) mat.visible = true;
+        if(nm.includes('opacity')) mat.visible = false;
       }
       o.userData.roroInteractive = true;
       roroInteractiveTargets.push(o);
