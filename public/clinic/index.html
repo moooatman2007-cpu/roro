@@ -2945,7 +2945,8 @@ function syncDoctorOfficePresence(room){
   doctor.officeHome={
    root:doctor.root.position.clone(),
    model:doctor.model.position.clone(),
-   rotation:doctor.root.rotation.clone()
+   rotation:doctor.root.rotation.clone(),
+   base:cloneRigPose(doctor.base)
   };
  }
  if(room==='office'){
@@ -2967,6 +2968,12 @@ function syncDoctorOfficePresence(room){
   doctor.root.position.copy(doctor.officeHome.root);
   doctor.model.position.copy(doctor.officeHome.model);
   doctor.root.rotation.copy(doctor.officeHome.rotation);
+  if(doctor.officeHome.base){
+   doctor.base=cloneRigPose(doctor.officeHome.base);
+   applyRigPose(doctor,doctor.base);
+   doctor.motionQ={};
+   for(const name in doctor.base)doctor.motionQ[name]=doctor.base[name].q.clone();
+  }
  }
  doctor.root.updateWorldMatrix(true,true);
  doctor.model.updateWorldMatrix(true,true);
