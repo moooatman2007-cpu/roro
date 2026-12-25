@@ -64,3 +64,5 @@ jobs:
           path: clinic-roro.zip
           if-no-files-found: error
           retention-days: 7
+
+# Re-run packaging after this workflow was added to the default branch.
