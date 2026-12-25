@@ -203,7 +203,11 @@ try {
     undefined,
     { timeout: 30000 }
   );
-  if (window.__clinicDoctorLookError) throw new Error('Speech clinic head/hijab failed: ' + window.__clinicDoctorLookError);
+  const speechStatus = await page.evaluate(() => ({
+    applied: window.__clinicDoctorLookApplied === true,
+    error: window.__clinicDoctorLookError || null
+  }));
+  if (!speechStatus.applied) throw new Error('Speech clinic head/hijab failed: ' + (speechStatus.error || 'unknown error'));
   await page.waitForFunction(() => typeof window.__roroSpeechQaGetFocus === 'function', undefined, { timeout: 30000 });
   const speechFocus = await page.evaluate(() => window.__roroSpeechQaGetFocus());
   if (!Array.isArray(speechFocus) || speechFocus.length !== 3 || speechFocus.some(v => !Number.isFinite(v))) {
