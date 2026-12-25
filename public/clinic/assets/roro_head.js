@@ -40,6 +40,23 @@ export async function fillRoroHead(T, head, neckBone, hijabMat, base, targets, m
   head.updateWorldMatrix(true, true);
   model.updateWorldMatrix(true, true);
 
+  // Use the existing GLB skeleton as the source of truth for both the face patch and the cloth.
+  let sourceSkinnedMesh = null;
+  model.traverse(node => {
+    if (!sourceSkinnedMesh && node.isSkinnedMesh && node.skeleton) sourceSkinnedMesh = node;
+  });
+  if (!sourceSkinnedMesh) throw new Error('The Dr. Roro GLB has no skinned mesh to bind the face and hijab');
+  sourceSkinnedMesh.updateWorldMatrix(true, true);
+  const skeleton = sourceSkinnedMesh.skeleton;
+  const headIndex = skeleton.bones.indexOf(bones.Head);
+  const jawIndex = skeleton.bones.indexOf(bones.MJaw);
+  if (headIndex < 0) throw new Error('The Head bone is not in the Dr. Roro skeleton');
+  const toSourceLocalFromHead = point => {
+    const world = head.localToWorld(point.clone());
+    return sourceSkinnedMesh.worldToLocal(world);
+  };
+  const toSourceLocalFromWorld = point => sourceSkinnedMesh.worldToLocal(point.clone());
+
   const addHeadMesh = (mesh, name) => {
     mesh.name = name;
     mesh.castShadow = true;
@@ -59,8 +76,47 @@ export async function fillRoroHead(T, head, neckBone, hijabMat, base, targets, m
     g.computeBoundingSphere();
     return g;
   };
+  const makeSkinnedHeadMesh = (headLocalPositions, indices, uvs, material, name, renderOrder = 2) => {
+    const sourcePositions = [];
+    const skinIndices = [];
+    const skinWeights = [];
+    for (let i = 0; i < headLocalPositions.length; i += 3) {
+      const x = headLocalPositions[i], y = headLocalPositions[i + 1], z = headLocalPositions[i + 2];
+      const sourceLocal = toSourceLocalFromHead(new T.Vector3(x, y, z));
+      sourcePositions.push(sourceLocal.x, sourceLocal.y, sourceLocal.z);
 
-  // Keep the submitted facial topology and identity; use normal scene lighting for natural skin.
+      // Lower-face vertices follow MJaw; upper cheeks and the rest of the face stay on Head.
+      const lowerFace = T.MathUtils.smoothstep(-y, 0.032, 0.078);
+      const centerFace = 1 - T.MathUtils.smoothstep(Math.abs(x), 0.036, 0.072);
+      const jawWeight = jawIndex >= 0 ? Math.min(0.88, lowerFace * (0.24 + 0.76 * centerFace)) : 0;
+      skinIndices.push(headIndex, jawIndex >= 0 ? jawIndex : headIndex, headIndex, headIndex);
+      skinWeights.push(1 - jawWeight, jawWeight, 0, 0);
+    }
+
+    const geometry = makeGeometry(sourcePositions, indices, uvs);
+    geometry.setAttribute('skinIndex', new T.Uint16BufferAttribute(skinIndices, 4));
+    geometry.setAttribute('skinWeight', new T.Float32BufferAttribute(skinWeights, 4));
+    const mesh = new T.SkinnedMesh(geometry, material);
+    mesh.name = name;
+    mesh.renderOrder = renderOrder;
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    mesh.frustumCulled = false;
+    mesh.userData.roroInteractive = true;
+    mesh.position.copy(sourceSkinnedMesh.position);
+    mesh.quaternion.copy(sourceSkinnedMesh.quaternion);
+    mesh.scale.copy(sourceSkinnedMesh.scale);
+    mesh.matrix.copy(sourceSkinnedMesh.matrix);
+    mesh.matrixAutoUpdate = sourceSkinnedMesh.matrixAutoUpdate;
+    sourceSkinnedMesh.parent.add(mesh);
+    sourceSkinnedMesh.parent.updateWorldMatrix(true, true);
+    mesh.bind(skeleton, sourceSkinnedMesh.bindMatrix.clone());
+    mesh.normalizeSkinWeights();
+    targets.push(mesh);
+    return mesh;
+  };
+
+  // Keep the submitted facial topology and identity; the GLB skull supplies the missing head volume.
   const facePositions = data.pos.slice();
   for (let i = 2; i < facePositions.length; i += 3) facePositions[i] += 0.005;
   const faceMaterial = new T.MeshPhysicalMaterial({
@@ -75,9 +131,7 @@ export async function fillRoroHead(T, head, neckBone, hijabMat, base, targets, m
     emissiveIntensity: 0.025,
     side: T.DoubleSide
   });
-  const faceMesh = new T.Mesh(makeGeometry(facePositions, data.idx, data.uv), faceMaterial);
-  faceMesh.renderOrder = 2;
-  addHeadMesh(faceMesh, 'RoroReferenceFacePatch');
+  const faceMesh = makeSkinnedHeadMesh(facePositions, data.idx, data.uv, faceMaterial, 'RoroReferenceFacePatch', 2);
 
   // Add a shallow skin backing and a closed rim. This gives the cheek and jaw a real side profile.
   const backPositions = facePositions.map((value, index) => {
@@ -96,7 +150,7 @@ export async function fillRoroHead(T, head, neckBone, hijabMat, base, targets, m
     metalness: 0,
     side: T.DoubleSide
   });
-  addHeadMesh(new T.Mesh(makeGeometry(backPositions, reverseIndices), faceBackMaterial), 'RoroFaceDepthBack');
+  makeSkinnedHeadMesh(backPositions, reverseIndices, data.uv, faceBackMaterial, 'RoroFaceDepthBack', 1);
 
   const rimCount = data.rim.length;
   const edgePositions = [];
@@ -121,7 +175,7 @@ export async function fillRoroHead(T, head, neckBone, hijabMat, base, targets, m
     metalness: 0,
     side: T.DoubleSide
   });
-  addHeadMesh(new T.Mesh(makeGeometry(edgePositions, edgeIndices), faceEdgeMaterial), 'RoroFaceJawEdge');
+  makeSkinnedHeadMesh(edgePositions, edgeIndices, null, faceEdgeMaterial, 'RoroFaceJawEdge', 3);
 
   // Two fine dark wisps expose a restrained centre part under the front edge of the hijab.
   const hairMaterial = new T.MeshStandardMaterial({ color: '#21191b', roughness: 0.97, metalness: 0, side: T.DoubleSide });
@@ -204,13 +258,6 @@ export async function fillRoroHead(T, head, neckBone, hijabMat, base, targets, m
   hijabMat.needsUpdate = true;
 
   // Bind the cloth to the exact character skeleton and mesh transform used by the GLB.
-  let sourceSkinnedMesh = null;
-  model.traverse(node => {
-    if (!sourceSkinnedMesh && node.isSkinnedMesh && node.skeleton) sourceSkinnedMesh = node;
-  });
-  if (!sourceSkinnedMesh) throw new Error('The Dr. Roro GLB has no skinned mesh to bind the hijab');
-  const skeleton = sourceSkinnedMesh.skeleton;
-  const headIndex = skeleton.bones.indexOf(bones.Head);
   const neckIndex = skeleton.bones.indexOf(bones.Neck);
   const spineIndex = skeleton.bones.indexOf(bones.Spine2);
   if ([headIndex, neckIndex, spineIndex].some(index => index < 0)) {
@@ -229,12 +276,6 @@ export async function fillRoroHead(T, head, neckBone, hijabMat, base, targets, m
     clothSkinWeights.push(headWeight / total, neckWeight / total, spineWeight / total, 0);
     return id;
   };
-  const toSourceLocalFromHead = point => {
-    const world = head.localToWorld(point.clone());
-    return sourceSkinnedMesh.worldToLocal(world);
-  };
-  const toSourceLocalFromWorld = point => sourceSkinnedMesh.worldToLocal(point.clone());
-
   // Cap starts exactly at the face rim and wraps over the crown and rear skull.
   const faceRim = data.rim.map(index => new T.Vector3(
     facePositions[index * 3],

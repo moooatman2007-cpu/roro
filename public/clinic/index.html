@@ -1497,7 +1497,7 @@ header .birthday-return{background:#e9dfd1!important;border-color:#e9dfd1!import
 .walk-pad button:active{background:#6de0c555!important}
 </style>
 <script type="importmap">{"imports":{"three":"./assets/vendor/three.module.js","three/addons/":"./assets/vendor/"}}</script>
-</head><body><header><span class="clinic-brand">🧠 عيادة د. رورو لنفسية الطفل</span><button id="snd" type="button" aria-label="تشغيل الصوت">🔇</button><button id="achievementsBtn" type="button" aria-haspopup="dialog">🏅 الإنجازات</button><a class="speech-clinic-link" href="./speech/" style="margin-inline:6px;padding:4px 10px;border-radius:10px;background:#6de0c522;border:1px solid #6de0c555;color:#c7f7eb;font-size:12px;text-decoration:none;white-space:nowrap">🗣️ عيادة التخاطب</a><a class="birthday-return" href="/">ارجعي لهدية عيد ميلادك</a></header><div id="v"><div id="sceneStatus" role="status" aria-live="polite">جاري تجهيز الغرفة ثلاثية الأبعاد وتحميل الشخصيات...</div><div id="stageBubbles" class="stage-bubbles" aria-hidden="true"></div><div id="roomBar" class="room-bar" role="navigation" aria-label="غرف مركز د. رورو"><button type="button" class="room-btn" data-room="lobby3d">🏛️ بهو المركز</button><button type="button" class="room-btn active" data-room="psych">🧠 العلاج النفسي</button><button type="button" class="room-btn" data-room="speech">🗣️ التخاطب</button><button type="button" class="room-btn" data-room="office">💼 مكتب د. رورو</button><button type="button" class="room-btn" data-room="walk">🚶 تجوّل حر</button></div><div id="walkPad" class="walk-pad" aria-label="التحرك داخل المركز"><button type="button" data-dir="fwd" style="grid-column:2;grid-row:1">⬆️</button><button type="button" data-dir="left" style="grid-column:1;grid-row:2">⬅️</button><button type="button" data-dir="back" style="grid-column:2;grid-row:2">⬇️</button><button type="button" data-dir="right" style="grid-column:3;grid-row:2">➡️</button></div><div id="camBar" class="cam-bar" role="group" aria-label="زوايا الكاميرا"><button type="button" class="cam-btn active" data-cam="auto">🎥 تلقائي</button><button type="button" class="cam-btn" data-cam="wide">🏠 الغرفة</button><button type="button" class="cam-btn" data-cam="child">🧒 الطفل</button><button type="button" class="cam-btn" data-cam="roro">👩‍⚕️ د. رورو</button><button type="button" class="cam-btn" data-cam="adult">👪 ولي الأمر</button></div></div><div id="ui">
+</head><body><header><span class="clinic-brand">🧠 عيادة د. رورو لنفسية الطفل</span><button id="snd" type="button" aria-label="تشغيل الصوت">🔇</button><button id="achievementsBtn" type="button" aria-haspopup="dialog">🏅 الإنجازات</button><a class="speech-clinic-link" href="./speech/" style="margin-inline:6px;padding:4px 10px;border-radius:10px;background:#6de0c522;border:1px solid #6de0c555;color:#c7f7eb;font-size:12px;text-decoration:none;white-space:nowrap">🗣️ عيادة التخاطب</a><a class="birthday-return" href="/">ارجعي لهدية عيد ميلادك</a></header><div id="v"><div id="sceneStatus" role="status" aria-live="polite">جاري تجهيز الغرفة ثلاثية الأبعاد وتحميل الشخصيات...</div><div id="stageBubbles" class="stage-bubbles" aria-hidden="true"></div><div id="roomBar" class="room-bar" role="navigation" aria-label="غرف مركز د. رورو"><button type="button" class="room-btn" data-room="lobby3d">🏛️ بهو المركز</button><button type="button" class="room-btn active" data-room="psych">🧠 العلاج النفسي</button><button type="button" class="room-btn" data-room="speech">🗣️ التخاطب</button><button type="button" class="room-btn" data-room="office">💼 مكتب د. رورو</button><button type="button" class="room-btn" data-room="walk">🚶 تجوّل حر</button></div><div id="walkPad" class="walk-pad" aria-label="التحرك داخل المركز"><button type="button" data-dir="fwd" style="grid-column:2;grid-row:1">⬆️</button><button type="button" data-dir="left" style="grid-column:1;grid-row:2">⬅️</button><button type="button" data-dir="back" style="grid-column:2;grid-row:2">⬇️</button><button type="button" data-dir="right" style="grid-column:3;grid-row:2">➡️</button></div><div id="camBar" class="cam-bar" role="group" aria-label="زوايا الكاميرا"><button type="button" class="cam-btn active" data-cam="auto">🎥 تلقائي</button><button type="button" class="cam-btn" data-cam="wide">🏠 الغرفة</button><button type="button" class="cam-btn" data-cam="child">🧒 الطفل</button><button type="button" class="cam-btn" data-cam="roro">👩‍⚕️ د. رورو</button><button type="button" class="cam-btn" data-cam="roro360" title="اسحبي المشهد لمشاهدة د. رورو من جميع الزوايا">🔄 استعراض 360°</button><button type="button" class="cam-btn" data-cam="adult">👪 ولي الأمر</button></div></div><div id="ui">
 <section id="gameHud" aria-label="حالة اللعبة">
  <div class="game-hud-top">
   <div class="game-hud-title"><small id="hudCaseLabel">رحلة العيادة</small><strong id="hudStageLabel">اختاري حالة لبدء اللعب</strong></div>
@@ -1964,7 +1964,7 @@ for(const x of[-.33,.33])add(head,ball,skin,x,-.02,0,.05,.09,.06);add(head,ball,
 for(const s of[-1,1]){limb(body,shirt,s*.34,1.08,-.32,.085,.22,-.3,s*.3);limb(body,skin,s*.3,.8,-.13,.065,.25,-1.1,-s*.4);add(body,ball,skin,s*.17,.74,.03,.08,.06,.09);limb(kid,jeans,s*.16,.72,-.13,.12,.4,1.57);limb(kid,jeans,s*.16,.45,.2,.1,.36);add(kid,ball,'#b65a50',s*.16,.17,.28,.13,.09,.2)}
 kid.position.x=-.8;
 // A polished stand-in doctor's figure, removed when the Rocketbox clinician loads successfully.
-const doc=new T.Group();doc.position.set(.85,0,-.65);S.add(doc);
+const doc=new T.Group();doc.position.set(.85,0,-.65);S.add(doc);doc.visible=false;
 limb(doc,'#6e1f2e',0,1.1,0,.27,.35);add(doc,ball,'#6f7178',0,1.79,-.02,.31,.36,.29);add(doc,ball,'#e0ab86',0,1.78,.14,.23,.27,.19);
 add(doc,ball,'#49352d',0,1.98,.08,.27,.15,.25);for(const x of[-.08,.08]){add(doc,ball,'#2a1810',x,1.82,.325,.025,.03,.012);add(doc,ball,'#fff',x-.025,1.83,.32,.012,.014,.01)}
 rounded(doc,.48,.08,.78,'#fff',0,1.45,.02,.035,mat('#fff',.88));for(const s of[-1,1]){limb(doc,'#fff',s*.3,1.1,.16,.08,.3,-.9);add(doc,ball,'#e0ab86',s*.3,.97,.4,.07,.05,.08)}
@@ -4010,6 +4010,7 @@ function end(){
 const ray=new T.Raycaster();
 let camDragActive=false,camDragStartX=0,camDragStartY=0,camTargetYaw=0,camTargetPitch=0,camYaw=0,camPitch=0;
 R.domElement.onpointerdown=e=>{
+ if(camPreset==='roro360'){camDragActive=true;camDragStartX=e.clientX;camDragStartY=e.clientY;R.domElement.setPointerCapture?.(e.pointerId);return;}
  const r=R.domElement.getBoundingClientRect();
  ray.setFromCamera(new T.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),C);
  const doorHit=ray.intersectObjects(portalDoors,true)[0];
@@ -4053,6 +4054,10 @@ window.addEventListener('pointermove',e=>{
    R.domElement.style.cursor=ray.intersectObjects(roroInteractiveTargets,false).length?'pointer':'';
   }
   return;
+ }
+ if(camPreset==='roro360'){
+  const dx=e.clientX-camDragStartX,dy=e.clientY-camDragStartY;camDragStartX=e.clientX;camDragStartY=e.clientY;
+  roroOrbitYaw-=dx*.0075;roroOrbitPitch=T.MathUtils.clamp(roroOrbitPitch+dy*.0045,-.48,.48);return;
  }
  if(buildingRoom==='walk'){
   const dx=e.clientX-camDragStartX,dy=e.clientY-camDragStartY;
@@ -4411,18 +4416,25 @@ function dressDrRoro(m,B){
  if(!B.Head||!B.Neck||!B.Spine2||m.getObjectByName('RoroSculptedHead'))return;
  m.updateWorldMatrix(true,true);
  // Keep the real 3D rigged body (houndstooth blazer, arms, hands, pants) and hide only the old head & hair cards
+ let hasSkinnedHeadMesh=false;
  m.traverse(o=>{
   if(o.isMesh){
    o.visible=true;
    const mats=Array.isArray(o.material)?o.material:[o.material];
    for(const mat of mats){
     const nm=String(mat?.name||'').toLowerCase();
-    if(nm.includes('head')||nm.includes('opacity'))mat.visible=false;
+    // Keep the GLB's real, skinned head volume; the reference photo mesh adds facial identity only at the front.
+    if(nm.includes('head')){
+     mat.visible=true;
+     if(o.isSkinnedMesh)hasSkinnedHeadMesh=true;
+    }
+    if(nm.includes('opacity'))mat.visible=false;
    }
    roroInteractiveTargets.push(o);
    o.userData.roroInteractive=true;
   }
  });
+ if(!hasSkinnedHeadMesh)throw new Error('ملف roro.glb لا يحتوي على رأس ثلاثي الأبعاد مربوط بالهيكل؛ تم رفض عرض صورة الوجه وحدها');
  const headP = B.Head.getWorldPosition(V3()), neckP = B.Neck.getWorldPosition(V3()), spineP = B.Spine2.getWorldPosition(V3());
   // Real 3D face mesh and stitched hijab follow the character's Head and Neck bones.
   const headRoot = new T.Group();
@@ -4945,6 +4957,7 @@ window.addEventListener('keyup',e=>{
 window.addEventListener('blur',()=>{Object.keys(walkKeys).forEach(key=>{walkKeys[key]=false});walkTarget=null});
 const roomBarEl=document.getElementById('roomBar');
 function enterBuildingRoom(room){
+ if(camPreset==='roro360'&&room!=='office'){camPreset='auto';setRoroInspectionMode(false);}
  if(room==='speech'){location.href='./speech/';return}
  setClinicRoom(room);
  if(roomBarEl)roomBarEl.querySelectorAll('.room-btn').forEach(b=>b.classList.toggle('active',b.dataset.room===room));
@@ -4980,11 +4993,66 @@ if(roomBarEl){
  });
 }
 let camPreset='auto';
+let roroOrbitYaw=0,roroOrbitPitch=0;
+let roroInspectionSavedChildren=null;
+let roroInspectionKeep=null;
+let roroInspectionFloor=null;
+let roroInspectionBackground=null;
+let roroInspectionFog=null;
+function setRoroInspectionMode(active){
+ if(active){
+  if(roroInspectionSavedChildren)return;
+  const doctor=H.roro;
+  const chair=doctor?.chair||doctorChair;
+  const keep=new Set(S.children.filter(object=>object.isLight));
+  if(doctor?.root)keep.add(doctor.root);
+  roroInspectionKeep=keep;
+  if(chair){
+   if(chair.seat)keep.add(chair.seat);
+   if(chair.back)keep.add(chair.back);
+   if(Array.isArray(chair.parts))chair.parts.forEach(part=>keep.add(part));
+  }
+  roroInspectionSavedChildren=S.children.map(object=>({object,visible:object.visible}));
+  S.children.forEach(object=>{object.visible=keep.has(object)});
+  roroInspectionBackground=S.background;
+  roroInspectionFog=S.fog;
+  S.background=new T.Color('#dce2eb');
+  S.fog=null;
+  if(!roroInspectionFloor){
+   roroInspectionFloor=new T.Mesh(
+    new T.PlaneGeometry(8,8),
+    new T.MeshStandardMaterial({color:'#c5cbd5',roughness:.92,metalness:0})
+   );
+   roroInspectionFloor.name='Roro360InspectionFloor';
+   roroInspectionFloor.rotation.x=-Math.PI/2;
+   roroInspectionFloor.receiveShadow=true;
+   S.add(roroInspectionFloor);
+  }
+  if(doctor?.root)roroInspectionFloor.position.set(doctor.root.position.x,-.14,doctor.root.position.z);
+  else roroInspectionFloor.position.set(9.2,-.14,0);
+  roroInspectionFloor.visible=true;
+ }else if(roroInspectionSavedChildren){
+  for(const entry of roroInspectionSavedChildren)entry.object.visible=entry.visible;
+  if(roroInspectionFloor)roroInspectionFloor.visible=false;
+  S.background=roroInspectionBackground;
+  S.fog=roroInspectionFog;
+  roroInspectionSavedChildren=null;
+  roroInspectionKeep=null;
+  roroInspectionBackground=null;
+  roroInspectionFog=null;
+ }
+}
+
 const camBarEl=document.getElementById('camBar');
 if(camBarEl){
  camBarEl.querySelectorAll('.cam-btn').forEach(btnEl=>{
   btnEl.onclick=()=>{
    camPreset=btnEl.dataset.cam||'auto';
+   if(camPreset==='roro360'){
+    roroOrbitYaw=0;roroOrbitPitch=0;R.domElement.style.touchAction='none';
+    if(buildingRoom!=='office')enterBuildingRoom('office');
+    setRoroInspectionMode(true);
+   }else{R.domElement.style.touchAction='manipulation';setRoroInspectionMode(false);}
    camBarEl.querySelectorAll('.cam-btn').forEach(x=>x.classList.toggle('active',x===btnEl));
   };
  });
@@ -5105,6 +5173,10 @@ R.setAnimationLoop(()=>{const d=Math.min(clock.getDelta(),.05),t=clock.elapsedTi
  }else if(buildingRoom==='journey'){
   const movingRig=clinicJourney?.phase==='inviting-caregiver'?adultRigForCase():childRigForCase();
   if(movingRig){tCamX=movingRig.root.position.x-.15;tCamY=2.35;tCamZ=movingRig.root.position.z+5.2;tLookX=movingRig.root.position.x;tLookY=1.25;tLookZ=movingRig.root.position.z-.2;}
+ }else if(buildingRoom==='office'&&camPreset==='roro360'&&H.roro?.B?.Pelvis){
+  const pelvis=H.roro.B.Pelvis.getWorldPosition(V3()),targetY=pelvis.y+.68,radius=5.0,elevation=roroOrbitPitch;
+  tCamX=pelvis.x+Math.sin(roroOrbitYaw)*radius*Math.cos(elevation);tCamY=targetY+Math.sin(elevation)*radius;tCamZ=pelvis.z+Math.cos(roroOrbitYaw)*radius*Math.cos(elevation);
+  tLookX=pelvis.x;tLookY=targetY;tLookZ=pelvis.z;
  }else if(buildingRoom==='office'&&camPreset==='roro'&&H.roro?.B?.Head){
   const hp=H.roro.B.Head.getWorldPosition(V3());
   tCamX=hp.x-.2;tCamY=hp.y+.15;tCamZ=hp.z+2.8;tLookX=hp.x;tLookY=hp.y-.12;tLookZ=hp.z;
@@ -5124,7 +5196,7 @@ R.setAnimationLoop(()=>{const d=Math.min(clock.getDelta(),.05),t=clock.elapsedTi
  curCamX+=(tCamX+camYaw*1.4-curCamX)*camK;curCamY+=(tCamY+camPitch*.8-curCamY)*camK;curCamZ+=(tCamZ-curCamZ)*camK;
  curLookX+=(tLookX+camYaw*.4-curLookX)*camK;curLookY+=(tLookY+camPitch*.35-curLookY)*camK;curLookZ+=(tLookZ-curLookZ)*camK;
  C.position.set(curCamX+(calm?0:Math.sin(t*.12)*.022),curCamY,curCamZ);
- C.lookAt(curLookX,curLookY,curLookZ);liveHumans(t,d);updateFloatingHeadBubble();R.render(S,C);
+ C.lookAt(curLookX,curLookY,curLookZ);liveHumans(t,d);if(roroInspectionKeep){for(const object of S.children)if(object!==roroInspectionFloor)object.visible=roroInspectionKeep.has(object);}updateFloatingHeadBubble();R.render(S,C);
  if(!window.__clinicHasRendered){
   window.__clinicHasRendered=true;document.body.dataset.clinicRenderMode='webgl';updateClinicModelStatus();
  }
