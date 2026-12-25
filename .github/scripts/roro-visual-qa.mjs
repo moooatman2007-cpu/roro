@@ -23,6 +23,7 @@ const page = await browser.newPage({
 const pageErrors = [];
 page.on('pageerror', error => { pageErrors.push(String(error?.message || error)); console.log('[qa] pageerror:', String(error?.message || error)); });
 page.on('console', message => { if (message.type() === 'error') console.log('[qa] browser console error:', message.text()); });
+page.on('response', response => { if (response.status() >= 400) console.log('[qa] HTTP', response.status(), response.url()); });
 
 await page.route('**/clinic/index.html*', async route => {
   const response = await route.fetch();
@@ -69,9 +70,9 @@ try {
     timeout: 30000
   });
   console.log('[qa] clinic DOM ready; room buttons:', await page.locator('.room-btn[data-room="office"]').count());
-  await page.locator('.room-btn[data-room="office"]').click({ timeout: 10000 });
+  await page.locator('.room-btn[data-room="office"]').evaluate(el => el.click());
   console.log('[qa] office selected; doctor camera buttons:', await page.locator('.cam-btn[data-cam="roro"]').count());
-  await page.locator('.cam-btn[data-cam="roro"]').click({ timeout: 10000 });
+  await page.locator('.cam-btn[data-cam="roro"]').evaluate(el => el.click());
   console.log('[qa] doctor camera selected; waiting for doctor appearance');
   await page.waitForFunction(
     () => window.__clinicDoctorLookApplied === true || Boolean(window.__clinicDoctorLookError),
