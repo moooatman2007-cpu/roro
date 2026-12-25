@@ -1,20 +1,20 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="742" height="1024" viewBox="0 0 580 800" preserveAspectRatio="none">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="570" height="770" viewBox="75 90 570 770" preserveAspectRatio="none">
   <defs>
-    <mask id="faceSilhouette" maskUnits="userSpaceOnUse" x="0" y="0" width="580" height="800">
-      <rect x="0" y="0" width="580" height="800" fill="#000"/>
-      <path d="M290 44
-        C215 42 143 72 96 129
-        C54 180 38 246 44 333
-        C51 440 78 552 122 645
-        C160 723 221 772 290 786
-        C359 772 420 723 458 645
-        C502 552 529 440 536 333
-        C542 246 526 180 484 129
-        C437 72 365 42 290 44Z"
+    <mask id="faceSilhouette" maskUnits="userSpaceOnUse" x="75" y="90" width="570" height="770">
+      <rect x="75" y="90" width="570" height="770" fill="#000"/>
+      <path d="M360 145
+        C292 145 230 190 184 265
+        C137 340 116 421 132 510
+        C150 605 211 704 282 770
+        C312 798 339 818 360 824
+        C381 818 408 798 438 770
+        C509 704 570 605 588 510
+        C604 421 583 340 536 265
+        C490 190 428 145 360 145Z"
         fill="#fff"/>
     </mask>
   </defs>
-  <image x="-70" y="-80" width="720" height="1280"
+  <image x="0" y="0" width="720" height="1280"
     href="../../review-images/doctor-reference/WhatsApp%20Image%202026-12-25%20at%2012.35.28%20AM.jpeg"
     xlink:href="../../review-images/doctor-reference/WhatsApp%20Image%202026-12-25%20at%2012.35.28%20AM.jpeg"
     preserveAspectRatio="none" mask="url(#faceSilhouette)"/>
