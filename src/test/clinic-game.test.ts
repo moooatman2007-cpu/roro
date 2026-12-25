@@ -273,7 +273,8 @@ describe("Roro clinic learning game", () => {
     expect(html).toContain("const cheekWidth=1.46+0.08*Math.exp");
     expect(html).toContain("RoroPhotoFaceOverlay");
     expect(html).toContain("if(n==='roro'){");
-    expect(html).toContain("window.__clinicDoctorLookApplied=true");
+    expect(html).toContain("window.__clinicDoctorLookPending = true");
+    expect(html).toContain("window.__clinicDoctorLookApplied = true;");
     expect(html).not.toContain("if(n==='roro')m.add(new T.Mesh(new T.PlaneGeometry");
   });
 
@@ -328,12 +329,14 @@ describe("Roro clinic learning game", () => {
   it("reports doctor-reference overlay failures visibly instead of silently leaving the blonde source model", () => {
     expect(html).toContain("window.__clinicDoctorLookError=String(referenceError?.message||referenceError)");
     expect(html).toContain("تعذر تطبيق مظهر د. رورو:");
-    expect(html).toContain("window.__clinicDoctorLookApplied=true");
+    expect(html).toContain("window.__clinicDoctorLookPending = true");
+    expect(html).toContain("window.__clinicDoctorLookApplied = true;");
   });
 
 
   it("surfaces doctor appearance attachment failures to the user instead of silently showing the generic blonde model", () => {
-    expect(html).toContain("window.__clinicDoctorLookApplied=true");
+    expect(html).toContain("window.__clinicDoctorLookPending = true");
+    expect(html).toContain("window.__clinicDoctorLookApplied = true;");
     expect(html).toContain("window.__clinicDoctorLookError=String(referenceError?.message||referenceError)");
     expect(html).toContain("تعذر تطبيق مظهر د. رورو:");
   });
