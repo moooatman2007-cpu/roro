@@ -260,9 +260,9 @@ describe("Roro clinic learning game", () => {
     expect(html).toContain("function createDoctorPhotoFace(model)");
     expect(html).toContain("function findDoctorSkinnedMesh(model,materialPart='head')");
     expect(html).toContain("const source=findDoctorSkinnedMesh(model,'head'),geo=source.geometry");
-    expect(html).toContain("const headGroup=geo.groups?.find(group=>group.materialIndex===1)");
-    expect(html).toContain("const end=Math.min(index.count,headGroup.start+headGroup.count)");
-    expect(html).toContain("const headGroup=geo.groups?.find(group=>group.materialIndex===1)");
+    expect(html).toContain("const end=index.count");
+    expect(html).not.toContain("geo.groups?.find(group=>group.materialIndex===1)");
+    expect(html).toContain("GLTFLoader creates one SkinnedMesh per primitive/material");
     expect(html).not.toContain("geo.groups?.find(group=>group.materialIndex===0)");
     expect(html).toContain("function bindDoctorOverlay(sourceMesh,geometry,material,name)");
     expect(html).toContain("sourceMesh.skeleton,sourceMesh.bindMatrix.clone()");
@@ -279,9 +279,10 @@ describe("Roro clinic learning game", () => {
 
   it("adds a rigged navy hijab and patterned clothing only to Dr. Roro", () => {
     expect(html).toContain("function createDoctorHijab(model,B)");
-    expect(html).toContain("const headGroup=geo.groups?.find(group=>group.materialIndex===1)");
-    expect(html).toContain("originalHair.visible=false");
-    expect(html).toContain("const groupEnd=Math.min(index.count,headGroup.start+headGroup.count)");
+    expect(html).toContain("let hiddenHairParts=0");
+    expect(html).toContain("node.visible=false;hiddenHairParts++");
+    expect(html).toContain("const groupEnd=index.count");
+    expect(html).not.toContain("originalHair.visible=false");
     expect(html).toContain("RoroHijabCap");
     expect(html).toContain("RoroHijabFrontDrape");
     expect(html).toContain("RoroHijabBackDrape");
@@ -337,5 +338,26 @@ describe("Roro clinic learning game", () => {
     expect(html).toContain("تعذر تطبيق مظهر د. رورو:");
   });
 
+
+  it("activates the photo face and rigged hijab overlays rather than the old shallow decoration", () => {
+    expect(html).toContain("function applyDoctorReferenceLook(model,B)");
+    expect(html).toContain("createDoctorPhotoFace(model)");
+    expect(html).toContain("createDoctorHijab(model,B)");
+    expect(html).not.toContain("function applyDoctorReferenceLook(model,B){\n dressDrRoro(model,B);\n}");
+  });
+
+
+
+  it("faces Dr. Roro using the skinned anatomical nose bone and keeps both hands on the office desk", () => {
+    expect(html).toContain("h.B.MNose?.getWorldPosition(V3())");
+    expect(html).toContain("const forward=feature.sub(head)");
+    expect(html).toContain("faceRigTowardWorldPoint(doctor,V3(9.2,1.2,3.05))");
+    expect(html).toContain("const officeDeskTop=rounded(officeGroup,2.45,1.1,.12");
+    expect(html).toContain("poseHandToDesk(doctor.B,'L',V3(deskCenter.x+.13,deskTop,deskBack))");
+    expect(html).toContain("poseHandToDesk(doctor.B,'R',V3(deskCenter.x-.13,deskTop,deskBack))");
+    expect(html).toContain("doctor.base={};doctor.motionQ={}");
+    expect(html).toContain("base:cloneRigPose(doctor.base)");
+    expect(html).toContain("doctor.base=cloneRigPose(doctor.officeHome.base)");
+  });
 
 });
