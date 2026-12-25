@@ -1,0 +1,1306 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>عيادة د. رورو للتخاطب | محاكاة إكلينيكية لاضطرابات النطق واللغة</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="محاكاة إكلينيكية تعليمية لتقييم وتأهيل حالات التخاطب واضطرابات النطق واللغة والطلاقة لدى الأطفال.">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy-deep:#161E31;
+  --navy-mid:#1E2F4D;
+  --navy-steel:#3B4E6F;
+  --grey-concrete:#868A90;
+  --grey-light:#A6A8AD;
+  --grey-mist:#C3C2CD;
+  --paper:#f2f4f8;
+  --mint:#6de0c5;
+  --coral:#ff9684;
+  --amber:#e5c287;
+  --shadow:0 22px 70px #0a0f1c88;
+}
+*{box-sizing:border-box}
+html,body{width:100%;height:100%;min-width:320px;min-height:0}
+body{
+  position:relative;margin:0;overflow:hidden;height:100vh;height:100dvh;
+  color:var(--paper);background:var(--navy-deep);
+  font-family:Tajawal,system-ui,sans-serif;
+}
+#v{
+  position:absolute;inset:0;z-index:0;width:100%;height:100%;overflow:hidden;
+  background:radial-gradient(ellipse at 52% 18%,var(--navy-steel) 0%,transparent 55%),linear-gradient(145deg,var(--navy-mid),var(--navy-deep));
+}
+#v canvas{width:100%;height:100%;display:block;touch-action:manipulation;filter:saturate(1.06) contrast(1.03)}
+#v::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#0c122040 0%,transparent 24%,transparent 56%,#0c122045 100%)}
+
+header{
+  position:absolute;z-index:12;top:14px;left:clamp(10px,2vw,24px);right:clamp(10px,2vw,24px);
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  min-height:54px;padding:10px 18px;
+  border:1px solid #C3C2CD38;border-radius:18px;
+  background:#161E31de;color:var(--paper);
+  box-shadow:0 10px 36px #090e1a66;
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+}
+.header-title{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:700;min-width:0}
+.header-badge{
+  padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;
+  background:#6de0c51c;color:var(--mint);border:1px solid #6de0c544;white-space:nowrap;
+}
+.header-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.hdr-btn,.hdr-link{
+  min-height:36px;padding:5px 11px;border-radius:11px;
+  border:1px solid #C3C2CD30;background:#3B4E6F44;color:var(--paper);
+  font:600 12px/1.4 Tajawal,system-ui,sans-serif;text-decoration:none;
+  display:inline-flex;align-items:center;gap:6px;cursor:pointer;transition:.2s;
+}
+.hdr-btn:hover,.hdr-link:hover{background:#3B4E6F77;border-color:#C3C2CD66}
+.hdr-btn.active{background:#6de0c526;border-color:var(--mint);color:#c7f7eb}
+
+#ui{
+  position:absolute;z-index:10;left:clamp(10px,4vw,58px);right:clamp(10px,4vw,58px);
+  bottom:clamp(10px,2.4vh,24px);width:min(1120px,calc(100% - 20px));margin-inline:auto;
+  max-height:min(48dvh,450px);min-height:132px;overflow:auto;
+  padding:15px clamp(14px,2.4vw,26px) calc(14px + env(safe-area-inset-bottom));
+  border:1px solid #C3C2CD30;border-radius:22px;
+  background:linear-gradient(145deg,#161E31f2,#1E2F4Ded 68%,#263858ef);
+  color:var(--paper);box-shadow:var(--shadow);
+  backdrop-filter:blur(22px) saturate(1.22);-webkit-backdrop-filter:blur(22px) saturate(1.22);
+  scrollbar-width:thin;scrollbar-color:#868A9066 transparent;
+}
+#ui::-webkit-scrollbar{width:6px}#ui::-webkit-scrollbar-thumb{border-radius:10px;background:#868A9066}
+
+.clinical-bar{
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;
+  padding-bottom:9px;margin-bottom:10px;border-bottom:1px solid #C3C2CD22;
+}
+.case-pill{
+  display:inline-flex;align-items:center;gap:8px;padding:4px 12px;border-radius:999px;
+  background:#6de0c516;border:1px solid #6de0c53c;color:#b8f6e8;font-size:12px;font-weight:700;
+}
+.metrics-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--grey-mist)}
+.metric-chip{display:inline-flex;align-items:center;gap:6px}
+.metric-track{width:68px;height:5px;border-radius:99px;background:#ffffff1c;overflow:hidden}
+.metric-fill{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--mint),var(--amber));transition:width .4s ease}
+
+#say{font-size:15px;line-height:1.8;margin:6px 0 10px;color:#edf2f7;white-space:pre-line}
+.clinical-card{
+  margin:8px 0;padding:12px 14px;border-radius:15px;
+  border:1px solid #C3C2CD28;background:#ffffff08;
+}
+.clinical-card h3{margin:0 0 6px;font-size:14px;color:var(--amber)}
+.clinical-card p{margin:0;font-size:13px;line-height:1.75;color:#dbe4ee}
+
+.bubble{margin:7px 0;padding:10px 13px;border:1px solid #C3C2CD24;border-radius:14px;background:#ffffff0b;line-height:1.75;font-size:14px}
+.bubble .who{display:block;margin-bottom:3px;font-size:11px;font-weight:700;color:var(--mint)}
+.bubble.patient{border-right:3px solid var(--coral);background:linear-gradient(100deg,#ffffff0a,#ff968412)}
+.bubble.doctor{border-right:3px solid var(--mint);background:linear-gradient(100deg,#6de0c512,#ffffff08)}
+.bubble.context{border-right:3px solid var(--amber);background:#ffffff08;color:#dbe5ee;font-size:13px}
+
+.coach{
+  margin:9px 0 4px;padding:10px 13px;border:1px solid #6de0c532;border-radius:13px;
+  background:linear-gradient(115deg,#6de0c512,#ffffff07);color:#d8f3ed;font-size:12.5px;line-height:1.75;
+}
+.coach::before{content:"ملاحظة إكلينيكية";display:block;margin-bottom:3px;color:var(--mint);font-size:10px;font-weight:700}
+
+#opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:8px;margin:10px 0 0}
+button.opt-btn{
+  width:100%;min-height:46px;padding:10px 13px;border:1px solid #C3C2CD2d;border-radius:13px;
+  background:#ffffff0d;color:#eff5fa;font:500 13px/1.65 Tajawal,system-ui,sans-serif;
+  text-align:right;cursor:pointer;transition:.2s;display:flex;align-items:center;justify-content:space-between;gap:8px;
+}
+button.opt-btn:hover{border-color:#6de0c58a;background:#6de0c51a;transform:translateY(-1px)}
+button.opt-btn.primary{border-color:#6de0c566;background:#6de0c51f;font-weight:700}
+
+.dialogue-box{
+  margin:10px 0;padding:12px;border:1px solid #C3C2CD2c;border-radius:15px;background:#ffffff0a;
+}
+.dialogue-box label{display:block;margin-bottom:6px;font-size:13px;font-weight:700;color:var(--mint)}
+.dialogue-box textarea{
+  width:100%;min-height:76px;resize:vertical;padding:10px 12px;border-radius:12px;
+  border:1px solid #C3C2CD55;background:#f8fafc;color:#161E31;font:500 14px/1.7 Tajawal,system-ui,sans-serif;
+}
+.dialogue-controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;align-items:center}
+.mic-btn{
+  min-height:40px;padding:6px 12px;border-radius:11px;border:1px solid #C3C2CD38;
+  background:#3B4E6F66;color:#fff;font:600 12px Tajawal,system-ui,sans-serif;cursor:pointer;
+}
+.mic-btn.listening{background:#ff968438;border-color:var(--coral);color:#ffd5cd}
+
+.soap-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px;margin:10px 0}
+.soap-cell{padding:10px 12px;border-radius:12px;border:1px solid #C3C2CD26;background:#ffffff08}
+.soap-cell strong{display:block;margin-bottom:5px;font-size:12px;color:var(--amber)}
+.soap-cell textarea{width:100%;min-height:72px;padding:8px;border-radius:9px;border:1px solid #C3C2CD44;background:#f8fafc;color:#161E31;font:500 12.5px/1.6 Tajawal,system-ui,sans-serif}
+
+.disclaimer{font-size:11px;color:var(--grey-light);margin-top:8px;line-height:1.6}
+.asset-status{display:block;text-align:center;font-size:11px;color:var(--grey-mist);margin-bottom:6px}
+.scene-status-error{color:#ffb4a8}
+.cam-bar{
+  position:absolute;z-index:11;top:76px;left:50%;transform:translateX(-50%);
+  display:flex;align-items:center;gap:5px;flex-wrap:nowrap;overflow-x:auto;max-width:calc(100% - 16px);
+  padding:5px 8px;border-radius:999px;border:1px solid #C3C2CD38;background:#161E31d9;scrollbar-width:none;
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 8px 26px #090e1a66;
+}
+.cam-bar::-webkit-scrollbar{display:none}
+.cam-btn{
+  padding:4px 10px;border-radius:999px;border:1px solid transparent;background:transparent;
+  color:#C3C2CD;font:600 11.5px/1.3 Tajawal,system-ui,sans-serif;cursor:pointer;transition:.18s;white-space:nowrap;
+}
+.cam-btn:hover{background:#3B4E6F66;color:#fff}
+.cam-btn.active{background:#6de0c526;border-color:#6de0c588;color:#c7f7eb}
+.stage-bubbles{position:absolute;inset:0;z-index:9;pointer-events:none;overflow:hidden}
+.head-bubble{
+  position:absolute;max-width:min(240px,46vw);padding:8px 12px;border-radius:14px;
+  background:#161E31eb;color:#f2f4f8;border:1px solid #6de0c588;
+  box-shadow:0 10px 28px #080d1877;backdrop-filter:blur(10px);
+  font-size:12px;line-height:1.55;text-align:right;transform:translate(-50%,-100%);transition:opacity .22s ease;
+}
+.head-bubble.patient{border-color:#ff9684aa;background:#1E2F4Df0}
+.head-bubble.doctor{border-color:#6de0c5aa;background:#161E31f2}
+.head-bubble strong{display:block;font-size:10.5px;color:#6de0c5;margin-bottom:2px}
+.head-bubble.patient strong{color:#ffb4a6}
+.head-bubble::after{
+  content:"";position:absolute;left:50%;bottom:-7px;transform:translateX(-50%);
+  border-width:7px 7px 0;border-style:solid;border-color:#161E31eb transparent transparent;
+}
+
+@media(max-width:720px){
+  header{
+    top:calc(env(safe-area-inset-top) + 8px);left:8px;right:8px;
+    display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;
+    gap:6px;padding:8px 10px;min-height:0;border-radius:14px;
+  }
+  .header-title{font-size:12.5px;line-height:1.35;gap:5px 8px;flex-wrap:wrap}
+  .header-badge{font-size:10px;padding:2px 7px}
+  .header-actions{
+    width:100%;min-width:0;flex-wrap:nowrap;justify-content:flex-start;gap:5px;
+    overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:none;
+    padding-bottom:2px;
+  }
+  .header-actions::-webkit-scrollbar{display:none}
+  .hdr-btn,.hdr-link{flex:0 0 auto;min-height:34px;padding:6px 9px;font-size:11px}
+  .cam-bar{
+    top:calc(env(safe-area-inset-top) + 100px);left:8px;right:8px;
+    transform:none;width:auto;max-width:none;border-radius:13px;justify-content:flex-start;
+  }
+  #ui{max-height:52dvh;padding:12px}
+}
+@media(max-height:500px) and (orientation:landscape){
+  header{
+    top:6px;left:8px;right:8px;min-height:42px;max-height:44px;
+    display:flex;flex-direction:row;flex-wrap:nowrap;gap:7px;padding:5px 8px;border-radius:12px;
+  }
+  .header-title{font-size:11px;line-height:1.25;white-space:nowrap}
+  .header-actions{width:auto;max-width:68vw;flex:1 1 auto;flex-wrap:nowrap;overflow-x:auto;justify-content:flex-end}
+  .hdr-btn,.hdr-link{min-height:30px;padding:4px 7px;font-size:10px}
+  .cam-bar{top:54px;left:8px;right:8px;transform:none;width:auto;max-width:none;padding:3px 6px}
+  .cam-btn{padding:3px 8px;font-size:10px}
+  #ui{bottom:6px;max-height:48dvh;min-height:108px;padding:9px 12px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media print{
+  body{height:auto;overflow:visible;background:#fff;color:#000}
+  header,#v,#opts,.dialogue-box,.hdr-btn{display:none!important}
+  #ui{position:static;max-height:none;background:#fff;color:#000;box-shadow:none;border:0}
+  .bubble,.clinical-card,.soap-cell{border-color:#ccc;background:#fff;color:#000}
+}
+</style>
+</head>
+<body>
+<div id="v" aria-label="غرفة عيادة التخاطب ثلاثية الأبعاد"><div id="stageBubbles" class="stage-bubbles" aria-hidden="true"></div><div id="camBar" class="cam-bar" role="group" aria-label="زوايا الكاميرا"><button type="button" class="cam-btn active" data-cam="auto">🎥 تلقائي</button><button type="button" class="cam-btn" data-cam="wide">🏠 الغرفة</button><button type="button" class="cam-btn" data-cam="child">🧒 الطفل</button><button type="button" class="cam-btn" data-cam="roro">👩‍⚕️ د. رورو</button><button type="button" class="cam-btn" data-cam="adult">👪 ولي الأمر</button></div></div>
+
+<header>
+  <div class="header-title">
+    <span>عيادة د. رورو للتخاطب واضطرابات النطق واللغة</span>
+    <span class="header-badge">قسم التخاطب الإكلينيكي</span>
+  </div>
+  <div class="header-actions">
+    <button type="button" id="zoomBtn" class="hdr-btn" title="تقريب الكاميرا لملاحظة حركة الفم والنطق">🔍 تركيز النطق</button>
+    <button type="button" id="voiceBtn" class="hdr-btn active" title="تشغيل أو إيقاف الصوت النطقي">🔊 الصوت</button>
+    <button type="button" id="soapBtn" class="hdr-btn" title="عرض وتدوين تقرير SOAP الإكلينيكي">📋 تقرير SOAP</button>
+    <a class="hdr-link" href="../">🧠 عيادة العلاج النفسي</a>
+    <a class="hdr-link" href="/">🎁 الهدية</a>
+  </div>
+</header>
+
+<main id="ui" aria-live="polite">
+  <small id="sceneStatus" class="asset-status">جاري تجهيز غرفة التخاطب والمجسمات ثلاثية الأبعاد…</small>
+  <div class="clinical-bar">
+    <span class="case-pill" id="casePill">الاستقبال الإكلينيكي</span>
+    <div class="metrics-row">
+      <span class="metric-chip">الألفة والتعاون <span class="metric-track"><i class="metric-fill" id="rapportFill" style="width:50%"></i></span></span>
+      <span class="metric-chip" id="domainChip">التقييم: مبدئي</span>
+    </div>
+  </div>
+  <div id="say"></div>
+  <div id="opts"></div>
+  <p class="disclaimer">بيئة محاكاة تعليمية إكلينيكية للتدرب على تقييم وتأهيل مهارات التخاطب؛ لا تغني عن التقييم السمعي أو الطبي المباشر.</p>
+</main>
+
+<script type="importmap">{"imports":{"three":"../assets/vendor/three.module.js"}}</script>
+<script type="module">
+import * as T from 'three';
+import {GLTFLoader} from '../assets/vendor/loaders/GLTFLoader.js';
+
+const CLINIC_ASSET_BASE = new URL('../assets/', document.baseURI).href;
+const CLINIC_DIALOGUE_URL = 'https://uevccntxjchswppgasmb.supabase.co/functions/v1/clinic-dialogue';
+const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const mobileGraphics = matchMedia('(max-width:600px)').matches;
+
+const SPEECH_CASES = [
+  {
+    id:'expressive',
+    n:'سليم',
+    age:'٤ سنين',
+    model:'selim',
+    adultModel:'parent',
+    diagnosis:'تأخر نمو اللغة التعبيرية (Expressive Language Delay)',
+    complaint:'الأم: «سليم فاهم كل كلامنا وبيرد بالإشارة، بس كلامه لسه كلمات مفردة ومش بيعمل جمل زي اللي في سنه».',
+    history:'السمع طبيعي حسب فحص مبدئي، بيستخدم ~١٢ كلمة مفردة مع إشارات واضحة، ومفيش تاريخ تأخر حركي.',
+    target:'توسيع المفردات الوظيفية، ربط كلمتين (فعل + مفعول)، وتقليل الاعتماد على التسميع القسري.',
+    scenes:[
+      {
+        title:'١. الاستقبال وقياس الفهم السمعي',
+        domain:'الاستقبال اللغوي',
+        from:'سليم',
+        intro:'سليم قاعد جنب مامته وبيبص على بطاقات التسمية على الترابيزة. ماما بتقوله: «قول للدكتورة اسمك إيه يلا!».',
+        prompt:'إزاي تبدأي التقييم اللغوي من غير ضغط كلامي مباشر؟',
+        options:[
+          {text:'«خليه براحته يا ماما. بص يا سليم، فين العربية؟ حطها جوه العلبة.» (اختبار فهم عبر أمر بسيط)',reply:'سليم يمد إيده بهدوء وياخد العربية ويحطها جوه العلبة ويبصلك.',coach:'ممتاز: قِستي الاستقبال اللغوي بأمر عملي من خطوتين قبل ما تطلبي كلام تعبيري.',trust:.15,emotion:'curious',gesture:'lean_forward',speech:'حاضر.'},
+          {text:'«قولّي: اسمي سليم، وعندي أربع سنين.»',reply:'سليم يلف وشه ناحية مامته ويسكت.',coach:'طلب الترديد المباشر في بداية الجلسة بيزود المقاومة عند أطفال التأخر التعبيري.',trust:-.12,emotion:'hesitant',gesture:'look_away',speech:''},
+          {text:'«هو مش بيتكلم خالص ولا إيه؟»',reply:'الأم: «لأ بيتكلم كلمات بس لما يكون مرتاح».',coach:'توجيه السؤال عن الطفل في وجوده بصيغة سلبية يقلل الألفة.',trust:-.08,emotion:'worried',gesture:'still',speech:''}
+        ]
+      },
+      {
+        title:'٢. التوسيع اللغوي (Language Expansion)',
+        domain:'التعبير والجمل',
+        from:'سليم',
+        intro:'سليم مسك مجسم الأرنب وشاور عليه وقال بصوت واضح: «أرنب».',
+        prompt:'إيه أنسب استجابة تخاطبية (Expansion / Modeling) بعد كلمته؟',
+        options:[
+          {text:'«آه! أرنب أبيض… أرنب بياكل! تحب الأرنب ينط؟»',reply:'سليم يبتسم ويحرك الأرنب لفوق ويقول: «أرنب… نط!»',coach:'نموذج مثالي للتوسيع (Expansion): قبلتِ كلمته وأضفتِ كلمة وظيفية جديدة في جملة قصيرة.',trust:.16,emotion:'relieved',gesture:'open_hands',speech:'أرنب… نط!'},
+          {text:'«لأ قول جملة كاملة: هذا أرنب أبيض كبير.»',reply:'سليم يسيب الأرنب ويرجع للكرسي.',coach:'التصحيح الأكاديمي الطويل يفوق قدرته التعبيرية الحالية ويوقف التفاعل.',trust:-.14,emotion:'frustrated',gesture:'lean_back',speech:''},
+          {text:'«شاطر! قول أرنب تاني خمس مرات.»',reply:'سليم يقول: «أرنب» مرة واحدة ويبص بعيد.',coach:'التكرار الميكانيكي ما بيبنيش لغة وظيفية في السياق.',trust:-.05,emotion:'neutral',gesture:'look_away',speech:'أرنب.'}
+        ]
+      },
+      {
+        title:'٣. إشراك الأم في خطة البيت',
+        domain:'إرشاد الأسرة',
+        from:'ماما سليم',
+        intro:'الأم بتسأل: «أنا بنفّذ له كل طلباته أول ما يشاور عشان ما يعيطش. أوقف الإشارة خالص؟»',
+        prompt:'هتوجّهي الأم إزاي بأسلوب عملي؟',
+        options:[
+          {text:'«لأ ما تمنعيش الإشارة؛ قدّمي له اختيارين قدام عينه واسأليه: عايز مية ولا لبن؟ واستني ٥ ثواني بنموذج واضح.»',reply:'الأم: «فهمت، يعني أدي له فرصة يسمع الكلمة ويربطها بالاختيار من غير ما أحرمه.»',coach:'استراتيجية الاختيارات والانتظار المتوقع (Expectant Waiting) من أنجح أساليب التأهيل المنزلي.',trust:.15,emotion:'relieved',gesture:'nod',speech:'فهمت يا دكتورة، هجرب ده في البيت.'}
+        ]
+      }
+    ]
+  },
+  {
+    id:'articulation',
+    n:'مريم',
+    age:'٥ سنين',
+    model:'mariam',
+    adultModel:'parent',
+    diagnosis:'إبدال وتشويه أصوات الكلام (لدغة الراء والسين)',
+    complaint:'الأم: «مريم كلامها مفهوم بس بتبدّل الراء لام (تقول لمّان بدل رمّان) والسين ثاء، وأصحابها في الحضانة بيقلدوها».',
+    history:'الأسنان وسقف الحلق واللسان سليمين مبدئياً؛ الملاحظة تتركز على موضع طرف اللسان وتدفق الهواء.',
+    target:'تقييم قابلية الاستثارة الصوتية (Stimulability) وتدريب مخرج الصوت بالتدرج دون ضغط.',
+    scenes:[
+      {
+        title:'١. فحص الاستثارة الصوتية (Stimulability)',
+        domain:'مخارج الحروف',
+        from:'مريم',
+        intro:'مريم بتبص على لوحة مخارج الحروف وبتقولك: «أنا بقول ثعلب وثمكة صح، بس ماما بتقولي غلط».',
+        prompt:'هتعملي تقييم الاستثارة لمخرج السين (/س/) إزاي؟',
+        options:[
+          {text:'«تعالي نقرب من المراية ونبص على طرف اللسان: نخليه جوه ورا السنان ونطلع هوا خفيف زي صوت التعبان… سسس.»',reply:'مريم تركز في الكاميرا وتجرب: «ث… سسس!»',coach:'ربط المخرج بحركة مرئية وصوت حسي (التعبان) هو أساس تقييم الاستثارة الصوتية.',trust:.15,emotion:'curious',gesture:'lean_forward',speech:'ث… سسس!'},
+          {text:'«إنتِ بتطلعي لسانك بره السنان وده غلط، اقفيلي بؤك كويس.»',reply:'مريم تضم شفايفها وتقول: «مش عايزة أقولها».',coach:'النقد المباشر من غير توضيح الموضع الصحيح بيزود الخجل.',trust:-.12,emotion:'frustrated',gesture:'look_away',speech:'مش عايزة أقولها.'}
+        ]
+      },
+      {
+        title:'٢. التمييز السمعي قبل الإنتاج',
+        domain:'التمييز السمعي',
+        from:'مريم',
+        intro:'مريم لسه بتخلط بين «رمان» و«لمان» في الكلام العفوي.',
+        prompt:'إيه الخطوة الإكلينيكية الصح قبل التثبيت في جمل؟',
+        options:[
+          {text:'«أنا هقول الكلمة، ولو سمعتيها بالراء الصح ارفعي البطاقة؛ لو سمعتيها باللام نصلحها سوا: لمّان… رمّان.»',reply:'مريم تضحك وترفع البطاقة عند «رمّان»: «دي الصح!»',coach:'التمييز السمعي (Auditory Discrimination) خطوة أساسية قبل الانتقال من الصوت المفرد للكلمة والجملة.',trust:.16,emotion:'relieved',gesture:'nod',speech:'دي الصح!'}
+        ]
+      }
+    ]
+  },
+  {
+    id:'fluency',
+    n:'يوسف',
+    age:'٦ سنين',
+    model:'youssef',
+    adultModel:'father',
+    diagnosis:'اضطراب الطلاقة المبكر / التلعثم (Early Stuttering)',
+    complaint:'الأب: «يوسف بقى له ٤ شهور بيقف أو يكرر أول الكلمة لما يتحمس: بـ بـ بـ بابا، وأنا بقوله خد نفسك وقولها تاني».',
+    history:'بدأ التلعثم تدريجياً مع دخول المدرسة؛ يزداد مع الاستعجال والمقاطعة ويقل أثناء الغناء واللعب الهادئ.',
+    target:'تقييم نوع عدم الطلاقة، تقليل الضغط الزمني، وتدريب الأسرة على الحديث البطيء المريح.',
+    scenes:[
+      {
+        title:'١. التفاعل أثناء لحظة التلعثم',
+        domain:'الطلاقة الكلامية',
+        from:'يوسف',
+        intro:'يوسف متحمس يحكي عن القصة المصورة وبيقول: «و بـ بـ بـ بعدين الـ الـ أسد جري!»',
+        prompt:'رد فعلك الإكلينيكي وإنتِ بتسمعيه؟',
+        options:[
+          {text:'(تفضلّي بصّاله بهدوء وبنفس التعبيرات الدافية لحد ما يخلص جملته، وبعدها تردي بإيقاع أهدى): «واو… الأسد جري بسرعة!»',reply:'يوسف ياخد نفسه ويكمل براحة: «أيوة، واستخبى ورا الشجرة».',coach:'عدم مقاطعة الطفل أو إكمال الكلمة بدلاً منه مع الحفاظ على التواصل البصري الهادئ يقلل التوتر الثانوي.',trust:.16,emotion:'relieved',gesture:'open_hands',speech:'أيوة، واستخبى ورا الشجرة.'},
+          {text:'«استنى يا يوسف، خد نفس عميق وابدأ الجملة من الأول بالراحة.»',reply:'يوسف يبص للأرض ويسكت شوية: «نسيت كنت هقول إيه».',coach:'إيقاف الطفل وإعادته للجملة بيلفت انتباهه للخلل ويزود القلق الكلامي.',trust:-.14,emotion:'worried',gesture:'look_away',speech:'نسيت كنت هقول إيه.'}
+        ]
+      },
+      {
+        title:'٢. تعديل بيئة التواصل مع الأب',
+        domain:'إرشاد الأسرة',
+        from:'بابا يوسف',
+        intro:'الأب: «يعني لما يتأتأ ما أقولوش قولها بالراحة؟ طب أساعده إزاي؟»',
+        prompt:'هتشرحي للأب إزاي يعدّل إيقاع الحوار في البيت؟',
+        options:[
+          {text:'«بدل ما تطلب منه يبطّأ، إنت اللي تبطّأ كلامك وتسيب ثانية صمت قبل ما ترد، وما تقطعوش وقت الكلام.»',reply:'الأب: «يعني أكون أنا النموذج الهادئ قدامه من غير ما أعلق على كلامه.»',coach:'تقليل سرعة كلام الأهل (Speech Rate Reduction) ووقت الانتظار أكثر فاعلية من توجيه أوامر مباشرة للطفل.',trust:.15,emotion:'calm',gesture:'nod',speech:'يعني أكون أنا النموذج الهادئ قدامه.'}
+        ]
+      }
+    ]
+  },
+  {
+    id:'receptive',
+    n:'آدم',
+    age:'٧ سنين',
+    model:'youssef',
+    adultModel:'father',
+    diagnosis:'صعوبة الفهم السمعي وتنفيذ التعليمات المركبة',
+    complaint:'الأب: «آدم بينفذ أول جزء من الطلب وينسى الباقي في المدرسة والبيت».',
+    history:'السمع الطرفي سليم؛ التحدي يظهر في الذاكرة السمعية العاملة والتعليمات متعددة الخطوات.',
+    target:'تقييم طول الجملة المستقبلة، استخدام الدعم البصري، وتدريب التسلسل.',
+    scenes:[
+      {
+        title:'١. قياس سعة الفهم السمعي',
+        domain:'الاستقبال والذاكرة',
+        from:'آدم',
+        intro:'آدم مستعد قدام البطاقات والسبورة.',
+        prompt:'هتختبري سعة التعليمات بالتدرج إزاي؟',
+        options:[
+          {text:'«نبدأ بأمر من خطوتين واضحتين: شاور على القلم الأحمر وبعدين حط المكعب في الطبق.»',reply:'آدم ينفذ الخطوتين بدقة وبثقة.',coach:'التدرج من خطوتين لثلاث خطوات يحدد بالضبط سقف الذاكرة السمعية دون إحباط.',trust:.14,emotion:'curious',gesture:'nod',speech:'عملتها!'}
+        ]
+      }
+    ]
+  },
+  {
+    id:'voice',
+    n:'ليلى',
+    age:'٥ سنين',
+    model:'mariam',
+    adultModel:'parent',
+    diagnosis:'بحة صوتية وإجهاد صوتي وظيفي (Pediatric Voice Hygiene)',
+    complaint:'الأم: «صوت ليلى مبحوح بقاله ٣ أسابيع عشان بتزعق كتير وقت اللعب مع إخواتها».',
+    history:'البحة تزيد آخر اليوم وتتحسن صباحاً؛ مهمة الأخصائية توجيه العادات الصوتية مع التوصية بفحص حنجرة (ENT) لاستبعاد أي سبب عضوي.',
+    target:'فحص كفاءة النفس، تدريب الصوت المريح، وإحالة طبية للأنف والأذن عند استمرار البحة.',
+    scenes:[
+      {
+        title:'١. التقييم الأولي والإحالة الطبية',
+        domain:'الصوت والرنين',
+        from:'ماما ليلى',
+        intro:'الأم: «هو الصوت المبحوح ده محتاج تمارين تخاطب وبس؟»',
+        prompt:'إيه الرد الإكلينيكي المسؤول؟',
+        options:[
+          {text:'«لما البحة تكمل أكتر من أسبوعين، لازم الأول فحص طبيب أنف وأذن وحنجرة (ENT) نطمن على الأحبال الصوتية، وبالتوازي نبدأ برنامج راحة وصحة صوتية.»',reply:'الأم: «تمام جداً، هحجز مع دكتور الأنف والأذن ونكمل معاكم».',coach:'ممتاز: القاعدة الذهبية في اضطرابات الصوت هي التقييم الحنجري الطبي قبل التدخل الصوتي المكثف.',trust:.16,emotion:'relieved',gesture:'nod',speech:'تمام جداً، هحجز مع دكتور الأنف والأذن.'}
+        ]
+      }
+    ]
+  }
+];
+
+const TOOLS = [
+  {name:'بطاقات التسمية والمفردات',desc:'تقييم المفردات والتوسيع اللغوي'},
+  {name:'لوحة مخارج الحروف',desc:'فحص الاستثارة وموضع اللسان والشفتين'},
+  {name:'قصة تسلسل الأحداث',desc:'تقييم السرد والروابط الزمنية والطلاقة'},
+  {name:'تمرين النفس والطلاقة',desc:'تنظيم الشهيق والزفير وبدء الصوت بهدوء'}
+];
+
+let curCaseIdx = 0;
+let curSceneIdx = 0;
+let trust = 0.52;
+let activeSpeaker = 'none';
+let voiceEnabled = true;
+let zoomArticulation = false;
+let currentEmotion = 'neutral';
+let currentGesture = 'still';
+let lastToyPos = null;
+let lastToyFocusTime = 0;
+const sessionMemory = { turns: [], soap: { s:'', o:'', a:'', p:'' } };
+
+const $ = id => document.getElementById(id);
+const sayEl = $('say'), optsEl = $('opts'), casePill = $('casePill'), rapportFill = $('rapportFill'), domainChip = $('domainChip');
+
+function setTrust(next){
+  trust = Math.max(0.15, Math.min(1, next));
+  rapportFill.style.width = Math.round(trust * 100) + '%';
+}
+
+function speakText(text, actor){
+  if(!voiceEnabled || !text || !('speechSynthesis' in window)) return;
+  try{
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'ar-EG';
+    u.rate = actor === 'child' ? 0.96 : 0.92;
+    u.pitch = actor === 'child' ? 1.28 : 1.0;
+    u.onstart = () => { activeSpeaker = actor; };
+    u.onend = () => { activeSpeaker = 'none'; };
+    u.onerror = () => { activeSpeaker = 'none'; };
+    window.speechSynthesis.speak(u);
+  }catch(_){}
+}
+
+let floatingBubbleState={actor:'none',who:'',text:'',kind:'patient',until:0};
+function showFloatingHeadBubble(who,text,kind,actor){
+  const clean=String(text||'').trim();
+  if(!clean||actor==='context')return;
+  const shortText=clean.length>110?clean.slice(0,107)+'…':clean;
+  floatingBubbleState={actor,who,text:shortText,kind,until:performance.now()+Math.max(3200,Math.min(6800,shortText.length*55))};
+}
+function bubble(who, text, kind){
+  const d = document.createElement('div');
+  d.className = 'bubble ' + kind;
+  const w = document.createElement('span');
+  w.className = 'who';
+  w.textContent = who;
+  d.append(w, document.createTextNode(text));
+  sayEl.append(d);
+  if(kind === 'doctor') showFloatingHeadBubble(who, text, 'doctor', 'roro');
+  else if(kind === 'patient') showFloatingHeadBubble(who, text, 'patient', /(ماما|بابا|ولي الأمر|الأم|الأب)/.test(who) ? 'adult' : 'child');
+}
+
+function coachNote(text){
+  const d = document.createElement('div');
+  d.className = 'coach';
+  d.textContent = text;
+  sayEl.append(d);
+}
+
+function makeBtn(label, fn, primary=false){
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'opt-btn' + (primary ? ' primary' : '');
+  b.textContent = label;
+  b.onclick = fn;
+  return b;
+}
+
+function renderLobby(){
+  curCaseIdx = 0; curSceneIdx = 0; activeSpeaker = 'none';
+  casePill.textContent = 'الاستقبال الإكلينيكي — قسم التخاطب';
+  domainChip.textContent = 'اختيار الحالة';
+  setTrust(0.55);
+  sayEl.innerHTML = '';
+  optsEl.innerHTML = '';
+  const card = document.createElement('div');
+  card.className = 'clinical-card';
+  card.innerHTML = '<h3>ملف استقبال حالات التخاطب واضطرابات النطق واللغة</h3><p>اختاري الحالة الإكلينيكية لبدء الجلسة، أو استخدمي الأدوات الموجودة على السجادة في الغرفة ثلاثية الأبعاد، مع إمكانية الحوار الصوتي أو النصي المباشر وتدوين تقرير SOAP.</p>';
+  sayEl.append(card);
+  SPEECH_CASES.forEach((item, idx) => {
+    optsEl.append(makeBtn(`${item.n} (${item.age}) — ${item.diagnosis}`, () => startCase(idx)));
+  });
+}
+
+function startCase(idx){
+  curCaseIdx = idx;
+  curSceneIdx = 0;
+  sessionMemory.turns = [];
+  const item = SPEECH_CASES[idx];
+  sessionMemory.soap = {
+    s: item.complaint,
+    o: item.history,
+    a: item.diagnosis,
+    p: item.target
+  };
+  setTrust(0.5);
+  currentEmotion = 'neutral';
+  currentGesture = 'still';
+  renderCaseOverview();
+}
+
+function renderCaseOverview(){
+  const item = SPEECH_CASES[curCaseIdx];
+  casePill.textContent = `حالة: ${item.n} (${item.age})`;
+  domainChip.textContent = item.diagnosis;
+  sayEl.innerHTML = '';
+  optsEl.innerHTML = '';
+  const card = document.createElement('div');
+  card.className = 'clinical-card';
+  card.innerHTML = `<h3>${item.diagnosis}</h3><p><strong>شكوى الأسرة:</strong> ${item.complaint}<br><strong>التاريخ والملاحظة المبدئية:</strong> ${item.history}<br><strong>الهدف الإكلينيكي للجلسة:</strong> ${item.target}</p>`;
+  sayEl.append(card);
+  optsEl.append(makeBtn('بدء التقييم التفاعلي للجلسة', () => renderScene(), true));
+  optsEl.append(makeBtn('فتح الحوار الإكلينيكي الحر (صوت / كتابة)', () => renderLiveDialogue()));
+  optsEl.append(makeBtn('العودة لقائمة الحالات', renderLobby));
+}
+
+function renderScene(){
+  const item = SPEECH_CASES[curCaseIdx];
+  const sc = item.scenes[curSceneIdx];
+  if(!sc){ renderCaseSummary(); return; }
+  casePill.textContent = `${item.n} — ${sc.title}`;
+  domainChip.textContent = 'المجال: ' + sc.domain;
+  sayEl.innerHTML = '';
+  optsEl.innerHTML = '';
+  bubble('سياق الجلسة', sc.intro, 'context');
+  bubble('السؤال الإكلينيكي', sc.prompt, 'doctor');
+  sc.options.forEach(opt => {
+    optsEl.append(makeBtn(opt.text, () => {
+      sayEl.innerHTML = '';
+      optsEl.innerHTML = '';
+      bubble('د. رورو (الأخصائية)', opt.text, 'doctor');
+      bubble(sc.from, opt.reply, 'patient');
+      coachNote(opt.coach);
+      setTrust(trust + (opt.trust || 0));
+      currentEmotion = opt.emotion || 'neutral';
+      currentGesture = opt.gesture || 'still';
+      const actor = sc.from.includes('ماما') || sc.from.includes('بابا') ? 'adult' : 'child';
+      activeSpeaker = actor;
+      if(opt.speech) speakText(opt.speech, actor);
+      else setTimeout(() => { activeSpeaker = 'none'; }, 2400);
+      sessionMemory.turns.push({ doctor: opt.text, patient: opt.reply });
+      optsEl.append(makeBtn(curSceneIdx + 1 < item.scenes.length ? 'الانتقال للخطوة التالية' : 'عرض ملخص الجلسة وتقرير SOAP', () => {
+        curSceneIdx++;
+        renderScene();
+      }, true));
+      optsEl.append(makeBtn('إجراء حوار حر مباشر مع الحالة الآن', renderLiveDialogue));
+    }));
+  });
+  optsEl.append(makeBtn('حوار حر مباشر (ميكروفون / كتابة)', renderLiveDialogue));
+}
+
+function renderCaseSummary(){
+  const item = SPEECH_CASES[curCaseIdx];
+  casePill.textContent = `ملخص جلسة: ${item.n}`;
+  domainChip.textContent = 'تقرير إكلينيكي';
+  sayEl.innerHTML = '';
+  optsEl.innerHTML = '';
+  const card = document.createElement('div');
+  card.className = 'clinical-card';
+  card.innerHTML = `<h3>انتهى التقييم المبدئي لحالة ${item.n}</h3><p>يمكنك الآن مراجعة تقرير SOAP وتعديله أو طباعته، أو متابعة الحوار الحر بالصوت والكتابة لاختبار استجابات نطقية إضافية.</p>`;
+  sayEl.append(card);
+  optsEl.append(makeBtn('تدوين / طباعة تقرير SOAP', renderSOAPNote, true));
+  optsEl.append(makeBtn('متابعة الحوار الإكلينيكي الحر', renderLiveDialogue));
+  optsEl.append(makeBtn('اختيار حالة تخاطب أخرى', renderLobby));
+}
+
+function renderSOAPNote(){
+  const item = SPEECH_CASES[curCaseIdx];
+  casePill.textContent = `تقرير SOAP — ${item.n}`;
+  domainChip.textContent = 'توثيق الجلسة';
+  sayEl.innerHTML = '';
+  optsEl.innerHTML = '';
+  const grid = document.createElement('div');
+  grid.className = 'soap-grid';
+  const fields = [
+    ['S — Subjective (شكوى الأسرة)', 's'],
+    ['O — Objective (الملاحظة والسمع والنطق)', 'o'],
+    ['A — Assessment (التقييم الإكلينيكي)', 'a'],
+    ['P — Plan (الخطة والتأهيل المنزلي)', 'p']
+  ];
+  fields.forEach(([label, key]) => {
+    const cell = document.createElement('div');
+    cell.className = 'soap-cell';
+    const st = document.createElement('strong');
+    st.textContent = label;
+    const ta = document.createElement('textarea');
+    ta.value = sessionMemory.soap[key] || '';
+    ta.oninput = () => { sessionMemory.soap[key] = ta.value; };
+    cell.append(st, ta);
+    grid.append(cell);
+  });
+  sayEl.append(grid);
+  optsEl.append(makeBtn('🖨️ طباعة التقرير الإكلينيكي', () => window.print(), true));
+  optsEl.append(makeBtn('العودة للجلسة', renderCaseOverview));
+}
+
+function renderLiveDialogue(){
+  const item = SPEECH_CASES[curCaseIdx];
+  casePill.textContent = `حوار إكلينيكي مباشر — ${item.n}`;
+  domainChip.textContent = 'تخاطب تفاعلي';
+  sayEl.innerHTML = '';
+  optsEl.innerHTML = '';
+  sessionMemory.turns.slice(-3).forEach(t => {
+    bubble('د. رورو', t.doctor, 'doctor');
+    bubble(item.n, t.patient, 'patient');
+  });
+
+  const box = document.createElement('div');
+  box.className = 'dialogue-box';
+  const lbl = document.createElement('label');
+  lbl.textContent = `تحدثي أو اكتبي توجيهك أو سؤالك لـ ${item.n} أو ولي الأمر:`;
+  const ta = document.createElement('textarea');
+  ta.placeholder = 'مثال: بص يا سليم، قولي عايز إيه؟ أو نلعب ببطاقات التسمية…';
+
+  const ctrls = document.createElement('div');
+  ctrls.className = 'dialogue-controls';
+
+  let role = 'child';
+  const roleBtn = document.createElement('button');
+  roleBtn.type = 'button';
+  roleBtn.className = 'mic-btn';
+  roleBtn.textContent = 'المخاطب: الطفل';
+  roleBtn.onclick = () => {
+    role = role === 'child' ? 'caregiver' : 'child';
+    roleBtn.textContent = role === 'child' ? 'المخاطب: الطفل' : 'المخاطب: ولي الأمر';
+  };
+
+  const micBtn = document.createElement('button');
+  micBtn.type = 'button';
+  micBtn.className = 'mic-btn';
+  micBtn.textContent = '🎙️ تحدث بالمايك';
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SR){
+    micBtn.disabled = true;
+    micBtn.title = 'المتصفح الحالي لا يدعم التعرف الصوتي';
+  } else {
+    micBtn.onclick = () => {
+      const rec = new SR();
+      rec.lang = 'ar-EG';
+      rec.interimResults = false;
+      micBtn.classList.add('listening');
+      micBtn.textContent = '🎙️ جاري الاستماع…';
+      rec.onresult = e => {
+        const transcript = e.results?.[0]?.[0]?.transcript || '';
+        if(transcript) ta.value = (ta.value ? ta.value + ' ' : '') + transcript;
+      };
+      rec.onend = () => {
+        micBtn.classList.remove('listening');
+        micBtn.textContent = '🎙️ تحدث بالمايك';
+      };
+      rec.onerror = () => {
+        micBtn.classList.remove('listening');
+        micBtn.textContent = '🎙️ تحدث بالمايك';
+      };
+      rec.start();
+    };
+  }
+
+  const sendBtn = makeBtn('إرسال الرد', () => sendLiveTurn(ta.value, role), true);
+  ctrls.append(roleBtn, micBtn, sendBtn);
+  box.append(lbl, ta, ctrls);
+  sayEl.append(box);
+  optsEl.append(makeBtn('العودة للخطوات الموجهة', renderScene));
+  optsEl.append(makeBtn('تقرير SOAP', renderSOAPNote));
+}
+
+async function sendLiveTurn(text, source){
+  const msg = (text || '').trim();
+  if(!msg) return;
+  const item = SPEECH_CASES[curCaseIdx];
+  sayEl.innerHTML = '';
+  optsEl.innerHTML = '';
+  bubble('د. رورو', msg, 'doctor');
+  const waiting = document.createElement('div');
+  waiting.className = 'bubble context';
+  waiting.textContent = 'جاري الاستجابة…';
+  sayEl.append(waiting);
+
+  let data = null;
+  try{
+    const res = await fetch(CLINIC_DIALOGUE_URL, {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        clinic_type:'speech',
+        source,
+        user_message:msg,
+        case_context:{ name:item.n, age:item.age, diagnosis:item.diagnosis, complaint:item.complaint, target:item.target },
+        history:sessionMemory.turns.slice(-6),
+        memory:{ rapport: Math.round(trust * 100) }
+      })
+    });
+    if(res.ok) data = await res.json();
+  }catch(_){}
+
+  if(!data){
+    const fallbackReply = source === 'caregiver'
+      ? 'الأم: «أنا بحاول أطبق اللي اتفقنا عليه في البيت وأديله وقته من غير ضغط.»'
+      : (item.id === 'articulation' ? '«حاضر يا دكتورة… سسس… سمكة!»' : item.id === 'fluency' ? '«أيوة… أنا… عـ عايز أجرب القصة.»' : '«أرنب… نط!»');
+    data = {
+      character_reply: fallbackReply,
+      emotion: 'curious',
+      gesture: 'nod',
+      coach_note: 'تم تسجيل الاستجابة محلياً؛ راقبي إيقاع الكلام ووضوح المخرج الصوتي.'
+    };
+  }
+
+  waiting.remove();
+  const speakerLabel = source === 'caregiver' ? 'ولي الأمر' : item.n;
+  bubble(speakerLabel, data.character_reply, 'patient');
+  if(data.coach_note) coachNote(data.coach_note);
+  currentEmotion = data.emotion || 'neutral';
+  currentGesture = data.gesture || 'still';
+  const actor = source === 'caregiver' ? 'adult' : 'child';
+  activeSpeaker = actor;
+  speakText(data.character_reply, actor);
+  if(!voiceEnabled) setTimeout(() => { activeSpeaker = 'none'; }, 2800);
+  sessionMemory.turns.push({ doctor: msg, patient: data.character_reply });
+
+  optsEl.append(makeBtn('متابعة الحوار الحر', renderLiveDialogue, true));
+  optsEl.append(makeBtn('تقرير SOAP', renderSOAPNote));
+}
+
+$('zoomBtn').onclick = () => {
+  zoomArticulation = !zoomArticulation;
+  $('zoomBtn').classList.toggle('active', zoomArticulation);
+};
+$('voiceBtn').onclick = () => {
+  voiceEnabled = !voiceEnabled;
+  $('voiceBtn').classList.toggle('active', voiceEnabled);
+  $('voiceBtn').textContent = voiceEnabled ? '🔊 الصوت' : '🔇 صامت';
+  if(!voiceEnabled && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+};
+$('soapBtn').onclick = renderSOAPNote;
+
+// ================= 3D SCENE (Shared Assets + Uploaded Palette) =================
+const v = $('v');
+const R = new T.WebGLRenderer({ antialias:true, alpha:false, powerPreference:'default' });
+R.setPixelRatio(Math.min(devicePixelRatio, mobileGraphics ? 2 : 1.65));
+R.shadowMap.enabled = !mobileGraphics;
+R.shadowMap.type = T.PCFSoftShadowMap;
+R.toneMapping = T.ACESFilmicToneMapping;
+R.toneMappingExposure = 1.18;
+R.outputColorSpace = T.SRGBColorSpace;
+v.append(R.domElement);
+
+const S = new T.Scene();
+S.background = new T.Color('#8f95a0');
+S.fog = new T.Fog('#8f95a0', 28, 55);
+const C = new T.PerspectiveCamera(40, 1, 0.1, 60);
+const resize = () => {
+  const w = Math.max(1, v.clientWidth), h = Math.max(1, v.clientHeight);
+  R.setSize(w, h, false); C.aspect = w / h; C.updateProjectionMatrix();
+};
+resize();
+new ResizeObserver(resize).observe(v);
+
+S.add(new T.HemisphereLight('#eef3fa', '#465066', 1.58));
+const L = new T.DirectionalLight('#fff5e6', 2.35);
+L.position.set(-2.5, 4.7, 5.5); L.castShadow = !mobileGraphics;
+L.shadow.mapSize.set(2048, 2048); L.shadow.camera.left = -7; L.shadow.camera.right = 7;
+L.shadow.camera.top = 7; L.shadow.camera.bottom = -7; L.shadow.bias = -0.00018; L.shadow.normalBias = 0.025;
+S.add(L);
+const fillLight = new T.DirectionalLight('#d8e1f0', 0.95); fillLight.position.set(4.2, 3.4, -1.8); S.add(fillLight);
+const windowLight = new T.PointLight('#e2edff', 1.65, 12, 1.6); windowLight.position.set(2.5, 3, -2.5); S.add(windowLight);
+const warmLight = new T.PointLight('#ffe0b5', 1.15, 14, 1.6); warmLight.position.set(-0.3, 3.5, 0.2); S.add(warmLight);
+const faceFill = new T.DirectionalLight('#fff2e6', 0.65); faceFill.position.set(-0.4, 1.8, 3.6); S.add(faceFill);
+try{
+  const pmrem = new T.PMREMGenerator(R), envScene = new T.Scene();
+  envScene.background = new T.Color('#aeb6c4');
+  envScene.add(new T.HemisphereLight('#fff6eb', '#2f384a', 1.4));
+  S.environment = pmrem.fromScene(envScene, 0.04).texture;
+  S.environmentIntensity = 0.55;
+  pmrem.dispose();
+}catch(_){}
+
+const box = new T.BoxGeometry(1,1,1), ball = new T.SphereGeometry(1,36,24);
+const matCache = new Map();
+function mat(color, rough=0.78, metal=0){
+  const k = color + '|' + rough + '|' + metal;
+  if(!matCache.has(k)) matCache.set(k, new T.MeshStandardMaterial({ color, roughness:rough, metalness:metal }));
+  return matCache.get(k);
+}
+function add(p, g, c, x, y, z, sx, sy, sz, material=null){
+  const m = new T.Mesh(g, material || mat(c));
+  m.position.set(x,y,z); m.scale.set(sx,sy,sz); m.castShadow = true; m.receiveShadow = true;
+  p.add(m); return m;
+}
+function rounded(p, w, d, h, c, x, y, z, r=0.08, material=null){
+  const s = new T.Shape(), a = Math.min(r, w*0.22, d*0.22);
+  s.moveTo(-w/2+a,-d/2); s.lineTo(w/2-a,-d/2); s.absarc(w/2-a,-d/2+a,a,-Math.PI/2,0,false);
+  s.lineTo(w/2,d/2-a); s.absarc(w/2-a,d/2-a,a,0,Math.PI/2,false);
+  s.lineTo(-w/2+a,d/2); s.absarc(-w/2+a,d/2-a,a,Math.PI/2,Math.PI,false);
+  s.lineTo(-w/2,-d/2+a); s.absarc(-w/2+a,-d/2+a,a,Math.PI,Math.PI*1.5,false); s.closePath();
+  const geo = new T.ExtrudeGeometry(s, { depth:h, steps:1, bevelEnabled:true, bevelSegments:3, bevelSize:Math.min(0.025,a*0.35), bevelThickness:Math.min(0.025,h*0.18), curveSegments:5 });
+  geo.computeVertexNormals();
+  const m = new T.Mesh(geo, material || mat(c, 0.76));
+  m.rotation.x = -Math.PI/2; m.position.set(x, y-h/2, z); m.castShadow = true; m.receiveShadow = true;
+  p.add(m); return m;
+}
+
+function texCanvas(kind){
+  const c = document.createElement('canvas'); c.width = 512; c.height = 512; const g = c.getContext('2d');
+  if(kind === 'wood'){
+    g.fillStyle = '#4a372b'; g.fillRect(0,0,512,512);
+    for(let i=0;i<150;i++){const y=(i*47)%512;g.strokeStyle=i%4===0?'rgba(20,14,10,.25)':'rgba(255,235,210,.08)';g.beginPath();g.moveTo(0,y);for(let x=0;x<=512;x+=32)g.lineTo(x,y+Math.sin((x+i*13)*.025)*2.4);g.stroke()}
+  }else if(kind === 'fabric'){
+    g.fillStyle = '#c4c3c5'; g.fillRect(0,0,512,512);
+    for(let y=0;y<512;y+=4){g.fillStyle='rgba(255,255,255,.07)';g.fillRect(0,y,512,1)}
+    for(let x=0;x<512;x+=4){g.fillStyle='rgba(22,30,49,.06)';g.fillRect(x,0,1,512)}
+  }else{
+    g.fillStyle = '#e4e6eb'; g.fillRect(0,0,512,512);
+    for(let i=0;i<2400;i++){g.fillStyle='rgba(22,30,49,'+(0.032+(i%5)*0.010)+')';g.fillRect((i*73)%512,(i*139)%512,1+(i%3),1+(i%2))}
+  }
+  const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.wrapS = t.wrapT = T.RepeatWrapping; return t;
+}
+const woodTex = texCanvas('wood'), fabricTex = texCanvas('fabric'), plasterTex = texCanvas('plaster');
+const wood = new T.MeshStandardMaterial({ color:'#5b4434', map:woodTex, bumpMap:woodTex, bumpScale:0.018, roughness:0.55, metalness:0.04 });
+const wallMat = new T.MeshStandardMaterial({ color:'#b8bcc4', map:plasterTex, bumpMap:plasterTex, bumpScale:0.042, roughness:0.92 });
+const featureWallMat = new T.MeshStandardMaterial({ color:'#9ea3ad', map:plasterTex, bumpMap:plasterTex, bumpScale:0.048, roughness:0.90 });
+const upholstery = new T.MeshStandardMaterial({ color:'#1e2f4d', map:fabricTex, bumpMap:fabricTex, bumpScale:0.022, roughness:0.92 });
+const carpet = new T.MeshStandardMaterial({ color:'#3b4e6f', map:fabricTex, bumpMap:fabricTex, bumpScale:0.028, roughness:0.98 });
+const darkWood = mat('#3b2c22', 0.54, 0.04), metal = mat('#161e31', 0.35, 0.68);
+
+const backZ = -3.47;
+add(S, box, '#868a90', -1.525, 2.55, backZ, 5.95, 5.1, 0.18, featureWallMat);
+add(S, box, '#868a90', 4.025, 2.55, backZ, 0.95, 5.1, 0.18, featureWallMat);
+add(S, box, '#868a90', 2.5, 4.475, backZ, 2.1, 1.25, 0.18, featureWallMat);
+add(S, box, '#868a90', 2.5, 0.775, backZ, 2.1, 1.55, 0.18, featureWallMat);
+add(S, box, '#a6a8ad', -4.42, 2.55, 0, 0.16, 5.1, 7.02, wallMat);
+add(S, box, '#a6a8ad', 4.42, 2.55, 0, 0.16, 5.1, 7.02, wallMat);
+const roomCeiling = add(S, box, '#c3c2cd', 0, 5.12, 0, 9, 0.18, 7.05, mat('#d2d4dc', 0.9)); roomCeiling.castShadow = false;
+
+// Dark walnut hardwood planks
+add(S, box, '#37291f', 0, -0.13, 0, 9, 0.22, 7.05, darkWood);
+const plankGeo = new T.BoxGeometry(2.98, 0.035, 0.292);
+const plankMats = ['#4a372b','#413025','#533e31','#3b2b21'].map(c => new T.MeshStandardMaterial({ color:c, map:woodTex, bumpMap:woodTex, bumpScale:0.015, roughness:0.48, metalness:0.04 }));
+for(let row=0;row<23;row++){
+  const z = -3.35 + row*0.305;
+  [-3,0,3].forEach((px,j) => {
+    const m = new T.Mesh(plankGeo, plankMats[(row+j)%plankMats.length]);
+    m.position.set(px, -0.012, z); m.receiveShadow = true; S.add(m);
+  });
+}
+
+// Moon wall art & 3 caged pendant lamps
+const moonCanvas = document.createElement('canvas'); moonCanvas.width = 512; moonCanvas.height = 512; const mg = moonCanvas.getContext('2d');
+const moonGrad = mg.createRadialGradient(195,210,40,256,256,256); moonGrad.addColorStop(0,'#d4d5df'); moonGrad.addColorStop(0.52,'#93969e'); moonGrad.addColorStop(0.82,'#3b4252'); moonGrad.addColorStop(1,'#161e31');
+mg.fillStyle = moonGrad; mg.fillRect(0,0,512,512);
+for(let i=0;i<90;i++){mg.fillStyle=i%3===0?'rgba(22,30,49,0.22)':'rgba(195,194,205,0.18)';mg.beginPath();mg.arc((i*97)%440+36,(i*151)%440+36,6+(i*13)%26,0,Math.PI*2);mg.fill()}
+const moonTex = new T.CanvasTexture(moonCanvas); moonTex.colorSpace = T.SRGBColorSpace;
+const moonFrame = add(S, new T.CylinderGeometry(0.52,0.52,0.04,48), '#161e31', -2.35, 3.32, -3.36, 1,1,1, metal); moonFrame.rotation.x = Math.PI/2;
+const moonArt = new T.Mesh(new T.CircleGeometry(0.48,48), new T.MeshStandardMaterial({ map:moonTex, roughness:0.62 })); moonArt.position.set(-2.35, 3.32, -3.335); S.add(moonArt);
+
+const bulbMat = new T.MeshStandardMaterial({ color:'#ffe4b8', emissive:'#ffcb82', emissiveIntensity:2.0, roughness:0.2 });
+[[-0.52,3.15,-0.32,0.13],[0,2.92,-0.12,0.15],[0.48,3.25,-0.28,0.12]].forEach(([px,py,pz,pr]) => {
+  add(S, new T.CylinderGeometry(0.06,0.06,0.04,16), '#161e31', px, 5.02, pz, 1,1,1, metal);
+  const cord = 5.02 - py;
+  add(S, new T.CylinderGeometry(0.012,0.012,cord,10), '#161e31', px, py+cord/2, pz, 1,1,1, metal);
+  add(S, new T.SphereGeometry(pr*0.36,14,12), '#ffe4b8', px, py-0.05, pz, 1,1.25,1, bulbMat);
+  const cage = new T.Mesh(new T.CylinderGeometry(pr*0.65,pr,pr*1.55,10,1,true), new T.MeshStandardMaterial({ color:'#161e31', wireframe:true, roughness:0.45, metalness:0.65 }));
+  cage.position.set(px, py-0.08, pz); S.add(cage);
+});
+const pendantGlow = new T.PointLight('#ffd69e', 1.35, 10, 1.6); pendantGlow.position.set(0, 2.85, -0.22); S.add(pendantGlow);
+
+// Woven rug & clickable Speech Therapy tools
+rounded(S, 4.08, 2.34, 0.032, '#161e31', 0.05, 0.024, 1.02, 0.24, mat('#161e31', 0.98));
+rounded(S, 3.84, 2.12, 0.042, '#3b4e6f', 0.05, 0.035, 1.02, 0.2, carpet);
+
+const toys = [];
+function registerTool(group, idx){
+  group.userData.toolIndex = idx;
+  group.traverse(o => { if(o.isMesh) o.userData.toolIndex = idx; });
+  toys.push(group);
+}
+const vocabCards = new T.Group(); vocabCards.position.set(2.25, 0.07, 0.14); S.add(vocabCards);
+['#e5c287','#6de0c5','#c3c2cd'].forEach((c,k) => rounded(vocabCards, 0.22, 0.30, 0.04, c, (k-1)*0.12, 0.12+k*0.03, 0, 0.02, mat(c, 0.65)));
+registerTool(vocabCards, 0);
+
+const phonemeBoard = new T.Group(); phonemeBoard.position.set(2.25, 0.07, 0.72); S.add(phonemeBoard);
+rounded(phonemeBoard, 0.48, 0.06, 0.40, '#c3c2cd', 0, 0.22, 0, 0.03, mat('#c3c2cd', 0.7));
+rounded(phonemeBoard, 0.40, 0.08, 0.32, '#1e2f4d', 0, 0.22, 0.02, 0.02, mat('#1e2f4d', 0.5));
+registerTool(phonemeBoard, 1);
+
+const storyCards = new T.Group(); storyCards.position.set(2.25, 0.07, 1.28); S.add(storyCards);
+rounded(storyCards, 0.45, 0.34, 0.05, '#3b4e6f', 0, 0.08, 0, 0.025, mat('#3b4e6f', 0.7));
+rounded(storyCards, 0.36, 0.26, 0.05, '#f2f4f8', 0, 0.13, 0, 0.02, mat('#f2f4f8', 0.85));
+registerTool(storyCards, 2);
+
+const breathPacer = new T.Group(); breathPacer.position.set(2.25, 0.08, 1.82); S.add(breathPacer);
+add(breathPacer, ball, '#6de0c5', 0, 0.20, 0, 0.18, 0.18, 0.18, mat('#6de0c5', 0.35));
+registerTool(breathPacer, 3);
+
+// Chairs & Desk
+function createSeatAnchor(x, z, kind='adult'){
+  const child = kind === 'child', parts = [];
+  const w = child ? 0.78 : 0.94, d = child ? 0.72 : 0.88;
+  const seat = rounded(S, w, d, child?0.18:0.20, '#1e2f4d', x, child?0.30:0.38, z, 0.12, upholstery); parts.push(seat);
+  const back = rounded(S, w, child?0.20:0.23, child?0.66:0.77, '#1e2f4d', x, child?0.70:0.84, z-d*0.36, 0.11, upholstery); parts.push(back);
+  for(const side of [-1,1]) parts.push(rounded(S, child?0.16:0.20, d*0.88, child?0.39:0.48, '#1e2f4d', x+side*w*0.42, child?0.49:0.61, z, 0.08, upholstery));
+  const legH = child ? 0.28 : 0.34;
+  for(const side of [-1,1]) for(const front of [-1,1]) parts.push(add(S, new T.CylinderGeometry(0.032,0.042,legH,12), '#3b2c22', x+side*w*0.34, legH/2, z+front*d*0.34, 1,1,1, darkWood));
+  let appliedOffset = 0;
+  return { kind, seat, back, parts, offset:0, setOffset(next){ const v=Number.isFinite(next)?next:0, delta=v-appliedOffset; if(Math.abs(delta)<0.0001)return; parts.forEach(p=>p.position.y+=delta); appliedOffset=v; this.offset=v; } };
+}
+const childChair = createSeatAnchor(-1.55, -0.48, 'child');
+const caregiverChair = createSeatAnchor(-0.35, -0.42, 'adult');
+function createDoctorChair(x, z){
+  const parts = [];
+  const seat = rounded(S, 0.78, 0.68, 0.16, '#1e2f4d', x, 0.39, z, 0.12, upholstery); parts.push(seat);
+  const back = rounded(S, 0.78, 0.20, 0.78, '#1e2f4d', x, 0.84, z-0.25, 0.11, upholstery); parts.push(back);
+  parts.push(add(S, new T.CylinderGeometry(0.075,0.09,0.34,18), '#161e31', x, 0.27, z, 1,1,1, metal));
+  let appliedOffset = 0;
+  return { kind:'doctor', seat, back, parts, offset:0, setOffset(next){ const v=Number.isFinite(next)?next:0, delta=v-appliedOffset; if(Math.abs(delta)<0.0001)return; parts.forEach(p=>p.position.y+=delta); appliedOffset=v; this.offset=v; } };
+}
+const doctorChair = createDoctorChair(0.92, -1.22);
+const chairAnchors = { selim:childChair, mariam:childChair, youssef:childChair, parent:caregiverChair, father:caregiverChair, roro:doctorChair };
+const doctorDeskTop = rounded(S, 1.95, 1.05, 0.14, '#5b4434', 0.92, 0.99, -0.28, 0.11, wood);
+doctorDeskTop.updateWorldMatrix(true, false);
+const doctorDeskBounds = new T.Box3().setFromObject(doctorDeskTop);
+
+// Rocketbox Characters
+const H = {}, V3 = (x,y,z) => new T.Vector3(x,y,z), WQ = o => o.getWorldQuaternion(new T.Quaternion());
+const AX = V3(1,0,0), AY = V3(0,1,0), AZ = V3(0,0,1);
+function aim(a,b,dir){a.updateWorldMatrix(true,true);const d=b.getWorldPosition(V3()).sub(a.getWorldPosition(V3())).normalize(),q=new T.Quaternion().setFromUnitVectors(d,dir.normalize());a.quaternion.copy(WQ(a.parent).invert().multiply(q.multiply(WQ(a))))}
+function turnBone(h,n,axis,a){const b=h.B[n];if(!b)return;const ax=axis.clone().applyQuaternion(WQ(b.parent).invert()).normalize();b.quaternion.premultiply(new T.Quaternion().setFromAxisAngle(ax,a))}
+
+function rootCenterX(B){return B.Pelvis.getWorldPosition(V3()).x;}
+function poseHandToDesk(B,side,target){
+  const upper=B[side+'UpperArm'],elbow=B[side+'Forearm'],hand=B[side+'Hand'];
+  if(!upper||!elbow||!hand)return;
+  upper.updateWorldMatrix(true,true);elbow.updateWorldMatrix(true,true);hand.updateWorldMatrix(true,true);
+  const shoulder=upper.getWorldPosition(V3()),elbowStart=elbow.getWorldPosition(V3()),handStart=hand.getWorldPosition(V3());
+  const upperLength=shoulder.distanceTo(elbowStart),forearmLength=elbowStart.distanceTo(handStart);
+  let direction=target.clone().sub(shoulder),distance=T.MathUtils.clamp(direction.length(),Math.abs(upperLength-forearmLength)+0.015,upperLength+forearmLength-0.018);
+  direction.normalize();
+  const end=shoulder.clone().addScaledVector(direction,distance);
+  const along=(upperLength*upperLength-forearmLength*forearmLength+distance*distance)/(2*distance);
+  const height=Math.sqrt(Math.max(0.0001,upperLength*upperLength-along*along));
+  let normal=V3(Math.sign(shoulder.x-rootCenterX(B))||(side==='L'?-1:1),0,0);
+  normal.addScaledVector(direction,-normal.dot(direction)).normalize();
+  if(normal.lengthSq()<0.1)normal=V3(0,0,1).cross(direction).normalize();
+  const elbowTarget=shoulder.clone().addScaledVector(direction,along).addScaledVector(normal,height);
+  aim(upper,elbow,elbowTarget.sub(shoulder));
+  aim(elbow,hand,end.sub(elbow.getWorldPosition(V3())));
+}
+
+const loadedModels = { count: 0, failed: [], total: 6 };
+function updateModelStatus(){
+  const status = $('sceneStatus');
+  if(!status) return;
+  if(loadedModels.failed.length){
+    status.textContent = `تم تحميل ${loadedModels.count} من ${loadedModels.total} شخصيات ثلاثية الأبعاد. تعذر تحميل: ${loadedModels.failed.join('، ')}. يمكن متابعة الحوار النصي`;
+    status.classList.add('scene-status-error');
+    status.hidden = false;
+    return;
+  }
+  if(loadedModels.count < loadedModels.total){
+    status.textContent = `جاري تحميل شخصيات التخاطب ${loadedModels.count}/${loadedModels.total}`;
+    status.classList.remove('scene-status-error');
+    status.hidden = false;
+    return;
+  }
+  status.textContent = 'اكتمل تحميل شخصيات عيادة التخاطب';
+  status.classList.remove('scene-status-error');
+  window.setTimeout(() => { if(!loadedModels.failed.length) status.hidden = true; }, 1500);
+}
+function markModelFailed(name, error){
+  if(loadedModels.failed.some(entry => entry.startsWith(name+':'))) return;
+  const detail = String(error?.message || error || 'خطأ غير معروف').slice(0,140);
+  loadedModels.failed.push(name+': '+detail);
+  console.error('Speech clinic character model failed:', name, error);
+  updateModelStatus();
+}
+const roroInteractiveTargets = [];
+let roroInteractPulse = 0;
+function dressDrRoro(m, B){
+  if(!B.Head || !B.Neck || !B.Spine2 || m.getObjectByName('RoroSculptedHead')) return;
+  m.updateWorldMatrix(true, true);
+  m.traverse(o => {
+    if(o.isMesh){
+      o.visible = true;
+      const mats = Array.isArray(o.material) ? o.material : [o.material];
+      for(const mat of mats){
+        const nm = String(mat?.name || '').toLowerCase();
+        if(nm.includes('head') || nm.includes('opacity')) mat.visible = false;
+      }
+      o.userData.roroInteractive = true;
+      roroInteractiveTargets.push(o);
+    }
+  });
+  const headP = B.Head.getWorldPosition(V3()), neckP = B.Neck.getWorldPosition(V3()), spineP = B.Spine2.getWorldPosition(V3());
+ // Head anchors are placed now (rest pose); the detailed meshes load into them.
+ const headRoot=new T.Group();headRoot.name='RoroSculptedHead';headRoot.position.set(headP.x,headP.y+.098,headP.z+.006);B.Head.attach(headRoot);
+ const neckRoot=new T.Group();neckRoot.position.set(neckP.x,neckP.y,neckP.z);B.Neck.attach(neckRoot);
+ const hijabMat=new T.MeshPhysicalMaterial({color:'#121318',roughness:.92,metalness:.01,sheen:.3,sheenRoughness:.75,sheenColor:new T.Color('#343a48'),side:T.DoubleSide});
+ import(new URL('roro_head.js',CLINIC_ASSET_BASE).href).then(h=>h.fillRoroHead(T,headRoot,neckRoot,hijabMat,CLINIC_ASSET_BASE,roroInteractiveTargets)).catch(e=>console.error('Roro head failed:',e));
+ const drape=new T.Mesh(new T.CylinderGeometry(.068,.018,.155,20,1,false,-Math.PI*.38,Math.PI*.76),hijabMat);
+ drape.position.set(spineP.x,spineP.y+.102,spineP.z+.055);drape.rotation.x=.20;drape.scale.set(1.24,1.0,.68);drape.castShadow=true;B.Spine2.attach(drape);
+
+  const htCanvas = document.createElement('canvas'); htCanvas.width = 64; htCanvas.height = 64;
+  const hg = htCanvas.getContext('2d'), pat = [[1,1,0,0],[1,0,1,0],[0,1,1,1],[0,0,1,0]];
+  for(let py = 0; py < 64; py += 4) for(let px = 0; px < 64; px += 4){ hg.fillStyle = pat[(py >> 2) & 3][(px >> 2) & 3] ? '#eaecef' : '#16181d'; hg.fillRect(px, py, 4, 4); }
+  const htTex = new T.CanvasTexture(htCanvas); htTex.wrapS = htTex.wrapT = T.RepeatWrapping; htTex.repeat.set(2, 4); htTex.colorSpace = T.SRGBColorSpace;
+  const lapelMat = new T.MeshStandardMaterial({ map:htTex, roughness:0.85, metalness:0.02 });
+  for(const side of [-1, 1]){
+    const lapel = new T.Mesh(new T.BoxGeometry(0.032, 0.145, 0.012), lapelMat);
+    lapel.position.set(spineP.x + side * 0.048, spineP.y + 0.065, spineP.z + 0.095);
+    lapel.rotation.set(-0.18, side * 0.22, side * -0.24); lapel.castShadow = true; B.Spine2.attach(lapel);
+  }
+  if(B.LForearm && B.LHand){
+    const faP = B.LForearm.getWorldPosition(V3()), haP = B.LHand.getWorldPosition(V3());
+    const wristP = faP.clone().lerp(haP, 0.84), armDir = haP.clone().sub(faP).normalize();
+    const watchGroup = new T.Group(); watchGroup.position.copy(wristP);
+    watchGroup.quaternion.setFromUnitVectors(V3(0, 1, 0), armDir);
+    const silverMat = new T.MeshStandardMaterial({ color:'#dce0e6', metalness:0.88, roughness:0.22 });
+    const dialMat = new T.MeshStandardMaterial({ color:'#f7f8fa', metalness:0.1, roughness:0.35 });
+    const strap = new T.Mesh(new T.CylinderGeometry(0.027, 0.027, 0.014, 18), silverMat);
+    const bezel = new T.Mesh(new T.CylinderGeometry(0.014, 0.014, 0.006, 18), silverMat);
+    bezel.position.set(0, 0, 0.026); bezel.rotation.x = Math.PI / 2;
+    const dial = new T.Mesh(new T.CylinderGeometry(0.011, 0.011, 0.007, 18), dialMat);
+    dial.position.set(0, 0, 0.0265); dial.rotation.x = Math.PI / 2;
+    watchGroup.add(strap, bezel, dial); B.LForearm.attach(watchGroup);
+  }
+}
+function loadPerson(n, height){
+  const loader = new GLTFLoader(), url = new URL(n+'.glb', CLINIC_ASSET_BASE).href;
+  loader.load(url, g => {
+    try{
+      const m = g.scene, root = new T.Group(), B = {};
+      m.traverse(o => {
+        if(/^Bip\d{2}[ _]/.test(o.name)) B[o.name.slice(6).replace(/[ _]/g,'')] = o;
+        if(o.isMesh){
+          o.castShadow = true; o.frustumCulled = false;
+          const fix = sm => {
+            const part = sm.name.split('_').pop(), alpha = part === 'opacity';
+            const textureUrl = new URL(n+'_'+part+'.'+(alpha?'png':'jpg'), CLINIC_ASSET_BASE).href;
+            const tx = new T.TextureLoader().load(textureUrl, undefined, undefined, error => console.warn('Speech clinic texture failed:', n, part, error));
+            tx.flipY = false; tx.colorSpace = T.SRGBColorSpace; tx.anisotropy = Math.min(8, R.capabilities.getMaxAnisotropy());
+            if(part === 'head'){
+              return n === 'roro'
+                ? new T.MeshStandardMaterial({ name:sm.name, map:tx, roughness:0.68, metalness:0, envMapIntensity:0.55, side:sm.side })
+                : new T.MeshPhysicalMaterial({ name:sm.name, map:tx, roughness:0.52, metalness:0, sheen:0.32, sheenRoughness:0.6, sheenColor:new T.Color('#ffccb8'), clearcoat:0.06, envMapIntensity:0.8, side:sm.side });
+            }
+            if(alpha){
+              return new T.MeshStandardMaterial({ name:sm.name, map:tx, roughness:0.45, metalness:0, transparent:true, alphaTest:0.35, envMapIntensity:0.85, side:sm.side });
+            }
+            return new T.MeshStandardMaterial({ name:sm.name, map:tx, roughness:0.88, metalness:0.02, envMapIntensity:0.55, side:sm.side });
+          };
+          o.material = Array.isArray(o.material) ? o.material.map(fix) : fix(o.material);
+        }
+      });
+      const requiredBones = ['Head','Pelvis','Spine1','LThigh','RThigh','LCalf','RCalf','LFoot','RFoot','LToe0','RToe0','LUpperArm','RUpperArm','LForearm','RForearm','LHand','RHand'];
+      const missingBones = requiredBones.filter(name => !B[name]);
+      if(missingBones.length) throw new Error('هيكل الشخصية ناقص: '+missingBones.join('، '));
+      const chair = chairAnchors[n] || childChair;
+      chair.seat.updateWorldMatrix(true, false); chair.back.updateWorldMatrix(true, false);
+      const seatBounds = new T.Box3().setFromObject(chair.seat), backBounds = new T.Box3().setFromObject(chair.back);
+      const seatCenter = seatBounds.getCenter(V3());
+      root.add(m); S.add(root);
+      root.position.set(seatCenter.x, 0, seatCenter.z);
+      root.updateWorldMatrix(true, true); m.updateWorldMatrix(true, true);
+      const mh = B.Head.getWorldPosition(V3()).y - B.LFoot.getWorldPosition(V3()).y;
+      if(!Number.isFinite(mh) || mh <= 0) throw new Error('أبعاد مجسم الشخصية غير صالحة');
+      const k = height / (mh * 1.17); m.scale.multiplyScalar(k);
+      for(const side of ['L','R']){
+        aim(B[side+'Thigh'], B[side+'Calf'], V3(side==='L'?-0.03:0.03,0,1));
+        aim(B[side+'Calf'], B[side+'Foot'], V3(0,-1,0));
+        aim(B[side+'Foot'], B[side+'Toe0'], V3(0,0,1));
+        aim(B[side+'UpperArm'], B[side+'Forearm'], V3(side==='L'?0.06:-0.06,-0.92,0.18));
+        aim(B[side+'Forearm'], B[side+'Hand'], V3(side==='L'?-0.16:0.16,-0.62,0.62));
+      }
+      m.updateWorldMatrix(true, true);
+      const pelvis = B.Pelvis.getWorldPosition(V3());
+      m.position.add(V3(seatCenter.x, seatBounds.max.y + 0.08, backBounds.max.z + 0.08).sub(pelvis));
+      if(n === 'roro'){
+        const deskCenter = doctorDeskBounds.getCenter(V3());
+        const deskTop = doctorDeskBounds.max.y + 0.025;
+        const deskBack = doctorDeskBounds.min.z + 0.18;
+        poseHandToDesk(B, 'L', V3(deskCenter.x + 0.31, deskTop, deskBack));
+        poseHandToDesk(B, 'R', V3(deskCenter.x - 0.31, deskTop, deskBack));
+        m.updateWorldMatrix(true, true);
+        dressDrRoro(m, B);
+      }
+      m.updateWorldMatrix(true, true);
+      const base = {}, motionQ = {};
+      for(const b in B){ base[b] = { q:B[b].quaternion.clone(), p:B[b].position.clone() }; motionQ[b] = B[b].quaternion.clone(); }
+      H[n] = { root, B, base, motionQ };
+      loadedModels.count++;
+      updateModelStatus();
+    }catch(error){
+      markModelFailed(n,error);
+    }
+  }, event => {
+    if(event.lengthComputable && loadedModels.count + loadedModels.failed.length < loadedModels.total){
+      const status = $('sceneStatus');
+      if(status && !loadedModels.failed.length){
+        status.textContent = `تحميل شخصية ${n} — ${Math.round(event.loaded/event.total*100)}%`;
+        status.hidden = false;
+      }
+    }
+  }, error => markModelFailed(n,error));
+}
+loadPerson('selim', 2.05); loadPerson('mariam', 2.15); loadPerson('youssef', 1.9);
+loadPerson('roro', 2.65); loadPerson('parent', 2.65); loadPerson('father', 2.75);
+
+// Raycaster for 3D Speech Tools
+const ray = new T.Raycaster();
+R.domElement.onpointerdown = e => {
+  const r = R.domElement.getBoundingClientRect();
+  ray.setFromCamera(new T.Vector2((e.clientX-r.left)/r.width*2-1, 1-(e.clientY-r.top)/r.height*2), C);
+  const h = ray.intersectObjects(toys, true)[0];
+  if(h){
+    const idx = h.object.userData.toolIndex ?? 0;
+    h.object.userData.hop = 1;
+    lastToyPos = h.object.getWorldPosition(V3()).add(V3(0,0.15,0));
+    lastToyFocusTime = performance.now();
+    const t = TOOLS[idx];
+    if(t){
+      bubble('أداة الجلسة: ' + t.name, t.desc + ' — تم توجيه انتباه الطفل للأداة.', 'context');
+      setTrust(trust + 0.04);
+    }
+    return;
+  }
+  const roroHit = roroInteractiveTargets.length ? ray.intersectObjects(roroInteractiveTargets, false)[0] : null;
+  if(roroHit){
+    roroInteractPulse = 1.0;
+    camPreset = 'roro';
+    document.querySelectorAll('.cam-btn').forEach(b => b.classList.toggle('active', b.dataset.cam === 'roro'));
+    bubble('د. رورو', 'أهلاً بكِ في عيادة التخاطب! اختاري الحالة أو أداة التقييم لنبدأ التدريب 💙', 'doctor');
+  }
+};
+R.domElement.addEventListener('pointermove', e => {
+  if(!roroInteractiveTargets.length) return;
+  const r = R.domElement.getBoundingClientRect();
+  ray.setFromCamera(new T.Vector2((e.clientX-r.left)/r.width*2-1, 1-(e.clientY-r.top)/r.height*2), C);
+  R.domElement.style.cursor = ray.intersectObjects(roroInteractiveTargets, false).length ? 'pointer' : '';
+});
+
+function liveHumans(t, delta){
+  const item = SPEECH_CASES[curCaseIdx];
+  const kidKey = item?.model || 'selim';
+  const adultKey = item?.adultModel || 'parent';
+  const smooth = calm ? 1 : 1 - Math.exp(-Math.max(0.001, delta) * 10);
+  const yawToward = (h, target) => {
+    const from = h.B.Head.getWorldPosition(V3());
+    const local = target.clone().sub(from).applyQuaternion(h.root.quaternion.clone().invert());
+    return T.MathUtils.clamp(Math.atan2(local.x, local.z), -0.52, 0.52);
+  };
+  const toyGazeActive = lastToyPos && (performance.now() - lastToyFocusTime) < 2600;
+  for(const n in H){
+    const h = H[n], isChild = n === kidKey, isAdult = n === adultKey;
+    h.root.visible = n === 'roro' || isChild || isAdult;
+    if(!h.root.visible) continue;
+    for(const b in h.base){ h.B[b].quaternion.copy(h.base[b].q); h.B[b].position.copy(h.base[b].p); }
+    const phase = n.length * 0.71;
+    if(!calm){
+      const bw = Math.sin(t*1.38 + phase);
+      turnBone(h, 'Spine1', AX, bw * 0.009);
+      turnBone(h, 'LClavicle', AZ, bw * 0.008);
+      turnBone(h, 'RClavicle', AZ, -bw * 0.008);
+      turnBone(h, 'Head', AX, Math.sin(t*0.62 + phase) * 0.014);
+    }
+    if(toyGazeActive && (isChild || n === 'roro')){
+      turnBone(h, 'Head', AY, yawToward(h, lastToyPos) * 0.75);
+      turnBone(h, 'Head', AX, 0.14);
+    }else if(n === 'roro' && H[kidKey]){
+      turnBone(h, 'Head', AY, yawToward(h, H[kidKey].B.Head.getWorldPosition(V3())) * 0.65);
+    }else if((isChild || isAdult) && H.roro){
+      turnBone(h, 'Head', AY, yawToward(h, H.roro.B.Head.getWorldPosition(V3())) * 0.55);
+    }
+    const speaking = (activeSpeaker === 'child' && isChild) || (activeSpeaker === 'adult' && isAdult);
+    if(speaking){
+      const pulse = calm ? 0 : Math.abs(Math.sin(t * 10 + phase));
+      turnBone(h, 'MJaw', V3(1,0,0).applyQuaternion(h.root.quaternion), 0.025 + pulse * 0.075);
+    }
+    if(n === 'roro'){
+      if(roroInteractPulse > 0){
+        roroInteractPulse = Math.max(0, roroInteractPulse - delta * 1.3);
+        turnBone(h, 'Head', AX, 0.14 * Math.sin(roroInteractPulse * Math.PI));
+        turnBone(h, 'Head', AZ, 0.06 * Math.sin(roroInteractPulse * Math.PI));
+      }
+    }
+    if(n === 'roro' && (activeSpeaker === 'child' || activeSpeaker === 'adult') && !calm){
+      turnBone(h, 'Head', AX, 0.045 + Math.sin(t*3.8) * 0.022);
+      turnBone(h, 'Head', AZ, 0.04);
+    }
+    const blinkPhase = (t + phase * 1.7) % 4.2;
+    if(!calm && blinkPhase < 0.14){
+      const blink = 1 - Math.abs(blinkPhase - 0.07) / 0.07;
+      for(const side of ['L','R']){
+        const lid = h.B[side + 'EyeBlinkTop'];
+        if(lid) lid.position.y = h.base[side + 'EyeBlinkTop'].p.y - 0.01 * Math.max(0, blink);
+      }
+    }
+    for(const boneName in h.base){
+      const bone = h.B[boneName], target = bone.quaternion.clone();
+      const current = h.motionQ[boneName] || h.base[boneName].q.clone();
+      current.slerp(target, smooth); bone.quaternion.copy(current); h.motionQ[boneName] = current.clone();
+    }
+  }
+}
+
+let camPreset = 'auto';
+const camBarEl = $('camBar');
+if(camBarEl){
+  camBarEl.querySelectorAll('.cam-btn').forEach(btnEl => {
+    btnEl.onclick = () => {
+      camPreset = btnEl.dataset.cam || 'auto';
+      camBarEl.querySelectorAll('.cam-btn').forEach(x => x.classList.toggle('active', x === btnEl));
+    };
+  });
+}
+const stageBubblesEl = $('stageBubbles');
+let headBubbleEl = null;
+function updateFloatingHeadBubble(){
+  if(!stageBubblesEl) return;
+  const now = performance.now();
+  if(!floatingBubbleState.text || now > floatingBubbleState.until){
+    if(headBubbleEl) headBubbleEl.style.opacity = '0';
+    return;
+  }
+  const item = SPEECH_CASES[curCaseIdx];
+  const kidKey = item?.model || 'selim';
+  const adultKey = item?.adultModel || 'parent';
+  const key = floatingBubbleState.actor === 'roro' ? 'roro' : floatingBubbleState.actor === 'adult' ? adultKey : kidKey;
+  const rig = H[key];
+  if(!rig?.B?.Head){ if(headBubbleEl) headBubbleEl.style.opacity = '0'; return; }
+  const wp = rig.B.Head.getWorldPosition(V3()).add(V3(0, 0.34, 0));
+  wp.project(C);
+  const rect = v.getBoundingClientRect();
+  const sx = (wp.x * 0.5 + 0.5) * rect.width;
+  const sy = (-wp.y * 0.5 + 0.5) * rect.height;
+  if(wp.z > 1 || sx < 20 || sx > rect.width - 20 || sy < 20 || sy > rect.height - 20){
+    if(headBubbleEl) headBubbleEl.style.opacity = '0';
+    return;
+  }
+  if(!headBubbleEl){ headBubbleEl = document.createElement('div'); stageBubblesEl.append(headBubbleEl); }
+  headBubbleEl.className = 'head-bubble ' + (floatingBubbleState.kind === 'doctor' ? 'doctor' : 'patient');
+  headBubbleEl.innerHTML = '';
+  const st = document.createElement('strong'); st.textContent = floatingBubbleState.who;
+  headBubbleEl.append(st, document.createTextNode(floatingBubbleState.text));
+  headBubbleEl.style.left = Math.round(sx) + 'px';
+  headBubbleEl.style.top = Math.round(sy) + 'px';
+  headBubbleEl.style.opacity = '1';
+}
+
+const clock = new T.Clock();
+let camX = -0.42, camY = 2.05, camZ = 5.1, lookX = -0.42, lookY = 1.18, lookZ = -0.5;
+R.setAnimationLoop(() => {
+  const d = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
+  toys.forEach(o => { const u = o.userData; u.y ??= o.position.y; u.hop = Math.max(0, (u.hop||0)-d); o.position.y = u.y + Math.sin(u.hop*Math.PI)*0.25; });
+  const item = SPEECH_CASES[curCaseIdx];
+  const kidKey = item?.model || 'selim';
+  const adultKey = item?.adultModel || 'parent';
+  const kidHead = H[kidKey]?.B?.Head?.getWorldPosition(V3());
+  const activeCam = zoomArticulation ? 'child' : camPreset === 'auto' ? (activeSpeaker === 'roro' ? 'roro' : activeSpeaker === 'child' ? 'child' : activeSpeaker === 'adult' ? 'adult' : 'wide') : camPreset;
+  let tx = -0.42, ty = 2.05, tz = Math.max(4.85, 5.1 / Math.max(C.aspect, 0.1)), lx = -0.42, ly = 1.18, lz = -0.5;
+  if(activeCam === 'child' && kidHead){
+    tx = kidHead.x + (zoomArticulation ? 0.15 : 0.25); ty = kidHead.y + (zoomArticulation ? 0.08 : 0.12); tz = kidHead.z + (zoomArticulation ? 1.85 : 2.25);
+    lx = kidHead.x; ly = kidHead.y - (zoomArticulation ? 0.04 : 0.12); lz = kidHead.z;
+  }else if(activeCam === 'roro' && H.roro?.B?.Head){
+    const hp = H.roro.B.Head.getWorldPosition(V3());
+    tx = hp.x - 0.25; ty = hp.y + 0.12; tz = hp.z + 2.45; lx = hp.x; ly = hp.y - 0.12; lz = hp.z;
+  }else if(activeCam === 'adult' && H[adultKey]?.B?.Head){
+    const hp = H[adultKey].B.Head.getWorldPosition(V3());
+    tx = hp.x + 0.15; ty = hp.y + 0.12; tz = hp.z + 2.35; lx = hp.x; ly = hp.y - 0.12; lz = hp.z;
+  }
+  const k = Math.min(d * 4, 1);
+  camX += (tx - camX) * k; camY += (ty - camY) * k; camZ += (tz - camZ) * k;
+  lookX += (lx - lookX) * k; lookY += (ly - lookY) * k; lookZ += (lz - lookZ) * k;
+  C.position.set(camX + (calm ? 0 : Math.sin(t*0.12)*0.02), camY, camZ);
+  C.lookAt(lookX, lookY, lookZ);
+  liveHumans(t, d);
+  updateFloatingHeadBubble();
+  R.render(S, C);
+});
+
+renderLobby();
+</script>
+</body>
+</html>
