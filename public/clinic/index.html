@@ -1885,8 +1885,8 @@ for(const ex of[-1.34,1.34])add(lobbyGroup,box,'#72543d',ex,1.52,3.42,.12,3.02,.
 add(lobbyGroup,box,'#c09a65',0,3.02,3.42,2.78,.12,.24,brass);
 add(lobbyGroup,box,'#c09a65',0,.055,3.42,2.78,.10,.24,brass);
 const entranceGlass=new T.MeshPhysicalMaterial({color:'#edf2e8',roughness:.16,metalness:.03,transparent:true,opacity:.30,transmission:.42,thickness:.05});
-const entryLeft=new T.Group();entryLeft.position.set(-1.27,0,3.39);entryLeft.rotation.y=-.055;lobbyGroup.add(entryLeft);
-const entryRight=new T.Group();entryRight.position.set(1.27,0,3.39);entryRight.rotation.y=.055;lobbyGroup.add(entryRight);
+const entryLeft=new T.Group();entryLeft.position.set(-1.27,0,3.39);entryLeft.rotation.y=.62;lobbyGroup.add(entryLeft);
+const entryRight=new T.Group();entryRight.position.set(1.27,0,3.39);entryRight.rotation.y=-.62;lobbyGroup.add(entryRight);
 roundedPanel(entryLeft,1.22,2.82,.055,'#d7e4d8',.61,1.43,0,.025,entranceGlass);
 roundedPanel(entryRight,1.22,2.82,.055,'#d7e4d8',-.61,1.43,0,.025,entranceGlass);
 for(const [gx,group] of [[1.10,entryLeft],[-1.10,entryRight]]){
@@ -1936,7 +1936,7 @@ lobbyWayfindingMesh.position.set(0,3.62,-3.30);lobbyGroup.add(lobbyWayfindingMes
 // Main entrance forecourt: stone paving, shallow steps and planted edges.
 add(S,box,'#c9c4b7',-9.2,-.20,6.15,10.4,.18,6.4,mat('#c9c4b7',.96));
 for(let step=0;step<3;step++){
- const z=3.95+step*.48, y=-.10-step*.09;
+ const z=3.95+step*.48, y=-.04-step*.08;
  add(S,box,'#b4a995',-9.2,y,z,3.5,.18,.48,mat(step%2?'#b9ad99':'#c5b9a5',.92));
 }
 rounded(S,3.8,.88,.12,'#71523b',-9.2,3.35,4.13,.045,darkWood);
@@ -5213,6 +5213,7 @@ R.setAnimationLoop(()=>{const d=Math.min(clock.getDelta(),.05),t=clock.elapsedTi
  if(Math.abs(C.fov-lobbyFov)>.01){C.fov=lobbyFov;C.updateProjectionMatrix();}
  let tCamX=-.42,tCamY=narrowViewport?2.12:2.05,tCamZ=far,tLookX=-.42,tLookY=1.18,tLookZ=-.5;
  if(buildingRoom==='walk'){
+  const previousX=walkPos.x,previousZ=walkPos.z;
   const speed=2.55*d;
   const fwdX=-Math.sin(walkYaw),fwdZ=-Math.cos(walkYaw),rightX=Math.cos(walkYaw),rightZ=-Math.sin(walkYaw);
   if(walkKeys.fwd){walkPos.x+=fwdX*speed;walkPos.z+=fwdZ*speed;}
@@ -5224,12 +5225,16 @@ R.setAnimationLoop(()=>{const d=Math.min(clock.getDelta(),.05),t=clock.elapsedTi
    if(toT.length()<.12)walkTarget=null;
    else{toT.normalize();walkPos.x+=toT.x*speed;walkPos.z+=toT.z*speed;}
   }
-  const nextWalkX=T.MathUtils.clamp(walkPos.x,-13.05,13.05);
-  const nextWalkZ=T.MathUtils.clamp(walkPos.z,-3.08,5.45);
-  const crossesPartition=[-4.42,4.42].some(boundary=>(walkPos.x-boundary)*(nextWalkX-boundary)<0);
-  if(crossesPartition&&nextWalkZ<-.28){walkPos.z=Math.max(walkPos.z,-.28);}
-  else walkPos.x=nextWalkX;
-  walkPos.z=nextWalkZ;
+  let nextWalkX=T.MathUtils.clamp(walkPos.x,-13.05,13.05);
+  let nextWalkZ=T.MathUtils.clamp(walkPos.z,-3.08,5.45);
+  // Keep the camera inside the building shell. Only the reception's double entrance is passable.
+  const crossesFront=(previousZ<=3.42&&nextWalkZ>3.42)||(previousZ>3.42&&nextWalkZ<=3.42);
+  const throughMainEntrance=nextWalkX>=-10.55&&nextWalkX<=-7.85;
+  if(crossesFront&&!throughMainEntrance)nextWalkZ=previousZ;
+  // Internal partitions contain wide physical openings at the front-side circulation spine.
+  const crossesPartition=[-4.42,4.42].some(boundary=>(previousX-boundary)*(nextWalkX-boundary)<0);
+  if(crossesPartition&&nextWalkZ<-.28)nextWalkX=previousX;
+  walkPos.x=nextWalkX;walkPos.z=nextWalkZ;
   tCamX=walkPos.x;tCamY=walkPos.y;tCamZ=walkPos.z;
   tLookX=walkPos.x-Math.sin(walkYaw)*3.0;
   tLookY=walkPos.y+Math.sin(walkPitch)*2.2;
