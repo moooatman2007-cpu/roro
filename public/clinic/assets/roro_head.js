@@ -65,14 +65,14 @@ export async function fillRoroHead(T, head, neckBone, hijabMat, base, targets, m
   for (let i = 2; i < facePositions.length; i += 3) facePositions[i] += 0.005;
   const faceMaterial = new T.MeshPhysicalMaterial({
     map: texture,
-    color: '#ffffff',
-    roughness: 0.76,
+    color: '#ead0c5',
+    roughness: 0.82,
     metalness: 0,
-    clearcoat: 0.025,
+    clearcoat: 0.012,
     clearcoatRoughness: 0.9,
-    sheen: 0.045,
+    sheen: 0.025,
     emissive: new T.Color('#3b2925'),
-    emissiveIntensity: 0.025,
+    emissiveIntensity: 0.008,
     side: T.DoubleSide
   });
   const faceMesh = new T.Mesh(makeGeometry(facePositions, data.idx, data.uv), faceMaterial);
@@ -82,16 +82,16 @@ export async function fillRoroHead(T, head, neckBone, hijabMat, base, targets, m
   // Add a shallow skin backing and a closed rim. This gives the cheek and jaw a real side profile.
   const backPositions = facePositions.map((value, index) => {
     const axis = index % 3;
-    if (axis === 0) return value * 0.982;
-    if (axis === 1) return value * 0.99;
-    return value - 0.034;
+    if (axis === 0) return value * 0.94;
+    if (axis === 1) return value * 0.95;
+    return value - 0.042;
   });
   const reverseIndices = [];
   for (let i = 0; i < data.idx.length; i += 3) {
     reverseIndices.push(data.idx[i], data.idx[i + 2], data.idx[i + 1]);
   }
   const faceBackMaterial = new T.MeshStandardMaterial({
-    color: '#9b746a',
+    color: '#a77c70',
     roughness: 0.86,
     metalness: 0,
     side: T.DoubleSide
@@ -116,7 +116,7 @@ export async function fillRoroHead(T, head, neckBone, hijabMat, base, targets, m
     edgeIndices.push(a, a + 2, a + 1, a + 1, a + 2, a + 3);
   }
   const faceEdgeMaterial = new T.MeshStandardMaterial({
-    color: '#a17a6d',
+    color: '#b08477',
     roughness: 0.88,
     metalness: 0,
     side: T.DoubleSide
@@ -244,9 +244,9 @@ export async function fillRoroHead(T, head, neckBone, hijabMat, base, targets, m
   const capRows = 20;
   const capGrid = [];
   const rimVertexBySourceIndex = new Map();
-  const rx = 0.112;
-  const ry = 0.142;
-  const rz = 0.126;
+  const rx = 0.100;
+  const ry = 0.126;
+  const rz = 0.116;
   for (let row = 0; row <= capRows; row++) {
     const rowIds = [];
     for (let column = 0; column < rimCount; column++) {
@@ -260,9 +260,9 @@ export async function fillRoroHead(T, head, neckBone, hijabMat, base, targets, m
         const start = Math.acos(T.MathUtils.clamp(point.z / rz, -0.98, 0.98));
         const t = row / capRows;
         const phi = start + (Math.PI - start) * t;
-        const asymmetry = Math.sin(angle * 2.1 + 0.35) * 0.012;
-        const fold = 1 + (0.018 * Math.sin(t * 19 + angle * 2.7) +
-          0.009 * Math.sin(t * 31 - angle * 3.4)) * Math.sin(Math.PI * t);
+        const asymmetry = Math.sin(angle * 2.1 + 0.35) * 0.008;
+        const fold = 1 + (0.012 * Math.sin(t * 19 + angle * 2.7) +
+          0.005 * Math.sin(t * 31 - angle * 3.4)) * Math.sin(Math.PI * t);
         vertex = new T.Vector3(
           rx * Math.sin(phi) * Math.cos(angle) * fold,
           ry * Math.sin(phi) * Math.sin(angle) * fold + asymmetry * Math.sin(Math.PI * t),
