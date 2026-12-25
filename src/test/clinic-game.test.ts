@@ -260,8 +260,10 @@ describe("Roro clinic learning game", () => {
     expect(html).toContain("function createDoctorPhotoFace(model)");
     expect(html).toContain("function findDoctorSkinnedMesh(model,materialPart='head')");
     expect(html).toContain("const source=findDoctorSkinnedMesh(model,'head'),geo=source.geometry");
-    expect(html).toContain("const end=index.count");
-    expect(html).not.toContain("geo.groups?.find(group=>group.materialIndex===1)");
+    expect(html).toContain("const headGroup=geo.groups?.find(group=>group.materialIndex===1)");
+    expect(html).toContain("const end=Math.min(index.count,headGroup.start+headGroup.count)");
+    expect(html).toContain("const headGroup=geo.groups?.find(group=>group.materialIndex===1)");
+    expect(html).not.toContain("geo.groups?.find(group=>group.materialIndex===0)");
     expect(html).toContain("function bindDoctorOverlay(sourceMesh,geometry,material,name)");
     expect(html).toContain("sourceMesh.skeleton,sourceMesh.bindMatrix.clone()");
     expect(html).toContain("skinIndex.getComponent(id,slot)");
@@ -277,9 +279,14 @@ describe("Roro clinic learning game", () => {
 
   it("adds a rigged navy hijab and patterned clothing only to Dr. Roro", () => {
     expect(html).toContain("function createDoctorHijab(model,B)");
+    expect(html).toContain("const headGroup=geo.groups?.find(group=>group.materialIndex===1)");
+    expect(html).toContain("originalHair.visible=false");
+    expect(html).toContain("const groupEnd=Math.min(index.count,headGroup.start+headGroup.count)");
     expect(html).toContain("RoroHijabCap");
     expect(html).toContain("RoroHijabFrontDrape");
     expect(html).toContain("RoroHijabBackDrape");
+    expect(html).toContain("1.69-.92*v");
+    expect(html).toContain("-.155-fold");
     expect(html).toContain("RoroHijabLeftFaceFrame");
     expect(html).toContain("RoroHijabRightFaceFrame");
     expect(html).toContain("RoroDeepNavyHijab");
