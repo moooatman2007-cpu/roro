@@ -21,7 +21,8 @@ const page = await browser.newPage({
   deviceScaleFactor: 1
 });
 const pageErrors = [];
-page.on('pageerror', error => pageErrors.push(String(error?.message || error)));
+page.on('pageerror', error => { pageErrors.push(String(error?.message || error)); console.log('[qa] pageerror:', String(error?.message || error)); });
+page.on('console', message => { if (message.type() === 'error') console.log('[qa] browser console error:', message.text()); });
 
 await page.route('**/clinic/index.html*', async route => {
   const response = await route.fetch();
@@ -62,17 +63,22 @@ await page.route('**/clinic/index.html*', async route => {
 });
 
 try {
+  console.log('[qa] opening local clinic');
   await page.goto('http://127.0.0.1:5173/clinic/index.html?qa=roro-views', {
     waitUntil: 'domcontentloaded',
-    timeout: 45000
+    timeout: 30000
   });
-  await page.locator('.room-btn[data-room="office"]').click({ timeout: 20000 });
-  await page.locator('.cam-btn[data-cam="roro"]').click({ timeout: 20000 });
+  console.log('[qa] clinic DOM ready; room buttons:', await page.locator('.room-btn[data-room="office"]').count());
+  await page.locator('.room-btn[data-room="office"]').click({ timeout: 10000 });
+  console.log('[qa] office selected; doctor camera buttons:', await page.locator('.cam-btn[data-cam="roro"]').count());
+  await page.locator('.cam-btn[data-cam="roro"]').click({ timeout: 10000 });
+  console.log('[qa] doctor camera selected; waiting for doctor appearance');
   await page.waitForFunction(
     () => window.__clinicDoctorLookApplied === true || Boolean(window.__clinicDoctorLookError),
     undefined,
-    { timeout: 90000 }
+    { timeout: 30000 }
   );
+  console.log('[qa] appearance state settled');
   const status = await page.evaluate(() => ({
     applied: window.__clinicDoctorLookApplied === true,
     error: window.__clinicDoctorLookError || null,
@@ -82,7 +88,8 @@ try {
   if (!status.applied) throw new Error('Dr. Roro head/hijab did not finish loading: ' + (status.error || 'unknown error'));
 
   await page.waitForFunction(() => typeof window.__roroQaGetFocus === 'function', undefined, { timeout: 30000 });
-  await page.waitForTimeout(1200);
+  await page.waitForTimeout(800);
+  console.log('[qa] head loaded; capturing views');
   const focus = await page.evaluate(() => window.__roroQaGetFocus());
   if (!Array.isArray(focus) || focus.length !== 3 || focus.some(v => !Number.isFinite(v))) {
     throw new Error('Could not determine the Dr. Roro head position');
@@ -101,7 +108,8 @@ try {
     await page.evaluate(({ position, target }) => {
       window.__roroQaView = { position, target };
     }, { position: view.position, target: [x, y, z] });
-    await page.waitForTimeout(1200);
+    await page.waitForTimeout(700);
+    console.log('[qa] capturing ' + view.name);
     await canvas.screenshot({ path: `${outputDir}/${view.name}.png` });
   }
   await page.evaluate(status => {
