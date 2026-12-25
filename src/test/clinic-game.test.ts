@@ -51,7 +51,7 @@ describe("Roro clinic learning game", () => {
     expect(html).toContain("FOLLOWUPS.push(...CASES.slice(3).flatMap(x=>x.scenes.map(s=>s.followup)))");
     expect(html).toContain("const totalStages=CASES.reduce((n,item)=>n+item.scenes.length,0)");
     expect(html).toContain("const CASE_PLANS=[");
-    expect(html).toContain("kidKey=c?.model");
+    expect(html).toContain("kidKey=speechItem?.model||c?.model");
   });
 
   it("verifies every case is complete and self-contained", () => {
@@ -236,9 +236,12 @@ describe("Roro clinic learning game", () => {
     expect(html).toContain("One continuous circulation spine links all three wings without scene swaps.");
     expect(html).toContain("Keep the logical workflow, but never swap the physical scene or snap the camera to another room.");
     expect(html).toContain("const destinations={");
+    expect(html).toContain("speech:V3(18.4,1.72,1.55)");
     expect(html).toContain("const speed=2.55*d;");
     expect(html).toContain("throughMainEntrance=nextWalkX>=-10.55&&nextWalkX<=-7.85");
-    expect(html).toContain("if(crossesPartition&&nextWalkZ<-.28)nextWalkX=previousX;");
+    expect(html).toContain("const partitionCross=[-4.42,4.42,13.98,22.82]");
+    expect(html).toContain("partitionCross===13.98");
+    expect(html).toContain("partitionCross===22.82?false:nextWalkZ>=-.28");
     expect(html).toContain("if(distance<10)walkTarget=walkTapCandidate.target;");
     expect(html).toContain("walkTarget=V3(doorHit.point.x,1.72,doorHit.point.z)");
     expect(html).not.toContain('data-room="lobby3d"');
