@@ -1589,8 +1589,8 @@ R.domElement.addEventListener('webglcontextlost',event=>{
  event.preventDefault();window.__clinicShow3DError(new Error('فقد المتصفح اتصال WebGL. أعيدي تحميل الصفحة لاستعادة المشهد.'));
 });
 R.domElement.addEventListener('webglcontextrestored',()=>location.reload());
-S.add(new T.HemisphereLight('#eef3fa','#465066',1.58));
-const L=new T.DirectionalLight('#fff5e6',2.35);L.position.set(-2.5,4.7,5.5);L.castShadow=!mobileGraphics;L.shadow.mapSize.set(2048,2048);L.shadow.camera.left=-7;L.shadow.camera.right=7;L.shadow.camera.top=7;L.shadow.camera.bottom=-7;L.shadow.bias=-.00018;L.shadow.normalBias=.025;L.shadow.radius=4;S.add(L);
+S.add(new T.HemisphereLight('#fff4e5','#665545',1.42));
+const L=new T.DirectionalLight('#fff0d9',2.08);L.position.set(-2.5,4.7,5.5);L.castShadow=!mobileGraphics;L.shadow.mapSize.set(2048,2048);L.shadow.camera.left=-7;L.shadow.camera.right=7;L.shadow.camera.top=7;L.shadow.camera.bottom=-7;L.shadow.bias=-.00018;L.shadow.normalBias=.025;L.shadow.radius=4;S.add(L);
 const fillLight=new T.DirectionalLight('#d8e1f0',.95);fillLight.position.set(4.2,3.4,-1.8);S.add(fillLight);
 const rimLight=new T.DirectionalLight('#b4c8e8',.48);rimLight.position.set(0,3.8,-4.5);S.add(rimLight);
 const windowLight=new T.PointLight('#e2edff',1.65,12,1.6);windowLight.position.set(2.5,3,-2.5);S.add(windowLight);
@@ -1624,31 +1624,38 @@ function roundedPanel(p,w,h,depth,c,x,y,z,r=.07,material=null){
 function texCanvas(kind){
  const c=document.createElement('canvas');c.width=512;c.height=512;const g=c.getContext('2d');
  if(kind==='wood'){
-  g.fillStyle='#94765f';g.fillRect(0,0,512,512);
-  for(let i=0;i<150;i++){const y=(i*47)%512;g.strokeStyle=i%4===0?'rgba(48,38,39,.15)':'rgba(255,240,220,.12)';g.lineWidth=i%5===0?2:1;g.beginPath();g.moveTo(0,y);for(let x=0;x<=512;x+=32)g.lineTo(x,y+Math.sin((x+i*13)*.025)*2.4);g.stroke()}
-  for(let i=0;i<14;i++){g.strokeStyle='rgba(45,37,42,.10)';g.beginPath();g.ellipse((i*71)%512,(i*97)%512,18+(i%4)*8,3,0,0,Math.PI*2);g.stroke()}
+  g.fillStyle='#b99a73';g.fillRect(0,0,512,512);
+  for(let i=0;i<150;i++){const y=(i*47)%512;g.strokeStyle=i%4===0?'rgba(74,51,35,.12)':'rgba(255,248,228,.18)';g.lineWidth=i%5===0?2:1;g.beginPath();g.moveTo(0,y);for(let x=0;x<=512;x+=32)g.lineTo(x,y+Math.sin((x+i*13)*.025)*2.4);g.stroke()}
+  for(let i=0;i<14;i++){g.strokeStyle='rgba(74,51,35,.10)';g.beginPath();g.ellipse((i*71)%512,(i*97)%512,18+(i%4)*8,3,0,0,Math.PI*2);g.stroke()}
  }else if(kind==='fabric'){
   g.fillStyle='#c4c3c5';g.fillRect(0,0,512,512);
   for(let y=0;y<512;y+=4){g.fillStyle='rgba(255,255,255,.075)';g.fillRect(0,y,512,1)}
   for(let x=0;x<512;x+=4){g.fillStyle='rgba(35,40,54,.055)';g.fillRect(x,0,1,512)}
  }else{
-  // Cool mineral plaster base with subtle stone grain.
-  g.fillStyle='#e4e6eb';g.fillRect(0,0,512,512);
-  for(let i=0;i<2400;i++){
-   const x=(i*73)%512,y=(i*139)%512,a=.032+(i%6)*.010;
-   g.fillStyle='rgba(37,43,58,'+a+')';g.fillRect(x,y,1+(i%3),1+(i%2));
+  // Warm limewash with gentle tonal movement and fine mineral grain.
+  g.fillStyle='#eee6d9';g.fillRect(0,0,512,512);
+  for(let i=0;i<44;i++){
+   const x=(i*97)%512,y=(i*163)%512,w=42+(i*17)%110,h=22+(i*29)%78;
+   const patch=g.createRadialGradient(x,y,2,x,y,Math.max(w,h));
+   patch.addColorStop(0,i%2?'rgba(255,252,243,.13)':'rgba(163,139,111,.045)');patch.addColorStop(1,'rgba(255,255,255,0)');
+   g.fillStyle=patch;g.fillRect(x-w,y-h,w*2,h*2);
+  }
+  for(let i=0;i<3200;i++){
+   const x=(i*73)%512,y=(i*139)%512,a=.018+(i%6)*.007;
+   g.fillStyle='rgba(91,72,53,'+a+')';g.fillRect(x,y,1+(i%3),1+(i%2));
   }
   for(let y=0;y<512;y+=8){
-   g.strokeStyle='rgba(255,255,255,.08)';g.lineWidth=1;
+   g.strokeStyle='rgba(255,255,255,.10)';g.lineWidth=1;
    g.beginPath();g.moveTo(0,y);g.lineTo(512,y+Math.sin(y*.04)*1.8);g.stroke();
   }
  }
  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy());return t;
 }
 const woodTex=texCanvas('wood'),fabricTex=texCanvas('fabric'),plasterTex=texCanvas('plaster');
-const wood=new T.MeshStandardMaterial({color:'#76563f',map:woodTex,bumpMap:woodTex,bumpScale:.018,roughness:.58,metalness:.03});
-const wallMat=new T.MeshStandardMaterial({color:'#e8e0d3',map:plasterTex,bumpMap:plasterTex,bumpScale:.032,roughness:.92});
-const featureWallMat=new T.MeshStandardMaterial({color:'#cbbda8',map:plasterTex,bumpMap:plasterTex,bumpScale:.038,roughness:.90});
+const wood=new T.MeshStandardMaterial({color:'#a98863',map:woodTex,bumpMap:woodTex,bumpScale:.018,roughness:.58,metalness:.025});
+const floorBase=new T.MeshStandardMaterial({color:'#ad8b65',map:woodTex,bumpMap:woodTex,bumpScale:.014,roughness:.62,metalness:.015});
+const wallMat=new T.MeshStandardMaterial({color:'#f1eadf',map:plasterTex,bumpMap:plasterTex,bumpScale:.025,roughness:.94});
+const featureWallMat=new T.MeshStandardMaterial({color:'#dfcfb8',map:plasterTex,bumpMap:plasterTex,bumpScale:.032,roughness:.94});
 const panelMat=new T.MeshStandardMaterial({color:'#526b59',map:woodTex,bumpMap:woodTex,bumpScale:.012,roughness:.72});
 const fabric=new T.MeshStandardMaterial({color:'#e0d7c8',map:fabricTex,bumpMap:fabricTex,bumpScale:.016,roughness:.96});
 const upholstery=new T.MeshStandardMaterial({color:'#718875',map:fabricTex,bumpMap:fabricTex,bumpScale:.022,roughness:.92});
@@ -1682,8 +1689,8 @@ const roomCeiling=add(S,box,'#c3c2cd',0,5.12,0,9,.18,7.05,mat('#d2d4dc',.9));roo
 // Subtle architectural concrete tie-holes (without blocking wall certificates or photo).
 for(const hx of[-2.8,-1.8,-.8,.2,1.1])for(const hy of[1.65,2.15]){add(S,new T.CylinderGeometry(.016,.016,.02,10),'#6a707a',hx,hy,-3.37,1,1,1,mat('#6a707a',.9)).rotation.x=Math.PI/2}
 // Warm dark walnut hardwood floor with realistic plank variation and satin sheen.
-add(S,box,'#37291f',0,-.13,0,9,.22,7.05,darkWood);
-const plankGeo=new T.BoxGeometry(2.98,.035,.292),plankGeoShort=new T.BoxGeometry(1.48,.035,.292),plankMats=['#4a372b','#413025','#533e31','#3b2b21','#473529'].map(c=>new T.MeshStandardMaterial({color:c,map:woodTex,bumpMap:woodTex,bumpScale:.016,roughness:.48,metalness:.04}));
+add(S,box,'#ad8b65',0,-.13,0,9,.22,7.05,floorBase);
+const plankGeo=new T.BoxGeometry(2.98,.035,.292),plankGeoShort=new T.BoxGeometry(1.48,.035,.292),plankMats=['#b18a61','#a78058','#be976d','#9f774f','#b58e65'].map(c=>new T.MeshStandardMaterial({color:c,map:woodTex,bumpMap:woodTex,bumpScale:.016,roughness:.58,metalness:.015}));
 for(let row=0;row<23;row++){const z=-3.35+row*.305,segments=row%2===0?[[-3,plankGeo],[0,plankGeo],[3,plankGeo]]:[[-3.75,plankGeoShort],[-1.5,plankGeo],[1.5,plankGeo],[3.75,plankGeoShort]];for(let j=0;j<segments.length;j++){const m=new T.Mesh(segments[j][1],plankMats[(row+j*2)%plankMats.length]);m.position.set(segments[j][0],-.012,z);m.castShadow=false;m.receiveShadow=true;S.add(m)}}
 for(let z=-3.28;z<=3.3;z+=.305)add(S,box,'#75563f',0,.006,z,8.98,.008,.012,mat('#53484b',.96));
 // Skirting, framed lower wall panels and restrained architectural moulding.
@@ -1852,7 +1859,17 @@ new T.TextureLoader().load(PHOTO,tx=>{
 },undefined,()=>{document.body.dataset.photoLoaded='error';photoStatus.textContent='تعذر تحميل الصورة من أصول الموقع؛ باقي اللعبة متاح.';photoStatus.classList.add('asset-error')});
 // Side-wall door, brass hardware, floor plant and warm ceiling pendants complete the architecture.
 add(S,box,'#6f513c',-4.31,1.16,-1.1,.09,2.22,1.12,darkWood);add(S,box,'#a77e59',-4.255,1.16,-1.1,.035,2.08,1.0,panelMat);add(S,new T.SphereGeometry(.055,16,12),'#c79b56',-4.20,1.12,-.72,1,1,1,brass);
-function plant(x,z,scale=1){add(S,new T.CylinderGeometry(.2*scale,.26*scale,.34*scale,28),'#a96f51',x,.18*scale,z,1,1,1,mat('#a96f51',.85));add(S,new T.CylinderGeometry(.055*scale,.075*scale,.68*scale,12),'#6e523e',x,.62*scale,z,1,1,1,mat('#6e523e'));for(let i=0;i<9;i++){const a=i*2.399,r=.17+((i*7)%4)*.045;const leaf=add(S,ball,i%2?'#6f9276':'#83a184',x+Math.cos(a)*r*scale,.82*scale+(i%4)*.18*scale,z+Math.sin(a)*r*scale,.09*scale,.24*scale,.11*scale,mat(i%2?'#6f9276':'#83a184',.92));leaf.rotation.z=Math.cos(a)*.42;leaf.rotation.x=Math.sin(a)*.3}}
+const clinicLeafAnimations=[];
+function plant(x,z,scale=1){
+ add(S,new T.CylinderGeometry(.2*scale,.26*scale,.34*scale,28),'#a96f51',x,.18*scale,z,1,1,1,mat('#a96f51',.85));
+ add(S,new T.CylinderGeometry(.055*scale,.075*scale,.68*scale,12),'#6e523e',x,.62*scale,z,1,1,1,mat('#6e523e'));
+ for(let i=0;i<9;i++){
+  const a=i*2.399,r=.17+((i*7)%4)*.045;
+  const leaf=add(S,ball,i%2?'#6f9276':'#83a184',x+Math.cos(a)*r*scale,.82*scale+(i%4)*.18*scale,z+Math.sin(a)*r*scale,.09*scale,.24*scale,.11*scale,mat(i%2?'#6f9276':'#83a184',.92));
+  leaf.rotation.z=Math.cos(a)*.42;leaf.rotation.x=Math.sin(a)*.3;
+  clinicLeafAnimations.push({leaf,baseX:leaf.rotation.x,baseZ:leaf.rotation.z,phase:i*.71+x*.23+z*.17});
+ }
+}
 plant(3.92,1.65,1.15);plant(3.92,-1.65,.86);plant(-4.0,2.55,.9);
 // Circular Moon Wall Art on the concrete wall (inspired by the reference photo).
 const moonCanvas=document.createElement('canvas');moonCanvas.width=512;moonCanvas.height=512;const mg=moonCanvas.getContext('2d');
@@ -1905,6 +1922,12 @@ function makeSignPlate(w,h,bg,fg,border,lines,fontSizes){
 const lobbyGroup=new T.Group();lobbyGroup.position.set(-9.2,0,0);S.add(lobbyGroup);
 add(lobbyGroup,box,'#9ea3ad',0,2.55,-3.47,9.6,5.1,.18,featureWallMat);
 add(lobbyGroup,box,'#b8bcc4',-4.38,2.55,0,.16,5.1,7.02,wallMat);
+const lobbyOak=new T.MeshStandardMaterial({color:'#b08a61',map:woodTex,bumpMap:woodTex,bumpScale:.016,roughness:.62});
+for(const x of[-4.27]){
+ add(lobbyGroup,box,'#b08a61',x,.64,0,.055,1.08,6.78,lobbyOak);
+ add(lobbyGroup,box,'#e1c69d',x,.18,0,.075,.07,6.82,mat('#e1c69d',.7));
+ add(lobbyGroup,box,'#e1c69d',x,1.16,0,.075,.07,6.82,mat('#e1c69d',.7));
+}
 // Street-facing reception facade with a real double-glass main entrance.
 add(lobbyGroup,box,'#b8bcc4',-3.0,2.55,3.52,3.55,5.1,.18,wallMat);
 add(lobbyGroup,box,'#b8bcc4',3.0,2.55,3.52,3.55,5.1,.18,wallMat);
@@ -1923,15 +1946,21 @@ for(const [gx,group] of [[1.10,entryLeft],[-1.10,entryRight]]){
  handle.rotation.z=Math.PI/2;
  add(group,new T.SphereGeometry(.035,12,10),'#c09a65',gx,1.55,.07,1,1,1,brass);
 }
-const walkFloorA=add(lobbyGroup,box,'#37291f',0,-.13,0,9.6,.22,7.05,darkWood);
+const walkFloorA=add(lobbyGroup,box,'#ad8b65',0,-.13,0,9.6,.22,7.05,floorBase);
 walkFloorA.userData.walkFloor=true;
-const lobbyCeiling=add(lobbyGroup,box,'#d2d4dc',0,5.12,0,9.6,.18,7.05,mat('#d2d4dc',.9));lobbyCeiling.castShadow=false;
+const lobbyCeiling=add(lobbyGroup,box,'#f1ecdf',0,5.12,0,9.6,.18,7.05,mat('#f1ecdf',.92));lobbyCeiling.castShadow=false;
 add(lobbyGroup,box,'#3b2c22',0,.13,-3.31,9.4,.2,.14,darkWood);
 const lobbyLight=new T.PointLight('#ffe8c8',1.55,13,1.4);lobbyLight.position.set(0,3.9,.2);lobbyGroup.add(lobbyLight);
 // Center Sign
 const signTx=makeSignPlate(3.6,.96,'#161E31','#f2f4f8','#6de0c5',['مركز رورو الصغير','مساحة للكلام والمشاعر'],[44,24]);
 roundedPanel(lobbyGroup,3.72,1.08,.06,'#b89d76',0,3.75,-3.36,.04,brass);
 const signMesh=new T.Mesh(new T.PlaneGeometry(3.6,.96),new T.MeshBasicMaterial({map:signTx}));signMesh.position.set(0,3.75,-3.31);lobbyGroup.add(signMesh);
+// A restrained oak-slat feature wall gives reception a tactile, real-clinic focal point.
+for(const side of[-1,1])for(let slat=0;slat<9;slat++){
+ const x=side*(2.05+slat*.23);
+ add(lobbyGroup,box,'#a98863',x,2.55,-3.345,.065,3.96,.055,lobbyOak);
+}
+for(const x of[-2.18,2.18]){const wallWash=new T.PointLight('#ffe2bd',.28,3.1,1.8);wallWash.position.set(x,3.0,-2.95);lobbyGroup.add(wallWash)}
 // Reception Desk + Monitor + Files + Lamp
 rounded(lobbyGroup,2.6,.72,.92,'#1e2f4d',-.9,.48,1.25,.1,panelMat);
 const receptionDeskTop=rounded(lobbyGroup,2.72,.82,.09,'#b89d76',-.9,.97,1.25,.08,brass);
@@ -1990,9 +2019,9 @@ add(officeGroup,box,'#9ea3ad',0,2.55,-3.47,9.6,5.1,.18,featureWallMat);
 add(officeGroup,box,'#b8bcc4',4.38,2.55,-1.9,.16,5.1,3.2,wallMat);
 add(officeGroup,box,'#b8bcc4',4.38,4.35,1.6,.16,1.5,3.8,wallMat);
 add(officeGroup,box,'#b8bcc4',0,2.55,3.52,9.6,5.1,.16,wallMat);
-const walkFloorB=add(officeGroup,box,'#37291f',0,-.13,0,9.6,.22,7.05,darkWood);
+const walkFloorB=add(officeGroup,box,'#ad8b65',0,-.13,0,9.6,.22,7.05,floorBase);
 walkFloorB.userData.walkFloor=true;
-const officeCeiling=add(officeGroup,box,'#d2d4dc',0,5.12,0,9.6,.18,7.05,mat('#d2d4dc',.9));officeCeiling.castShadow=false;
+const officeCeiling=add(officeGroup,box,'#f1ecdf',0,5.12,0,9.6,.18,7.05,mat('#f1ecdf',.92));officeCeiling.castShadow=false;
 add(officeGroup,box,'#3b2c22',0,.13,-3.31,9.4,.2,.14,darkWood);
 const officeLight=new T.PointLight('#ffe8c8',1.65,13,1.4);officeLight.position.set(0,3.8,.4);officeGroup.add(officeLight);
 // Office Rug & Executive Walnut Desk
@@ -2041,13 +2070,13 @@ add(speechGroup,box,'#b8bcc4',4.38,2.55,0,.16,5.1,7.05,speechWall);
 add(speechGroup,box,'#b8bcc4',-4.42,2.55,-1.9,.16,5.1,3.2,speechWall);
 add(speechGroup,box,'#b8bcc4',-4.42,4.35,1.6,.16,1.5,3.8,speechWall);
 add(speechGroup,box,'#b8bcc4',0,2.55,3.52,9.6,5.1,.16,speechWall);
-const speechFloor=add(speechGroup,box,'#76563f',0,-.13,0,9.6,.22,7.05,darkWood);speechFloor.userData.walkFloor=true;
+const speechFloor=add(speechGroup,box,'#ad8b65',0,-.13,0,9.6,.22,7.05,floorBase);speechFloor.userData.walkFloor=true;
 const speechCeiling=add(speechGroup,box,'#e1ddd3',0,5.12,0,9.6,.18,7.05,mat('#e1ddd3',.92));speechCeiling.castShadow=false;
 add(speechGroup,box,'#654936',0,.13,-3.31,9.4,.2,.14,darkWood);
 add(speechGroup,box,'#c09a65',0,.245,-3.27,9.35,.035,.16,brass);
 // Staggered oak planks with a low-gloss finish.
 const speechPlankGeo=new T.BoxGeometry(2.96,.032,.29);
-const speechPlankMats=['#76563f','#6c503c','#88664b','#654936','#806044'].map(c=>new T.MeshStandardMaterial({color:c,map:woodTex,bumpMap:woodTex,bumpScale:.018,roughness:.48,metalness:.025}));
+const speechPlankMats=['#b18a61','#a78058','#be976d','#9f774f','#b58e65'].map(c=>new T.MeshStandardMaterial({color:c,map:woodTex,bumpMap:woodTex,bumpScale:.018,roughness:.58,metalness:.015}));
 for(let row=0;row<23;row++){
  const z=-3.34+row*.305,offset=row%2?1.47:0;
  for(let seg=0;seg<4;seg++){
@@ -5756,6 +5785,14 @@ function updateFloatingHeadBubble(){
 let curCamX=-9.2,curCamY=2.38,curCamZ=2.05,curLookX=-9.2,curLookY=1.36,curLookZ=-1.25;
 R.setAnimationLoop(()=>{const d=Math.min(clock.getDelta(),.05),t=clock.elapsedTime,e=Math.min(d*3,1);mixer?.update(d);talk-=d;
  L.intensity=2.08+Math.sin(t*.12)*.08;
+ const doorAngle=Math.abs(walkPos.x+9.2)<1.7&&walkPos.z>2.25?1.02:.62,doorEase=calm?1:Math.min(d*2.4,1);
+ entryLeft.rotation.y+=(doorAngle-entryLeft.rotation.y)*doorEase;
+ entryRight.rotation.y+=(-doorAngle-entryRight.rotation.y)*doorEase;
+ if(!calm)for(const motion of clinicLeafAnimations){
+  const sway=Math.sin(t*.72+motion.phase)*.018;
+  motion.leaf.rotation.z=motion.baseZ+sway;
+  motion.leaf.rotation.x=motion.baseX+Math.sin(t*.58+motion.phase)*.012;
+ }
  const trustWarmth=T.MathUtils.clamp((trust-.3)/.55,0,1);
  pendantGlow.intensity=.95+trustWarmth*.45+(!calm?Math.sin(t*1.6)*.04:0);
  warmLight.intensity=.82+trustWarmth*.28;
