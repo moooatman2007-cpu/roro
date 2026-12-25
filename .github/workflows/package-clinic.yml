@@ -28,7 +28,8 @@ jobs:
           python3 - <<'PY'
           from zipfile import ZipFile
           from pathlib import Path
-          archive = Path("clinic-roro.zip")
+          import os
+          archive = Path(os.environ["GITHUB_WORKSPACE"]) / "clinic-roro.zip"
           required = [
               "clinic/index.html",
               "clinic/speech/index.html",
