@@ -277,9 +277,14 @@ describe("Roro clinic learning game", () => {
 
   it("adds a rigged navy hijab and patterned clothing only to Dr. Roro", () => {
     expect(html).toContain("function createDoctorHijab(model,B)");
+    expect(html).toContain("const headGroup=geo.groups?.find(group=>group.materialIndex===1)");
+    expect(html).toContain("originalHair.visible=false");
+    expect(html).toContain("const groupEnd=Math.min(index.count,headGroup.start+headGroup.count)");
     expect(html).toContain("RoroHijabCap");
     expect(html).toContain("RoroHijabFrontDrape");
     expect(html).toContain("RoroHijabBackDrape");
+    expect(html).toContain("1.69-.92*v");
+    expect(html).toContain("-.155-fold");
     expect(html).toContain("RoroHijabLeftFaceFrame");
     expect(html).toContain("RoroHijabRightFaceFrame");
     expect(html).toContain("RoroDeepNavyHijab");
