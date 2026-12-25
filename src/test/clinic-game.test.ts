@@ -262,6 +262,10 @@ describe("Roro clinic learning game", () => {
     expect(html).toContain("sourceMesh.skeleton,sourceMesh.bindMatrix.clone()");
     expect(html).toContain("skinIndex.getComponent(id,slot)");
     expect(html).toContain("skinWeight.getComponent(id,slot)");
+    expect(html).toContain("function findDoctorSkinnedMesh(model,materialPart='head')");
+    expect(html).toContain("const source=findDoctorSkinnedMesh(model,'head'),geo=source.geometry");
+    expect(html).toContain("const end=index.count");
+    expect(html).not.toContain("geo.groups?.find(group=>group.materialIndex===1)");
     expect(html).toContain("const minX=-.083,maxX=.083,minZ=1.375,maxZ=1.715");
     expect(html).toContain("if(cy<.045||cz<1.38||cz>1.71||Math.abs(cx)>.09||normal.y<.08)continue");
     expect(html).toContain("const cheekWidth=1.46+0.08*Math.exp");
@@ -309,6 +313,13 @@ describe("Roro clinic learning game", () => {
     expect(html).toContain("RoroHijabFrontDrape");
     expect(html).toContain("RoroHijabLeftFaceFrame");
     expect(html).toContain("color:n==='roro'?new T.Color('#10192d')");
+  });
+
+
+  it("reports doctor-reference overlay failures visibly instead of silently leaving the blonde source model", () => {
+    expect(html).toContain("window.__clinicDoctorLookError=String(referenceError?.message||referenceError)");
+    expect(html).toContain("تعذر تطبيق مظهر د. رورو:");
+    expect(html).toContain("window.__clinicDoctorLookApplied=true");
   });
 
 
