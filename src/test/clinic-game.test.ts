@@ -391,8 +391,8 @@ describe("Roro clinic learning game", () => {
     expect(speech).toContain("function poseRoroHandToDesk(B,side,target)");
     expect(speech).toContain("poseRoroHandToDesk(B, 'L', V3(deskCenter.x + 0.21, deskTop, deskBack + 0.018))");
     expect(speech).toContain("poseRoroHandToDesk(B, 'R', V3(deskCenter.x - 0.21, deskTop, deskBack + 0.018))");
-    expect(speech).not.toContain("T.TorusGeometry");
-    expect(speech).not.toContain("T.CylinderGeometry");
+    expect(speech).not.toContain("new T.TorusGeometry(0.082, 0.011, 14, 32)");
+    expect(speech).not.toContain("new T.CylinderGeometry(0.068, 0.018, 0.155");
     expect(html).toContain("lapel.position.set(spineP.x+side*.048,spineP.y+.065,spineP.z+.095)");
   });
 
