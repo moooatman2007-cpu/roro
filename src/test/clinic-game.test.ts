@@ -258,6 +258,10 @@ describe("Roro clinic learning game", () => {
 
   it("uses a skinned photo-matched face overlay for Dr. Roro without replacing her rig", () => {
     expect(html).toContain("function createDoctorPhotoFace(model)");
+    expect(html).toContain("function findDoctorSkinnedMesh(model,materialPart='head')");
+    expect(html).toContain("const source=findDoctorSkinnedMesh(model,'head'),geo=source.geometry");
+    expect(html).toContain("const end=index.count");
+    expect(html).not.toContain("geo.groups?.find(group=>group.materialIndex===1)");
     expect(html).toContain("function bindDoctorOverlay(sourceMesh,geometry,material,name)");
     expect(html).toContain("sourceMesh.skeleton,sourceMesh.bindMatrix.clone()");
     expect(html).toContain("skinIndex.getComponent(id,slot)");
@@ -320,6 +324,13 @@ describe("Roro clinic learning game", () => {
     expect(html).toContain("window.__clinicDoctorLookError=String(referenceError?.message||referenceError)");
     expect(html).toContain("تعذر تطبيق مظهر د. رورو:");
     expect(html).toContain("window.__clinicDoctorLookApplied=true");
+  });
+
+
+  it("surfaces doctor appearance attachment failures to the user instead of silently showing the generic blonde model", () => {
+    expect(html).toContain("window.__clinicDoctorLookApplied=true");
+    expect(html).toContain("window.__clinicDoctorLookError=String(referenceError?.message||referenceError)");
+    expect(html).toContain("تعذر تطبيق مظهر د. رورو:");
   });
 
 
