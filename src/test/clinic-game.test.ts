@@ -356,6 +356,8 @@ describe("Roro clinic learning game", () => {
     expect(html).toContain("poseHandToDesk(doctor.B,'L',V3(deskCenter.x+.13,deskTop,deskBack))");
     expect(html).toContain("poseHandToDesk(doctor.B,'R',V3(deskCenter.x-.13,deskTop,deskBack))");
     expect(html).toContain("doctor.base={};doctor.motionQ={}");
+    expect(html).toContain("base:cloneRigPose(doctor.base)");
+    expect(html).toContain("doctor.base=cloneRigPose(doctor.officeHome.base)");
   });
 
 });
