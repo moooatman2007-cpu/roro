@@ -10,6 +10,12 @@
 - [ ] Manually verify the photo texture and Rocketbox GLBs render in the Lovable preview, complete a full case, refresh/unlock/replay/free-play, touch/mouse toy interaction, and layouts at 360/390/1280px; the preview browser could not be reached by the remote checker
 - [x] GitHub CI passed TypeScript, unit tests, ESLint and production build before the final syntax-guard/test-file commits; rerun CI on the latest commit and keep production unpublished
 
+## Dr. Roro custom 3D character
+- [x] Trace the active character path in both clinic pages; confirm both load `roro_head.js` and identify unused legacy face/hijab helpers
+- [ ] Inspect the supplied character and hijab reference images and obtain a complete identity-matched GLB/FBX with a compatible humanoid rig if the images are references only
+- [ ] Integrate one shared full 3D character/head/hijab implementation into both clinic pages, preserve existing dialogue and interactions, and add an all-angle preview
+- [ ] Verify front/side/rear silhouette, head/body motion, seated pose, hands/desk contact, face/scarf/neck intersections, both pages, tests and production build
+
 ## Clinic gift connection
 - [x] Add warm gift copy and a primary same-origin clinic link only at the existing final `end` gate; preserve story, stars and secondary restart
 - [x] Add a keyboard-accessible birthday return link without rebuilding the static clinic
