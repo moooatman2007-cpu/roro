@@ -39,8 +39,9 @@ await page.route('**/clinic/index.html*', async route => {
      d.model.updateWorldMatrix(true,true);
      const anchor=d.B.Head.getObjectByName('RoroSculptedHead');
      anchor.updateWorldMatrix(true,true);
-     const p=anchor.getWorldPosition(V3());
-     return [p.x,p.y-0.16,p.z];
+     const p=d.B.Pelvis.getWorldPosition(V3());
+     p.y+=0.68;
+     return [p.x,p.y,p.z];
     };
     window.__roroQaOrbitSnapshot=()=>({yaw:roroOrbitYaw,pitch:roroOrbitPitch,preset:camPreset,room:buildingRoom});
     window.__roroQaSetSpeaker=actor=>{
@@ -104,8 +105,9 @@ window.__roroSpeechQaGetFocus=()=>{
  const anchor=h.B.Head.getObjectByName('RoroSculptedHead');
  if(!anchor) return null;
  anchor.updateWorldMatrix(true,true);
- const p=anchor.getWorldPosition(V3());
- return [p.x,p.y-0.16,p.z];
+ const p=h.B.Pelvis.getWorldPosition(V3());
+ p.y+=0.68;
+ return [p.x,p.y,p.z];
 };
 `);
   const cameraPosition = "C.position.set(camX + (calm ? 0 : Math.sin(t*0.12)*0.02), camY, camZ);";
@@ -192,11 +194,11 @@ try {
   await page.waitForFunction(()=>window.__roroQaOrbitSnapshot?.().preset==='roro360',undefined,{timeout:10000});
   await page.waitForTimeout(180);
   const views = [
-    { name: '01-front', position: [x, y + 0.08, z + 3.15] },
-    { name: '02-three-quarter-left', position: [x - 2.05, y + 0.08, z + 2.55] },
-    { name: '03-three-quarter-right', position: [x + 2.05, y + 0.08, z + 2.55] },
-    { name: '04-side', position: [x + 3.25, y + 0.08, z + 0.08] },
-    { name: '05-back', position: [x, y + 0.08, z - 3.15] }
+    { name: '01-front', position: [x, y + 0.08, z + 4.8] },
+    { name: '02-three-quarter-left', position: [x - 3.1, y + 0.08, z + 3.8] },
+    { name: '03-three-quarter-right', position: [x + 3.1, y + 0.08, z + 3.8] },
+    { name: '04-side', position: [x + 4.8, y + 0.08, z + 0.08] },
+    { name: '05-back', position: [x, y + 0.08, z - 4.8] }
   ];
   const canvas = page.locator('#v canvas');
   await canvas.waitFor({ state: 'visible', timeout: 30000 });
@@ -276,11 +278,11 @@ try {
   await page.waitForFunction(()=>window.__roroSpeechQaOrbitSnapshot?.().preset==='roro360',undefined,{timeout:10000});
   await page.waitForTimeout(180);
   const speechViews = [
-    { name: 'speech-01-front', position: [sx, sy + 0.08, sz + 3.15] },
-    { name: 'speech-02-three-quarter-left', position: [sx - 2.05, sy + 0.08, sz + 2.55] },
-    { name: 'speech-03-three-quarter-right', position: [sx + 2.05, sy + 0.08, sz + 2.55] },
-    { name: 'speech-04-side', position: [sx + 3.25, sy + 0.08, sz + 0.08] },
-    { name: 'speech-05-back', position: [sx, sy + 0.08, sz - 3.15] }
+    { name: 'speech-01-front', position: [sx, sy + 0.08, sz + 4.8] },
+    { name: 'speech-02-three-quarter-left', position: [sx - 3.1, sy + 0.08, sz + 3.8] },
+    { name: 'speech-03-three-quarter-right', position: [sx + 3.1, sy + 0.08, sz + 3.8] },
+    { name: 'speech-04-side', position: [sx + 4.8, sy + 0.08, sz + 0.08] },
+    { name: 'speech-05-back', position: [sx, sy + 0.08, sz - 4.8] }
   ];
   const speechCanvas = page.locator('#v canvas');
   await speechCanvas.waitFor({ state: 'visible', timeout: 30000 });
