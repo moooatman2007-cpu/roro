@@ -230,19 +230,19 @@ describe("Roro clinic learning game", () => {
     expect(html).toContain("if(isDoctorSpeaking)");
     expect(html).toContain("if(isCurrentCharacter&&gesture==='fidget')");
   });
-  it("keeps reception, check-in and waiting camera positions inside the lobby walls", () => {
-    expect(html).toContain("local Z=3.52");
-    expect(html).toContain("curCamZ=3.05");
-    expect(html).toContain("const lobbyFov=buildingRoom==='lobby3d'?58:40");
-    expect(html).toContain("tCamZ=3.05");
-    expect(html).toContain("tCamZ=3.1");
-    expect(html).toContain("Math.min(3.15,hp.z+1.3)");
-    expect(html).not.toContain("tCamZ=centerZ+frameDepth");
-    expect(html).not.toContain("tCamZ=.78+frameDepth");
-    expect(html).toContain("setRigStandingAt(child,V3(-12.45,0,1.65),0)");
-    expect(html).toContain("setRigStandingAt(adult,V3(-13.0,0,2.05),0)");
-    expect(html).toContain("clinicJourney?.phase==='arrival'||clinicJourney?.phase==='checkin'");
-    expect(html).toContain("clinicJourney?.phase==='waiting'");
+  it("keeps reception, therapy and the office in one continuous walkable building", () => {
+    expect(html).toContain("let buildingRoom='walk';window.__clinicRoom='walk';");
+    expect(html).toContain("Street-facing reception facade with a real double-glass main entrance.");
+    expect(html).toContain("One continuous circulation spine links all three wings without scene swaps.");
+    expect(html).toContain("Keep the logical workflow, but never swap the physical scene or snap the camera to another room.");
+    expect(html).toContain("const destinations={");
+    expect(html).toContain("const speed=2.55*d;");
+    expect(html).toContain("throughMainEntrance=nextWalkX>=-10.55&&nextWalkX<=-7.85");
+    expect(html).toContain("if(crossesPartition&&nextWalkZ<-.28)nextWalkX=previousX;");
+    expect(html).toContain("if(distance<10)walkTarget=walkTapCandidate.target;");
+    expect(html).toContain("walkTarget=V3(doorHit.point.x,1.72,doorHit.point.z)");
+    expect(html).not.toContain('data-room="lobby3d"');
+    expect(html).not.toContain("const doorSpecs=[");
   });
 
   it("keeps the doctor in her office even when a case is selected", () => {
