@@ -4428,7 +4428,7 @@ function dressDrRoro(m,B){
    }
    pos.setXYZ(i, x, y, z);
  }
- // The GLB's nose bone points +X. Rotating +90 degrees (not -90) turns the sculpted face forward.
+ // The evaluated GLB Head-to-MNose bone vector points along local +Z; keep face geometry on +Z.
   headGeo.computeVertexNormals();
  const headMat = new T.MeshStandardMaterial({ color:'#d2a08e', roughness:0.78, metalness:0, side:T.DoubleSide });
  const headMesh = new T.Mesh(headGeo, headMat);
