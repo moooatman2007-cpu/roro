@@ -43,7 +43,12 @@ await page.route('**/clinic/index.html*', async route => {
      return [p.x,p.y-0.16,p.z];
     };
     window.__roroQaOrbitSnapshot=()=>({yaw:roroOrbitYaw,pitch:roroOrbitPitch,preset:camPreset,room:buildingRoom});
-    window.__roroQaSetSpeaker=actor=>{activeSpeaker=actor;};
+    window.__roroQaSetSpeaker=actor=>{
+     if(dialogueTimer!==null){clearTimeout(dialogueTimer);dialogueTimer=null;}
+     dialogueToken++;dialogueQueue=[];dialogueRunning=false;
+     activeSpeaker=actor;
+     liveHumans(clock.elapsedTime,.05);
+    };
     window.__roroQaGetRigSnapshot=()=>{
      const d=H.roro,patch=S.getObjectByName('RoroReferenceFacePatch');
      const weights=patch?.geometry?.getAttribute('skinWeight');
@@ -52,6 +57,8 @@ await page.route('**/clinic/index.html*', async route => {
      const point=b=>{const p=b.getWorldPosition(V3());return [p.x,p.y,p.z];};
      return {
       poseMode:d.poseMode,
+      activeSpeaker,
+      jawBoneAvailable:!!d.B.MJaw,
       faceSkinned:!!patch?.isSkinnedMesh,
       jawWeightedVertices,
       headQuaternion:d.B.Head.quaternion.toArray(),
@@ -217,15 +224,30 @@ try {
   }
   await page.evaluate(() => window.__roroQaSetSpeaker('roro'));
   await page.waitForTimeout(850);
-  const speakingPose = await page.evaluate(() => window.__roroQaGetRigSnapshot());
+  const speakingSamples = [];
+  for(let sample=0;sample<8;sample++){
+    const pose=await page.evaluate(() => {
+      liveHumans(clock.elapsedTime,.05);
+      return window.__roroQaGetRigSnapshot();
+    });
+    speakingSamples.push(pose);
+    await page.waitForTimeout(60);
+  }
   await page.evaluate(() => window.__roroQaSetSpeaker('none'));
   const distance = (a,b) => Math.sqrt(a.reduce((sum,value,index)=>sum+(value-b[index])**2,0));
-  const handMotion = distance(restingPose.rightHand,speakingPose.rightHand);
-  if (distance(restingPose.jawQuaternion,speakingPose.jawQuaternion) < 0.008) throw new Error('Dr. Roro jaw did not move while speaking');
+  const jawMotion = Math.max(...speakingSamples.map(pose=>distance(restingPose.jawQuaternion,pose.jawQuaternion)));
+  const handMotion = Math.max(...speakingSamples.map(pose=>distance(restingPose.rightHand,pose.rightHand)));
+  if (jawMotion < 0.008) throw new Error('Dr. Roro jaw did not move while speaking; diagnostics: '+JSON.stringify({
+    activeSpeaker:speakingSamples[0]?.activeSpeaker,
+    jawBoneAvailable:speakingSamples[0]?.jawBoneAvailable,
+    jawMotion,
+    jawWeightedVertices:restingPose.jawWeightedVertices
+  }));
   if (handMotion < 0.004) throw new Error('Dr. Roro right hand/arm did not move while speaking');
   console.log('[qa] seated rig, jaw skinning and doctor speech motion passed:', JSON.stringify({
     pose: restingPose.poseMode,
     jawWeightedVertices: restingPose.jawWeightedVertices,
+    jawMotion,
     handMotion
   }));
   await assertOrbitDrag(page, '__roroQaOrbitSnapshot', 'psychology clinic');
