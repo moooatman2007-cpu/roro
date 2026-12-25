@@ -256,8 +256,8 @@ export async function fillRoroHead(T, head, neckBone, hijabMat, base, targets, m
         vertex = point.clone().add(new T.Vector3(0, 0, -0.001));
       } else {
         const angle = Math.atan2(point.y / ry, point.x / rx);
-        const radial = Math.hypot(point.x / rx, point.y / ry);
-        const start = Math.asin(Math.min(0.98, radial * 1.06));
+        // Match the cap start to the face-rim depth, then sweep the fabric behind the face.
+        const start = Math.acos(T.MathUtils.clamp(point.z / rz, -0.98, 0.98));
         const t = row / capRows;
         const phi = start + (Math.PI - start) * t;
         const asymmetry = Math.sin(angle * 2.1 + 0.35) * 0.012;
@@ -268,6 +268,7 @@ export async function fillRoroHead(T, head, neckBone, hijabMat, base, targets, m
           ry * Math.sin(phi) * Math.sin(angle) * fold + asymmetry * Math.sin(Math.PI * t),
           rz * Math.cos(phi) * fold
         );
+        if (row === 1) vertex.z = Math.min(vertex.z, point.z - 0.002);
       }
       const id = pushClothVertex(toSourceLocalFromHead(vertex), 1, 0, 0);
       rowIds.push(id);
