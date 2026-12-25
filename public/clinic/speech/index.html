@@ -1022,20 +1022,25 @@ let roroInteractPulse = 0;
 function dressDrRoro(m, B){
   if(!B.Head || !B.Neck || !B.Spine2 || m.getObjectByName('RoroSculptedHead')) return;
   m.updateWorldMatrix(true, true);
+  let hasSkinnedHeadMesh = false;
   m.traverse(o => {
     if(o.isMesh){
       o.visible = true;
       const mats = Array.isArray(o.material) ? o.material : [o.material];
       for(const mat of mats){
         const nm = String(mat?.name || '').toLowerCase();
-        // Keep the GLB's real, fully volumetric head shell. The photo-derived facial patch is only a front-surface detail, never the whole head.
-        if(nm.includes('head')) mat.visible = true;
+        // Keep the GLB's real, skinned head volume; the reference photo mesh adds facial identity only at the front.
+        if(nm.includes('head')){
+          mat.visible = true;
+          if(o.isSkinnedMesh) hasSkinnedHeadMesh = true;
+        }
         if(nm.includes('opacity')) mat.visible = false;
       }
       o.userData.roroInteractive = true;
       roroInteractiveTargets.push(o);
     }
   });
+  if(!hasSkinnedHeadMesh) throw new Error('ملف roro.glb لا يحتوي على رأس ثلاثي الأبعاد مربوط بالهيكل؛ تم رفض عرض صورة الوجه وحدها');
   const headP = B.Head.getWorldPosition(V3()), neckP = B.Neck.getWorldPosition(V3()), spineP = B.Spine2.getWorldPosition(V3());
   // Real 3D face mesh and stitched hijab follow the character's Head and Neck bones.
   const headRoot = new T.Group();
