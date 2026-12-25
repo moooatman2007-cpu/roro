@@ -375,6 +375,7 @@ describe("Roro clinic learning game", () => {
     expect(headModule).toContain("skinWeight");
     expect(headModule).toContain("headIndex, neckIndex, spineIndex");
     expect(headModule).toContain("const drapeColumns = jawSourceIndices.length");
+    expect(headModule).toContain("const jawSourceIndices = data.rim.slice(5, 31).reverse()");
     expect(headModule).toContain("RoroContinuousHijab");
     expect(headModule).toContain("weaveTexture");
     expect(headModule).not.toContain("T.TorusGeometry");
