@@ -101,7 +101,6 @@ window.__roroSpeechQaGetFocus=()=>{
  const h=H.roro;
  if(!h?.B?.Head) return null;
  h.root.updateWorldMatrix(true,true);
- h.model.updateWorldMatrix(true,true);
  const anchor=h.B.Head.getObjectByName('RoroSculptedHead');
  if(!anchor) return null;
  anchor.updateWorldMatrix(true,true);
