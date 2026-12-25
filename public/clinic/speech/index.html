@@ -997,92 +997,16 @@ function markModelFailed(name, error){
   updateModelStatus();
 }
 function dressDrRoro(m, B){
-  if(!B.Head || !B.Neck || !B.Spine2 || m.getObjectByName('RoroHijabCap')) return;
-  m.updateWorldMatrix(true, true);
-  const hijabMat = new T.MeshPhysicalMaterial({
-    color:'#111216', roughness:0.94, metalness:0.01,
-    sheen:0.18, sheenRoughness:0.82, sheenColor:new T.Color('#22252d'),
-    side:T.DoubleSide
-  });
-  const headP = B.Head.getWorldPosition(V3());
-  const neckP = B.Neck.getWorldPosition(V3());
-  const spineP = B.Spine2.getWorldPosition(V3());
-  const hoodGeo = new T.SphereGeometry(0.099, 36, 26);
-  const posAttr = hoodGeo.attributes.position;
-  for(let i=0; i<posAttr.count; i++){
-    let x = posAttr.getX(i), y = posAttr.getY(i), z = posAttr.getZ(i);
-    x *= 1.02; y *= 1.05;
-    if(z < -0.02){ z *= 1.24; y -= 0.008; }
-    if(z > 0.005){
-      const nx = x / 0.062, ny = (y + 0.008) / 0.076, r2 = nx*nx + ny*ny;
-      if(r2 < 1.0){
-        const push = Math.sqrt(1.0 - r2);
-        z = Math.min(z, 0.002 - push * 0.026);
-        x *= 1.0 + push * 0.08;
-      } else { z *= 0.90; }
-    }
-    posAttr.setXYZ(i, x, y, z);
-  }
-  hoodGeo.computeVertexNormals();
-  const hood = new T.Mesh(hoodGeo, hijabMat);
-  hood.name = 'RoroHijabCap';
-  hood.position.set(headP.x, headP.y + 0.091, headP.z + 0.002);
-  hood.castShadow = true;
-  B.Head.attach(hood);
-
-  const fold1 = new T.Mesh(new T.TorusGeometry(0.066, 0.011, 14, 32), hijabMat);
-  fold1.position.set(neckP.x, neckP.y + 0.004, neckP.z + 0.030);
-  fold1.rotation.set(Math.PI * 0.46, 0, 0.05);
-  fold1.scale.set(1.04, 1.14, 0.85);
-  fold1.castShadow = true;
-  B.Neck.attach(fold1);
-
-  const fold2 = new T.Mesh(new T.TorusGeometry(0.072, 0.011, 14, 32), hijabMat);
-  fold2.position.set(neckP.x, neckP.y - 0.018, neckP.z + 0.035);
-  fold2.rotation.set(Math.PI * 0.40, 0, -0.04);
-  fold2.scale.set(1.08, 1.20, 0.82);
-  fold2.castShadow = true;
-  B.Neck.attach(fold2);
-
-  const drape = new T.Mesh(new T.CylinderGeometry(0.060, 0.014, 0.14, 18, 1, false, -Math.PI * 0.36, Math.PI * 0.72), hijabMat);
-  drape.position.set(spineP.x, spineP.y + 0.108, spineP.z + 0.056);
-  drape.rotation.x = 0.18;
-  drape.scale.set(1.22, 1.0, 0.65);
-  drape.castShadow = true;
-  B.Spine2.attach(drape);
-
-  const htCanvas = document.createElement('canvas'); htCanvas.width = 64; htCanvas.height = 64;
-  const hg = htCanvas.getContext('2d'), pat = [[1,1,0,0],[1,0,1,0],[0,1,1,1],[0,0,1,0]];
-  for(let py=0; py<64; py+=4) for(let px=0; px<64; px+=4){
-    hg.fillStyle = pat[(py>>2)&3][(px>>2)&3] ? '#eaecef' : '#16181d';
-    hg.fillRect(px, py, 4, 4);
-  }
-  const htTex = new T.CanvasTexture(htCanvas);
-  htTex.wrapS = htTex.wrapT = T.RepeatWrapping; htTex.repeat.set(2, 4); htTex.colorSpace = T.SRGBColorSpace;
-  const lapelMat = new T.MeshStandardMaterial({ map:htTex, roughness:0.85, metalness:0.02 });
-  for(const side of [-1, 1]){
-    const lapel = new T.Mesh(new T.BoxGeometry(0.032, 0.145, 0.012), lapelMat);
-    lapel.position.set(spineP.x + side * 0.048, spineP.y + 0.065, spineP.z + 0.095);
-    lapel.rotation.set(-0.18, side * 0.22, side * -0.24);
-    lapel.castShadow = true;
-    B.Spine2.attach(lapel);
-  }
-  if(B.LForearm && B.LHand){
-    const faP = B.LForearm.getWorldPosition(V3()), haP = B.LHand.getWorldPosition(V3());
-    const wristP = faP.clone().lerp(haP, 0.84), armDir = haP.clone().sub(faP).normalize();
-    const watchGroup = new T.Group();
-    watchGroup.position.copy(wristP);
-    watchGroup.quaternion.setFromUnitVectors(V3(0, 1, 0), armDir);
-    const silverMat = new T.MeshStandardMaterial({ color:'#dce0e6', metalness:0.88, roughness:0.22 });
-    const dialMat = new T.MeshStandardMaterial({ color:'#f7f8fa', metalness:0.1, roughness:0.35 });
-    const strap = new T.Mesh(new T.CylinderGeometry(0.027, 0.027, 0.014, 18), silverMat);
-    const bezel = new T.Mesh(new T.CylinderGeometry(0.014, 0.014, 0.006, 18), silverMat);
-    bezel.position.set(0, 0, 0.026); bezel.rotation.x = Math.PI / 2;
-    const dial = new T.Mesh(new T.CylinderGeometry(0.011, 0.011, 0.007, 18), dialMat);
-    dial.position.set(0, 0, 0.0265); dial.rotation.x = Math.PI / 2;
-    watchGroup.add(strap, bezel, dial);
-    B.LForearm.attach(watchGroup);
-  }
+  if(!B.Head || m.getObjectByName('RoroPhotoCutoutSprite')) return;
+  m.traverse(o => { if(o.isMesh) o.visible = false; });
+  const tex = new T.TextureLoader().load(new URL('roro_avatar_cutout.png', CLINIC_ASSET_BASE).href);
+  tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = Math.min(8, R.capabilities.getMaxAnisotropy());
+  const mat = new T.SpriteMaterial({ map:tex, transparent:true, alphaTest:0.08, depthWrite:true });
+  const sprite = new T.Sprite(mat);
+  sprite.name = 'RoroPhotoCutoutSprite';
+  sprite.position.set(0, 1.47, 0.06);
+  sprite.scale.set(0.75, 1.24, 1);
+  m.parent.add(sprite);
 }
 function loadPerson(n, height){
   const loader = new GLTFLoader(), url = new URL(n+'.glb', CLINIC_ASSET_BASE).href;
