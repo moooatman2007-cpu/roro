@@ -4202,14 +4202,14 @@ function bindDoctorOverlay(sourceMesh,geometry,material,name){
 function createDoctorPhotoFace(model){
  const source=findDoctorSkinnedMesh(model,'head'),geo=source.geometry;
  const position=geo.attributes.position,skinIndex=geo.attributes.skinIndex,skinWeight=geo.attributes.skinWeight,index=geo.index;
- const headGroup=geo.groups?.find(group=>group.materialIndex===1);
- if(!position||!skinIndex||!skinWeight||!index||!headGroup)throw new Error('جزء الرأس لا يحتوي على مجموعة الرأس وبيانات العظام المطلوبة');
+ if(!position||!skinIndex||!skinWeight||!index)throw new Error('جزء الرأس لا يحتوي على بيانات الوجه أو العظام المطلوبة');
+ // GLTFLoader creates one SkinnedMesh per primitive/material, so the selected f001_head mesh is already head-only.
  const points=[],normals=[],uvs=[],indices=[],skinIndices=[],skinWeights=[];
  // Widen the photo projection to match the reference's fuller cheek and oval-face proportions.
  const minX=-.083,maxX=.083,minZ=1.375,maxZ=1.715;
  const a=V3(),b=V3(),c=V3(),ab=V3(),ac=V3(),normal=V3();
- const end=Math.min(index.count,headGroup.start+headGroup.count);
- for(let tri=headGroup.start;tri+2<end;tri+=3){
+ const end=index.count;
+ for(let tri=0;tri+2<end;tri+=3){
   const ids=[index.getX(tri),index.getX(tri+1),index.getX(tri+2)];
   a.fromBufferAttribute(position,ids[0]);b.fromBufferAttribute(position,ids[1]);c.fromBufferAttribute(position,ids[2]);
   ab.copy(b).sub(a);ac.copy(c).sub(a);normal.crossVectors(ab,ac);
@@ -4247,17 +4247,22 @@ function createDoctorPhotoFace(model){
 function createDoctorHijab(model,B){
  const source=findDoctorSkinnedMesh(model,'head'),skeleton=source.skeleton,geo=source.geometry;
  const position=geo.attributes.position,skinIndex=geo.attributes.skinIndex,skinWeight=geo.attributes.skinWeight,index=geo.index;
- const headGroup=geo.groups?.find(group=>group.materialIndex===1);
- if(!position||!skinIndex||!skinWeight||!index||!headGroup)throw new Error('تعذر قراءة مجموعة الرأس لعمل حجاب مطابق للمجسم');
- // Hide the original long-hair/opacity cards; the photo-based character wears a full hijab.
- const sourceMaterials=Array.isArray(source.material)?source.material:[source.material];
- const originalHair=sourceMaterials.find(material=>String(material?.name||'').toLowerCase().includes('f001_opacity'));
- if(originalHair)originalHair.visible=false;
- // Build the crown from the actual head primitive, not the body or opacity primitives.
+ if(!position||!skinIndex||!skinWeight||!index)throw new Error('تعذر قراءة جزء الرأس لعمل حجاب مطابق للمجسم');
+ // The GLB opacity/hair primitive is a separate SkinnedMesh, not a material on the head mesh.
+ let hiddenHairParts=0;
+ model.traverse(node=>{
+  if(!node.isMesh)return;
+  const materials=Array.isArray(node.material)?node.material:[node.material];
+  if(materials.some(material=>String(material?.name||'').toLowerCase().includes('f001_opacity'))){
+   node.visible=false;hiddenHairParts++;
+  }
+ });
+ if(!hiddenHairParts)throw new Error('لم يتم العثور على جزء الشعر الأصلي f001_opacity لإخفائه');
+ // Build the crown from the actual f001_head primitive only.
  const capPositions=[],capNormals=[],capSkinIndices=[],capSkinWeights=[],capIndices=[];
  const a=V3(),b=V3(),c=V3(),ab=V3(),ac=V3(),normal=V3();
- const groupEnd=Math.min(index.count,headGroup.start+headGroup.count);
- for(let tri=headGroup.start;tri+2<groupEnd;tri+=3){
+ const groupEnd=index.count;
+ for(let tri=0;tri+2<groupEnd;tri+=3){
   const ids=[index.getX(tri),index.getX(tri+1),index.getX(tri+2)];
   a.fromBufferAttribute(position,ids[0]);b.fromBufferAttribute(position,ids[1]);c.fromBufferAttribute(position,ids[2]);
   ab.copy(b).sub(a);ac.copy(c).sub(a);normal.crossVectors(ab,ac);
@@ -4387,7 +4392,10 @@ function dressDrRoro(m,B){
  }
 }
 function applyDoctorReferenceLook(model,B){
- dressDrRoro(model,B);
+ if(model.getObjectByName('RoroPhotoFaceOverlay')&&model.getObjectByName('RoroHijabCap'))return;
+ // Apply the face texture and hijab as skinned 3D meshes following the real head surface.
+ createDoctorPhotoFace(model);
+ createDoctorHijab(model,B);
 }
 
 function person(n,height,x,z,turn){
