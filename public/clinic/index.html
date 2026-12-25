@@ -1483,7 +1483,7 @@ header .birthday-return{background:#e9dfd1!important;border-color:#e9dfd1!import
   }
 }
 @media(max-width:600px){
-  header .speech-clinic-link{display:none!important}
+  header .speech-clinic-link{display:inline-flex!important;align-items:center;justify-content:center;min-height:30px;padding:3px 8px!important;font-size:10px!important}
   header .birthday-return{width:auto!important;min-width:64px!important;padding:0 10px!important;font-size:12px!important}
   .room-btn,.cam-btn{font-size:11px!important;padding:3px 8px!important;min-height:26px!important}
   .head-bubble{max-width:62vw;font-size:11px;padding:6px 10px}
@@ -1504,9 +1504,18 @@ header .birthday-return{background:#e9dfd1!important;border-color:#e9dfd1!import
 #v .walk-pad button{background:#536e5cdd!important;border-color:#e5d0a788!important}
 #v #walkHint{position:absolute;z-index:8;left:14px;bottom:18px;max-width:calc(100% - 130px);padding:7px 11px;border:1px solid #d7c6aa66;border-radius:11px;background:#273b31c9;color:#fff7e8;font:500 11px/1.6 Tajawal,system-ui,sans-serif;pointer-events:none;box-shadow:0 5px 16px #1a271f33}
 @media(max-width:600px){#v #roomBar{top:7px!important;max-width:calc(100% - 16px)!important;padding:4px 10px!important}#v .building-flow-label{font-size:9px}#v .walk-pad{bottom:48px;right:8px}#v #walkHint{left:8px;bottom:12px;max-width:calc(100% - 125px);font-size:9px;padding:5px 7px}}
+
+#ui .speech-soap-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0}
+#ui .speech-soap-cell{display:flex;flex-direction:column;gap:6px;padding:10px;border:1px solid #d8c8b1;border-radius:13px;background:#fffaf2;color:#355246;font-size:12px;font-weight:700}
+#ui .speech-soap-cell textarea{width:100%;min-height:82px;border:1px solid #ded2bf;border-radius:9px;background:#fffdf8;padding:9px;font:500 13px/1.7 Tajawal,system-ui,sans-serif;color:#293a33;resize:vertical}
+#ui .dialogue-box{display:flex;flex-direction:column;gap:8px;padding:12px;border:1px solid #d9c9ac;border-radius:14px;background:#fffaf2}
+#ui .dialogue-box textarea{width:100%;min-height:74px;border:1px solid #d9c9ac;border-radius:10px;padding:10px;font:500 14px/1.7 Tajawal,system-ui,sans-serif}
+#ui .dialogue-controls{display:flex;flex-wrap:wrap;gap:7px}
+#ui .dialogue-controls button{flex:1 1 110px;width:auto;min-height:38px;margin:0;font-size:12px}
+@media(max-width:620px){#ui .speech-soap-grid{grid-template-columns:1fr}}
 </style>
 <script type="importmap">{"imports":{"three":"./assets/vendor/three.module.js","three/addons/":"./assets/vendor/"}}</script>
-</head><body><header><span class="clinic-brand">🧠 مركز رورو الصغير · الكلام والمشاعر</span><button id="snd" type="button" aria-label="تشغيل الصوت">🔇</button><button id="achievementsBtn" type="button" aria-haspopup="dialog">🏅 الإنجازات</button><a class="speech-clinic-link" href="./speech/" style="margin-inline:6px;padding:4px 10px;border-radius:10px;background:#6de0c522;border:1px solid #6de0c555;color:#c7f7eb;font-size:12px;text-decoration:none;white-space:nowrap">🗣️ غرفة التخاطب</a><a class="birthday-return" href="/">ارجعي لهدية عيد ميلادك</a></header><div id="v"><div id="sceneStatus" role="status" aria-live="polite">جاري تجهيز مركز رورو الصغير وتحميل الشخصيات...</div><div id="stageBubbles" class="stage-bubbles" aria-hidden="true"></div><div id="walkHint" aria-hidden="true">اسحبي لتلفّي · اضغطي على الأرض للمشي · الأسهم للتحرك</div><div id="roomBar" class="room-bar" role="status" aria-label="مسار المبنى"><span class="building-flow-label">🏥 مبنى واحد متصل · الاستقبال ← الممر الداخلي ← غرف العلاج والمكتب</span></div><div id="walkPad" class="walk-pad" aria-label="التحرك داخل المركز"><button type="button" data-dir="fwd" style="grid-column:2;grid-row:1">⬆️</button><button type="button" data-dir="left" style="grid-column:1;grid-row:2">⬅️</button><button type="button" data-dir="back" style="grid-column:2;grid-row:2">⬇️</button><button type="button" data-dir="right" style="grid-column:3;grid-row:2">➡️</button></div><div id="camBar" class="cam-bar" role="group" aria-label="زوايا الكاميرا"></div></div><div id="ui">
+</head><body><header><span class="clinic-brand">🧠 مركز رورو الصغير · الكلام والمشاعر</span><button id="snd" type="button" aria-label="تشغيل الصوت">🔇</button><button id="achievementsBtn" type="button" aria-haspopup="dialog">🏅 الإنجازات</button><button id="speechWingBtn" type="button" class="speech-clinic-link" style="margin-inline:6px;padding:4px 10px;border-radius:10px;background:#6de0c522;border:1px solid #6de0c555;color:#c7f7eb;font-size:12px;font-family:inherit;cursor:pointer;white-space:nowrap">🗣️ جناح التخاطب</button><a class="birthday-return" href="/">ارجعي لهدية عيد ميلادك</a></header><div id="v"><div id="sceneStatus" role="status" aria-live="polite">جاري تجهيز مركز رورو الصغير وتحميل الشخصيات...</div><div id="stageBubbles" class="stage-bubbles" aria-hidden="true"></div><div id="walkHint" aria-hidden="true">اسحبي لتلفّي · اضغطي على الأرض للمشي · الأسهم للتحرك</div><div id="roomBar" class="room-bar" role="status" aria-label="مسار المبنى"><span class="building-flow-label">🏥 مبنى واحد متصل · الاستقبال ← العلاج النفسي ← التخاطب ← المكتب</span></div><div id="walkPad" class="walk-pad" aria-label="التحرك داخل المركز"><button type="button" data-dir="fwd" style="grid-column:2;grid-row:1">⬆️</button><button type="button" data-dir="left" style="grid-column:1;grid-row:2">⬅️</button><button type="button" data-dir="back" style="grid-column:2;grid-row:2">⬇️</button><button type="button" data-dir="right" style="grid-column:3;grid-row:2">➡️</button></div><div id="camBar" class="cam-bar" role="group" aria-label="زوايا الكاميرا"></div></div><div id="ui">
 <section id="gameHud" aria-label="حالة اللعبة">
  <div class="game-hud-top">
   <div class="game-hud-title"><small id="hudCaseLabel">رحلة العيادة</small><strong id="hudStageLabel">اختاري حالة لبدء اللعب</strong></div>
@@ -1787,6 +1796,18 @@ function createDoctorChair(x,z){
 }
 // The round table and green ball that blocked the caregiver's space have been removed.
 const doctorChair=createDoctorChair(.92,-1.22);
+
+const speechChildChair=createSeatAnchor(18.4-1.55,-.48,'#718875','child');
+const speechCaregiverChair=createSeatAnchor(18.4-.35,-.42,'#c58e72','adult');
+const speechDoctorChair=createDoctorChair(18.4+.92,-1.22);
+const speechDeskTop=rounded(speechGroup,2.12,1.04,.12,'#76563f',.92,.95,-.35,.12,speechWood);
+speechDeskTop.updateWorldMatrix(true,true);
+const speechDeskBounds=new T.Box3().setFromObject(speechDeskTop);
+rounded(speechGroup,1.96,.78,.72,'#526b59',.92,.51,-.40,.08,panelMat);
+rounded(speechGroup,.54,.06,.34,'#263c34',1.32,1.27,-.52,.025,mat('#263c34',.24,.3));
+add(speechGroup,new T.CylinderGeometry(.035,.045,.19,12),'#c09a65',1.32,1.10,-.52,1,1,1,brass);
+rounded(speechGroup,.42,.15,.026,'#e0d7c8',.92,1.02,-.20,.015,fabric);
+rounded(speechGroup,.42,.30,.04,'#c58e72',.14,1.02,-.28,.02,acousticRose);
 const chairAnchors={selim:childChair,mariam:childChair,youssef:childChair,parent:caregiverChair,father:caregiverChair,roro:doctorChair};
 // Doctor's desk: rounded timber top, drawer pedestal, brass pulls and discreet equipment.
 const doctorDeskTop=rounded(S,1.95,1.05,.14,'#75594e',.92,.99,-.28,.11,wood);
@@ -1885,8 +1906,8 @@ for(const ex of[-1.34,1.34])add(lobbyGroup,box,'#72543d',ex,1.52,3.42,.12,3.02,.
 add(lobbyGroup,box,'#c09a65',0,3.02,3.42,2.78,.12,.24,brass);
 add(lobbyGroup,box,'#c09a65',0,.055,3.42,2.78,.10,.24,brass);
 const entranceGlass=new T.MeshPhysicalMaterial({color:'#edf2e8',roughness:.16,metalness:.03,transparent:true,opacity:.30,transmission:.42,thickness:.05});
-const entryLeft=new T.Group();entryLeft.position.set(-1.27,0,3.39);entryLeft.rotation.y=-.055;lobbyGroup.add(entryLeft);
-const entryRight=new T.Group();entryRight.position.set(1.27,0,3.39);entryRight.rotation.y=.055;lobbyGroup.add(entryRight);
+const entryLeft=new T.Group();entryLeft.position.set(-1.27,0,3.39);entryLeft.rotation.y=.62;lobbyGroup.add(entryLeft);
+const entryRight=new T.Group();entryRight.position.set(1.27,0,3.39);entryRight.rotation.y=-.62;lobbyGroup.add(entryRight);
 roundedPanel(entryLeft,1.22,2.82,.055,'#d7e4d8',.61,1.43,0,.025,entranceGlass);
 roundedPanel(entryRight,1.22,2.82,.055,'#d7e4d8',-.61,1.43,0,.025,entranceGlass);
 for(const [gx,group] of [[1.10,entryLeft],[-1.10,entryRight]]){
@@ -1936,7 +1957,7 @@ lobbyWayfindingMesh.position.set(0,3.62,-3.30);lobbyGroup.add(lobbyWayfindingMes
 // Main entrance forecourt: stone paving, shallow steps and planted edges.
 add(S,box,'#c9c4b7',-9.2,-.20,6.15,10.4,.18,6.4,mat('#c9c4b7',.96));
 for(let step=0;step<3;step++){
- const z=3.95+step*.48, y=-.10-step*.09;
+ const z=3.95+step*.48, y=-.04-step*.08;
  add(S,box,'#b4a995',-9.2,y,z,3.5,.18,.48,mat(step%2?'#b9ad99':'#c5b9a5',.92));
 }
 rounded(S,3.8,.88,.12,'#71523b',-9.2,3.35,4.13,.045,darkWood);
@@ -1957,7 +1978,9 @@ plant(-13.2,5.5,1.2);plant(-5.2,5.5,1.2);
 // --- WING 3: DR. RORO'S EXECUTIVE CLINICAL OFFICE (x = +9.2) ---
 const officeGroup=new T.Group();officeGroup.position.set(9.2,0,0);S.add(officeGroup);
 add(officeGroup,box,'#9ea3ad',0,2.55,-3.47,9.6,5.1,.18,featureWallMat);
-add(officeGroup,box,'#b8bcc4',4.38,2.55,0,.16,5.1,7.02,wallMat);
+// East wall opens into the new speech-therapy passage; the lintel preserves the room enclosure.
+add(officeGroup,box,'#b8bcc4',4.38,2.55,-1.9,.16,5.1,3.2,wallMat);
+add(officeGroup,box,'#b8bcc4',4.38,4.35,1.6,.16,1.5,3.8,wallMat);
 add(officeGroup,box,'#b8bcc4',0,2.55,3.52,9.6,5.1,.16,wallMat);
 const walkFloorB=add(officeGroup,box,'#37291f',0,-.13,0,9.6,.22,7.05,darkWood);
 walkFloorB.userData.walkFloor=true;
@@ -2002,6 +2025,155 @@ const officeCorridorTx=makeSignPlate(1.65,.55,'#526b59','#fff8eb','#c09a65',['ا
 roundedPanel(officeGroup,1.78,.68,.055,'#c09a65',-2.9,2.62,-3.36,.04,brass);
 const officeCorridorPlate=new T.Mesh(new T.PlaneGeometry(1.65,.55),new T.MeshBasicMaterial({map:officeCorridorTx}));
 officeCorridorPlate.position.set(-2.9,2.62,-3.32);officeGroup.add(officeCorridorPlate);
+
+// --- WING 4: INTEGRATED SPEECH & LANGUAGE THERAPY (x = +18.4) ---
+const speechGroup=new T.Group();speechGroup.position.set(18.4,0,0);S.add(speechGroup);
+const speechWood=new T.MeshStandardMaterial({color:'#8b674c',map:woodTex,bumpMap:woodTex,bumpScale:.02,roughness:.54,metalness:.025});
+const speechWall=new T.MeshStandardMaterial({color:'#eee7db',map:plasterTex,bumpMap:plasterTex,bumpScale:.028,roughness:.92});
+const acousticFelt=new T.MeshStandardMaterial({color:'#6c8778',map:fabricTex,bumpMap:fabricTex,bumpScale:.03,roughness:.98});
+const acousticRose=new T.MeshStandardMaterial({color:'#c58e72',map:fabricTex,bumpMap:fabricTex,bumpScale:.028,roughness:.98});
+const speechGlass=new T.MeshPhysicalMaterial({color:'#e8f0e8',roughness:.12,metalness:.025,transparent:true,opacity:.26,transmission:.48,thickness:.06,clearcoat:.45});
+add(speechGroup,box,'#9ea3ad',0,2.55,-3.47,9.6,5.1,.18,featureWallMat);
+add(speechGroup,box,'#b8bcc4',4.38,2.55,0,.16,5.1,7.05,speechWall);
+// Broad west-side arch is the only passage from the internal corridor into this room.
+add(speechGroup,box,'#b8bcc4',-4.42,2.55,-1.9,.16,5.1,3.2,speechWall);
+add(speechGroup,box,'#b8bcc4',-4.42,4.35,1.6,.16,1.5,3.8,speechWall);
+add(speechGroup,box,'#b8bcc4',0,2.55,3.52,9.6,5.1,.16,speechWall);
+const speechFloor=add(speechGroup,box,'#76563f',0,-.13,0,9.6,.22,7.05,darkWood);speechFloor.userData.walkFloor=true;
+const speechCeiling=add(speechGroup,box,'#e1ddd3',0,5.12,0,9.6,.18,7.05,mat('#e1ddd3',.92));speechCeiling.castShadow=false;
+add(speechGroup,box,'#654936',0,.13,-3.31,9.4,.2,.14,darkWood);
+add(speechGroup,box,'#c09a65',0,.245,-3.27,9.35,.035,.16,brass);
+// Staggered oak planks with a low-gloss finish.
+const speechPlankGeo=new T.BoxGeometry(2.96,.032,.29);
+const speechPlankMats=['#76563f','#6c503c','#88664b','#654936','#806044'].map(c=>new T.MeshStandardMaterial({color:c,map:woodTex,bumpMap:woodTex,bumpScale:.018,roughness:.48,metalness:.025}));
+for(let row=0;row<23;row++){
+ const z=-3.34+row*.305,offset=row%2?1.47:0;
+ for(let seg=0;seg<4;seg++){
+  const plank=new T.Mesh(speechPlankGeo,speechPlankMats[(row+seg)%speechPlankMats.length]);
+  plank.position.set(-4.42+offset+seg*2.96,-.012,z);plank.castShadow=false;plank.receiveShadow=true;speechGroup.add(plank);
+ }
+}
+// Timber-backed felt acoustic panels add a recognisable sound-treatment finish.
+for(let panel=0;panel<5;panel++){
+ const x=-3.45+panel*1.42;
+ roundedPanel(speechGroup,.92,1.42,.08,'#6c8778',x,2.38,-3.34,.08,acousticFelt);
+ for(let slat=0;slat<5;slat++)add(speechGroup,box,'#76563f',x-.32+slat*.16,2.38,-3.285,.035,1.20,.045,speechWood);
+}
+for(let row=0;row<3;row++)for(let col=0;col<4;col++){
+ const panel=roundedPanel(speechGroup,.70,.52,.055,row%2?'#c58e72':'#6c8778',-4.30,1.35+row*.95,-2.45+col*.84,.06,row%2?acousticRose:acousticFelt);
+ panel.rotation.y=Math.PI/2;
+}
+// Large daylight window, timber reveals, divided glazing and linen curtains.
+add(speechGroup,box,'#76563f',2.72,2.73,-3.37,2.95,2.78,.16,speechWood);
+add(speechGroup,box,'#e8f0e8',2.72,2.73,-3.275,2.68,2.53,.035,speechGlass);
+for(const x of[1.42,2.72,4.02])add(speechGroup,box,'#c09a65',x,2.73,-3.24,.055,2.55,.12,brass);
+for(const y of[1.47,3.99])add(speechGroup,box,'#c09a65',2.72,y,-3.24,2.72,.055,.12,brass);
+function speechCurtain(x,side){
+ const verts=[],indices=[],uN=12,vN=18;
+ for(let j=0;j<=vN;j++)for(let i=0;i<=uN;i++){
+  const u=i/uN,v0=j/vN;
+  verts.push(x+side*u*.62+Math.sin(u*8*Math.PI)*.035,4.02-v0*2.60,-3.12+Math.sin(u*8*Math.PI)*.03+v0*.08);
+ }
+ for(let j=0;j<vN;j++)for(let i=0;i<uN;i++){const a=j*(uN+1)+i,b=a+uN+1;indices.push(a,b,a+1,b,b+1,a+1);}
+ const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(verts,3));geo.setIndex(indices);geo.computeVertexNormals();
+ const mesh=new T.Mesh(geo,new T.MeshStandardMaterial({color:'#eee7db',map:fabricTex,bumpMap:fabricTex,bumpScale:.014,roughness:.98,side:T.DoubleSide}));
+ mesh.castShadow=true;mesh.receiveShadow=true;speechGroup.add(mesh);
+}
+speechCurtain(1.32,-1);speechCurtain(4.12,1);
+// Wall mirror and labelled phoneme-observation surface.
+roundedPanel(speechGroup,1.98,2.32,.09,'#76563f',-4.31,2.05,-.75,.08,speechWood).rotation.y=Math.PI/2;
+const speechMirror=new T.Mesh(new T.PlaneGeometry(1.78,2.10),new T.MeshPhysicalMaterial({color:'#dce9e8',metalness:.18,roughness:.18,clearcoat:.9,reflectivity:.6}));
+speechMirror.position.set(-4.245,2.05,-.75);speechMirror.rotation.y=Math.PI/2;speechGroup.add(speechMirror);
+const mirrorCaption=makeSignPlate(1.82,.30,'#526b59','#fff8eb','#c09a65',['مرآة ملاحظة مخارج الحروف'],[28]);
+const mirrorCaptionMesh=new T.Mesh(new T.PlaneGeometry(1.82,.30),new T.MeshBasicMaterial({map:mirrorCaption}));
+mirrorCaptionMesh.position.set(-4.235,3.34,-.75);mirrorCaptionMesh.rotation.y=Math.PI/2;speechGroup.add(mirrorCaptionMesh);
+const speechSign=makeSignPlate(3.6,.82,'#526b59','#fff8eb','#c09a65',['عيادة التخاطب والنطق','تنمية اللغة · مخارج الحروف · الطلاقة'],[38,26]);
+roundedPanel(speechGroup,3.76,.98,.06,'#c09a65',0,3.78,-3.34,.05,brass);
+const speechSignMesh=new T.Mesh(new T.PlaneGeometry(3.6,.82),new T.MeshBasicMaterial({map:speechSign}));
+speechSignMesh.position.set(0,3.78,-3.295);speechGroup.add(speechSignMesh);
+// Soft, layered light rather than a single hard point source.
+const speechLight=new T.PointLight('#ffe8c8',1.35,14,1.5);speechLight.position.set(0,3.75,.25);speechGroup.add(speechLight);
+const speechFill=new T.PointLight('#e7f0e7',.78,10,1.6);speechFill.position.set(2.9,3.1,-2.25);speechGroup.add(speechFill);
+for(const x of[-2.7,0,2.7]){
+ add(speechGroup,new T.CylinderGeometry(.18,.18,.035,28),'#fff4dc',x,5.005,.25,1,1,1,mat('#fff4dc',.3,.05));
+ const glow=new T.PointLight('#ffe2bf',.38,3.8,1.8);glow.position.set(x,4.67,.25);speechGroup.add(glow);
+}
+// Child-height activity table, rounded corners and softened oak legs.
+rounded(speechGroup,1.72,1.08,.12,'#76563f',-.85,.62,.72,.14,speechWood);
+rounded(speechGroup,1.60,.96,.035,'#e0d7c8',-.85,.70,.72,.12,fabric);
+for(const x of[-1.52,-.18])for(const z of[.36,1.08])add(speechGroup,new T.CylinderGeometry(.035,.05,.55,12),'#624a3a',x,.29,z,1,1,1,darkWood);
+// Built-in storage, books, labelled drawers and a leafy plant.
+rounded(speechGroup,1.16,.72,1.72,'#76563f',3.60,.91,-2.40,.08,speechWood);
+for(const y of[.42,.86,1.30])rounded(speechGroup,1.03,.045,.025,'#c09a65',3.60,y,-2.02,.015,brass);
+for(let shelf=0;shelf<4;shelf++){
+ rounded(speechGroup,1.12,.42,.055,'#76563f',3.58,.48+shelf*.52,-3.02,.035,speechWood);
+ for(let book=0;book<5;book++){
+  const color=['#6c8778','#c58e72','#c09a65','#e0d7c8','#8296ae'][(shelf+book)%5];
+  const bookMesh=rounded(speechGroup,.13,.20,.32+((book+shelf)%2)*.06,color,3.18+book*.20,.66+shelf*.52,-2.88,.018,mat(color,.78));
+  bookMesh.rotation.z=(book%2?-.04:.04);
+ }
+}
+add(speechGroup,new T.CylinderGeometry(.22,.27,.34,24),'#a96f51',3.65,.17,-1.15,1,1,1,mat('#a96f51',.84));
+for(let leaf=0;leaf<9;leaf++){
+ const a=leaf*Math.PI*2/9;
+ const foliage=add(speechGroup,ball,leaf%2?'#6f9174':'#89a787',3.65+Math.cos(a)*.19,.88+(leaf%3)*.14,-1.15+Math.sin(a)*.19,.09,.24,.10,mat(leaf%2?'#6f9174':'#89a787',.92));
+ foliage.rotation.z=Math.cos(a)*.35;
+}
+// Soft woven rug, phoneme cards and four selectable 3D tools.
+rounded(speechGroup,4.10,2.48,.035,'#526b59',-.20,.025,.70,.20,upholstery);
+rounded(speechGroup,3.88,2.26,.040,'#d9c8ad',-.20,.042,.70,.18,fabric);
+const speechTools=[];
+function registerSpeechTool(group,index){
+ group.userData.speechToolIndex=index;
+ group.traverse(node=>{if(node.isMesh)node.userData.speechToolIndex=index});
+ speechTools.push(group);
+}
+const speechVocab=new T.Group();speechVocab.position.set(2.38,.10,.18);speechGroup.add(speechVocab);
+['#c58e72','#6c8778','#c09a65','#8296ae'].forEach((color,k)=>{
+ rounded(speechVocab,.24,.34,.055,color,(k-1.5)*.25,.13,0,.025,mat(color,.7));
+ add(speechVocab,ball,'#fff8eb',(k-1.5)*.25,.17,.045,.045,.045,.025,mat('#fff8eb',.88));
+});
+registerSpeechTool(speechVocab,0);
+const speechPhonemes=new T.Group();speechPhonemes.position.set(2.38,.10,.92);speechGroup.add(speechPhonemes);
+rounded(speechPhonemes,.62,.48,.07,'#76563f',0,.12,0,.05,speechWood);
+rounded(speechPhonemes,.48,.32,.045,'#e0d7c8',0,.19,.04,.04,fabric);
+for(let k=0;k<4;k++)add(speechPhonemes,new T.SphereGeometry(.055,16,12),['#c58e72','#6c8778','#c09a65','#8296ae'][k],-.17+k*.115,.235,.085,1,1,1,mat(['#c58e72','#6c8778','#c09a65','#8296ae'][k],.5));
+registerSpeechTool(speechPhonemes,1);
+const speechStory=new T.Group();speechStory.position.set(2.38,.10,1.68);speechGroup.add(speechStory);
+for(let k=0;k<3;k++){
+ const card=rounded(speechStory,.46,.34,.055,['#6c8778','#c58e72','#c09a65'][k],(k-1)*.10,.12,k*.03,.025,mat(['#6c8778','#c58e72','#c09a65'][k],.74));
+ card.rotation.z=(k-1)*-.09;
+}
+registerSpeechTool(speechStory,2);
+const speechBreath=new T.Group();speechBreath.position.set(2.38,.10,2.43);speechGroup.add(speechBreath);
+add(speechBreath,ball,'#c58e72',0,.19,0,.15,.15,.15,mat('#c58e72',.38));
+for(let blade=0;blade<4;blade++){
+ const petal=rounded(speechBreath,.055,.24,.025,'#6c8778',0,.22,0,.02,acousticFelt);petal.rotation.z=blade*Math.PI/2;
+}
+registerSpeechTool(speechBreath,3);
+// Speech-therapy arch opens directly from the shared corridor. The clear plane handles a doorway click.
+const speechEntryArch=new T.Group();speechEntryArch.position.set(13.98,0,0);S.add(speechEntryArch);
+for(const z of[-.18,3.16]){
+ add(speechEntryArch,box,'#76563f',0,1.72,z,.20,3.44,.20,entranceFrameMat);
+ add(speechEntryArch,box,'#c09a65',.12,1.72,z,.025,3.30,.025,brass);
+}
+add(speechEntryArch,box,'#76563f',0,3.48,1.49,.24,.20,3.62,entranceFrameMat);
+const speechArchSign=makeSignPlate(2.72,.46,'#526b59','#fff8eb','#c09a65',['عيادة التخاطب والنطق','ادخلي من الممر الداخلي'],[34,24]);
+const speechArchPlate=new T.Mesh(new T.PlaneGeometry(2.72,.46),new T.MeshBasicMaterial({map:speechArchSign}));
+speechArchPlate.position.set(.13,3.02,1.49);speechArchPlate.rotation.y=Math.PI/2;speechEntryArch.add(speechArchPlate);
+const speechDoorHit=new T.Mesh(new T.PlaneGeometry(2.82,3.0),new T.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false,side:T.DoubleSide}));
+speechDoorHit.position.set(.14,1.55,1.49);speechDoorHit.rotation.y=Math.PI/2;speechEntryArch.add(speechDoorHit);
+registerPortalDoor(speechEntryArch,'speech');
+// The corridor continues beyond the executive office to the speech wing.
+rounded(S,11.95,.52,.028,'#c09a65',18.45,.018,2.78,.08,brass);
+rounded(S,11.72,.34,.034,'#718875',18.45,.032,2.78,.065,upholstery);
+for(const side of[-1,1])add(S,box,'#c09a65',18.45,.018,2.47,11.85,.018,.018,brass);
+for(let lx=13.7;lx<=22.8;lx+=3.0){
+ add(S,new T.CylinderGeometry(.17,.17,.035,24),'#fff0d2',lx,5.015,2.78,1,1,1,mat('#fff0d2',.28,.12));
+ const glow=new T.PointLight('#ffe1b8',.42,4.2,1.8);glow.position.set(lx,4.72,2.72);S.add(glow);
+}
+for(const lx of[13.9,16.9,19.9,22.9])add(S,new T.CylinderGeometry(.045,.045,.012,16),'#c09a65',lx,.028,2.78,1,1,1,brass);
+
 // One continuous circulation spine links all three wings without scene swaps.
 const corridorRunnerMat=new T.MeshStandardMaterial({color:'#b9c7b1',map:fabricTex,bumpMap:fabricTex,bumpScale:.018,roughness:.98});
 rounded(S,25.15,.52,.028,'#c09a65',0,.018,2.78,.08,brass);
@@ -2412,6 +2584,17 @@ FOLLOWUPS.push(...CASES.slice(3).flatMap(x=>x.scenes.map(s=>s.followup)));
 CASES.forEach((item,k)=>item.scenes.forEach((scene,i)=>{scene.followup=FOLLOWUPS[k*6+i]}));
 const CLINIC_AI_ENDPOINT="https://uevccntxjchswppgasmb.supabase.co/functions/v1/clinic-dialogue";
 const CLINIC_SUPABASE_PUBLIC_KEY="sb_publishable_vAED0nhwBG20U36tKLLqFA_c4ca4lpS";
+
+let speechModeActive=false,speechCaseSelected=false,speechCaseIndex=0,speechSceneIndex=0;
+let speechTrust=.52,speechCurrentActor='child',speechCurrentEmotion='neutral',speechCurrentGesture='still';
+let speechTurns=[],speechSoap={s:'',o:'',a:'',p:''};
+const SPEECH_ROOM_TOOLS=[
+ {name:'بطاقات المفردات',detail:'اختاري صورة واطلبي من الطفل تسميتها أو الإشارة إليها دون ضغط.'},
+ {name:'مرآة مخارج الحروف',detail:'استخدمي المرآة لملاحظة وضع الشفتين واللسان مع نموذج بصري لطيف.'},
+ {name:'بطاقات تسلسل القصة',detail:'رتبي صور القصة واطلبي من الطفل أن يحكيها بالكلمات أو الإشارة.'},
+ {name:'تمرين النفس والطلاقة',detail:'استخدمي حركة المروحة لتوضيح تدفق الهواء وإيقاع الكلام بهدوء.'}
+];
+
 const $=id=>document.getElementById(id),info=$('info'),say=$('say'),opts=$('opts'),bar=document.querySelector('#bar i');
 const shirts=[];body.traverse(o=>{if(o.material&&o.material.color.equals(new T.Color(shirt)))shirts.push(o)});
 let i=0,trust=.25,talk=0,cur=0,log=[],mood=0,done={},sound=false,ac,c;
@@ -2644,6 +2827,170 @@ const CASE_REALISM=[
   }
  }
 ];
+const SPEECH_CASES = [
+  {
+    id:'expressive',
+    n:'سليم',
+    age:'٤ سنين',
+    model:'selim',
+    adultModel:'parent',
+    diagnosis:'تأخر نمو اللغة التعبيرية (Expressive Language Delay)',
+    complaint:'الأم: «سليم فاهم كل كلامنا وبيرد بالإشارة، بس كلامه لسه كلمات مفردة ومش بيعمل جمل زي اللي في سنه».',
+    history:'السمع طبيعي حسب فحص مبدئي، بيستخدم ~١٢ كلمة مفردة مع إشارات واضحة، ومفيش تاريخ تأخر حركي.',
+    target:'توسيع المفردات الوظيفية، ربط كلمتين (فعل + مفعول)، وتقليل الاعتماد على التسميع القسري.',
+    scenes:[
+      {
+        title:'١. الاستقبال وقياس الفهم السمعي',
+        domain:'الاستقبال اللغوي',
+        from:'سليم',
+        intro:'سليم قاعد جنب مامته وبيبص على بطاقات التسمية على الترابيزة. ماما بتقوله: «قول للدكتورة اسمك إيه يلا!».',
+        prompt:'إزاي تبدأي التقييم اللغوي من غير ضغط كلامي مباشر؟',
+        options:[
+          {text:'«خليه براحته يا ماما. بص يا سليم، فين العربية؟ حطها جوه العلبة.» (اختبار فهم عبر أمر بسيط)',reply:'سليم يمد إيده بهدوء وياخد العربية ويحطها جوه العلبة ويبصلك.',coach:'ممتاز: قِستي الاستقبال اللغوي بأمر عملي من خطوتين قبل ما تطلبي كلام تعبيري.',trust:.15,emotion:'curious',gesture:'lean_forward',speech:'حاضر.'},
+          {text:'«قولّي: اسمي سليم، وعندي أربع سنين.»',reply:'سليم يلف وشه ناحية مامته ويسكت.',coach:'طلب الترديد المباشر في بداية الجلسة بيزود المقاومة عند أطفال التأخر التعبيري.',trust:-.12,emotion:'hesitant',gesture:'look_away',speech:''},
+          {text:'«هو مش بيتكلم خالص ولا إيه؟»',reply:'الأم: «لأ بيتكلم كلمات بس لما يكون مرتاح».',coach:'توجيه السؤال عن الطفل في وجوده بصيغة سلبية يقلل الألفة.',trust:-.08,emotion:'worried',gesture:'still',speech:''}
+        ]
+      },
+      {
+        title:'٢. التوسيع اللغوي (Language Expansion)',
+        domain:'التعبير والجمل',
+        from:'سليم',
+        intro:'سليم مسك مجسم الأرنب وشاور عليه وقال بصوت واضح: «أرنب».',
+        prompt:'إيه أنسب استجابة تخاطبية (Expansion / Modeling) بعد كلمته؟',
+        options:[
+          {text:'«آه! أرنب أبيض… أرنب بياكل! تحب الأرنب ينط؟»',reply:'سليم يبتسم ويحرك الأرنب لفوق ويقول: «أرنب… نط!»',coach:'نموذج مثالي للتوسيع (Expansion): قبلتِ كلمته وأضفتِ كلمة وظيفية جديدة في جملة قصيرة.',trust:.16,emotion:'relieved',gesture:'open_hands',speech:'أرنب… نط!'},
+          {text:'«لأ قول جملة كاملة: هذا أرنب أبيض كبير.»',reply:'سليم يسيب الأرنب ويرجع للكرسي.',coach:'التصحيح الأكاديمي الطويل يفوق قدرته التعبيرية الحالية ويوقف التفاعل.',trust:-.14,emotion:'frustrated',gesture:'lean_back',speech:''},
+          {text:'«شاطر! قول أرنب تاني خمس مرات.»',reply:'سليم يقول: «أرنب» مرة واحدة ويبص بعيد.',coach:'التكرار الميكانيكي ما بيبنيش لغة وظيفية في السياق.',trust:-.05,emotion:'neutral',gesture:'look_away',speech:'أرنب.'}
+        ]
+      },
+      {
+        title:'٣. إشراك الأم في خطة البيت',
+        domain:'إرشاد الأسرة',
+        from:'ماما سليم',
+        intro:'الأم بتسأل: «أنا بنفّذ له كل طلباته أول ما يشاور عشان ما يعيطش. أوقف الإشارة خالص؟»',
+        prompt:'هتوجّهي الأم إزاي بأسلوب عملي؟',
+        options:[
+          {text:'«لأ ما تمنعيش الإشارة؛ قدّمي له اختيارين قدام عينه واسأليه: عايز مية ولا لبن؟ واستني ٥ ثواني بنموذج واضح.»',reply:'الأم: «فهمت، يعني أدي له فرصة يسمع الكلمة ويربطها بالاختيار من غير ما أحرمه.»',coach:'استراتيجية الاختيارات والانتظار المتوقع (Expectant Waiting) من أنجح أساليب التأهيل المنزلي.',trust:.15,emotion:'relieved',gesture:'nod',speech:'فهمت يا دكتورة، هجرب ده في البيت.'}
+        ]
+      }
+    ]
+  },
+  {
+    id:'articulation',
+    n:'مريم',
+    age:'٥ سنين',
+    model:'mariam',
+    adultModel:'parent',
+    diagnosis:'إبدال وتشويه أصوات الكلام (لدغة الراء والسين)',
+    complaint:'الأم: «مريم كلامها مفهوم بس بتبدّل الراء لام (تقول لمّان بدل رمّان) والسين ثاء، وأصحابها في الحضانة بيقلدوها».',
+    history:'الأسنان وسقف الحلق واللسان سليمين مبدئياً؛ الملاحظة تتركز على موضع طرف اللسان وتدفق الهواء.',
+    target:'تقييم قابلية الاستثارة الصوتية (Stimulability) وتدريب مخرج الصوت بالتدرج دون ضغط.',
+    scenes:[
+      {
+        title:'١. فحص الاستثارة الصوتية (Stimulability)',
+        domain:'مخارج الحروف',
+        from:'مريم',
+        intro:'مريم بتبص على لوحة مخارج الحروف وبتقولك: «أنا بقول ثعلب وثمكة صح، بس ماما بتقولي غلط».',
+        prompt:'هتعملي تقييم الاستثارة لمخرج السين (/س/) إزاي؟',
+        options:[
+          {text:'«تعالي نقرب من المراية ونبص على طرف اللسان: نخليه جوه ورا السنان ونطلع هوا خفيف زي صوت التعبان… سسس.»',reply:'مريم تركز في الكاميرا وتجرب: «ث… سسس!»',coach:'ربط المخرج بحركة مرئية وصوت حسي (التعبان) هو أساس تقييم الاستثارة الصوتية.',trust:.15,emotion:'curious',gesture:'lean_forward',speech:'ث… سسس!'},
+          {text:'«إنتِ بتطلعي لسانك بره السنان وده غلط، اقفيلي بؤك كويس.»',reply:'مريم تضم شفايفها وتقول: «مش عايزة أقولها».',coach:'النقد المباشر من غير توضيح الموضع الصحيح بيزود الخجل.',trust:-.12,emotion:'frustrated',gesture:'look_away',speech:'مش عايزة أقولها.'}
+        ]
+      },
+      {
+        title:'٢. التمييز السمعي قبل الإنتاج',
+        domain:'التمييز السمعي',
+        from:'مريم',
+        intro:'مريم لسه بتخلط بين «رمان» و«لمان» في الكلام العفوي.',
+        prompt:'إيه الخطوة الإكلينيكية الصح قبل التثبيت في جمل؟',
+        options:[
+          {text:'«أنا هقول الكلمة، ولو سمعتيها بالراء الصح ارفعي البطاقة؛ لو سمعتيها باللام نصلحها سوا: لمّان… رمّان.»',reply:'مريم تضحك وترفع البطاقة عند «رمّان»: «دي الصح!»',coach:'التمييز السمعي (Auditory Discrimination) خطوة أساسية قبل الانتقال من الصوت المفرد للكلمة والجملة.',trust:.16,emotion:'relieved',gesture:'nod',speech:'دي الصح!'}
+        ]
+      }
+    ]
+  },
+  {
+    id:'fluency',
+    n:'يوسف',
+    age:'٦ سنين',
+    model:'youssef',
+    adultModel:'father',
+    diagnosis:'اضطراب الطلاقة المبكر / التلعثم (Early Stuttering)',
+    complaint:'الأب: «يوسف بقى له ٤ شهور بيقف أو يكرر أول الكلمة لما يتحمس: بـ بـ بـ بابا، وأنا بقوله خد نفسك وقولها تاني».',
+    history:'بدأ التلعثم تدريجياً مع دخول المدرسة؛ يزداد مع الاستعجال والمقاطعة ويقل أثناء الغناء واللعب الهادئ.',
+    target:'تقييم نوع عدم الطلاقة، تقليل الضغط الزمني، وتدريب الأسرة على الحديث البطيء المريح.',
+    scenes:[
+      {
+        title:'١. التفاعل أثناء لحظة التلعثم',
+        domain:'الطلاقة الكلامية',
+        from:'يوسف',
+        intro:'يوسف متحمس يحكي عن القصة المصورة وبيقول: «و بـ بـ بـ بعدين الـ الـ أسد جري!»',
+        prompt:'رد فعلك الإكلينيكي وإنتِ بتسمعيه؟',
+        options:[
+          {text:'(تفضلّي بصّاله بهدوء وبنفس التعبيرات الدافية لحد ما يخلص جملته، وبعدها تردي بإيقاع أهدى): «واو… الأسد جري بسرعة!»',reply:'يوسف ياخد نفسه ويكمل براحة: «أيوة، واستخبى ورا الشجرة».',coach:'عدم مقاطعة الطفل أو إكمال الكلمة بدلاً منه مع الحفاظ على التواصل البصري الهادئ يقلل التوتر الثانوي.',trust:.16,emotion:'relieved',gesture:'open_hands',speech:'أيوة، واستخبى ورا الشجرة.'},
+          {text:'«استنى يا يوسف، خد نفس عميق وابدأ الجملة من الأول بالراحة.»',reply:'يوسف يبص للأرض ويسكت شوية: «نسيت كنت هقول إيه».',coach:'إيقاف الطفل وإعادته للجملة بيلفت انتباهه للخلل ويزود القلق الكلامي.',trust:-.14,emotion:'worried',gesture:'look_away',speech:'نسيت كنت هقول إيه.'}
+        ]
+      },
+      {
+        title:'٢. تعديل بيئة التواصل مع الأب',
+        domain:'إرشاد الأسرة',
+        from:'بابا يوسف',
+        intro:'الأب: «يعني لما يتأتأ ما أقولوش قولها بالراحة؟ طب أساعده إزاي؟»',
+        prompt:'هتشرحي للأب إزاي يعدّل إيقاع الحوار في البيت؟',
+        options:[
+          {text:'«بدل ما تطلب منه يبطّأ، إنت اللي تبطّأ كلامك وتسيب ثانية صمت قبل ما ترد، وما تقطعوش وقت الكلام.»',reply:'الأب: «يعني أكون أنا النموذج الهادئ قدامه من غير ما أعلق على كلامه.»',coach:'تقليل سرعة كلام الأهل (Speech Rate Reduction) ووقت الانتظار أكثر فاعلية من توجيه أوامر مباشرة للطفل.',trust:.15,emotion:'calm',gesture:'nod',speech:'يعني أكون أنا النموذج الهادئ قدامه.'}
+        ]
+      }
+    ]
+  },
+  {
+    id:'receptive',
+    n:'آدم',
+    age:'٧ سنين',
+    model:'youssef',
+    adultModel:'father',
+    diagnosis:'صعوبة الفهم السمعي وتنفيذ التعليمات المركبة',
+    complaint:'الأب: «آدم بينفذ أول جزء من الطلب وينسى الباقي في المدرسة والبيت».',
+    history:'السمع الطرفي سليم؛ التحدي يظهر في الذاكرة السمعية العاملة والتعليمات متعددة الخطوات.',
+    target:'تقييم طول الجملة المستقبلة، استخدام الدعم البصري، وتدريب التسلسل.',
+    scenes:[
+      {
+        title:'١. قياس سعة الفهم السمعي',
+        domain:'الاستقبال والذاكرة',
+        from:'آدم',
+        intro:'آدم مستعد قدام البطاقات والسبورة.',
+        prompt:'هتختبري سعة التعليمات بالتدرج إزاي؟',
+        options:[
+          {text:'«نبدأ بأمر من خطوتين واضحتين: شاور على القلم الأحمر وبعدين حط المكعب في الطبق.»',reply:'آدم ينفذ الخطوتين بدقة وبثقة.',coach:'التدرج من خطوتين لثلاث خطوات يحدد بالضبط سقف الذاكرة السمعية دون إحباط.',trust:.14,emotion:'curious',gesture:'nod',speech:'عملتها!'}
+        ]
+      }
+    ]
+  },
+  {
+    id:'voice',
+    n:'ليلى',
+    age:'٥ سنين',
+    model:'mariam',
+    adultModel:'parent',
+    diagnosis:'بحة صوتية وإجهاد صوتي وظيفي (Pediatric Voice Hygiene)',
+    complaint:'الأم: «صوت ليلى مبحوح بقاله ٣ أسابيع عشان بتزعق كتير وقت اللعب مع إخواتها».',
+    history:'البحة تزيد آخر اليوم وتتحسن صباحاً؛ مهمة الأخصائية توجيه العادات الصوتية مع التوصية بفحص حنجرة (ENT) لاستبعاد أي سبب عضوي.',
+    target:'فحص كفاءة النفس، تدريب الصوت المريح، وإحالة طبية للأنف والأذن عند استمرار البحة.',
+    scenes:[
+      {
+        title:'١. التقييم الأولي والإحالة الطبية',
+        domain:'الصوت والرنين',
+        from:'ماما ليلى',
+        intro:'الأم: «هو الصوت المبحوح ده محتاج تمارين تخاطب وبس؟»',
+        prompt:'إيه الرد الإكلينيكي المسؤول؟',
+        options:[
+          {text:'«لما البحة تكمل أكتر من أسبوعين، لازم الأول فحص طبيب أنف وأذن وحنجرة (ENT) نطمن على الأحبال الصوتية، وبالتوازي نبدأ برنامج راحة وصحة صوتية.»',reply:'الأم: «تمام جداً، هحجز مع دكتور الأنف والأذن ونكمل معاكم».',coach:'ممتاز: القاعدة الذهبية في اضطرابات الصوت هي التقييم الحنجري الطبي قبل التدخل الصوتي المكثف.',trust:.16,emotion:'relieved',gesture:'nod',speech:'تمام جداً، هحجز مع دكتور الأنف والأذن.'}
+        ]
+      }
+    ]
+  }
+];
+
 const BADGES=[
  {id:'eyes',icon:'👁️',title:'عين الملاحظة',desc:'ميّزتِ بين الوصف والتفسير.'},
  {id:'listening',icon:'👂',title:'أذن الاستماع',desc:'أعطيتِ مساحة للطفل والأسرة.'},
@@ -2991,7 +3338,7 @@ function intro(){
   ['02','لاحظي واختاري — اسمعي الطفل','الطفل يقدر يجاوب بالكلام أو اللعب أو الإشارة؛ ومش لازم يجاوب فورًا.'],
   ['03','اقابلي الأسرة','هتسمعي رواية ولي الأمر بشكل مستقل، وتراعي موافقة الطفل وحدود الخصوصية.'],
   ['04','اسألي المدرسة','بموافقة الأسرة، اجمعي أمثلة محددة عن المواقف ونقاط القوة.'],
-  ['05','اتحركي داخل المبنى','اسحبي لتلفّي، واضغطي على الأرض للمشي بين الاستقبال وغرف الجلسات والمكتب.']
+  ['05','اتحركي داخل المبنى','كمّلي الرحلة بالمشي داخل مبنى واحد؛ اسحبي لتلفّي، واضغطي على الأرض للتنقل بين الاستقبال وغرف الجلسات والمكتب وجناح التخاطب.']
  ];
  steps.forEach(([n,title,desc])=>{
   const card=document.createElement('div');card.className='how-step';
@@ -3024,31 +3371,48 @@ function syncDoctorOfficePresence(room){
    base:cloneRigPose(doctor.base)
   };
  }
- if(room==='office'){
-  // Put the seated doctor behind the executive desk; its scale and seated arm pose match this desk.
-  doctor.root.position.set(9.3,0,-1.25);
-  doctor.root.rotation.set(0,0,0);
-  faceRigTowardWorldPoint(doctor,V3(9.2,1.2,3.05));
-  const deskCenter=officeDeskBounds.getCenter(V3());
-  const deskTop=officeDeskBounds.max.y+.025;
-  const deskBack=officeDeskBounds.min.z+.18;
-  poseRoroHandToDesk(doctor.B,'L',V3(deskCenter.x+.16,deskTop,deskBack+.035));
-  poseRoroHandToDesk(doctor.B,'R',V3(deskCenter.x-.16,deskTop,deskBack+.035));
-  doctor.base={};doctor.motionQ={};
-  for(const name in doctor.B){
-   doctor.base[name]={q:doctor.B[name].quaternion.clone(),p:doctor.B[name].position.clone()};
-   doctor.motionQ[name]=doctor.B[name].quaternion.clone();
-  }
- }else{
+ const restoreHome=()=>{
   doctor.root.position.copy(doctor.officeHome.root);
   doctor.model.position.copy(doctor.officeHome.model);
   doctor.root.rotation.copy(doctor.officeHome.rotation);
   if(doctor.officeHome.base){
    doctor.base=cloneRigPose(doctor.officeHome.base);
    applyRigPose(doctor,doctor.base);
-   doctor.motionQ={};
-   for(const name in doctor.base)doctor.motionQ[name]=doctor.base[name].q.clone();
   }
+ };
+ if(room==='office'||room==='speech'){
+  restoreHome();
+  if(room==='office'){
+   doctor.root.position.set(9.3,0,-1.25);
+   doctor.root.rotation.set(0,0,0);
+   faceRigTowardWorldPoint(doctor,V3(9.2,1.2,3.05));
+   const deskCenter=officeDeskBounds.getCenter(V3());
+   const deskTop=officeDeskBounds.max.y+.025;
+   const deskBack=officeDeskBounds.min.z+.18;
+   poseRoroHandToDesk(doctor.B,'L',V3(deskCenter.x+.16,deskTop,deskBack+.035));
+   poseRoroHandToDesk(doctor.B,'R',V3(deskCenter.x-.16,deskTop,deskBack+.035));
+   doctor.chair=doctorChair;
+  }else{
+   doctor.root.position.set(18.4+.92,0,-1.25);
+   doctor.root.rotation.set(0,0,0);
+   faceRigTowardWorldPoint(doctor,V3(18.4-1.55,1.2,-.48));
+   const deskCenter=speechDeskBounds.getCenter(V3());
+   const deskTop=speechDeskBounds.max.y+.025;
+   const deskBack=speechDeskBounds.min.z+.18;
+   poseRoroHandToDesk(doctor.B,'L',V3(deskCenter.x+.16,deskTop,deskBack+.035));
+   poseRoroHandToDesk(doctor.B,'R',V3(deskCenter.x-.16,deskTop,deskBack+.035));
+   doctor.chair=speechDoctorChair;
+  }
+  doctor.base={};doctor.motionQ={};
+  for(const name in doctor.B){
+   doctor.base[name]={q:doctor.B[name].quaternion.clone(),p:doctor.B[name].position.clone()};
+   doctor.motionQ[name]=doctor.B[name].quaternion.clone();
+  }
+ }else{
+  doctor.chair=doctorChair;
+  restoreHome();
+  doctor.motionQ={};
+  for(const name in doctor.base)doctor.motionQ[name]=doctor.base[name].q.clone();
  }
  doctor.root.updateWorldMatrix(true,true);
  doctor.model.updateWorldMatrix(true,true);
@@ -3086,6 +3450,7 @@ function setClinicRoom(room){
    lobby3d:V3(-9.2,1.72,2.55),
    psych:V3(-.42,1.72,2.55),
    office:V3(9.2,1.72,2.55),
+   speech:V3(18.4,1.72,1.55),
    journey:V3(-3.55,1.72,2.55)
   };
   if(destinations[room])walkTarget=destinations[room];
@@ -3173,7 +3538,183 @@ async function inviteCaregiverToSession(){
  await seatRigAtChair(adult,caregiverChair);
  clinicJourney.adultInOffice=true;clinicJourney.phase='consultation';setClinicRoom('psych');
 }
+
+function speechSetHud(visible){
+ const hud=$('gameHud');if(hud)hud.style.display=visible?'':'none';
+}
+function speechLobby(){
+ speechModeActive=true;speechCaseSelected=false;speechCurrentActor='child';activeSpeaker='none';
+ speechSetHud(false);
+ screen('🏥 جناح التخاطب والنطق','أهلًا بيكي في عيادة التخاطب داخل نفس مركز د. رورو. اختاري ملف الحالة، ثم استخدمي أدوات المفردات ومخارج الحروف والقصص والطلاقة الموجودة داخل الغرفة.');
+ SPEECH_CASES.forEach((item,idx)=>btn(item.n+' — '+item.age+' · '+item.diagnosis,()=>speechStartCase(idx)));
+ btn('العودة للممر الداخلي',leaveSpeechWing);
+}
+async function speechStartCase(index){
+ const item=SPEECH_CASES[index];if(!item)return;
+ speechModeActive=true;speechCaseSelected=true;speechCaseIndex=index;speechSceneIndex=0;
+ speechTrust=.5;speechCurrentActor='child';speechCurrentEmotion='neutral';speechCurrentGesture='still';speechTurns=[];
+ speechSoap={s:item.complaint,o:item.history,a:item.diagnosis,p:item.target};
+ speechSetHud(false);setClinicRoom('speech');
+ screen('تجهيز جلسة التخاطب — '+item.n,'الدكتورة بتجهز أدوات الجلسة، والطفل وولي الأمر بيتحركوا لمقاعدهم داخل جناح التخاطب.');
+ await waitForClinicRigs(['roro',item.model||'selim',item.adultModel||'parent']);
+ const child=H[item.model||'selim'],adult=H[item.adultModel||'parent'];
+ const movements=[];
+ if(child){
+  setRigStandingAt(child,V3(14.65,0,2.58),0);
+  movements.push(walkRigTo(child,[V3(15.15,0,1.75),V3(16.85,0,.20)],2400).then(()=>seatRigAtChair(child,speechChildChair)));
+ }
+ if(adult){
+  setRigStandingAt(adult,V3(14.40,0,3.05),0);
+  movements.push(walkRigTo(adult,[V3(15.45,0,2.35),V3(16.15,0,1.55),V3(18.05,0,.28)],2700).then(()=>seatRigAtChair(adult,speechCaregiverChair)));
+ }
+ await Promise.all(movements);
+ speechRenderOverview();
+}
+function speechRenderOverview(){
+ const item=SPEECH_CASES[speechCaseIndex];if(!item)return;
+ speechModeActive=true;speechCaseSelected=true;
+ screen('حالة تخاطب — '+item.n+' ('+item.age+')',
+  item.diagnosis+'\n\nشكوى الأسرة: '+item.complaint+'\n\nالتاريخ والملاحظة المبدئية: '+item.history+'\n\nهدف الجلسة: '+item.target);
+ bubble('د. رورو','أهلًا بيكم. هناخد وقتنا ونبدأ بحاجة مريحة للطفل، ونلاحظ الفهم والتواصل والصوت من غير ضغط.','doctor');
+ btn('ابدئي التقييم التفاعلي للجلسة',speechRenderScene);
+ btn('افتحي الحوار الإكلينيكي الحر بالصوت أو الكتابة',speechRenderLiveDialogue);
+ btn('اختيار حالة تخاطب أخرى',speechLobby);
+}
+function speechRenderScene(){
+ const item=SPEECH_CASES[speechCaseIndex],sc=item?.scenes?.[speechSceneIndex];
+ if(!sc){speechRenderSummary();return;}
+ screen(item.n+' — '+sc.title,'المجال: '+sc.domain+'\n\n'+sc.intro+'\n\nالسؤال الإكلينيكي: '+sc.prompt);
+ bubble('سياق الجلسة',sc.intro,'context');bubble('السؤال الإكلينيكي',sc.prompt,'doctor');
+ sc.options.forEach(opt=>btn(opt.text,()=>{
+  screen('استجابة الجلسة — '+item.n,'اختيارك بيوجه المحاكاة، وهنلاحظ استجابة الطفل والأسرة ونراجع أثرها.');
+  bubble('د. رورو (الأخصائية)',opt.text,'doctor');bubble(sc.from,opt.reply,'patient');
+  if(opt.coach)coach(opt.coach);
+  speechTrust=T.MathUtils.clamp(speechTrust+(opt.trust||0),0,1);
+  speechCurrentEmotion=opt.emotion||'neutral';speechCurrentGesture=opt.gesture||'still';
+  speechCurrentActor=sc.from.includes('ماما')||sc.from.includes('بابا')?'caregiver':'child';
+  activeSpeaker=speechCurrentActor==='caregiver'?'adult':'child';
+  if(opt.speech)speakClinicVoice(opt.speech,activeSpeaker);
+  else setTimeout(()=>{if(speechModeActive)activeSpeaker='none'},2400);
+  speechTurns.push({doctor:opt.text,patient:opt.reply});
+  btn(speechSceneIndex+1<item.scenes.length?'الانتقال للخطوة التالية':'عرض ملخص الجلسة وتقرير SOAP',()=>{speechSceneIndex++;speechRenderScene()});
+  btn('حوار حر مباشر مع الحالة الآن',speechRenderLiveDialogue);
+ }));
+ btn('حوار حر مباشر (ميكروفون / كتابة)',speechRenderLiveDialogue);
+ btn('العودة لملف الحالة',speechRenderOverview);
+}
+function speechRenderSummary(){
+ const item=SPEECH_CASES[speechCaseIndex];if(!item)return;
+ screen('ملخص جلسة التخاطب — '+item.n,'انتهت الخطوات الموجهة. راجعي ما لوحظ وما زال يحتاج متابعة، ثم دوّني تقرير SOAP أو تابعي حوارًا حرًا. هذه محاكاة تعليمية وليست تشخيصًا.');
+ speechTurns.slice(-6).forEach(turn=>{bubble('د. رورو',turn.doctor,'doctor');bubble(item.n,turn.patient,'patient')});
+ btn('تدوين / طباعة تقرير SOAP',speechRenderSOAP);
+ btn('متابعة الحوار الإكلينيكي الحر',speechRenderLiveDialogue);
+ btn('اختيار حالة تخاطب أخرى',speechLobby);
+}
+function speechRenderSOAP(){
+ const item=SPEECH_CASES[speechCaseIndex];if(!item)return;
+ screen('تقرير SOAP — '+item.n,'راجعي الملاحظات واكتبي ما تم جمعه داخل محاكاة الجلسة. لا يُحفظ التقرير كسجل طبي.');
+ const fields=[['S — الشكوى ومعلومات الأسرة','s'],['O — الملاحظة والسمع والنطق','o'],['A — التقييم الأولي ومحاور الفحص','a'],['P — الخطة والمتابعة المنزلية','p']];
+ const grid=document.createElement('div');grid.className='speech-soap-grid';
+ fields.forEach(([label,key])=>{
+  const cell=document.createElement('label');cell.className='speech-soap-cell';
+  const strong=document.createElement('strong');strong.textContent=label;
+  const area=document.createElement('textarea');area.rows=3;area.value=speechSoap[key]||'';
+  area.oninput=()=>{speechSoap[key]=area.value};
+  cell.append(strong,area);grid.append(cell);
+ });
+ say.append(grid);
+ const report=()=>fields.map(([label,key])=>label+'\n'+(speechSoap[key]||'')).join('\n\n');
+ btn('⬇ تحميل تقرير SOAP',()=>downloadText('speech-clinic-'+item.id+'-SOAP.txt',report()));
+ btn('🖨️ طباعة التقرير',()=>window.print());
+ btn('العودة للجلسة',speechRenderOverview);
+}
+function speechRenderLiveDialogue(){
+ const item=SPEECH_CASES[speechCaseIndex];if(!item)return;
+ screen('حوار إكلينيكي مباشر — '+item.n,'اكتبي توجيهًا أو سؤالًا للطفل، أو بدّلي المخاطب إلى ولي الأمر. يمكن استخدام الميكروفون إذا كان المتصفح يدعمه.');
+ speechTurns.slice(-3).forEach(turn=>{bubble('د. رورو',turn.doctor,'doctor');bubble(item.n,turn.patient,'patient')});
+ const box=document.createElement('div');box.className='dialogue-box';
+ const label=document.createElement('label');label.textContent='تحدثي أو اكتبي توجيهك أو سؤالك للحالة أو ولي الأمر:';
+ const area=document.createElement('textarea');area.rows=3;area.placeholder='مثال: بص يا سليم، فين العربية؟ أو نلعب ببطاقات التسمية…';
+ const controls=document.createElement('div');controls.className='dialogue-controls';
+ let role='child';
+ const roleBtn=document.createElement('button');roleBtn.type='button';roleBtn.className='mic-btn';roleBtn.textContent='المخاطب: الطفل';
+ roleBtn.onclick=()=>{role=role==='child'?'caregiver':'child';roleBtn.textContent=role==='child'?'المخاطب: الطفل':'المخاطب: ولي الأمر'};
+ const micBtn=document.createElement('button');micBtn.type='button';micBtn.className='mic-btn';micBtn.textContent='🎙️ تحدث بالمايك';
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){micBtn.disabled=true;micBtn.title='المتصفح الحالي لا يدعم التعرف الصوتي';}
+ else micBtn.onclick=()=>{
+  try{
+   const rec=new SR();rec.lang='ar-EG';rec.interimResults=false;
+   micBtn.classList.add('listening');micBtn.textContent='🎙️ جاري الاستماع…';
+   rec.onresult=e=>{const transcript=e.results?.[0]?.[0]?.transcript||'';if(transcript)area.value=(area.value?area.value+' ':'')+transcript};
+   rec.onend=()=>{micBtn.classList.remove('listening');micBtn.textContent='🎙️ تحدث بالمايك'};
+   rec.onerror=()=>{micBtn.classList.remove('listening');micBtn.textContent='🎙️ تحدث بالمايك'};
+   rec.start();
+  }catch(_){coach('تعذر تشغيل الميكروفون في هذا المتصفح. اكتبي الرد بدلًا منه.')}
+ };
+ const send=document.createElement('button');send.type='button';send.className='choice-button direct-chat-choice';send.textContent='إرسال الرد';
+ send.onclick=()=>speechSendLiveTurn(area.value,role);
+ controls.append(roleBtn,micBtn,send);box.append(label,area,controls);say.append(box);
+ btn('العودة للخطوات الموجهة',speechRenderScene);btn('تقرير SOAP',speechRenderSOAP);
+}
+async function speechSendLiveTurn(rawText,source='child'){
+ const msg=String(rawText||'').trim();if(!msg)return;
+ const item=SPEECH_CASES[speechCaseIndex];if(!item)return;
+ screen('رد د. رورو — '+item.n,'جاري تجهيز استجابة الشخصية بناءً على سياق جلسة التخاطب.');
+ bubble('د. رورو',msg,'doctor');
+ const waiting=document.createElement('div');waiting.className='bubble context';waiting.textContent='جاري الاستجابة…';say.append(waiting);
+ let data=null;
+ try{
+  const response=await fetch(CLINIC_AI_ENDPOINT,{
+   method:'POST',headers:{'Content-Type':'application/json','apikey':CLINIC_SUPABASE_PUBLIC_KEY},
+   body:JSON.stringify({
+    clinic_type:'speech',source:source==='caregiver'?'caregiver':'child',user_message:msg,
+    case_context:{name:item.n,age:item.age,diagnosis:item.diagnosis,complaint:item.complaint,target:item.target},
+    history:speechTurns.slice(-6),memory:{rapport:Math.round(speechTrust*100)}
+   }),cache:'no-store'
+  });
+  try{data=await response.json()}catch(_){}
+  if(!response.ok)data=null;
+ }catch(_){data=null;}
+ const fallback=source==='caregiver'
+  ?'ولي الأمر: «هجرّب أدي له وقته وأستخدم الاختيارات في البيت من غير ضغط».'
+  :(item.id==='articulation'?'«حاضر يا دكتورة… سسس… سمكة!»':item.id==='fluency'?'«أيوة… أنا… عـ عايز أجرب القصة».':'«أرنب… نط!»');
+ const reply=String(data?.character_reply||fallback);
+ waiting.remove();bubble(source==='caregiver'?'ولي الأمر':item.n,reply,'patient');
+ if(data?.coach_note)coach(data.coach_note);
+ speechCurrentEmotion=data?.emotion||'curious';speechCurrentGesture=data?.gesture||'nod';
+ speechCurrentActor=source;activeSpeaker=source==='caregiver'?'adult':'child';
+ speechTrust=T.MathUtils.clamp(speechTrust+.02,0,1);speechTurns.push({doctor:msg,patient:reply});
+ speakClinicVoice(reply,activeSpeaker);
+ btn('متابعة الحوار الحر',speechRenderLiveDialogue);btn('تقرير SOAP',speechRenderSOAP);
+}
+function speechUseTool(index){
+ const item=SPEECH_ROOM_TOOLS[index];if(!item)return;
+ lastToyPos=V3(18.4+2.38,1.05,[.18,.92,1.68,2.43][index]);lastToyFocusTime=performance.now();
+ mood=.35;tone(587);
+ screen('أداة التخاطب — '+item.name,item.detail);
+ bubble('د. رورو','هنستخدم الأداة كفرصة للتواصل والملاحظة، مش كاختبار ضغط على الطفل.','doctor');
+ if(speechCaseSelected){
+  const prompts=['خلينا نختار صورة. إيه اللي شايفه؟ ممكن تسميها أو تشير ليها.','بصي في المرآة على وضع الشفتين واللسان. نجرب الصوت بهدوء مع بعض؟','رتب الصور زي ما تحب. احكي القصة أو ورّيني إيه اللي حصل الأول.','نلاحظ الهوا وهو بيحرك المروحة. نجرب نفس هادي من غير استعجال.'];
+  const replies=['الطفل ينظر للصور ويختار بطاقة.','الطفل يقترب من المرآة ويجرب وضع الفم.','الطفل يرتب بطاقتين ويشير إلى بداية القصة.','الطفل يتابع دوران المروحة ويجرب إخراج الهواء.'];
+  bubble('د. رورو',prompts[index],'doctor');bubble(SPEECH_CASES[speechCaseIndex].n,replies[index],'patient');
+  speechCurrentActor='child';speechCurrentEmotion='curious';speechCurrentGesture='lean_forward';activeSpeaker='child';
+  speechTurns.push({doctor:prompts[index],patient:replies[index]});
+ }
+ btn('العودة إلى جناح التخاطب',speechLobby);
+ if(speechCaseSelected)btn('العودة لملف الحالة',speechRenderOverview);
+}
+function leaveSpeechWing(){
+ speechModeActive=false;speechCaseSelected=false;activeSpeaker='none';speechSetHud(true);
+ setClinicRoom('walk');walkTarget=V3(14.65,1.72,2.78);
+ screen('الممر الداخلي — مركز د. رورو','خرجتي من جناح التخاطب إلى الممر الداخلي. تقدري تكملي المشي داخل نفس المبنى أو ترجعي للاستقبال.');
+ btn('🏛️ الاستقبال',()=>enterBuildingRoom('lobby3d'));
+ btn('🧠 غرفة العلاج النفسي',()=>enterBuildingRoom('psych'));
+ btn('💼 مكتب د. رورو',()=>enterBuildingRoom('office'));
+}
+
 function lobby(){
+ speechModeActive=false;speechCaseSelected=false;speechSetHud(true);
  clinicJourney={phase:'idle',caseIndex:null,companionMode:'with',adultInOffice:false,token:'',startedAt:0};
  setClinicRoom('lobby3d');
  setTrust(0);bar.style.width='0%';mood=0;c=null;toolMode=false;
@@ -3201,7 +3742,7 @@ function lobby(){
  say.append(grid);
  const actions=document.createElement('div');actions.className='lobby-actions-grid';
  const addAct=(label,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=fn;actions.append(b);return b};
- addAct('🗣️ عيادة التخاطب',()=>{location.href='./speech/'});
+ addAct('🗣️ دخول جناح التخاطب',()=>enterBuildingRoom('speech'));
  addAct('🏅 إنجازاتي',openAchievements);
  addAct('إزاي ألعب؟',intro);
  addAct('مبادئ المحاكاة',principles);
@@ -4093,7 +4634,18 @@ R.domElement.onpointerdown=e=>{
  const r=R.domElement.getBoundingClientRect();
  ray.setFromCamera(new T.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),C);
  const doorHit=ray.intersectObjects(portalDoors,true)[0];
- if(doorHit){walkTarget=V3(doorHit.point.x,1.72,doorHit.point.z);return;}
+ if(doorHit){
+  const roomKey=doorHit.object.userData.portalRoom;
+  if(roomKey==='speech')enterBuildingRoom('speech');
+  else walkTarget=V3(doorHit.point.x,1.72,doorHit.point.z);
+  return;
+ }
+ const speechToolHit=speechTools.length?ray.intersectObjects(speechTools,true)[0]:null;
+ if(speechToolHit){
+  if(!speechModeActive)enterBuildingRoom('speech');
+  speechUseTool(speechToolHit.object.userData.speechToolIndex??0);
+  return;
+ }
  const h=ray.intersectObjects(toys,true)[0];
  if(h){
   if(toolMode){selectPlayTool(h.object.userData.toolIndex??0);return}
@@ -4116,7 +4668,7 @@ R.domElement.onpointerdown=e=>{
   const floorHit=ray.intersectObjects(S.children,true).find(hit=>hit.point&&hit.point.y<.14&&hit.point.y>-.22);
   if(floorHit){
    walkTapCandidate={x:e.clientX,y:e.clientY,target:V3(
-    T.MathUtils.clamp(floorHit.point.x,-12.8,12.8),1.72,
+    T.MathUtils.clamp(floorHit.point.x,-12.8,23.0),1.72,
     T.MathUtils.clamp(floorHit.point.z,-3.0,5.35)
    )};
   }else walkTapCandidate=null;
@@ -4664,7 +5216,7 @@ if(n==='parent'){try{createReceptionistAvatar(m,k,standingBase,standingModelPosi
    const base={},motionQ={};
    for(const b in B){base[b]={q:B[b].quaternion.clone(),p:B[b].position.clone()};motionQ[b]=B[b].quaternion.clone();}
    H[n]={name:n,root,model:m,B,base,standingBase,standingModelPosition,standingRootY,standingRootPosition:V3(root.position.x,standingRootY,root.position.z),motionQ,k,chair,seatOffset,rootBaseY:root.position.y,doctorReferenceLookApplied,poseMode:'seated',walking:null,transition:null};
-   if(n==='roro'){syncDoctorOfficePresence(buildingRoom);doc.visible=false;}
+   if(n==='roro'){syncDoctorOfficePresence(window.__clinicRoom||'psych');doc.visible=false;}
    clinicModelState.loaded++;updateClinicModelStatus();
   }catch(error){markClinicModelFailed(n,error)}
  },event=>{
@@ -4802,18 +5354,23 @@ function updateRigTransition(h,now){
 // if(gesture==='fidget'), if(gesture==='look_away'), and if(emotion==='worried'||emotion==='sad')
 // are all gated by isCurrentCharacter below, so the non-speaking listener stays in a listening pose.
 function liveHumans(t,delta){
- const name=c?c.n:'سليم';
- const kidKey=c?.model||(name==='مريم'?'mariam':name==='يوسف'?'youssef':'selim');
- const adult=c?.adultModel||(name==='يوسف'?'father':'parent');
- const currentActor=caseMemory?.dialogue?.currentActor||'child';
- const emotion=caseMemory?.dialogue?.currentEmotion||'neutral';
- const gesture=caseMemory?.dialogue?.currentGesture||'still';
- const cue=caseMemory?.dialogue?.motionCue||'neutral';
+ const speechItem=speechModeActive&&speechCaseSelected?SPEECH_CASES[speechCaseIndex]:null;
+ const logicalRoom=window.__clinicRoom||'psych';
+ const name=speechItem?.n||(c?c.n:'سليم');
+ const kidKey=speechItem?.model||c?.model||(name==='مريم'?'mariam':name==='يوسف'?'youssef':'selim');
+ const adult=speechItem?.adultModel||c?.adultModel||(name==='يوسف'?'father':'parent');
+ const currentActor=speechModeActive?speechCurrentActor:(caseMemory?.dialogue?.currentActor||'child');
+ const emotion=speechModeActive?speechCurrentEmotion:(caseMemory?.dialogue?.currentEmotion||'neutral');
+ const gesture=speechModeActive?speechCurrentGesture:(caseMemory?.dialogue?.currentGesture||'still');
+ const cue=speechModeActive?'neutral':(caseMemory?.dialogue?.motionCue||'neutral');
+ const activeTrust=speechModeActive?speechTrust:trust;
  const childPose=H[kidKey],adultPose=H[adult],doctorPose=H.roro;
- // The shared chair visibly follows the currently active model's measured leg fit.
  childChair.setOffset(childPose?.seatOffset||0);
  caregiverChair.setOffset(adultPose?.seatOffset||0);
- doctorChair.setOffset(doctorPose?.seatOffset||0);
+ doctorChair.setOffset(doctorPose?.chair===speechDoctorChair?0:doctorPose?.seatOffset||0);
+ speechChildChair.setOffset(speechModeActive?(childPose?.seatOffset||0):0);
+ speechCaregiverChair.setOffset(speechModeActive?(adultPose?.seatOffset||0):0);
+ speechDoctorChair.setOffset(speechModeActive?(doctorPose?.seatOffset||0):0);
  kid.visible=false;caregiver.visible=false;doc.visible=false;
  const speakerKey=activeSpeaker==='child'?kidKey:activeSpeaker==='adult'?adult:activeSpeaker==='roro'?'roro':activeSpeaker==='receptionist'?'receptionist':null;
  const speaker= speakerKey?H[speakerKey]:null;
@@ -4829,13 +5386,15 @@ function liveHumans(t,delta){
   if(h.transition)updateRigTransition(h,performance.now());
   else if(h.walking){h.base=cloneRigPose(h.standingBase);}
   else if(h.poseMode==='standing'){h.base=cloneRigPose(h.standingBase);}
-  const receptionVisible=isReceptionist&&['lobby3d','walk','journey'].includes(buildingRoom);
+  const receptionVisible=isReceptionist&&['lobby3d','walk','journey'].includes(logicalRoom);
   const activeJourney=clinicJourney?.phase&&clinicJourney.phase!=='idle'&&clinicJourney.phase!=='finished';
-  const patientVisible=(isChild||isAdult)&&activeJourney&&
+  const patientVisible=!speechModeActive&&(isChild||isAdult)&&activeJourney&&
    ['arrival','checkin','waiting','walking-to-session','consultation','inviting-caregiver'].includes(clinicJourney.phase)&&
-   (!isAdult||clinicJourney.phase!=='consultation'||clinicJourney.adultInOffice||buildingRoom==='lobby3d');
-  h.root.visible=receptionVisible||n==='roro'&&buildingRoom!=='lobby3d'&&buildingRoom!=='walk'||patientVisible||
-   (!activeJourney&&(isChild||isAdult)&&buildingRoom==='psych');
+   (!isAdult||clinicJourney.phase!=='consultation'||clinicJourney.adultInOffice||logicalRoom==='lobby3d');
+  const speechCharactersVisible=speechModeActive&&speechCaseSelected&&(isChild||isAdult);
+  const roroVisible=n==='roro'&&['psych','office','speech'].includes(logicalRoom);
+  const psychCharactersVisible=!speechModeActive&&logicalRoom==='psych'&&(isChild||isAdult);
+  h.root.visible=receptionVisible||roroVisible||patientVisible||speechCharactersVisible||psychCharactersVisible;
   if(!h.root.visible)continue;
   for(const b in h.base){h.B[b].quaternion.copy(h.base[b].q);h.B[b].position.copy(h.base[b].p);}
   if(h.walking)rigWalkFrame(h,performance.now());
@@ -4883,10 +5442,10 @@ function liveHumans(t,delta){
   }
   // Trust-responsive posture for the child when idle or listening.
   if(isChild&&!speaking&&cue!=='pressure'&&cue!=='hesitant'){
-   if(trust<.38){
+   if(activeTrust<.38){
     turnBone(h,'Head',AX,.09);
     turnBone(h,'LUpperArm',AZ,-.07);turnBone(h,'RUpperArm',AZ,.07);
-   }else if(trust>=.58){
+   }else if(activeTrust>=.58){
     turnBone(h,'Head',AX,-.04);
     turnBone(h,'LMouthCorner',AX,-.018);turnBone(h,'RMouthCorner',AX,.018);
    }
@@ -4905,7 +5464,7 @@ function liveHumans(t,delta){
     turnBone(h,'Head',AZ,.045);
     turnBone(h,'Spine1',AX,-.03);
    }
-   if(trust>=.55){
+   if(activeTrust>=.55){
     turnBone(h,'LMouthCorner',AX,-.022);turnBone(h,'RMouthCorner',AX,.022);
    }
   }
@@ -5041,31 +5600,39 @@ window.addEventListener('blur',()=>{Object.keys(walkKeys).forEach(key=>{walkKeys
 const roomBarEl=document.getElementById('roomBar');
 function enterBuildingRoom(room){
  if(camPreset==='roro360'&&room!=='office'){camPreset='auto';setRoroInspectionMode(false);}
- if(room==='speech'){location.href='./speech/';return}
+ if(room!=='speech'){speechModeActive=false;speechCaseSelected=false;speechSetHud(true);}
+ if(room==='speech'){speechModeActive=true;setClinicRoom('speech');speechLobby();return}
  setClinicRoom(room);
  if(roomBarEl)roomBarEl.querySelectorAll('.room-btn').forEach(b=>b.classList.toggle('active',b.dataset.room===room));
  if(walkPadEl)walkPadEl.classList.toggle('visible',room==='walk');
  if(room==='walk'){
   walkPos.set(curCamX,1.72,Math.min(5.35,Math.max(-3.0,curCamZ)));
   walkTarget=null;
-  screen('🚶 وضع التجوّل الحر في مركز د. رورو','المركز مبنى واحد متصل. اسحبي المشهد لتلفّي الكاميرا، واضغطي على الأرضية للمشي، أو استخدمي الأسهم. هتوصلي للاستقبال وغرف الجلسات والمكتب عبر الممر الداخلي من غير قفز بين مشاهد.');
+  screen('🚶 وضع التجوّل الحر في مركز د. رورو','المركز مبنى واحد متصل. اسحبي المشهد لتلفّي الكاميرا، واضغطي على الأرضية للمشي، أو استخدمي الأسهم. هتوصلي للاستقبال وغرف الجلسات والمكتب وجناح التخاطب عبر الممر الداخلي من غير قفز بين مشاهد.');
   btn('🏛️ بهو المركز',()=>enterBuildingRoom('lobby3d'));
   btn('🧠 غرفة العلاج النفسي',()=>enterBuildingRoom('psych'));
+  btn('🗣️ جناح التخاطب والنطق',()=>enterBuildingRoom('speech'));
   btn('💼 مكتب د. رورو الإداري',()=>enterBuildingRoom('office'));
   return;
  }
  if(room==='lobby3d'){
   screen('🏛️ بهو مركز رورو الصغير','أهلاً بيكي في مركزك الخيالي يا رورو. المناطق كلها متصلة، وبتوصلي لها بالمشي عبر الممر الداخلي:\n• غرفة اللعب ومساندة المشاعر\n• غرفة التخاطب والكلام\n• مكتبك وكعكة عيد ميلادك 🎂\n\nدي لعبة خيالية من هديتك، مش عيادة حقيقية.');
   btn('🧠 ادخلي غرفة العلاج النفسي',()=>enterBuildingRoom('psych'));
-  btn('🗣️ ادخلي عيادة التخاطب والنطق',()=>{location.href='./speech/'});
+  btn('🗣️ امشي إلى جناح التخاطب والنطق',()=>enterBuildingRoom('speech'));
   btn('💼 ادخلي مكتب د. رورو الإداري',()=>enterBuildingRoom('office'));
   btn('🧾 ابدئي استقبال حالة',lobby);
  }else if(room==='office'){
+  speechModeActive=false;speechCaseSelected=false;speechSetHud(true);
   const completedCount=CASES.filter((_,idx)=>done[idx]!=null).length;
   screen('💼 مكتب د. رورو الإداري والتنفيذي','مكتبك الخاص لإدارة الحالات ومتابعة التقارير الإكلينيكية:\n• الحالات المكتملة: '+completedCount+' من '+CASES.length+'\n• تقدري تراجعي إنجازاتك أو ترجعي لبهو المركز أو غرفة الجلسات.');
   btn('🏅 عرض الإنجازات والتقارير',openAchievements);
   btn('🧠 العودة لغرفة العلاج النفسي',()=>enterBuildingRoom('psych'));
   btn('🏛️ الخروج إلى بهو المركز',()=>enterBuildingRoom('lobby3d'));
+ }else if(room==='psych'){
+  speechModeActive=false;speechCaseSelected=false;speechSetHud(true);
+  screen('غرفة العلاج النفسي','وصلتي لغرفة العلاج النفسي داخل نفس المبنى. يمكنك بدء استقبال حالة جديدة أو العودة إلى الممر الداخلي.');
+  btn('🧾 ابدئي استقبال حالة',lobby);
+  btn('الممر الداخلي',()=>enterBuildingRoom('walk'));
  }else{
   lobby();
  }
@@ -5076,6 +5643,8 @@ if(roomBarEl){
  });
 }
 let camPreset='auto';
+const speechWingBtn=document.getElementById('speechWingBtn');
+if(speechWingBtn)speechWingBtn.addEventListener('click',()=>enterBuildingRoom('speech'));
 let roroOrbitYaw=0,roroOrbitPitch=0;
 let roroInspectionSavedChildren=null;
 let roroInspectionKeep=null;
@@ -5149,9 +5718,10 @@ function updateFloatingHeadBubble(){
   if(headBubbleEl)headBubbleEl.style.opacity='0';
   return;
  }
- const name=c?c.n:'سليم';
- const kidKey=c?.model||(name==='مريم'?'mariam':name==='يوسف'?'youssef':'selim');
- const adultKey=c?.adultModel||(name==='يوسف'?'father':'parent');
+ const speechItem=speechModeActive&&speechCaseSelected?SPEECH_CASES[speechCaseIndex]:null;
+ const name=speechItem?.n||(c?c.n:'سليم');
+ const kidKey=speechItem?.model||c?.model||(name==='مريم'?'mariam':name==='يوسف'?'youssef':'selim');
+ const adultKey=speechItem?.adultModel||c?.adultModel||(name==='يوسف'?'father':'parent');
  const key=floatingBubbleState.actor==='roro'?'roro':floatingBubbleState.actor==='receptionist'?'receptionist':floatingBubbleState.actor==='adult'?adultKey:kidKey;
  const rig=H[key];
  if(!rig?.B?.Head){
@@ -5205,14 +5775,17 @@ R.setAnimationLoop(()=>{const d=Math.min(clock.getDelta(),.05),t=clock.elapsedTi
  S.children.forEach(o=>{if(o.userData.fall){o.position.y-=o.userData.fall*d;if(o.position.y<0)o.visible=false}});
  walk+=(enter-walk)*Math.min(d*1.2,1);const narrowViewport=matchMedia('(max-width: 430px)').matches;const fitDistance=5.2/Math.max(C.aspect,.1);const mobileFar=Math.sqrt(Math.max(.1,fitDistance*fitDistance-.94*.94))-.5;const far=narrowViewport?Math.max(4,mobileFar):Math.max(4.85,5.1/C.aspect)+(calm?0:(1-walk)*.45);
  camYaw+=(camTargetYaw-camYaw)*Math.min(d*4.5,1);camPitch+=(camTargetPitch-camPitch)*Math.min(d*4.5,1);
- const name=c?c.n:'سليم';
- const kidKey=c?.model||(name==='مريم'?'mariam':name==='يوسف'?'youssef':'selim');
- const adultKey=c?.adultModel||(name==='يوسف'?'father':'parent');
+ const activeSpeechCase=speechModeActive&&speechCaseSelected?SPEECH_CASES[speechCaseIndex]:null;
+ const name=activeSpeechCase?.n||(c?c.n:'سليم');
+ const kidKey=activeSpeechCase?.model||c?.model||(name==='مريم'?'mariam':name==='يوسف'?'youssef':'selim');
+ const adultKey=activeSpeechCase?.adultModel||c?.adultModel||(name==='يوسف'?'father':'parent');
  const activeCam=camPreset==='auto'?(activeSpeaker==='roro'?'roro':activeSpeaker==='child'?'child':activeSpeaker==='adult'?'adult':'wide'):camPreset;
- const lobbyFov=buildingRoom==='lobby3d'?58:40;
+ const logicalRoom=window.__clinicRoom||'psych';
+ const lobbyFov=logicalRoom==='lobby3d'?58:logicalRoom==='speech'?46:40;
  if(Math.abs(C.fov-lobbyFov)>.01){C.fov=lobbyFov;C.updateProjectionMatrix();}
  let tCamX=-.42,tCamY=narrowViewport?2.12:2.05,tCamZ=far,tLookX=-.42,tLookY=1.18,tLookZ=-.5;
  if(buildingRoom==='walk'){
+  const previousX=walkPos.x,previousZ=walkPos.z;
   const speed=2.55*d;
   const fwdX=-Math.sin(walkYaw),fwdZ=-Math.cos(walkYaw),rightX=Math.cos(walkYaw),rightZ=-Math.sin(walkYaw);
   if(walkKeys.fwd){walkPos.x+=fwdX*speed;walkPos.z+=fwdZ*speed;}
@@ -5224,12 +5797,21 @@ R.setAnimationLoop(()=>{const d=Math.min(clock.getDelta(),.05),t=clock.elapsedTi
    if(toT.length()<.12)walkTarget=null;
    else{toT.normalize();walkPos.x+=toT.x*speed;walkPos.z+=toT.z*speed;}
   }
-  const nextWalkX=T.MathUtils.clamp(walkPos.x,-13.05,13.05);
-  const nextWalkZ=T.MathUtils.clamp(walkPos.z,-3.08,5.45);
-  const crossesPartition=[-4.42,4.42].some(boundary=>(walkPos.x-boundary)*(nextWalkX-boundary)<0);
-  if(crossesPartition&&nextWalkZ<-.28){walkPos.z=Math.max(walkPos.z,-.28);}
-  else walkPos.x=nextWalkX;
-  walkPos.z=nextWalkZ;
+  let nextWalkX=T.MathUtils.clamp(walkPos.x,-13.05,23.05);
+  let nextWalkZ=T.MathUtils.clamp(walkPos.z,-3.08,5.45);
+  // Keep the camera inside the building shell. Only the reception's double entrance is passable.
+  const crossesFront=(previousZ<=3.42&&nextWalkZ>3.42)||(previousZ>3.42&&nextWalkZ<=3.42);
+  const throughMainEntrance=nextWalkX>=-10.55&&nextWalkX<=-7.85;
+  if(crossesFront&&!throughMainEntrance)nextWalkZ=previousZ;
+  // Internal partitions contain wide physical openings at the front-side circulation spine.
+  const partitionCross=[-4.42,4.42,13.98,22.82].find(boundary=>(previousX-boundary)*(nextWalkX-boundary)<0);
+  if(partitionCross){
+   const withinOpening=partitionCross===13.98
+    ? nextWalkZ>=-.20&&nextWalkZ<=3.55
+    : partitionCross===22.82?false:nextWalkZ>=-.28;
+   if(!withinOpening)nextWalkX=previousX;
+  }
+  walkPos.x=nextWalkX;walkPos.z=nextWalkZ;
   tCamX=walkPos.x;tCamY=walkPos.y;tCamZ=walkPos.z;
   tLookX=walkPos.x-Math.sin(walkYaw)*3.0;
   tLookY=walkPos.y+Math.sin(walkPitch)*2.2;

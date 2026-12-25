@@ -37,8 +37,21 @@ describe("Roro 3D Speech Therapy Clinic", () => {
     expect(psychHtml).not.toContain("add(S,new T.Mesh(");
   });
 
-  it("links both clinics together and supports speech mode in the Edge Function", () => {
-    expect(psychHtml).toContain("./speech/");
+  it("integrates all five speech cases into the same walkable clinic building", () => {
+    expect(psychHtml).not.toContain("./speech/");
+    expect(psychHtml).toContain("const SPEECH_CASES = [");
+    for (const id of ["expressive", "articulation", "fluency", "receptive", "voice"]) {
+      expect(psychHtml).toContain(`id:'${id}'`);
+    }
+    expect(psychHtml).toContain("const speechGroup=new T.Group()");
+    expect(psychHtml).toContain("speechEntryArch");
+    expect(psychHtml).toContain("add(officeGroup,box,'#b8bcc4',4.38,2.55,-1.9,.16,5.1,3.2,wallMat)");
+    expect(psychHtml).toContain("doctor.root.position.set(18.4+.92,0,-1.25)");
+    expect(psychHtml).toContain("function speechRenderSOAP()");
+    expect(psychHtml).toContain("function speechSendLiveTurn");
+    expect(psychHtml).toContain("function speechUseTool(index)");
+    expect(psychHtml).toContain("speechModeActive&&speechCaseSelected");
+    expect(psychHtml).toContain("enterBuildingRoom('speech')");
     expect(speechHtml).toContain('href="../"');
     expect(edgeFn).toContain('clinic_type === "speech"');
   });
