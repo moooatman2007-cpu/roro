@@ -421,9 +421,9 @@ describe("Roro clinic learning game", () => {
     expect(preview).toContain("pointermove");
     expect(preview).toContain("wheel");
     expect(preview).toContain("اسحب لتدوير الشخصية");
-    const moduleScript = preview.match(/<script type="module">([\\s\\S]*?)<\\/script>/);
+    const moduleScript = preview.match(/<script type="module">([\s\S]*?)<\/script>/);
     expect(moduleScript).not.toBeNull();
-    const executable = (moduleScript?.[1] ?? "").replace(/^\\s*import\\s+.*?;\\s*/gm, "");
+    const executable = (moduleScript?.[1] ?? "").replace(/^\s*import\s+.*?;\s*/gm, "");
     expect(() => new Function(executable)).not.toThrow();
   });
 
