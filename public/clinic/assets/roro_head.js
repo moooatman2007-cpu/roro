@@ -124,7 +124,7 @@ export async function fillRoroHead(T, head, neckBone, hijabMat, base, targets, m
   addHeadMesh(new T.Mesh(makeGeometry(edgePositions, edgeIndices), faceEdgeMaterial), 'RoroFaceJawEdge');
 
   // Two fine dark wisps expose a restrained centre part under the front edge of the hijab.
-  const hairMaterial = new T.MeshStandardMaterial({ color: '#21191b', roughness: 0.97, metalness: 0 });
+  const hairMaterial = new T.MeshStandardMaterial({ color: '#21191b', roughness: 0.97, metalness: 0, side: T.DoubleSide });
   const addHairWisp = (points, name) => {
     const vertices = [];
     const indices = [];
