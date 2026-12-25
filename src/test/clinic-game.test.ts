@@ -413,4 +413,18 @@ describe("Roro clinic learning game", () => {
     expect(html).toContain("doctor.base=cloneRigPose(doctor.officeHome.base)");
   });
 
+  it("provides an interactive full-body 360-degree preview using the same Dr. Roro rig and head assets", () => {
+    const preview = readFileSync(resolve(process.cwd(), "public/clinic/character-preview.html"), "utf8");
+    expect(preview).toContain("new URL('roro.glb', ASSET_BASE)");
+    expect(preview).toContain("roro_body_custom.svg");
+    expect(preview).toContain("headModule.fillRoroHead(");
+    expect(preview).toContain("pointermove");
+    expect(preview).toContain("wheel");
+    expect(preview).toContain("اسحب لتدوير الشخصية");
+    const moduleScript = preview.match(/<script type="module">([\\s\\S]*?)<\\/script>/);
+    expect(moduleScript).not.toBeNull();
+    const executable = (moduleScript?.[1] ?? "").replace(/^\\s*import\\s+.*?;\\s*/gm, "");
+    expect(() => new Function(executable)).not.toThrow();
+  });
+
 });
