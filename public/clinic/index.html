@@ -4995,6 +4995,7 @@ if(roomBarEl){
 let camPreset='auto';
 let roroOrbitYaw=0,roroOrbitPitch=0;
 let roroInspectionSavedChildren=null;
+let roroInspectionKeep=null;
 let roroInspectionFloor=null;
 let roroInspectionBackground=null;
 let roroInspectionFog=null;
@@ -5005,6 +5006,7 @@ function setRoroInspectionMode(active){
   const chair=doctor?.chair||doctorChair;
   const keep=new Set(S.children.filter(object=>object.isLight));
   if(doctor?.root)keep.add(doctor.root);
+  roroInspectionKeep=keep;
   if(chair){
    if(chair.seat)keep.add(chair.seat);
    if(chair.back)keep.add(chair.back);
@@ -5035,6 +5037,7 @@ function setRoroInspectionMode(active){
   S.background=roroInspectionBackground;
   S.fog=roroInspectionFog;
   roroInspectionSavedChildren=null;
+  roroInspectionKeep=null;
   roroInspectionBackground=null;
   roroInspectionFog=null;
  }
@@ -5171,7 +5174,7 @@ R.setAnimationLoop(()=>{const d=Math.min(clock.getDelta(),.05),t=clock.elapsedTi
   const movingRig=clinicJourney?.phase==='inviting-caregiver'?adultRigForCase():childRigForCase();
   if(movingRig){tCamX=movingRig.root.position.x-.15;tCamY=2.35;tCamZ=movingRig.root.position.z+5.2;tLookX=movingRig.root.position.x;tLookY=1.25;tLookZ=movingRig.root.position.z-.2;}
  }else if(buildingRoom==='office'&&camPreset==='roro360'&&H.roro?.B?.Pelvis){
-  const pelvis=H.roro.B.Pelvis.getWorldPosition(V3()),targetY=pelvis.y+.68,radius=4.15,elevation=roroOrbitPitch;
+  const pelvis=H.roro.B.Pelvis.getWorldPosition(V3()),targetY=pelvis.y+.68,radius=5.0,elevation=roroOrbitPitch;
   tCamX=pelvis.x+Math.sin(roroOrbitYaw)*radius*Math.cos(elevation);tCamY=targetY+Math.sin(elevation)*radius;tCamZ=pelvis.z+Math.cos(roroOrbitYaw)*radius*Math.cos(elevation);
   tLookX=pelvis.x;tLookY=targetY;tLookZ=pelvis.z;
  }else if(buildingRoom==='office'&&camPreset==='roro'&&H.roro?.B?.Head){
@@ -5193,7 +5196,7 @@ R.setAnimationLoop(()=>{const d=Math.min(clock.getDelta(),.05),t=clock.elapsedTi
  curCamX+=(tCamX+camYaw*1.4-curCamX)*camK;curCamY+=(tCamY+camPitch*.8-curCamY)*camK;curCamZ+=(tCamZ-curCamZ)*camK;
  curLookX+=(tLookX+camYaw*.4-curLookX)*camK;curLookY+=(tLookY+camPitch*.35-curLookY)*camK;curLookZ+=(tLookZ-curLookZ)*camK;
  C.position.set(curCamX+(calm?0:Math.sin(t*.12)*.022),curCamY,curCamZ);
- C.lookAt(curLookX,curLookY,curLookZ);liveHumans(t,d);updateFloatingHeadBubble();R.render(S,C);
+ C.lookAt(curLookX,curLookY,curLookZ);liveHumans(t,d);if(roroInspectionKeep){for(const object of S.children)if(object!==roroInspectionFloor)object.visible=roroInspectionKeep.has(object);}updateFloatingHeadBubble();R.render(S,C);
  if(!window.__clinicHasRendered){
   window.__clinicHasRendered=true;document.body.dataset.clinicRenderMode='webgl';updateClinicModelStatus();
  }
