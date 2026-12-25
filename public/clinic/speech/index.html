@@ -1014,20 +1014,14 @@ function dressDrRoro(m, B){
     }
   });
   const headP = B.Head.getWorldPosition(V3()), neckP = B.Neck.getWorldPosition(V3()), spineP = B.Spine2.getWorldPosition(V3());
-  const headTex = new T.TextureLoader().load(new URL('roro_sculpted_head.jpg', CLINIC_ASSET_BASE).href);
-  headTex.colorSpace = T.SRGBColorSpace; headTex.anisotropy = Math.min(8, R.capabilities.getMaxAnisotropy());
-  const headMat = new T.MeshStandardMaterial({
-    map:headTex, roughness:0.66, metalness:0,
-    emissive:new T.Color('#ffffff'), emissiveMap:headTex, emissiveIntensity:0.14,
-    envMapIntensity:0.45
-  });
+  // Build the custom head with its anatomical front aligned to the rig's +X nose direction.
   const headGeo = new T.SphereGeometry(1, 64, 48);
-  headGeo.rotateY(-Math.PI / 2);
   const pos = headGeo.attributes.position, uv = headGeo.attributes.uv;
   for(let i = 0; i < pos.count; i++){
     const u = uv.getX(i), v = uv.getY(i);
     const theta = (u - 0.5) * Math.PI * 2, phi = (v - 0.5) * Math.PI;
-    let x = pos.getX(i) * 0.104, y = pos.getY(i) * 0.128, z = pos.getZ(i) * 0.112;
+    const x = pos.getX(i) * 0.104, y = pos.getY(i) * 0.128;
+    let z = pos.getZ(i) * 0.112;
     if(z > 0){
       const nose = Math.exp(-Math.pow(theta / 0.16, 2) - Math.pow((phi + 0.02) / 0.14, 2));
       const noseTip = Math.exp(-Math.pow(theta / 0.10, 2) - Math.pow((phi + 0.07) / 0.065, 2));
@@ -1044,14 +1038,36 @@ function dressDrRoro(m, B){
     }
     pos.setXYZ(i, x, y, z);
   }
+  // The GLB's nose bone points +X. Rotating +90 degrees (not -90) turns the sculpted face forward.
+  headGeo.rotateY(Math.PI / 2);
   headGeo.computeVertexNormals();
+  const headMat = new T.MeshStandardMaterial({ color:'#d2a08e', roughness:0.78, metalness:0, side:T.DoubleSide });
   const headMesh = new T.Mesh(headGeo, headMat);
   headMesh.name = 'RoroSculptedHead';
-  headMesh.position.set(headP.x, headP.y + 0.098, headP.z + 0.006);
+  headMesh.position.set(headP.x + 0.006, headP.y + 0.098, headP.z);
   headMesh.castShadow = true; headMesh.userData.roroInteractive = true;
   roroInteractiveTargets.push(headMesh);
   B.Head.attach(headMesh);
 
+  // Use the masked face crop from the real reference photo, not a square photo with a black background.
+  const faceTexture = new T.TextureLoader().load(new URL('roro_face_reference.svg', CLINIC_ASSET_BASE).href);
+  faceTexture.colorSpace = T.SRGBColorSpace;
+  faceTexture.flipY = true;
+  faceTexture.wrapS = faceTexture.wrapT = T.ClampToEdgeWrapping;
+  faceTexture.anisotropy = Math.min(8, R.capabilities.getMaxAnisotropy());
+  const faceGeo = new T.SphereGeometry(1, 48, 40, Math.PI / 2 - 0.775, 1.55, 0.55, 2.05);
+  faceGeo.scale(0.1045, 0.1285, 0.1125);
+  faceGeo.rotateY(Math.PI / 2);
+  faceGeo.computeVertexNormals();
+  const faceMaterial = new T.MeshStandardMaterial({
+    map:faceTexture, transparent:true, alphaTest:0.045, roughness:0.72,
+    side:T.DoubleSide, polygonOffset:true, polygonOffsetFactor:-1, depthWrite:false
+  });
+  const facePatch = new T.Mesh(faceGeo, faceMaterial);
+  facePatch.name = 'RoroReferenceFacePatch';
+  facePatch.renderOrder = 8;
+  facePatch.frustumCulled = false;
+  headMesh.add(facePatch);
   const hijabMat = new T.MeshPhysicalMaterial({ color:'#121318', roughness:0.92, metalness:0.01, sheen:0.22, sheenRoughness:0.78, sheenColor:new T.Color('#282c36'), side:T.DoubleSide });
   const outerHoodGeo = new T.SphereGeometry(0.118, 36, 26);
   const hp = outerHoodGeo.attributes.position;
@@ -1064,21 +1080,22 @@ function dressDrRoro(m, B){
     }
     hp.setXYZ(i, x, y, z);
   }
+  outerHoodGeo.rotateY(Math.PI / 2);
   outerHoodGeo.computeVertexNormals();
   const outerHood = new T.Mesh(outerHoodGeo, hijabMat);
-  outerHood.name = 'RoroHijabCap'; outerHood.position.set(headP.x, headP.y + 0.098, headP.z + 0.002);
+  outerHood.name = 'RoroHijabCap'; outerHood.position.set(headP.x + 0.002, headP.y + 0.098, headP.z);
   outerHood.castShadow = true; outerHood.userData.roroInteractive = true; roroInteractiveTargets.push(outerHood);
   B.Head.attach(outerHood);
 
   for(const [ry, rz, sx, sy, ang] of [[-0.006, 0.022, 1.08, 1.16, 0.04], [-0.026, 0.026, 1.16, 1.24, -0.04], [-0.046, 0.030, 1.24, 1.32, 0.03]]){
     const fold = new T.Mesh(new T.TorusGeometry(0.082, 0.011, 14, 32), hijabMat);
-    fold.position.set(neckP.x, neckP.y + ry, neckP.z + rz);
+    fold.position.set(neckP.x + rz, neckP.y + ry, neckP.z);
     fold.rotation.set(Math.PI * 0.44, 0, ang);
     fold.scale.set(sx, sy, 0.80); fold.castShadow = true;
     B.Neck.attach(fold);
   }
   const drape = new T.Mesh(new T.CylinderGeometry(0.068, 0.018, 0.155, 20, 1, false, -Math.PI * 0.38, Math.PI * 0.76), hijabMat);
-  drape.position.set(spineP.x, spineP.y + 0.102, spineP.z + 0.055);
+  drape.position.set(spineP.x + 0.065, spineP.y + 0.102, spineP.z);
   drape.rotation.x = 0.20; drape.scale.set(1.24, 1.0, 0.68); drape.castShadow = true; B.Spine2.attach(drape);
 
   const htCanvas = document.createElement('canvas'); htCanvas.width = 64; htCanvas.height = 64;
@@ -1088,8 +1105,8 @@ function dressDrRoro(m, B){
   const lapelMat = new T.MeshStandardMaterial({ map:htTex, roughness:0.85, metalness:0.02 });
   for(const side of [-1, 1]){
     const lapel = new T.Mesh(new T.BoxGeometry(0.032, 0.145, 0.012), lapelMat);
-    lapel.position.set(spineP.x + side * 0.048, spineP.y + 0.065, spineP.z + 0.095);
-    lapel.rotation.set(-0.18, side * 0.22, side * -0.24); lapel.castShadow = true; B.Spine2.attach(lapel);
+    lapel.position.set(spineP.x + 0.095, spineP.y + 0.065, spineP.z + side * 0.048);
+    lapel.rotation.set(-0.18, Math.PI / 2 + side * 0.22, side * -0.24); lapel.castShadow = true; B.Spine2.attach(lapel);
   }
   if(B.LForearm && B.LHand){
     const faP = B.LForearm.getWorldPosition(V3()), haP = B.LHand.getWorldPosition(V3());
