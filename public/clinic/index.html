@@ -4217,14 +4217,52 @@ function createDoctorPhotoFace(model){
  bindDoctorOverlay(source,faceGeometry,faceMaterial,'RoroPhotoFaceOverlay');
 }
 function createDoctorHijab(model,B){
- const source=findDoctorSkinnedMesh(model),skeleton=source.skeleton;
+ const source=findDoctorSkinnedMesh(model),skeleton=source.skeleton,geo=source.geometry;
+ const headGroup=geo.groups?.find(group=>group.materialIndex===1);
+ const position=geo.attributes.position,skinIndex=geo.attributes.skinIndex,skinWeight=geo.attributes.skinWeight,index=geo.index;
+ if(!headGroup||!position||!skinIndex||!skinWeight||!index)throw new Error('تعذر قراءة سطح الرأس لعمل حجاب مطابق للمجسم');
+ // Build the crown and side cover directly from the original head surface so it cannot float behind the hair.
+ const capPositions=[],capNormals=[],capSkinIndices=[],capSkinWeights=[],capIndices=[];
+ const a=V3(),b=V3(),c=V3(),ab=V3(),ac=V3(),normal=V3();
+ const groupEnd=Math.min(index.count,headGroup.start+headGroup.count);
+ for(let tri=headGroup.start;tri+2<groupEnd;tri+=3){
+  const ids=[index.getX(tri),index.getX(tri+1),index.getX(tri+2)];
+  a.fromBufferAttribute(position,ids[0]);b.fromBufferAttribute(position,ids[1]);c.fromBufferAttribute(position,ids[2]);
+  ab.copy(b).sub(a);ac.copy(c).sub(a);normal.crossVectors(ab,ac);
+  const len=normal.length();if(len<1e-8)continue;normal.multiplyScalar(1/len);
+  const cx=(a.x+b.x+c.x)/3,cy=(a.y+b.y+c.y)/3,cz=(a.z+b.z+c.z)/3;
+  const topScalp=cz>1.635&&(normal.z>-.18||normal.y<.42);
+  const templeOrSide=Math.abs(cx)>.057&&cz>1.47&&cz<1.685&&Math.sign(cx)*normal.x>.08;
+  const rearScalp=cy<.005&&cz>1.42&&normal.y<.3;
+  if(!topScalp&&!templeOrSide&&!rearScalp)continue;
+  for(const vertex of ids){
+   const p=V3(position.getX(vertex),position.getY(vertex),position.getZ(vertex)).addScaledVector(normal,.0022);
+   capPositions.push(p.x,p.y,p.z);
+   const srcN=geo.attributes.normal;
+   if(srcN)capNormals.push(srcN.getX(vertex),srcN.getY(vertex),srcN.getZ(vertex));
+   for(let slot=0;slot<4;slot++){
+    capSkinIndices.push(skinIndex.getComponent(vertex,slot));
+    capSkinWeights.push(skinWeight.getComponent(vertex,slot));
+   }
+   capIndices.push(capIndices.length);
+  }
+ }
+ if(capIndices.length<180)throw new Error('سطح الحجاب المستخرج من الرأس غير كافٍ');
+ const capGeometry=new T.BufferGeometry();
+ capGeometry.setAttribute('position',new T.Float32BufferAttribute(capPositions,3));
+ if(capNormals.length===capPositions.length)capGeometry.setAttribute('normal',new T.Float32BufferAttribute(capNormals,3));
+ capGeometry.setAttribute('skinIndex',new T.Uint16BufferAttribute(capSkinIndices,4));
+ capGeometry.setAttribute('skinWeight',new T.Float32BufferAttribute(capSkinWeights,4));
+ capGeometry.setIndex(capIndices);if(capNormals.length!==capPositions.length)capGeometry.computeVertexNormals();
+ const hijabMaterial=new T.MeshPhysicalMaterial({
+  name:'RoroDeepNavyHijab',color:new T.Color('#111a2e'),roughness:.94,metalness:0,
+  sheen:.38,sheenRoughness:.9,sheenColor:new T.Color('#34405d'),side:T.DoubleSide
+ });
+ const scalp=bindDoctorOverlay(source,capGeometry,hijabMaterial,'RoroHijabCap');
+ scalp.renderOrder=7;
  const joint=name=>skeleton.bones.findIndex(bone=>bone===B[name]);
  const head=joint('Head'),neck=joint('Neck'),spine2=joint('Spine2'),spine1=joint('Spine1');
- if([head,neck,spine2,spine1].some(i=>i<0))throw new Error('عظام الرأس والرقبة غير مكتملة لربط الحجاب');
- const material=new T.MeshPhysicalMaterial({
-  name:'RoroDeepNavyHijab',color:new T.Color('#10192d'),roughness:.94,metalness:0,
-  sheen:.34,sheenRoughness:.88,sheenColor:new T.Color('#29354f'),side:T.DoubleSide
- });
+ if([head,neck,spine2,spine1].some(i=>i<0))throw new Error('عظام الرأس والرقبة غير مكتملة لربط أطراف الحجاب');
  function createGrid(name,rows,cols,pointAt,weightsAt){
   const positions=[],uvs=[],jointData=[],weightData=[],indices=[];
   for(let row=0;row<=rows;row++){
@@ -4236,8 +4274,8 @@ function createDoctorHijab(model,B){
    }
   }
   for(let row=0;row<rows;row++)for(let col=0;col<cols;col++){
-   const a=row*(cols+1)+col,b=a+1,c=a+cols+1,d=c+1;
-   indices.push(a,c,b,b,c,d);
+   const q=row*(cols+1)+col,r=q+1,t=q+cols+1,u=t+1;
+   indices.push(q,t,r,r,t,u);
   }
   const geometry=new T.BufferGeometry();
   geometry.setAttribute('position',new T.Float32BufferAttribute(positions,3));
@@ -4245,38 +4283,29 @@ function createDoctorHijab(model,B){
   geometry.setAttribute('skinIndex',new T.Uint16BufferAttribute(jointData,4));
   geometry.setAttribute('skinWeight',new T.Float32BufferAttribute(weightData,4));
   geometry.setIndex(indices);geometry.computeVertexNormals();
-  return bindDoctorOverlay(source,geometry,material,name);
+  const mesh=bindDoctorOverlay(source,geometry,hijabMaterial,name);mesh.renderOrder=7;return mesh;
  }
- const rigidHead=()=>[head,0,0,0,1,0,0,0];
- createGrid('RoroHijabCap',22,42,(u,v)=>{
-  const theta=.02+v*2.22,phi=.57+u*(Math.PI*2-1.14);
-  return V3(.105*Math.sin(theta)*Math.sin(phi),.006+.158*Math.sin(theta)*Math.cos(phi),1.558+.205*Math.cos(theta));
- },rigidHead);
- const drapeWeights=v=>{
-  if(v<.24)return [head,neck,0,0,.42,.58,0,0];
-  if(v<.68)return [neck,spine2,0,0,.48,.52,0,0];
-  return [spine2,spine1,0,0,.52,.48,0,0];
- };
- createGrid('RoroHijabFrontDrape',28,18,(u,v)=>{
-  const across=u*2-1,width=.082+.102*v;
-  const fold=Math.cos((u*5.2+v*.75)*Math.PI)*(.008+.012*v);
-  return V3(across*width,.171+fold,1.375-.475*v+.006*Math.cos(u*6*Math.PI));
+ const drapeWeights=v=>v<.22?[head,neck,0,0,.4,.6,0,0]:v<.65?[neck,spine2,0,0,.42,.58,0,0]:[spine2,spine1,0,0,.52,.48,0,0];
+ // Two side panels frame the cheeks without crossing the eyes, nose or mouth.
+ for(const side of [-1,1]){
+  createGrid(side<0?'RoroHijabLeftFaceFrame':'RoroHijabRightFaceFrame',26,9,(u,v)=>{
+   const z=1.69-.31*v;
+   const x=side*(.078+.012*u+.065*v);
+   const y=.205+.018*(1-v)+.008*Math.sin(u*Math.PI);
+   return V3(x,y,z);
+  },v=>v<.2?[head,neck,0,0,.72,.28,0,0]:v<.72?[head,neck,0,0,.32,.68,0,0]:[neck,spine2,spine1,0,.34,.5,.16,0]);
+ }
+ // The scarf starts below the chin, hangs over the chest and stays in front of the torso.
+ createGrid('RoroHijabFrontDrape',30,20,(u,v)=>{
+  const across=u*2-1,width=.055+.14*v;
+  const fold=Math.cos((u*5.3+v*.9)*Math.PI)*(.006+.012*v);
+  return V3(across*width,.225+fold,1.405-.46*v);
  },drapeWeights);
  createGrid('RoroHijabBackDrape',28,18,(u,v)=>{
   const across=u*2-1,width=.09+.135*v;
   const fold=Math.cos((u*5+v)*Math.PI)*(.009+.012*v);
-  return V3(across*width,-.125-fold,1.49-.53*v);
+  return V3(across*width,-.13-fold,1.49-.53*v);
  },drapeWeights);
- // Side framing panels cover the original avatar's blonde temple hair without covering the photo face.
- for(const side of [-1,1]){
-  createGrid(side<0?'RoroHijabLeftFaceFrame':'RoroHijabRightFaceFrame',26,7,(u,v)=>{
-   const z=1.704-.315*v;
-   const innerX=.079+.008*v,outerX=.104+.018*v;
-   const x=side*(innerX+(outerX-innerX)*u);
-   const y=.112+.018*Math.sin(u*Math.PI)+.008*Math.cos(v*4*Math.PI);
-   return V3(x,y,z);
-  },v=>v<.15?[head,neck,0,0,.78,.22,0,0]:v<.72?[head,neck,0,0,.34,.66,0,0]:[neck,spine2,spine1,0,.35,.50,.15,0]);
- }
 }
 function applyDoctorReferenceLook(model,B){
  if(model.getObjectByName('RoroPhotoFaceOverlay')&&model.getObjectByName('RoroHijabCap'))return;
@@ -4303,7 +4332,7 @@ function person(n,height,x,z,turn){
        return new T.MeshPhysicalMaterial({name:sourceMaterial.name,map:tx,roughness:.52,metalness:0,sheen:.32,sheenRoughness:.6,sheenColor:new T.Color('#ffccb8'),clearcoat:.06,envMapIntensity:.8,side:sourceMaterial.side});
       }
       if(alpha){
-       return new T.MeshStandardMaterial({name:sourceMaterial.name,map:tx,roughness:.45,metalness:0,transparent:true,alphaTest:.35,envMapIntensity:.85,side:sourceMaterial.side});
+       return new T.MeshStandardMaterial({name:sourceMaterial.name,map:tx,color:n==='roro'?new T.Color('#10192d'):new T.Color('#ffffff'),roughness:.45,metalness:0,transparent:true,alphaTest:.35,envMapIntensity:.85,side:sourceMaterial.side});
       }
       return new T.MeshStandardMaterial({name:sourceMaterial.name,map:tx,roughness:.88,metalness:.02,envMapIntensity:.55,side:sourceMaterial.side});
      };
