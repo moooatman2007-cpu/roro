@@ -281,16 +281,35 @@ describe("Roro clinic learning game", () => {
     expect(html).toContain("n==='roro'&&part==='body'?'roro_body_custom.svg'");
     const faceAsset = readFileSync(resolve(process.cwd(), "public/clinic/assets/roro_face_reference.svg"), "utf8");
     const bodyAsset = readFileSync(resolve(process.cwd(), "public/clinic/assets/roro_body_custom.svg"), "utf8");
-    expect(faceAsset).toContain("../../review-images/doctor-reference/WhatsApp%20Image%202026-12-25%20at%2012.35.28%20AM.jpeg");
+    expect(faceAsset).toContain("data:image/jpeg;base64,");
     expect(faceAsset).toContain('mask="url(#faceSilhouette)"');
     expect(faceAsset).toContain('viewBox="75 90 570 770"');
     expect(faceAsset).toContain("M360 145");
     expect(html).toContain("const cheekWidth=1.46+0.08*Math.exp");
     expect(html).toContain("poseHandToDesk(B,'L',V3(deskCenter.x+.13,deskTop,deskBack))");
     expect(bodyAsset).toContain("url(#hound)");
-    expect(bodyAsset).toContain("../../review-images/doctor-reference/WhatsApp%20Image%202026-12-25%20at%2012.35.28%20AM.jpeg");
+    expect(bodyAsset).toContain("data:image/jpeg;base64,");
     expect(bodyAsset).toContain('fill="#10192d"');
     expect(bodyAsset).toContain("#111a2d");
   });
+
+  it("embeds reference photos inside SVG textures so Three.js can render them without external image loads", () => {
+    const faceAsset = readFileSync(resolve(process.cwd(), "public/clinic/assets/roro_face_reference.svg"), "utf8");
+    const bodyAsset = readFileSync(resolve(process.cwd(), "public/clinic/assets/roro_body_custom.svg"), "utf8");
+    expect(faceAsset).toContain("data:image/jpeg;base64,");
+    expect(bodyAsset).toContain("data:image/jpeg;base64,");
+    expect(faceAsset).not.toContain("../../review-images/doctor-reference/");
+    expect(bodyAsset).not.toContain("../../review-images/doctor-reference/");
+  });
+
+  it("covers the original blonde scalp with a cap sampled from the same skinned head mesh", () => {
+    expect(html).toContain("function createDoctorHijab(model,B)");
+    expect(html).toContain("const topScalp=cz>1.635");
+    expect(html).toContain("const scalp=bindDoctorOverlay(source,capGeometry,hijabMaterial,'RoroHijabCap')");
+    expect(html).toContain("RoroHijabFrontDrape");
+    expect(html).toContain("RoroHijabLeftFaceFrame");
+    expect(html).toContain("color:n==='roro'?new T.Color('#10192d')");
+  });
+
 
 });
