@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
+import * as ts from "typescript";
 
 const html = readFileSync(resolve(process.cwd(), "public/clinic/index.html"), "utf8");
 
@@ -358,7 +359,11 @@ describe("Roro clinic learning game", () => {
     expect(headModule).toContain("RoroFaceDepthBack");
     expect(headModule).toContain("RoroHairPartLeft");
     expect(headModule).toContain("RoroHairPartRight");
-    expect(headModule).toContain("emissiveIntensity: 0.025");
+    expect(headModule).toContain("emissiveIntensity: 0.008");
+    expect(headModule).toContain("const rx = 0.100");
+    expect(headModule).toContain("const ry = 0.126");
+    expect(headModule).toContain("return value * 0.94");
+    expect(headModule).toContain("return value - 0.042");
     const faceData = JSON.parse(readFileSync(resolve(process.cwd(), "public/clinic/assets/roro_face3d.json"), "utf8"));
     expect(faceData.pos.length / 3).toBe(504);
     expect(faceData.idx.length / 3).toBe(926);
@@ -376,8 +381,8 @@ describe("Roro clinic learning game", () => {
     expect(headModule).toContain("headIndex, neckIndex, spineIndex");
     expect(headModule).toContain("const drapeColumns = jawSourceIndices.length");
     expect(headModule).toContain("const jawSourceIndices = data.rim.slice(5, 31).reverse()");
-    expect(headModule).toContain("addScaledVector(up, -0.38)");
-    expect(headModule).toContain("addScaledVector(right, s * 0.36)");
+    expect(headModule).toContain("addScaledVector(up, -0.30)");
+    expect(headModule).toContain("addScaledVector(right, s * 0.24)");
     expect(headModule).toContain("RoroContinuousHijab");
     expect(headModule).toContain("weaveTexture");
     expect(headModule).not.toContain("T.TorusGeometry");
@@ -411,6 +416,27 @@ describe("Roro clinic learning game", () => {
     expect(html).toContain("doctor.base={};doctor.motionQ={}");
     expect(html).toContain("base:cloneRigPose(doctor.base)");
     expect(html).toContain("doctor.base=cloneRigPose(doctor.officeHome.base)");
+  });
+
+  it("provides an interactive full-body 360-degree preview using the same Dr. Roro rig and head assets", () => {
+    const preview = readFileSync(resolve(process.cwd(), "public/clinic/character-preview.html"), "utf8");
+    expect(preview).toContain("new URL('roro.glb', ASSET_BASE)");
+    expect(preview).toContain('"three":"./assets/vendor/three.module.js"');
+    expect(preview).toContain("roro_body_custom.svg");
+    expect(preview).toContain("headModule.fillRoroHead(");
+    expect(preview).toContain("pointermove");
+    expect(preview).toContain("wheel");
+    expect(preview).toContain("اسحب لتدوير الشخصية");
+    const moduleScript = preview.match(/<script type="module">([\s\S]*?)<\/script>/);
+    expect(moduleScript).not.toBeNull();
+    const transpiled = ts.transpileModule(moduleScript?.[1] ?? "", {
+      compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
+      reportDiagnostics: true,
+    });
+    const syntaxErrors = (transpiled.diagnostics ?? []).filter(
+      diagnostic => diagnostic.category === ts.DiagnosticCategory.Error,
+    );
+    expect(syntaxErrors).toEqual([]);
   });
 
 });
