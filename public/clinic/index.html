@@ -4490,10 +4490,7 @@ function dressDrRoro(m,B){
  }
 }
 function applyDoctorReferenceLook(model,B){
- if(model.getObjectByName('RoroPhotoFaceOverlay')&&model.getObjectByName('RoroHijabCap'))return;
- // Apply the face texture and hijab as skinned 3D meshes following the real head surface.
- createDoctorPhotoFace(model);
- createDoctorHijab(model,B);
+ dressDrRoro(model,B);
 }
 
 function person(n,height,x,z,turn){
