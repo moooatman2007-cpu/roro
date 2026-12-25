@@ -2952,6 +2952,9 @@ function syncDoctorOfficePresence(room){
   // Put the seated doctor behind the executive desk; its scale and seated arm pose match this desk.
   doctor.root.position.set(9.3,0,-1.25);
   doctor.root.rotation.set(0,0,0);
+  // The head texture is projected onto the source head mesh's local +Y-facing surface.
+  // Aim that verified front axis at the patient-side camera instead of assuming the GLB yaw.
+  faceRigTowardWorldPoint(doctor,V3(9.2,1.2,3.05));
  }else{
   doctor.root.position.copy(doctor.officeHome.root);
   doctor.model.position.copy(doctor.officeHome.model);
@@ -2959,6 +2962,21 @@ function syncDoctorOfficePresence(room){
  }
  doctor.root.updateWorldMatrix(true,true);
  doctor.model.updateWorldMatrix(true,true);
+}
+function faceRigTowardWorldPoint(h,target){
+ if(!h?.root||!h?.model||!h?.B?.Head||!target)return;
+ const headMesh=findDoctorSkinnedMesh(h.model,'head');
+ h.root.updateWorldMatrix(true,true);
+ const origin=h.root.getWorldPosition(V3());
+ // createDoctorPhotoFace selects the front of this exact mesh with normal.y > 0.08.
+ const forward=V3(0,1,0).transformDirection(headMesh.matrixWorld);
+ const desired=target.clone().sub(origin);
+ forward.y=0;desired.y=0;
+ if(forward.lengthSq()<.0001||desired.lengthSq()<.0001)return;
+ forward.normalize();desired.normalize();
+ const yawDelta=Math.atan2(forward.z*desired.x-forward.x*desired.z,forward.dot(desired));
+ h.root.rotation.y+=yawDelta;
+ h.root.updateWorldMatrix(true,true);
 }
 function setClinicRoom(room){
  const changed=buildingRoom!==room;
