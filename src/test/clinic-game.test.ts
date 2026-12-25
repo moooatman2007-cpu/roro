@@ -300,7 +300,7 @@ describe("Roro clinic learning game", () => {
     expect(faceAsset).toContain('viewBox="75 90 570 770"');
     expect(faceAsset).toContain("M360 145");
     expect(html).toContain("const cheekWidth=1.46+0.08*Math.exp");
-    expect(html).toContain("poseRoroHandToDesk(B,'L',V3(deskCenter.x+.20,deskTop,deskBack+.018))");
+    expect(html).toContain("poseRoroHandToDesk(B,'L',V3(deskCenter.x+.16,deskTop,deskBack+.035))");
     expect(bodyAsset).toContain("url(#hound)");
     expect(bodyAsset).toContain("data:image/jpeg;base64,");
     expect(bodyAsset).toContain('fill="#10192d"');
@@ -379,8 +379,8 @@ describe("Roro clinic learning game", () => {
     expect(headModule).toContain("weaveTexture");
     expect(headModule).not.toContain("T.TorusGeometry");
     expect(headModule).not.toContain("T.CylinderGeometry");
-    expect(html).toContain("poseRoroHandToDesk(doctor.B,'L',V3(deskCenter.x+.20,deskTop,deskBack+.018))");
-    expect(html).toContain("poseRoroHandToDesk(doctor.B,'R',V3(deskCenter.x-.20,deskTop,deskBack+.018))");
+    expect(html).toContain("poseRoroHandToDesk(doctor.B,'L',V3(deskCenter.x+.16,deskTop,deskBack+.035))");
+    expect(html).toContain("poseRoroHandToDesk(doctor.B,'R',V3(deskCenter.x-.16,deskTop,deskBack+.035))");
     expect(html).toContain("const elbowTarget=shoulder.clone().addScaledVector(direction,along).addScaledVector(normal,height*.76)");
   });
 
@@ -389,7 +389,7 @@ describe("Roro clinic learning game", () => {
     expect(speech).toContain("headRoot.name = 'RoroSculptedHead'");
     expect(speech).toContain("module.fillRoroHead(T, headRoot, B.Neck, hijabMat, CLINIC_ASSET_BASE, roroInteractiveTargets, m, B)");
     expect(speech).toContain("function poseRoroHandToDesk(B,side,target)");
-    expect(speech).toContain("poseRoroHandToDesk(B, 'L', V3(deskCenter.x + 0.21, deskTop, deskBack + 0.018))");
+    expect(speech).toContain("poseRoroHandToDesk(B, 'L', V3(deskCenter.x + 0.17, deskTop, deskBack + 0.035))");
     expect(speech).toContain("poseRoroHandToDesk(B, 'R', V3(deskCenter.x - 0.21, deskTop, deskBack + 0.018))");
     expect(speech).not.toContain("new T.TorusGeometry(0.082, 0.011, 14, 32)");
     expect(speech).not.toContain("new T.CylinderGeometry(0.068, 0.018, 0.155");
@@ -403,8 +403,8 @@ describe("Roro clinic learning game", () => {
     expect(html).toContain("const forward=feature.sub(head)");
     expect(html).toContain("faceRigTowardWorldPoint(doctor,V3(9.2,1.2,3.05))");
     expect(html).toContain("const officeDeskTop=rounded(officeGroup,2.45,1.1,.12");
-    expect(html).toContain("poseRoroHandToDesk(doctor.B,'L',V3(deskCenter.x+.20,deskTop,deskBack+.018))");
-    expect(html).toContain("poseRoroHandToDesk(doctor.B,'R',V3(deskCenter.x-.20,deskTop,deskBack+.018))");
+    expect(html).toContain("poseRoroHandToDesk(doctor.B,'L',V3(deskCenter.x+.16,deskTop,deskBack+.035))");
+    expect(html).toContain("poseRoroHandToDesk(doctor.B,'R',V3(deskCenter.x-.16,deskTop,deskBack+.035))");
     expect(html).toContain("doctor.base={};doctor.motionQ={}");
     expect(html).toContain("base:cloneRigPose(doctor.base)");
     expect(html).toContain("doctor.base=cloneRigPose(doctor.officeHome.base)");
