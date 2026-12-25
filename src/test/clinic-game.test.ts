@@ -260,7 +260,8 @@ describe("Roro clinic learning game", () => {
     expect(html).toContain("function createDoctorPhotoFace(model)");
     expect(html).toContain("function findDoctorSkinnedMesh(model,materialPart='head')");
     expect(html).toContain("const source=findDoctorSkinnedMesh(model,'head'),geo=source.geometry");
-    expect(html).toContain("const end=index.count");
+    expect(html).toContain("const headGroup=geo.groups?.find(group=>group.materialIndex===1)");
+    expect(html).toContain("const end=Math.min(index.count,headGroup.start+headGroup.count)");
     expect(html).not.toContain("geo.groups?.find(group=>group.materialIndex===1)");
     expect(html).toContain("function bindDoctorOverlay(sourceMesh,geometry,material,name)");
     expect(html).toContain("sourceMesh.skeleton,sourceMesh.bindMatrix.clone()");
