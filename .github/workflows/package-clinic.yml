@@ -1,0 +1,66 @@
+name: Prepare clinic upload ZIP
+
+on:
+  push:
+    branches:
+      - clinic-package-ready-20261225
+    paths:
+      - '.github/workflows/package-clinic.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  package-clinic:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the latest main branch
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Build and validate the clinic ZIP
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/clinic-package
+          cp -a public/clinic /tmp/clinic-package/clinic
+          cd /tmp/clinic-package
+          zip -qr "$GITHUB_WORKSPACE/clinic-roro.zip" clinic
+          python3 - <<'PY'
+          from zipfile import ZipFile
+          from pathlib import Path
+          archive = Path("clinic-roro.zip")
+          required = [
+              "clinic/index.html",
+              "clinic/speech/index.html",
+              "clinic/assets/vendor/three.module.js",
+              "clinic/assets/vendor/loaders/GLTFLoader.js",
+              "clinic/assets/roro.glb",
+              "clinic/assets/selim.glb",
+              "clinic/assets/mariam.glb",
+              "clinic/assets/youssef.glb",
+              "clinic/assets/parent.glb",
+              "clinic/assets/father.glb",
+              "clinic/assets/roro_body_custom.svg",
+              "clinic/assets/roro_face_reference.svg",
+          ]
+          with ZipFile(archive) as z:
+              bad = z.testzip()
+              if bad:
+                  raise SystemExit(f"ZIP integrity failure: {bad}")
+              names = set(z.namelist())
+              missing = [name for name in required if name not in names]
+              if missing:
+                  raise SystemExit("Missing required files: " + ", ".join(missing))
+          print(f"Validated {archive.stat().st_size} bytes")
+          print(f"ZIP entries: {len(names)}")
+          PY
+
+      - name: Upload the ready-to-download ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: clinic-roro
+          path: clinic-roro.zip
+          if-no-files-found: error
+          retention-days: 7
