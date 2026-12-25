@@ -43,6 +43,24 @@ await page.route('**/clinic/index.html*', async route => {
      return [p.x,p.y-0.16,p.z];
     };
     window.__roroQaOrbitSnapshot=()=>({yaw:roroOrbitYaw,pitch:roroOrbitPitch,preset:camPreset,room:buildingRoom});
+    window.__roroQaSetSpeaker=actor=>{activeSpeaker=actor;};
+    window.__roroQaGetRigSnapshot=()=>{
+     const d=H.roro,patch=S.getObjectByName('RoroReferenceFacePatch');
+     const weights=patch?.geometry?.getAttribute('skinWeight');
+     let jawWeightedVertices=0;
+     if(weights)for(let i=0;i<weights.count;i++)if(weights.getY(i)>.01)jawWeightedVertices++;
+     const point=b=>{const p=b.getWorldPosition(V3());return [p.x,p.y,p.z];};
+     return {
+      poseMode:d.poseMode,
+      faceSkinned:!!patch?.isSkinnedMesh,
+      jawWeightedVertices,
+      headQuaternion:d.B.Head.quaternion.toArray(),
+      jawQuaternion:d.B.MJaw.quaternion.toArray(),
+      spineQuaternion:d.B.Spine1.quaternion.toArray(),
+      rightHand:point(d.B.RHand),
+      leftHand:point(d.B.LHand)
+     };
+    };
    }
   `);
 
@@ -167,7 +185,8 @@ try {
     { name: '01-front', position: [x, y + 0.08, z + 3.15] },
     { name: '02-three-quarter-left', position: [x - 2.05, y + 0.08, z + 2.55] },
     { name: '03-three-quarter-right', position: [x + 2.05, y + 0.08, z + 2.55] },
-    { name: '04-side', position: [x + 3.25, y + 0.08, z + 0.08] }
+    { name: '04-side', position: [x + 3.25, y + 0.08, z + 0.08] },
+    { name: '05-back', position: [x, y + 0.08, z - 3.15] }
   ];
   const canvas = page.locator('#v canvas');
   await canvas.waitFor({ state: 'visible', timeout: 30000 });
@@ -191,6 +210,24 @@ try {
   await page.evaluate(status => {
     window.__roroQaReport = status;
   }, status);
+  const restingPose = await page.evaluate(() => window.__roroQaGetRigSnapshot());
+  if (restingPose.poseMode !== 'seated') throw new Error('Dr. Roro did not load in the seated office pose');
+  if (!restingPose.faceSkinned || restingPose.jawWeightedVertices < 10) {
+    throw new Error('Dr. Roro facial mesh is not skinned to the jaw');
+  }
+  await page.evaluate(() => window.__roroQaSetSpeaker('roro'));
+  await page.waitForTimeout(850);
+  const speakingPose = await page.evaluate(() => window.__roroQaGetRigSnapshot());
+  await page.evaluate(() => window.__roroQaSetSpeaker('none'));
+  const distance = (a,b) => Math.sqrt(a.reduce((sum,value,index)=>sum+(value-b[index])**2,0));
+  const handMotion = distance(restingPose.rightHand,speakingPose.rightHand);
+  if (distance(restingPose.jawQuaternion,speakingPose.jawQuaternion) < 0.008) throw new Error('Dr. Roro jaw did not move while speaking');
+  if (handMotion < 0.004) throw new Error('Dr. Roro right hand/arm did not move while speaking');
+  console.log('[qa] seated rig, jaw skinning and doctor speech motion passed:', JSON.stringify({
+    pose: restingPose.poseMode,
+    jawWeightedVertices: restingPose.jawWeightedVertices,
+    handMotion
+  }));
   await assertOrbitDrag(page, '__roroQaOrbitSnapshot', 'psychology clinic');
 
   console.log('[qa] opening speech clinic');
@@ -218,7 +255,8 @@ try {
     { name: 'speech-01-front', position: [sx, sy + 0.08, sz + 3.15] },
     { name: 'speech-02-three-quarter-left', position: [sx - 2.05, sy + 0.08, sz + 2.55] },
     { name: 'speech-03-three-quarter-right', position: [sx + 2.05, sy + 0.08, sz + 2.55] },
-    { name: 'speech-04-side', position: [sx + 3.25, sy + 0.08, sz + 0.08] }
+    { name: 'speech-04-side', position: [sx + 3.25, sy + 0.08, sz + 0.08] },
+    { name: 'speech-05-back', position: [sx, sy + 0.08, sz - 3.15] }
   ];
   const speechCanvas = page.locator('#v canvas');
   await speechCanvas.waitFor({ state: 'visible', timeout: 30000 });
