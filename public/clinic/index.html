@@ -4322,10 +4322,45 @@ function createDoctorHijab(model,B){
   return V3(across*width,-.155-fold,1.69-.92*v);
  },drapeWeights);
 }
+function dressDrRoro(m,B){
+ if(!B.Head||!B.Neck||!B.Spine2||m.getObjectByName('RoroHijabCap'))return;
+ m.updateWorldMatrix(true,true);
+ const hijabMat=new T.MeshPhysicalMaterial({color:'#111216',roughness:.94,metalness:.01,sheen:.18,sheenRoughness:.82,sheenColor:new T.Color('#22252d'),side:T.DoubleSide});
+ const headP=B.Head.getWorldPosition(V3()),neckP=B.Neck.getWorldPosition(V3()),spineP=B.Spine2.getWorldPosition(V3());
+ const hoodGeo=new T.SphereGeometry(.099,36,26),posAttr=hoodGeo.attributes.position;
+ for(let i=0;i<posAttr.count;i++){
+  let x=posAttr.getX(i),y=posAttr.getY(i),z=posAttr.getZ(i);
+  x*=1.02;y*=1.05;
+  if(z<-.02){z*=1.24;y-=.008;}
+  if(z>.005){
+   const nx=x/.062,ny=(y+.008)/.076,r2=nx*nx+ny*ny;
+   if(r2<1.0){const push=Math.sqrt(1.0-r2);z=Math.min(z,.002-push*.026);x*=1.0+push*.08;}
+   else z*=.90;
+  }
+  posAttr.setXYZ(i,x,y,z);
+ }
+ hoodGeo.computeVertexNormals();
+ const hood=new T.Mesh(hoodGeo,hijabMat);hood.name='RoroHijabCap';hood.position.set(headP.x,headP.y+.091,headP.z+.002);hood.castShadow=true;B.Head.attach(hood);
+ const fold1=new T.Mesh(new T.TorusGeometry(.066,.011,14,32),hijabMat);fold1.position.set(neckP.x,neckP.y+.004,neckP.z+.030);fold1.rotation.set(Math.PI*.46,0,.05);fold1.scale.set(1.04,1.14,.85);fold1.castShadow=true;B.Neck.attach(fold1);
+ const fold2=new T.Mesh(new T.TorusGeometry(.072,.011,14,32),hijabMat);fold2.position.set(neckP.x,neckP.y-.018,neckP.z+.035);fold2.rotation.set(Math.PI*.40,0,-.04);fold2.scale.set(1.08,1.20,.82);fold2.castShadow=true;B.Neck.attach(fold2);
+ const drape=new T.Mesh(new T.CylinderGeometry(.060,.014,.14,18,1,false,-Math.PI*.36,Math.PI*.72),hijabMat);drape.position.set(spineP.x,spineP.y+.108,spineP.z+.056);drape.rotation.x=.18;drape.scale.set(1.22,1.0,.65);drape.castShadow=true;B.Spine2.attach(drape);
+ const htCanvas=document.createElement('canvas');htCanvas.width=64;htCanvas.height=64;
+ const hg=htCanvas.getContext('2d'),pat=[[1,1,0,0],[1,0,1,0],[0,1,1,1],[0,0,1,0]];
+ for(let py=0;py<64;py+=4)for(let px=0;px<64;px+=4){hg.fillStyle=pat[(py>>2)&3][(px>>2)&3]?'#eaecef':'#16181d';hg.fillRect(px,py,4,4);}
+ const htTex=new T.CanvasTexture(htCanvas);htTex.wrapS=htTex.wrapT=T.RepeatWrapping;htTex.repeat.set(2,4);htTex.colorSpace=T.SRGBColorSpace;
+ const lapelMat=new T.MeshStandardMaterial({map:htTex,roughness:.85,metalness:.02});
+ for(const side of[-1,1]){const lapel=new T.Mesh(new T.BoxGeometry(.032,.145,.012),lapelMat);lapel.position.set(spineP.x+side*.048,spineP.y+.065,spineP.z+.095);lapel.rotation.set(-.18,side*.22,side*-.24);lapel.castShadow=true;B.Spine2.attach(lapel);}
+ if(B.LForearm&&B.LHand){
+  const faP=B.LForearm.getWorldPosition(V3()),haP=B.LHand.getWorldPosition(V3()),wristP=faP.clone().lerp(haP,.84),armDir=haP.clone().sub(faP).normalize();
+  const wg=new T.Group();wg.position.copy(wristP);wg.quaternion.setFromUnitVectors(V3(0,1,0),armDir);
+  const sMat=new T.MeshStandardMaterial({color:'#dce0e6',metalness:.88,roughness:.22}),dMat=new T.MeshStandardMaterial({color:'#f7f8fa',metalness:.1,roughness:.35});
+  const strap=new T.Mesh(new T.CylinderGeometry(.027,.027,.014,18),sMat),bezel=new T.Mesh(new T.CylinderGeometry(.014,.014,.006,18),sMat),dial=new T.Mesh(new T.CylinderGeometry(.011,.011,.007,18),dMat);
+  bezel.position.set(0,0,.026);bezel.rotation.x=Math.PI/2;dial.position.set(0,0,.0265);dial.rotation.x=Math.PI/2;
+  wg.add(strap,bezel,dial);B.LForearm.attach(wg);
+ }
+}
 function applyDoctorReferenceLook(model,B){
- if(model.getObjectByName('RoroPhotoFaceOverlay')&&model.getObjectByName('RoroHijabCap'))return;
- createDoctorPhotoFace(model);
- createDoctorHijab(model,B);
+ dressDrRoro(model,B);
 }
 
 function person(n,height,x,z,turn){
@@ -4344,7 +4379,9 @@ function person(n,height,x,z,turn){
       const tx=new T.TextureLoader().load(textureUrl,undefined,undefined,error=>console.warn('Clinic character texture failed:',n,part,error));
       tx.flipY=false;tx.colorSpace=T.SRGBColorSpace;tx.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy());
       if(part==='head'){
-       return new T.MeshPhysicalMaterial({name:sourceMaterial.name,map:tx,roughness:.52,metalness:0,sheen:.32,sheenRoughness:.6,sheenColor:new T.Color('#ffccb8'),clearcoat:.06,envMapIntensity:.8,side:sourceMaterial.side});
+       return n==='roro'
+        ? new T.MeshStandardMaterial({name:sourceMaterial.name,map:tx,roughness:.68,metalness:0,envMapIntensity:.55,side:sourceMaterial.side})
+        : new T.MeshPhysicalMaterial({name:sourceMaterial.name,map:tx,roughness:.52,metalness:0,sheen:.32,sheenRoughness:.6,sheenColor:new T.Color('#ffccb8'),clearcoat:.06,envMapIntensity:.8,side:sourceMaterial.side});
       }
       if(alpha){
        return new T.MeshStandardMaterial({name:sourceMaterial.name,map:tx,color:n==='roro'?new T.Color('#10192d'):new T.Color('#ffffff'),roughness:.45,metalness:0,transparent:true,alphaTest:.35,envMapIntensity:.85,side:sourceMaterial.side});
@@ -4370,7 +4407,6 @@ function person(n,height,x,z,turn){
    const modelHeight=y('Head')-y('LFoot');
    if(!Number.isFinite(modelHeight)||modelHeight<=0)throw new Error('أبعاد مجسم الشخصية غير صالحة');
    
-const k=height/(modelHeight*1.17);m.scale.multiplyScalar(k);
 let doctorReferenceLookApplied=false;
 if(n==='roro'){
  try{
@@ -4382,6 +4418,7 @@ if(n==='roro'){
   if(status){status.textContent='تعذر تطبيق مظهر الدكتورة: '+window.__clinicDoctorLookError;status.classList.add('scene-status-error');status.hidden=false;}
  }
 }
+const k=height/(modelHeight*1.17);m.scale.multiplyScalar(k);
 const standingBase={};
 for(const boneName in B)standingBase[boneName]={q:B[boneName].quaternion.clone(),p:B[boneName].position.clone()};
 const standingModelPosition=m.position.clone();
