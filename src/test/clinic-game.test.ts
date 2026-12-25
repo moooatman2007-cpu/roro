@@ -339,27 +339,31 @@ describe("Roro clinic learning game", () => {
   });
 
 
-  it("routes the doctor's appearance through the sculpted 3D head and the masked reference-face texture", () => {
+  it("uses the GLB rig's measured +Z anatomical front for the sculpted face and photo patch", () => {
     const appearanceRoute = html.slice(html.indexOf("function applyDoctorReferenceLook(model,B)"), html.indexOf("function person("));
     expect(appearanceRoute).toContain("dressDrRoro(model,B)");
     expect(appearanceRoute).not.toContain("createDoctorPhotoFace(model)");
-    expect(html).toContain("headGeo.rotateY(Math.PI / 2)");
+    expect(html).toContain("headGeo.computeVertexNormals()");
     expect(html).toContain("new URL('roro_face_reference.svg', CLINIC_ASSET_BASE)");
     expect(html).toContain("RoroReferenceFacePatch");
-    expect(html).toContain("faceGeo.rotateY(Math.PI / 2)");
+    expect(html).not.toContain("headGeo.rotateY(Math.PI / 2)");
+    expect(html).not.toContain("faceGeo.rotateY(Math.PI / 2)");
+    expect(html).toContain("headMesh.position.set(headP.x, headP.y + 0.098, headP.z + 0.006)");
   });
 
-  it("aligns the face, hijab opening, folds, and lapels to the rig's anatomical +X front", () => {
-    expect(html).toContain("outerHoodGeo.rotateY(Math.PI / 2)");
-    expect(html).toContain("fold.position.set(neckP.x+rz,neckP.y+ry,neckP.z)");
-    expect(html).toContain("drape.position.set(spineP.x+.065,spineP.y+.102,spineP.z)");
-    expect(html).toContain("lapel.position.set(spineP.x+.095,spineP.y+.065,spineP.z+side*.048)");
-    expect(html).toContain("lapel.rotation.set(-.18,Math.PI/2+side*.22,side*-.24)");
+  it("keeps the hijab opening, scarf folds, drape, and blazer lapels on the rig's +Z front", () => {
+    expect(html).not.toContain("outerHoodGeo.rotateY(Math.PI / 2)");
+    expect(html).toContain("fold.position.set(neckP.x,neckP.y+ry,neckP.z+rz)");
+    expect(html).toContain("drape.position.set(spineP.x,spineP.y+.102,spineP.z+.055)");
+    expect(html).toContain("lapel.position.set(spineP.x+side*.048,spineP.y+.065,spineP.z+.095)");
+    expect(html).toContain("lapel.rotation.set(-.18,side*.22,side*-.24)");
+    expect(html).toContain("poseHandToDesk(doctor.B,'L',V3(deskCenter.x+.24,deskTop,deskBack))");
+    expect(html).toContain("poseHandToDesk(doctor.B,'R',V3(deskCenter.x-.24,deskTop,deskBack))");
     const speech = readFileSync(resolve(process.cwd(), "public/clinic/speech/index.html"), "utf8");
-    expect(speech).toContain("headGeo.rotateY(Math.PI / 2)");
+    expect(speech).not.toContain("headGeo.rotateY(Math.PI / 2)");
     expect(speech).toContain("RoroReferenceFacePatch");
-    expect(speech).toContain("outerHoodGeo.rotateY(Math.PI / 2)");
-    expect(speech).toContain("drape.position.set(spineP.x + 0.065, spineP.y + 0.102, spineP.z)");
+    expect(speech).not.toContain("outerHoodGeo.rotateY(Math.PI / 2)");
+    expect(speech).toContain("drape.position.set(spineP.x, spineP.y + 0.102, spineP.z + 0.055)");
   });
 
 
