@@ -82,9 +82,9 @@ export async function fillRoroHead(T, head, neckBone, hijabMat, base, targets, m
   // Add a shallow skin backing and a closed rim. This gives the cheek and jaw a real side profile.
   const backPositions = facePositions.map((value, index) => {
     const axis = index % 3;
-    if (axis === 0) return value * 0.992;
+    if (axis === 0) return value * 0.982;
     if (axis === 1) return value * 0.99;
-    return value - 0.02;
+    return value - 0.034;
   });
   const reverseIndices = [];
   for (let i = 0; i < data.idx.length; i += 3) {
@@ -116,7 +116,7 @@ export async function fillRoroHead(T, head, neckBone, hijabMat, base, targets, m
     edgeIndices.push(a, a + 2, a + 1, a + 1, a + 2, a + 3);
   }
   const faceEdgeMaterial = new T.MeshStandardMaterial({
-    color: '#806057',
+    color: '#a17a6d',
     roughness: 0.88,
     metalness: 0,
     side: T.DoubleSide
@@ -253,7 +253,7 @@ export async function fillRoroHead(T, head, neckBone, hijabMat, base, targets, m
       const point = faceRim[column];
       let vertex;
       if (row === 0) {
-        vertex = point.clone().add(new T.Vector3(0, 0, -0.001));
+        vertex = point.clone().add(new T.Vector3(0, 0, 0.002));
       } else {
         const angle = Math.atan2(point.y / ry, point.x / rx);
         // Match the cap start to the face-rim depth, then sweep the fabric behind the face.
@@ -297,8 +297,8 @@ export async function fillRoroHead(T, head, neckBone, hijabMat, base, targets, m
   const forward = new T.Vector3(0, 0, 1).transformDirection(model.matrixWorld);
   const spineWorld = bones.Spine2.getWorldPosition(new T.Vector3());
   const chestCenter = spineWorld.clone()
-    .addScaledVector(up, -0.145)
-    .addScaledVector(forward, 0.17);
+    .addScaledVector(up, -0.26)
+    .addScaledVector(forward, 0.18);
 
   for (let row = 0; row <= drapeRows; row++) {
     const t = row / drapeRows;
@@ -319,7 +319,7 @@ export async function fillRoroHead(T, head, neckBone, hijabMat, base, targets, m
         );
         const topWorld = sourceSkinnedMesh.localToWorld(topLocal);
         const bottomWorld = chestCenter.clone()
-           .addScaledVector(right, s * 0.345)
+           .addScaledVector(right, s * 0.36)
           .addScaledVector(up, -0.018 + 0.034 * Math.abs(s))
           .addScaledVector(forward, 0.018 * (1 - Math.abs(s)));
 
