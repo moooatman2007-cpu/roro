@@ -226,11 +226,7 @@ try {
   await page.waitForTimeout(850);
   const speakingSamples = [];
   for(let sample=0;sample<8;sample++){
-    const pose=await page.evaluate(() => {
-      liveHumans(clock.elapsedTime,.05);
-      return window.__roroQaGetRigSnapshot();
-    });
-    speakingSamples.push(pose);
+    speakingSamples.push(await page.evaluate(() => window.__roroQaGetRigSnapshot()));
     await page.waitForTimeout(60);
   }
   await page.evaluate(() => window.__roroQaSetSpeaker('none'));
