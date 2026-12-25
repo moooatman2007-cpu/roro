@@ -43,16 +43,21 @@ await page.route('**/clinic/index.html*', async route => {
    }
   `);
 
-  const cameraBlock = "C.position.set(curCamX+(calm?0:Math.sin(t*.12)*.022),curCamY,curCamZ);\\n C.lookAt(curLookX,curLookY,curLookZ);";
-  if (!html.includes(cameraBlock)) throw new Error('Could not locate the render-loop camera block for test-only view capture');
-  const cameraOverride = `if(window.__roroQaView){
+  const cameraPosition = "C.position.set(curCamX+(calm?0:Math.sin(t*.12)*.022),curCamY,curCamZ);";
+  const cameraLook = "C.lookAt(curLookX,curLookY,curLookZ);";
+  if (!html.includes(cameraPosition) || !html.includes(cameraLook)) {
+    throw new Error('Could not locate the render-loop camera statements for test-only view capture');
+  }
+  html = html.replace(cameraPosition, `if(window.__roroQaView){
    C.position.fromArray(window.__roroQaView.position);
-   C.lookAt(window.__roroQaView.target[0],window.__roroQaView.target[1],window.__roroQaView.target[2]);
   }else{
    C.position.set(curCamX+(calm?0:Math.sin(t*.12)*.022),curCamY,curCamZ);
+  }`);
+  html = html.replace(cameraLook, `if(window.__roroQaView){
+   C.lookAt(window.__roroQaView.target[0],window.__roroQaView.target[1],window.__roroQaView.target[2]);
+  }else{
    C.lookAt(curLookX,curLookY,curLookZ);
-  }`;
-  html = html.replace(cameraBlock, cameraOverride);
+  }`);
   await route.fulfill({ response, body: html });
 });
 
@@ -65,6 +70,7 @@ try {
   await page.locator('.cam-btn[data-cam="roro"]').click({ timeout: 20000 });
   await page.waitForFunction(
     () => window.__clinicDoctorLookApplied === true || Boolean(window.__clinicDoctorLookError),
+    undefined,
     { timeout: 90000 }
   );
   const status = await page.evaluate(() => ({
@@ -75,7 +81,7 @@ try {
   }));
   if (!status.applied) throw new Error('Dr. Roro head/hijab did not finish loading: ' + (status.error || 'unknown error'));
 
-  await page.waitForFunction(() => typeof window.__roroQaGetFocus === 'function', { timeout: 30000 });
+  await page.waitForFunction(() => typeof window.__roroQaGetFocus === 'function', undefined, { timeout: 30000 });
   await page.waitForTimeout(1200);
   const focus = await page.evaluate(() => window.__roroQaGetFocus());
   if (!Array.isArray(focus) || focus.length !== 3 || focus.some(v => !Number.isFinite(v))) {
