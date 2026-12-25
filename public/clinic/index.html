@@ -3985,6 +3985,16 @@ R.domElement.onpointerdown=e=>{
   lastToyFocusTime=performance.now();
   return;
  }
+ const roroHit=roroInteractiveTargets.length?ray.intersectObjects(roroInteractiveTargets,false)[0]:null;
+ if(roroHit){
+  roroInteractPulse=1.0;mood=Math.min(1,mood+.08);tone(659);
+  if(typeof camPreset!=='undefined'){
+   camPreset='roro';
+   document.querySelectorAll('.cam-btn').forEach(b=>b.classList.toggle('active',b.dataset.cam==='roro'));
+  }
+  showFloatingHeadBubble('roro','د. رورو','أهلاً بكِ! أنا د. رورو، جاهزة نبدأ الجلسة معاً 💙','doctor');
+  return;
+ }
  if(buildingRoom==='walk'){
   const floorHits=ray.intersectObjects(S.children,true).filter(hit=>hit.point&&hit.point.y<.12&&hit.point.y>-.2);
   if(floorHits.length&&e.detail===2){
@@ -3995,7 +4005,14 @@ R.domElement.onpointerdown=e=>{
  camDragActive=true;camDragStartX=e.clientX;camDragStartY=e.clientY;
 };
 window.addEventListener('pointermove',e=>{
- if(!camDragActive)return;
+ if(!camDragActive){
+  if(roroInteractiveTargets.length){
+   const r=R.domElement.getBoundingClientRect();
+   ray.setFromCamera(new T.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),C);
+   R.domElement.style.cursor=ray.intersectObjects(roroInteractiveTargets,false).length?'pointer':'';
+  }
+  return;
+ }
  if(buildingRoom==='walk'){
   const dx=e.clientX-camDragStartX,dy=e.clientY-camDragStartY;
   camDragStartX=e.clientX;camDragStartY=e.clientY;
@@ -4322,17 +4339,84 @@ function createDoctorHijab(model,B){
   return V3(across*width,-.155-fold,1.69-.92*v);
  },drapeWeights);
 }
+const roroInteractiveTargets=[];
+let roroInteractPulse=0,roroLids=null,roroHeadMesh=null;
 function dressDrRoro(m,B){
- if(!B.Head||m.getObjectByName('RoroPhotoCutoutSprite'))return;
+ if(!B.Head||!B.Spine2||m.getObjectByName('Roro3DHead'))return;
+ m.updateWorldMatrix(true,true);
  m.traverse(o=>{if(o.isMesh)o.visible=false;});
  const tex=new T.TextureLoader().load(new URL('roro_avatar_cutout.png',CLINIC_ASSET_BASE).href);
  tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy());
- const mat=new T.SpriteMaterial({map:tex,transparent:true,alphaTest:.08,depthWrite:true});
- const sprite=new T.Sprite(mat);
- sprite.name='RoroPhotoCutoutSprite';
- sprite.position.set(0,1.47,.06);
- sprite.scale.set(.75,1.24,1);
- m.parent.add(sprite);
+ const reliefMat=new T.MeshStandardMaterial({
+  map:tex,transparent:true,alphaTest:.12,roughness:.62,metalness:.02,
+  envMapIntensity:.55,side:T.DoubleSide
+ });
+ const headWorld=B.Head.getWorldPosition(V3()),spineWorld=B.Spine2.getWorldPosition(V3());
+ const totalW=.62,totalH=1.04,centerY=headWorld.y-.16,baseZ=.05;
+ // Helper to build a 3D sculpted relief mesh for a UV slice [vMin, vMax]
+ const makeRelief=(name,vMin,vMax,segX,segY,depthFn)=>{
+  const h=totalH*(vMax-vMin),yMid=centerY-totalH*.5+totalH*((vMin+vMax)*.5);
+  const geo=new T.PlaneGeometry(totalW,h,segX,segY);
+  const pos=geo.attributes.position,uv=geo.attributes.uv;
+  for(let i=0;i<pos.count;i++){
+   const u=uv.getX(i),v=vMin+uv.getY(i)*(vMax-vMin);
+   uv.setY(i,v);
+   const x=pos.getX(i),y=pos.getY(i);
+   pos.setZ(i,depthFn(x,y,u,v));
+  }
+  geo.computeVertexNormals();
+  const mesh=new T.Mesh(geo,reliefMat);
+  mesh.name=name;mesh.position.set(headWorld.x,yMid,headWorld.z+baseZ);mesh.castShadow=true;mesh.userData.roroInteractive=true;
+  roroInteractiveTargets.push(mesh);
+  return mesh;
+ };
+ // 1. 3D Sculpted Head + Hijab Cap + Chin attached to B.Head (v >= 0.68)
+ const headMesh=makeRelief('Roro3DHead',.68,1.0,40,32,(x,y,u,v)=>{
+  const nx=x/.112,ny=(y-.01)/.145,r2=nx*nx+ny*ny;
+  let z=.075+(r2<1.0?.075*Math.sqrt(1.0-r2):0);
+  // Nose bridge & tip protrusion
+  const nose=Math.exp(-Math.pow(x/.014,2)-Math.pow((y+.012)/.028,2));
+  z+=nose*.022;
+  // Rounded cheeks & chin
+  const cheeks=Math.exp(-Math.pow((Math.abs(x)-.035)/.024,2)-Math.pow((y+.030)/.026,2));
+  z+=cheeks*.011;
+  return z;
+ });
+ B.Head.attach(headMesh);
+ // Solid 3D black hijab back dome + bun attached to B.Head
+ const hijabBackMat=new T.MeshPhysicalMaterial({color:'#111216',roughness:.92,metalness:.01,sheen:.2,sheenRoughness:.8,sheenColor:new T.Color('#252830')});
+ const hijabBack=new T.Mesh(new T.SphereGeometry(.108,28,22),hijabBackMat);
+ hijabBack.scale.set(.95,1.20,.96);hijabBack.position.set(headWorld.x,headWorld.y+.055,headWorld.z-.018);
+ hijabBack.castShadow=true;hijabBack.userData.roroInteractive=true;roroInteractiveTargets.push(hijabBack);
+ B.Head.attach(hijabBack);
+ // Natural 3D blinking eyelids attached to B.Head
+ const lidMat=new T.MeshStandardMaterial({color:'#e5bdb0',roughness:.68,metalness:0});
+ const lids=[];
+ for(const ex of[-.036,.036]){
+  const lid=new T.Mesh(new T.PlaneGeometry(.028,.015),lidMat);
+  lid.position.set(headWorld.x+ex,headWorld.y+.068,headWorld.z+.118);
+  lid.scale.y=.05;lid.visible=false;B.Head.attach(lid);lids.push(lid);
+ }
+ // 2. 3D Sculpted Torso + Blazer + Folded Hands attached to B.Spine2 (v <= 0.68)
+ const torsoMesh=makeRelief('Roro3DTorso',0,.68,44,40,(x,y,u,v)=>{
+  const nx=T.MathUtils.clamp(x/.30,-1,1);
+  let z=.068*Math.cos(nx*Math.PI*.48);
+  const chest=Math.exp(-Math.pow(x/.12,2)-Math.pow((y-.07)/.15,2));
+  const hands=Math.exp(-Math.pow(x/.18,2)-Math.pow((y+.22)/.12,2));
+  z+=chest*.018+hands*.042;
+  return z;
+ });
+ B.Spine2.attach(torsoMesh);
+ // Solid 3D blazer back shell attached to B.Spine2 for 360-degree depth
+ const htC=document.createElement('canvas');htC.width=64;htC.height=64;
+ const hg=htC.getContext('2d'),pat=[[1,1,0,0],[1,0,1,0],[0,1,1,1],[0,0,1,0]];
+ for(let py=0;py<64;py+=4)for(let px=0;px<64;px+=4){hg.fillStyle=pat[(py>>2)&3][(px>>2)&3]?'#eaecef':'#16181d';hg.fillRect(px,py,4,4);}
+ const htTx=new T.CanvasTexture(htC);htTx.wrapS=htTx.wrapT=T.RepeatWrapping;htTx.repeat.set(6,6);htTx.colorSpace=T.SRGBColorSpace;
+ const torsoBack=new T.Mesh(new T.CylinderGeometry(.175,.16,.44,24,1,false,Math.PI*.55,Math.PI*.9),new T.MeshStandardMaterial({map:htTx,roughness:.85,metalness:.02}));
+ torsoBack.scale.set(1.22,1,.65);torsoBack.position.set(spineWorld.x,spineWorld.y-.04,spineWorld.z-.01);
+ torsoBack.castShadow=true;torsoBack.userData.roroInteractive=true;roroInteractiveTargets.push(torsoBack);
+ B.Spine2.attach(torsoBack);
+ roroLids=lids;roroHeadMesh=headMesh;
 }
 function applyDoctorReferenceLook(model,B){
  dressDrRoro(model,B);
@@ -4382,17 +4466,6 @@ function person(n,height,x,z,turn){
    const modelHeight=y('Head')-y('LFoot');
    if(!Number.isFinite(modelHeight)||modelHeight<=0)throw new Error('أبعاد مجسم الشخصية غير صالحة');
    
-let doctorReferenceLookApplied=false;
-if(n==='roro'){
- try{
-  applyDoctorReferenceLook(m,B);doctorReferenceLookApplied=true;window.__clinicDoctorLookApplied=true;window.__clinicDoctorLookError=null;
- }catch(referenceError){
-  doctorReferenceLookApplied=false;window.__clinicDoctorLookApplied=false;window.__clinicDoctorLookError=String(referenceError?.message||referenceError);
-  console.error('Dr. Roro reference look was not applied:',referenceError);
-  const status=document.getElementById('sceneStatus');
-  if(status){status.textContent='تعذر تطبيق مظهر الدكتورة: '+window.__clinicDoctorLookError;status.classList.add('scene-status-error');status.hidden=false;}
- }
-}
 const k=height/(modelHeight*1.17);m.scale.multiplyScalar(k);
 const standingBase={};
 for(const boneName in B)standingBase[boneName]={q:B[boneName].quaternion.clone(),p:B[boneName].position.clone()};
@@ -4422,6 +4495,17 @@ if(n==='parent'){try{createReceptionistAvatar(m,k,standingBase,standingModelPosi
     const deskBack=doctorDeskBounds.min.z+.18;
     poseHandToDesk(B,'L',V3(deskCenter.x+.13,deskTop,deskBack));
     poseHandToDesk(B,'R',V3(deskCenter.x-.13,deskTop,deskBack));
+   }
+   let doctorReferenceLookApplied=false;
+   if(n==='roro'){
+    try{
+     applyDoctorReferenceLook(m,B);doctorReferenceLookApplied=true;window.__clinicDoctorLookApplied=true;window.__clinicDoctorLookError=null;
+    }catch(referenceError){
+     doctorReferenceLookApplied=false;window.__clinicDoctorLookApplied=false;window.__clinicDoctorLookError=String(referenceError?.message||referenceError);
+     console.error('Dr. Roro reference look was not applied:',referenceError);
+     const status=document.getElementById('sceneStatus');
+     if(status){status.textContent='تعذر تطبيق مظهر الدكتورة: '+window.__clinicDoctorLookError;status.classList.add('scene-status-error');status.hidden=false;}
+    }
    }
    m.updateWorldMatrix(true,true);
    const base={},motionQ={};
@@ -4655,6 +4739,22 @@ function liveHumans(t,delta){
    }
   }
   // Doctor listens warmly with head tilt, empathetic nod, and gentle smile as trust builds.
+  if(n==='roro'){
+   if(roroInteractPulse>0){
+    roroInteractPulse=Math.max(0,roroInteractPulse-delta*1.3);
+    turnBone(h,'Head',AX,.14*Math.sin(roroInteractPulse*Math.PI));
+    turnBone(h,'Head',AZ,.06*Math.sin(roroInteractPulse*Math.PI));
+   }
+   if(roroLids){
+    const bp=(t+1.3)%3.4,bl=(!calm&&bp<.14)?(1-Math.abs(bp-.07)/.07):0;
+    for(const lid of roroLids){lid.visible=bl>.05;lid.scale.y=Math.max(.05,bl);}
+   }
+   if(roroHeadMesh&&isDoctorSpeaking&&!calm){
+    roroHeadMesh.scale.y=1+Math.abs(Math.sin(t*11))*.014;
+   }else if(roroHeadMesh){
+    roroHeadMesh.scale.y=1;
+   }
+  }
   if(n==='roro'&&!isDoctorSpeaking){
    if(['child','adult'].includes(activeSpeaker)&&!calm){
     turnBone(h,'Head',AX,.045+Math.sin(t*3.8)*.025);

@@ -996,17 +996,72 @@ function markModelFailed(name, error){
   console.error('Speech clinic character model failed:', name, error);
   updateModelStatus();
 }
+const roroInteractiveTargets = [];
+let roroInteractPulse = 0, roroLids = null, roroHeadMesh = null;
 function dressDrRoro(m, B){
-  if(!B.Head || m.getObjectByName('RoroPhotoCutoutSprite')) return;
+  if(!B.Head || !B.Spine2 || m.getObjectByName('Roro3DHead')) return;
+  m.updateWorldMatrix(true, true);
   m.traverse(o => { if(o.isMesh) o.visible = false; });
   const tex = new T.TextureLoader().load(new URL('roro_avatar_cutout.png', CLINIC_ASSET_BASE).href);
   tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = Math.min(8, R.capabilities.getMaxAnisotropy());
-  const mat = new T.SpriteMaterial({ map:tex, transparent:true, alphaTest:0.08, depthWrite:true });
-  const sprite = new T.Sprite(mat);
-  sprite.name = 'RoroPhotoCutoutSprite';
-  sprite.position.set(0, 1.47, 0.06);
-  sprite.scale.set(0.75, 1.24, 1);
-  m.parent.add(sprite);
+  const reliefMat = new T.MeshStandardMaterial({
+    map:tex, transparent:true, alphaTest:0.12, roughness:0.62, metalness:0.02,
+    envMapIntensity:0.55, side:T.DoubleSide
+  });
+  const headWorld = B.Head.getWorldPosition(V3()), spineWorld = B.Spine2.getWorldPosition(V3());
+  const totalW = 0.62, totalH = 1.04, centerY = headWorld.y - 0.16, baseZ = 0.05;
+  const makeRelief = (name, vMin, vMax, segX, segY, depthFn) => {
+    const h = totalH * (vMax - vMin), yMid = centerY - totalH * 0.5 + totalH * ((vMin + vMax) * 0.5);
+    const geo = new T.PlaneGeometry(totalW, h, segX, segY);
+    const pos = geo.attributes.position, uv = geo.attributes.uv;
+    for(let i = 0; i < pos.count; i++){
+      const u = uv.getX(i), v = vMin + uv.getY(i) * (vMax - vMin);
+      uv.setY(i, v);
+      pos.setZ(i, depthFn(pos.getX(i), pos.getY(i), u, v));
+    }
+    geo.computeVertexNormals();
+    const mesh = new T.Mesh(geo, reliefMat);
+    mesh.name = name; mesh.position.set(headWorld.x, yMid, headWorld.z + baseZ); mesh.castShadow = true; mesh.userData.roroInteractive = true;
+    roroInteractiveTargets.push(mesh);
+    return mesh;
+  };
+  const headMesh = makeRelief('Roro3DHead', 0.68, 1.0, 40, 32, (x, y) => {
+    const nx = x / 0.112, ny = (y - 0.01) / 0.145, r2 = nx * nx + ny * ny;
+    let z = 0.075 + (r2 < 1.0 ? 0.075 * Math.sqrt(1.0 - r2) : 0);
+    z += Math.exp(-Math.pow(x / 0.014, 2) - Math.pow((y + 0.012) / 0.028, 2)) * 0.022;
+    z += Math.exp(-Math.pow((Math.abs(x) - 0.035) / 0.024, 2) - Math.pow((y + 0.030) / 0.026, 2)) * 0.011;
+    return z;
+  });
+  B.Head.attach(headMesh);
+  const hijabBackMat = new T.MeshPhysicalMaterial({ color:'#111216', roughness:0.92, metalness:0.01, sheen:0.2, sheenRoughness:0.8, sheenColor:new T.Color('#252830') });
+  const hijabBack = new T.Mesh(new T.SphereGeometry(0.108, 28, 22), hijabBackMat);
+  hijabBack.scale.set(0.95, 1.20, 0.96); hijabBack.position.set(headWorld.x, headWorld.y + 0.055, headWorld.z - 0.018);
+  hijabBack.castShadow = true; hijabBack.userData.roroInteractive = true; roroInteractiveTargets.push(hijabBack);
+  B.Head.attach(hijabBack);
+  const lidMat = new T.MeshStandardMaterial({ color:'#e5bdb0', roughness:0.68, metalness:0 });
+  const lids = [];
+  for(const ex of [-0.036, 0.036]){
+    const lid = new T.Mesh(new T.PlaneGeometry(0.028, 0.015), lidMat);
+    lid.position.set(headWorld.x + ex, headWorld.y + 0.068, headWorld.z + 0.118);
+    lid.scale.y = 0.05; lid.visible = false; B.Head.attach(lid); lids.push(lid);
+  }
+  const torsoMesh = makeRelief('Roro3DTorso', 0, 0.68, 44, 40, (x, y) => {
+    const nx = T.MathUtils.clamp(x / 0.30, -1, 1);
+    let z = 0.068 * Math.cos(nx * Math.PI * 0.48);
+    z += Math.exp(-Math.pow(x / 0.12, 2) - Math.pow((y - 0.07) / 0.15, 2)) * 0.018;
+    z += Math.exp(-Math.pow(x / 0.18, 2) - Math.pow((y + 0.22) / 0.12, 2)) * 0.042;
+    return z;
+  });
+  B.Spine2.attach(torsoMesh);
+  const htC = document.createElement('canvas'); htC.width = 64; htC.height = 64;
+  const hg = htC.getContext('2d'), pat = [[1,1,0,0],[1,0,1,0],[0,1,1,1],[0,0,1,0]];
+  for(let py = 0; py < 64; py += 4) for(let px = 0; px < 64; px += 4){ hg.fillStyle = pat[(py >> 2) & 3][(px >> 2) & 3] ? '#eaecef' : '#16181d'; hg.fillRect(px, py, 4, 4); }
+  const htTx = new T.CanvasTexture(htC); htTx.wrapS = htTx.wrapT = T.RepeatWrapping; htTx.repeat.set(6, 6); htTx.colorSpace = T.SRGBColorSpace;
+  const torsoBack = new T.Mesh(new T.CylinderGeometry(0.175, 0.16, 0.44, 24, 1, false, Math.PI * 0.55, Math.PI * 0.9), new T.MeshStandardMaterial({ map:htTx, roughness:0.85, metalness:0.02 }));
+  torsoBack.scale.set(1.22, 1, 0.65); torsoBack.position.set(spineWorld.x, spineWorld.y - 0.04, spineWorld.z - 0.01);
+  torsoBack.castShadow = true; torsoBack.userData.roroInteractive = true; roroInteractiveTargets.push(torsoBack);
+  B.Spine2.attach(torsoBack);
+  roroLids = lids; roroHeadMesh = headMesh;
 }
 function loadPerson(n, height){
   const loader = new GLTFLoader(), url = new URL(n+'.glb', CLINIC_ASSET_BASE).href;
@@ -1045,7 +1100,6 @@ function loadPerson(n, height){
       root.add(m); S.add(root);
       root.position.set(seatCenter.x, 0, seatCenter.z);
       root.updateWorldMatrix(true, true); m.updateWorldMatrix(true, true);
-      if(n === 'roro') dressDrRoro(m, B);
       const mh = B.Head.getWorldPosition(V3()).y - B.LFoot.getWorldPosition(V3()).y;
       if(!Number.isFinite(mh) || mh <= 0) throw new Error('أبعاد مجسم الشخصية غير صالحة');
       const k = height / (mh * 1.17); m.scale.multiplyScalar(k);
@@ -1065,6 +1119,8 @@ function loadPerson(n, height){
         const deskBack = doctorDeskBounds.min.z + 0.18;
         poseHandToDesk(B, 'L', V3(deskCenter.x + 0.31, deskTop, deskBack));
         poseHandToDesk(B, 'R', V3(deskCenter.x - 0.31, deskTop, deskBack));
+        m.updateWorldMatrix(true, true);
+        dressDrRoro(m, B);
       }
       m.updateWorldMatrix(true, true);
       const base = {}, motionQ = {};
@@ -1104,8 +1160,22 @@ R.domElement.onpointerdown = e => {
       bubble('أداة الجلسة: ' + t.name, t.desc + ' — تم توجيه انتباه الطفل للأداة.', 'context');
       setTrust(trust + 0.04);
     }
+    return;
+  }
+  const roroHit = roroInteractiveTargets.length ? ray.intersectObjects(roroInteractiveTargets, false)[0] : null;
+  if(roroHit){
+    roroInteractPulse = 1.0;
+    camPreset = 'roro';
+    document.querySelectorAll('.cam-btn').forEach(b => b.classList.toggle('active', b.dataset.cam === 'roro'));
+    bubble('د. رورو', 'أهلاً بكِ في عيادة التخاطب! اختاري الحالة أو أداة التقييم لنبدأ التدريب 💙', 'doctor');
   }
 };
+R.domElement.addEventListener('pointermove', e => {
+  if(!roroInteractiveTargets.length) return;
+  const r = R.domElement.getBoundingClientRect();
+  ray.setFromCamera(new T.Vector2((e.clientX-r.left)/r.width*2-1, 1-(e.clientY-r.top)/r.height*2), C);
+  R.domElement.style.cursor = ray.intersectObjects(roroInteractiveTargets, false).length ? 'pointer' : '';
+});
 
 function liveHumans(t, delta){
   const item = SPEECH_CASES[curCaseIdx];
@@ -1143,6 +1213,22 @@ function liveHumans(t, delta){
     if(speaking){
       const pulse = calm ? 0 : Math.abs(Math.sin(t * 10 + phase));
       turnBone(h, 'MJaw', V3(1,0,0).applyQuaternion(h.root.quaternion), 0.025 + pulse * 0.075);
+    }
+    if(n === 'roro'){
+      if(roroInteractPulse > 0){
+        roroInteractPulse = Math.max(0, roroInteractPulse - delta * 1.3);
+        turnBone(h, 'Head', AX, 0.14 * Math.sin(roroInteractPulse * Math.PI));
+        turnBone(h, 'Head', AZ, 0.06 * Math.sin(roroInteractPulse * Math.PI));
+      }
+      if(roroLids){
+        const bp = (t + 1.3) % 3.4, bl = (!calm && bp < 0.14) ? (1 - Math.abs(bp - 0.07) / 0.07) : 0;
+        for(const lid of roroLids){ lid.visible = bl > 0.05; lid.scale.y = Math.max(0.05, bl); }
+      }
+      if(roroHeadMesh && activeSpeaker === 'roro' && !calm){
+        roroHeadMesh.scale.y = 1 + Math.abs(Math.sin(t * 11)) * 0.014;
+      }else if(roroHeadMesh){
+        roroHeadMesh.scale.y = 1;
+      }
     }
     if(n === 'roro' && (activeSpeaker === 'child' || activeSpeaker === 'adult') && !calm){
       turnBone(h, 'Head', AX, 0.045 + Math.sin(t*3.8) * 0.022);
