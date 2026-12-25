@@ -339,11 +339,27 @@ describe("Roro clinic learning game", () => {
   });
 
 
-  it("activates the photo face and rigged hijab overlays rather than the old shallow decoration", () => {
-    expect(html).toContain("function applyDoctorReferenceLook(model,B)");
-    expect(html).toContain("createDoctorPhotoFace(model)");
-    expect(html).toContain("createDoctorHijab(model,B)");
-    expect(html).not.toContain("function applyDoctorReferenceLook(model,B){\n dressDrRoro(model,B);\n}");
+  it("routes the doctor's appearance through the sculpted 3D head and the masked reference-face texture", () => {
+    const appearanceRoute = html.slice(html.indexOf("function applyDoctorReferenceLook(model,B)"), html.indexOf("function person("));
+    expect(appearanceRoute).toContain("dressDrRoro(model,B)");
+    expect(appearanceRoute).not.toContain("createDoctorPhotoFace(model)");
+    expect(html).toContain("headGeo.rotateY(Math.PI / 2)");
+    expect(html).toContain("new URL('roro_face_reference.svg',CLINIC_ASSET_BASE)");
+    expect(html).toContain("RoroReferenceFacePatch");
+    expect(html).toContain("faceGeo.rotateY(Math.PI / 2)");
+  });
+
+  it("aligns the face, hijab opening, folds, and lapels to the rig's anatomical +X front", () => {
+    expect(html).toContain("outerHoodGeo.rotateY(Math.PI / 2)");
+    expect(html).toContain("fold.position.set(neckP.x+rz,neckP.y+ry,neckP.z)");
+    expect(html).toContain("drape.position.set(spineP.x+.065,spineP.y+.102,spineP.z)");
+    expect(html).toContain("lapel.position.set(spineP.x+.095,spineP.y+.065,spineP.z+side*.048)");
+    expect(html).toContain("lapel.rotation.set(-.18,Math.PI/2+side*.22,side*-.24)");
+    const speech = readFileSync(resolve(process.cwd(), "public/clinic/speech/index.html"), "utf8");
+    expect(speech).toContain("headGeo.rotateY(Math.PI / 2)");
+    expect(speech).toContain("RoroReferenceFacePatch");
+    expect(speech).toContain("outerHoodGeo.rotateY(Math.PI / 2)");
+    expect(speech).toContain("drape.position.set(spineP.x + 0.065, spineP.y + 0.102, spineP.z)");
   });
 
 
