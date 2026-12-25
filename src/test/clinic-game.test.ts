@@ -376,8 +376,8 @@ describe("Roro clinic learning game", () => {
     expect(headModule).toContain("headIndex, neckIndex, spineIndex");
     expect(headModule).toContain("const drapeColumns = jawSourceIndices.length");
     expect(headModule).toContain("const jawSourceIndices = data.rim.slice(5, 31).reverse()");
-    expect(headModule).toContain("addScaledVector(up, -0.38)");
-    expect(headModule).toContain("addScaledVector(right, s * 0.36)");
+    expect(headModule).toContain("addScaledVector(up, -0.30)");
+    expect(headModule).toContain("addScaledVector(right, s * 0.24)");
     expect(headModule).toContain("RoroContinuousHijab");
     expect(headModule).toContain("weaveTexture");
     expect(headModule).not.toContain("T.TorusGeometry");
