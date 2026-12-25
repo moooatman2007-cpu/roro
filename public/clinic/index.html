@@ -4506,9 +4506,9 @@ function dressDrRoro(m,B){
    const mats=Array.isArray(o.material)?o.material:[o.material];
    for(const mat of mats){
     const nm=String(mat?.name||'').toLowerCase();
-    // Keep the GLB's real, skinned head volume; the reference photo mesh adds facial identity only at the front.
+    // The custom skinned face and hijab replace the generic GLB head so its features cannot show through.
     if(nm.includes('head')){
-     mat.visible=true;
+     mat.visible=false;
      if(o.isSkinnedMesh)hasSkinnedHeadMesh=true;
     }
     if(nm.includes('opacity'))mat.visible=false;
