@@ -4342,81 +4342,73 @@ function createDoctorHijab(model,B){
 const roroInteractiveTargets=[];
 let roroInteractPulse=0,roroLids=null,roroHeadMesh=null;
 function dressDrRoro(m,B){
- if(!B.Head||!B.Spine2||m.getObjectByName('Roro3DHead'))return;
+ if(!B.Head||!B.Spine2||m.getObjectByName('Roro3DUnified'))return;
  m.updateWorldMatrix(true,true);
  m.traverse(o=>{if(o.isMesh)o.visible=false;});
  const tex=new T.TextureLoader().load(new URL('roro_avatar_cutout.png',CLINIC_ASSET_BASE).href);
  tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy());
+ // Use balanced lighting so her face stays bright, natural, and crisp like the studio photo
  const reliefMat=new T.MeshStandardMaterial({
-  map:tex,transparent:true,alphaTest:.12,roughness:.62,metalness:.02,
-  envMapIntensity:.55,side:T.DoubleSide
+  map:tex,transparent:true,alphaTest:.10,roughness:.85,metalness:0,
+  emissive:new T.Color('#ffffff'),emissiveMap:tex,emissiveIntensity:.38,
+  side:T.DoubleSide
  });
  const headWorld=B.Head.getWorldPosition(V3()),spineWorld=B.Spine2.getWorldPosition(V3());
- const totalW=.62,totalH=1.04,centerY=headWorld.y-.16,baseZ=.05;
- // Helper to build a 3D sculpted relief mesh for a UV slice [vMin, vMax]
- const makeRelief=(name,vMin,vMax,segX,segY,depthFn)=>{
-  const h=totalH*(vMax-vMin),yMid=centerY-totalH*.5+totalH*((vMin+vMax)*.5);
-  const geo=new T.PlaneGeometry(totalW,h,segX,segY);
-  const pos=geo.attributes.position,uv=geo.attributes.uv;
-  for(let i=0;i<pos.count;i++){
-   const u=uv.getX(i),v=vMin+uv.getY(i)*(vMax-vMin);
-   uv.setY(i,v);
-   const x=pos.getX(i),y=pos.getY(i);
-   pos.setZ(i,depthFn(x,y,u,v));
+ // Exact 654:1079 aspect ratio (0.606) so there is ZERO stretching
+ const totalH=1.18,totalW=totalH*(654/1079),centerY=headWorld.y-.23,baseZ=.07;
+ const geo=new T.PlaneGeometry(totalW,totalH,44,64);
+ const pos=geo.attributes.position,uv=geo.attributes.uv;
+ const skinIndices=[],skinWeights=[];
+ // 2-bone skeleton: 0 = Spine2, 1 = Head
+ const skel=new T.Skeleton([B.Spine2,B.Head]);
+ for(let i=0;i<pos.count;i++){
+  const u=uv.getX(i),v=uv.getY(i);
+  const x=pos.getX(i),y=pos.getY(i);
+  // Smooth, natural 3D depth without harsh distortion
+  const nx=T.MathUtils.clamp(x/(totalW*.48),-1,1);
+  let z=.032*Math.cos(nx*Math.PI*.45);
+  if(v>.70){
+   const hy=(v-.85)/.14,hx=x/.12,r2=hx*hx+hy*hy;
+   if(r2<1.0)z+=.038*Math.sqrt(1.0-r2);
+   z+=Math.exp(-Math.pow(x/.018,2)-Math.pow((v-.82)/.04,2))*.014;
+  }else{
+   const hands=Math.exp(-Math.pow(x/.18,2)-Math.pow((v-.18)/.14,2));
+   z+=hands*.030;
   }
-  geo.computeVertexNormals();
-  const mesh=new T.Mesh(geo,reliefMat);
-  mesh.name=name;mesh.position.set(headWorld.x,yMid,headWorld.z+baseZ);mesh.castShadow=true;mesh.userData.roroInteractive=true;
-  roroInteractiveTargets.push(mesh);
-  return mesh;
- };
- // 1. 3D Sculpted Head + Hijab Cap + Chin attached to B.Head (v >= 0.68)
- const headMesh=makeRelief('Roro3DHead',.68,1.0,40,32,(x,y,u,v)=>{
-  const nx=x/.112,ny=(y-.01)/.145,r2=nx*nx+ny*ny;
-  let z=.075+(r2<1.0?.075*Math.sqrt(1.0-r2):0);
-  // Nose bridge & tip protrusion
-  const nose=Math.exp(-Math.pow(x/.014,2)-Math.pow((y+.012)/.028,2));
-  z+=nose*.022;
-  // Rounded cheeks & chin
-  const cheeks=Math.exp(-Math.pow((Math.abs(x)-.035)/.024,2)-Math.pow((y+.030)/.026,2));
-  z+=cheeks*.011;
-  return z;
- });
- B.Head.attach(headMesh);
- // Solid 3D black hijab back dome + bun attached to B.Head
+  pos.setZ(i,z);
+  // Smooth neck skinning transition across v in [0.64, 0.74] -> zero seam, zero tearing!
+  const hw=T.MathUtils.smoothstep(v,.64,.74);
+  skinIndices.push(0,1,0,0);
+  skinWeights.push(1-hw,hw,0,0);
+ }
+ geo.computeVertexNormals();
+ geo.setAttribute('skinIndex',new T.Uint16BufferAttribute(skinIndices,4));
+ geo.setAttribute('skinWeight',new T.Float32BufferAttribute(skinWeights,4));
+ const mesh=new T.SkinnedMesh(geo,reliefMat);
+ mesh.name='Roro3DUnified';
+ mesh.position.set(headWorld.x,centerY,headWorld.z+baseZ);
+ mesh.updateMatrixWorld(true);
+ B.Spine2.parent.attach(mesh);
+ skel.calculateInverses();
+ mesh.bind(skel,mesh.matrixWorld.clone());
+ mesh.frustumCulled=false;mesh.castShadow=true;mesh.userData.roroInteractive=true;
+ roroInteractiveTargets.push(mesh);
+ // Solid 3D black hijab back dome attached to B.Head
  const hijabBackMat=new T.MeshPhysicalMaterial({color:'#111216',roughness:.92,metalness:.01,sheen:.2,sheenRoughness:.8,sheenColor:new T.Color('#252830')});
- const hijabBack=new T.Mesh(new T.SphereGeometry(.108,28,22),hijabBackMat);
- hijabBack.scale.set(.95,1.20,.96);hijabBack.position.set(headWorld.x,headWorld.y+.055,headWorld.z-.018);
+ const hijabBack=new T.Mesh(new T.SphereGeometry(.115,28,22),hijabBackMat);
+ hijabBack.scale.set(.94,1.18,.95);hijabBack.position.set(headWorld.x,headWorld.y+.055,headWorld.z-.015);
  hijabBack.castShadow=true;hijabBack.userData.roroInteractive=true;roroInteractiveTargets.push(hijabBack);
  B.Head.attach(hijabBack);
- // Natural 3D blinking eyelids attached to B.Head
- const lidMat=new T.MeshStandardMaterial({color:'#e5bdb0',roughness:.68,metalness:0});
- const lids=[];
- for(const ex of[-.036,.036]){
-  const lid=new T.Mesh(new T.PlaneGeometry(.028,.015),lidMat);
-  lid.position.set(headWorld.x+ex,headWorld.y+.068,headWorld.z+.118);
-  lid.scale.y=.05;lid.visible=false;B.Head.attach(lid);lids.push(lid);
- }
- // 2. 3D Sculpted Torso + Blazer + Folded Hands attached to B.Spine2 (v <= 0.68)
- const torsoMesh=makeRelief('Roro3DTorso',0,.68,44,40,(x,y,u,v)=>{
-  const nx=T.MathUtils.clamp(x/.30,-1,1);
-  let z=.068*Math.cos(nx*Math.PI*.48);
-  const chest=Math.exp(-Math.pow(x/.12,2)-Math.pow((y-.07)/.15,2));
-  const hands=Math.exp(-Math.pow(x/.18,2)-Math.pow((y+.22)/.12,2));
-  z+=chest*.018+hands*.042;
-  return z;
- });
- B.Spine2.attach(torsoMesh);
- // Solid 3D blazer back shell attached to B.Spine2 for 360-degree depth
+ // Solid 3D blazer back shell attached to B.Spine2
  const htC=document.createElement('canvas');htC.width=64;htC.height=64;
  const hg=htC.getContext('2d'),pat=[[1,1,0,0],[1,0,1,0],[0,1,1,1],[0,0,1,0]];
  for(let py=0;py<64;py+=4)for(let px=0;px<64;px+=4){hg.fillStyle=pat[(py>>2)&3][(px>>2)&3]?'#eaecef':'#16181d';hg.fillRect(px,py,4,4);}
  const htTx=new T.CanvasTexture(htC);htTx.wrapS=htTx.wrapT=T.RepeatWrapping;htTx.repeat.set(6,6);htTx.colorSpace=T.SRGBColorSpace;
- const torsoBack=new T.Mesh(new T.CylinderGeometry(.175,.16,.44,24,1,false,Math.PI*.55,Math.PI*.9),new T.MeshStandardMaterial({map:htTx,roughness:.85,metalness:.02}));
- torsoBack.scale.set(1.22,1,.65);torsoBack.position.set(spineWorld.x,spineWorld.y-.04,spineWorld.z-.01);
+ const torsoBack=new T.Mesh(new T.CylinderGeometry(.185,.17,.48,24,1,false,Math.PI*.55,Math.PI*.9),new T.MeshStandardMaterial({map:htTx,roughness:.85,metalness:.02}));
+ torsoBack.scale.set(1.20,1,.65);torsoBack.position.set(spineWorld.x,spineWorld.y-.04,spineWorld.z-.01);
  torsoBack.castShadow=true;torsoBack.userData.roroInteractive=true;roroInteractiveTargets.push(torsoBack);
  B.Spine2.attach(torsoBack);
- roroLids=lids;roroHeadMesh=headMesh;
+ roroLids=null;roroHeadMesh=null;
 }
 function applyDoctorReferenceLook(model,B){
  dressDrRoro(model,B);
