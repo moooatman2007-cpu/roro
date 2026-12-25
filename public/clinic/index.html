@@ -1797,6 +1797,14 @@ function createDoctorChair(x,z){
 // The round table and green ball that blocked the caregiver's space have been removed.
 const doctorChair=createDoctorChair(.92,-1.22);
 
+// Build the speech wing root and shared materials before creating its desk and seated characters.
+const speechGroup=new T.Group();speechGroup.position.set(18.4,0,0);S.add(speechGroup);
+const speechWood=new T.MeshStandardMaterial({color:'#8b674c',map:woodTex,bumpMap:woodTex,bumpScale:.02,roughness:.54,metalness:.025});
+const speechWall=new T.MeshStandardMaterial({color:'#eee7db',map:plasterTex,bumpMap:plasterTex,bumpScale:.028,roughness:.92});
+const acousticFelt=new T.MeshStandardMaterial({color:'#6c8778',map:fabricTex,bumpMap:fabricTex,bumpScale:.03,roughness:.98});
+const acousticRose=new T.MeshStandardMaterial({color:'#c58e72',map:fabricTex,bumpMap:fabricTex,bumpScale:.028,roughness:.98});
+const speechGlass=new T.MeshPhysicalMaterial({color:'#e8f0e8',roughness:.12,metalness:.025,transparent:true,opacity:.26,transmission:.48,thickness:.06,clearcoat:.45});
+
 const speechChildChair=createSeatAnchor(18.4-1.55,-.48,'#718875','child');
 const speechCaregiverChair=createSeatAnchor(18.4-.35,-.42,'#c58e72','adult');
 const speechDoctorChair=createDoctorChair(18.4+.92,-1.22);
@@ -2027,12 +2035,6 @@ const officeCorridorPlate=new T.Mesh(new T.PlaneGeometry(1.65,.55),new T.MeshBas
 officeCorridorPlate.position.set(-2.9,2.62,-3.32);officeGroup.add(officeCorridorPlate);
 
 // --- WING 4: INTEGRATED SPEECH & LANGUAGE THERAPY (x = +18.4) ---
-const speechGroup=new T.Group();speechGroup.position.set(18.4,0,0);S.add(speechGroup);
-const speechWood=new T.MeshStandardMaterial({color:'#8b674c',map:woodTex,bumpMap:woodTex,bumpScale:.02,roughness:.54,metalness:.025});
-const speechWall=new T.MeshStandardMaterial({color:'#eee7db',map:plasterTex,bumpMap:plasterTex,bumpScale:.028,roughness:.92});
-const acousticFelt=new T.MeshStandardMaterial({color:'#6c8778',map:fabricTex,bumpMap:fabricTex,bumpScale:.03,roughness:.98});
-const acousticRose=new T.MeshStandardMaterial({color:'#c58e72',map:fabricTex,bumpMap:fabricTex,bumpScale:.028,roughness:.98});
-const speechGlass=new T.MeshPhysicalMaterial({color:'#e8f0e8',roughness:.12,metalness:.025,transparent:true,opacity:.26,transmission:.48,thickness:.06,clearcoat:.45});
 add(speechGroup,box,'#9ea3ad',0,2.55,-3.47,9.6,5.1,.18,featureWallMat);
 add(speechGroup,box,'#b8bcc4',4.38,2.55,0,.16,5.1,7.05,speechWall);
 // Broad west-side arch is the only passage from the internal corridor into this room.
