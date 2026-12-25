@@ -347,4 +347,14 @@ describe("Roro clinic learning game", () => {
   });
 
 
+
+  it("faces Dr. Roro toward the patient-side office camera using the verified head-mesh front axis", () => {
+    expect(html).toContain("function faceRigTowardWorldPoint(h,target)");
+    expect(html).toContain("V3(0,1,0).transformDirection(headMesh.matrixWorld)");
+    expect(html).toContain("faceRigTowardWorldPoint(doctor,V3(9.2,1.2,3.05))");
+    const officePresence = html.slice(html.indexOf("function syncDoctorOfficePresence(room)"), html.indexOf("function faceRigTowardWorldPoint(h,target)"));
+    expect(officePresence).toContain("doctor.root.rotation.set(0,0,0)");
+    expect(officePresence).toContain("faceRigTowardWorldPoint(doctor,V3(9.2,1.2,3.05))");
+  });
+
 });
