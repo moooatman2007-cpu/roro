@@ -260,8 +260,9 @@ describe("Roro clinic learning game", () => {
     expect(html).toContain("function createDoctorPhotoFace(model)");
     expect(html).toContain("function findDoctorSkinnedMesh(model,materialPart='head')");
     expect(html).toContain("const source=findDoctorSkinnedMesh(model,'head'),geo=source.geometry");
-    expect(html).toContain("const headGroup=geo.groups?.find(group=>group.materialIndex===1)");
-    expect(html).toContain("const end=Math.min(index.count,headGroup.start+headGroup.count)");
+    expect(html).toContain("const end=index.count");
+    expect(html).not.toContain("geo.groups?.find(group=>group.materialIndex===1)");
+    expect(html).toContain("GLTFLoader creates one SkinnedMesh per primitive/material");
     expect(html).toContain("const headGroup=geo.groups?.find(group=>group.materialIndex===1)");
     expect(html).not.toContain("geo.groups?.find(group=>group.materialIndex===0)");
     expect(html).toContain("function bindDoctorOverlay(sourceMesh,geometry,material,name)");
@@ -279,9 +280,10 @@ describe("Roro clinic learning game", () => {
 
   it("adds a rigged navy hijab and patterned clothing only to Dr. Roro", () => {
     expect(html).toContain("function createDoctorHijab(model,B)");
-    expect(html).toContain("const headGroup=geo.groups?.find(group=>group.materialIndex===1)");
-    expect(html).toContain("originalHair.visible=false");
-    expect(html).toContain("const groupEnd=Math.min(index.count,headGroup.start+headGroup.count)");
+    expect(html).toContain("let hiddenHairParts=0");
+    expect(html).toContain("node.visible=false;hiddenHairParts++");
+    expect(html).toContain("const groupEnd=index.count");
+    expect(html).not.toContain("originalHair.visible=false");
     expect(html).toContain("RoroHijabCap");
     expect(html).toContain("RoroHijabFrontDrape");
     expect(html).toContain("RoroHijabBackDrape");
@@ -335,6 +337,14 @@ describe("Roro clinic learning game", () => {
     expect(html).toContain("window.__clinicDoctorLookApplied=true");
     expect(html).toContain("window.__clinicDoctorLookError=String(referenceError?.message||referenceError)");
     expect(html).toContain("تعذر تطبيق مظهر د. رورو:");
+  });
+
+
+  it("activates the photo face and rigged hijab overlays rather than the old shallow decoration", () => {
+    expect(html).toContain("function applyDoctorReferenceLook(model,B)");
+    expect(html).toContain("createDoctorPhotoFace(model)");
+    expect(html).toContain("createDoctorHijab(model,B)");
+    expect(html).not.toContain("function applyDoctorReferenceLook(model,B){\n dressDrRoro(model,B);\n}");
   });
 
 
