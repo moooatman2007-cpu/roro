@@ -300,7 +300,7 @@ describe("Roro clinic learning game", () => {
     expect(faceAsset).toContain('viewBox="75 90 570 770"');
     expect(faceAsset).toContain("M360 145");
     expect(html).toContain("const cheekWidth=1.46+0.08*Math.exp");
-    expect(html).toContain("poseHandToDesk(B,'L',V3(deskCenter.x+.13,deskTop,deskBack))");
+    expect(html).toContain("poseRoroHandToDesk(B,'L',V3(deskCenter.x+.20,deskTop,deskBack+.018))");
     expect(bodyAsset).toContain("url(#hound)");
     expect(bodyAsset).toContain("data:image/jpeg;base64,");
     expect(bodyAsset).toContain('fill="#10192d"');
