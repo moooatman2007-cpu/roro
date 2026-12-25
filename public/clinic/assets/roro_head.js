@@ -287,7 +287,8 @@ export async function fillRoroHead(T, head, neckBone, hijabMat, base, targets, m
   }
 
   // The chest panel reuses the jaw-rim vertices above, so cap and drape are one joined surface.
-  const jawSourceIndices = data.rim.slice(5, 31);
+  const jawSourceIndices = data.rim.slice(5, 31).reverse();
+  // The rim list runs right cheek -> chin -> left cheek; reverse it for left-to-right cloth columns.
   const drapeColumns = jawSourceIndices.length;
   const drapeRows = 24;
   const drapeGrid = [];
