@@ -89,7 +89,7 @@ await page.route('**/clinic/index.html*', async route => {
   await route.fulfill({ response, body: html });
 });
 
-await page.route('**/clinic/speech/**', async route => {
+await page.route('**/clinic/speech/index.html*', async route => {
   if(route.request().resourceType() !== 'document') return route.continue();
   const response = await route.fetch();
   let html = await response.text();
@@ -253,7 +253,7 @@ try {
   await assertOrbitDrag(page, '__roroQaOrbitSnapshot', 'psychology clinic');
 
   console.log('[qa] opening speech clinic');
-  await page.goto('http://127.0.0.1:5173/clinic/speech/?qa=roro-views', {
+  await page.goto('http://127.0.0.1:5173/clinic/speech/index.html?qa=roro-views', {
     waitUntil: 'domcontentloaded',
     timeout: 30000
   });
