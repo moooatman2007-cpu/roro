@@ -264,7 +264,7 @@ describe("Roro clinic learning game", () => {
     expect(html).toContain("skinWeight.getComponent(id,slot)");
     expect(html).toContain("const minX=-.083,maxX=.083,minZ=1.375,maxZ=1.715");
     expect(html).toContain("if(cy<.045||cz<1.38||cz>1.71||Math.abs(cx)>.09||normal.y<.08)continue");
-    expect(html).toContain("const cheekWidth=1.38+0.10*Math.exp");
+    expect(html).toContain("const cheekWidth=1.46+0.08*Math.exp");
     expect(html).toContain("RoroPhotoFaceOverlay");
     expect(html).toContain("if(n==='roro'){try{applyDoctorReferenceLook(m,B);doctorReferenceLookApplied=true");
     expect(html).not.toContain("if(n==='roro')m.add(new T.Mesh(new T.PlaneGeometry");
@@ -283,7 +283,10 @@ describe("Roro clinic learning game", () => {
     const bodyAsset = readFileSync(resolve(process.cwd(), "public/clinic/assets/roro_body_custom.svg"), "utf8");
     expect(faceAsset).toContain("../../review-images/doctor-reference/WhatsApp%20Image%202026-12-25%20at%2012.35.28%20AM.jpeg");
     expect(faceAsset).toContain('mask="url(#faceSilhouette)"');
-    expect(faceAsset).toContain('viewBox="0 0 580 800"');
+    expect(faceAsset).toContain('viewBox="75 90 570 770"');
+    expect(faceAsset).toContain("M360 145");
+    expect(html).toContain("const cheekWidth=1.46+0.08*Math.exp");
+    expect(html).toContain("poseHandToDesk(B,'L',V3(deskCenter.x+.13,deskTop,deskBack))");
     expect(bodyAsset).toContain("url(#hound)");
     expect(bodyAsset).toContain("../../review-images/doctor-reference/WhatsApp%20Image%202026-12-25%20at%2012.35.28%20AM.jpeg");
     expect(bodyAsset).toContain('fill="#10192d"');
