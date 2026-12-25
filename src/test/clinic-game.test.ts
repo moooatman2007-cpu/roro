@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
+import * as ts from "typescript";
 
 const html = readFileSync(resolve(process.cwd(), "public/clinic/index.html"), "utf8");
 
@@ -423,8 +424,14 @@ describe("Roro clinic learning game", () => {
     expect(preview).toContain("اسحب لتدوير الشخصية");
     const moduleScript = preview.match(/<script type="module">([\s\S]*?)<\/script>/);
     expect(moduleScript).not.toBeNull();
-    const executable = (moduleScript?.[1] ?? "").replace(/^\s*import\s+.*?;\s*/gm, "");
-    expect(() => new Function(executable)).not.toThrow();
+    const transpiled = ts.transpileModule(moduleScript?.[1] ?? "", {
+      compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
+      reportDiagnostics: true,
+    });
+    const syntaxErrors = (transpiled.diagnostics ?? []).filter(
+      diagnostic => diagnostic.category === ts.DiagnosticCategory.Error,
+    );
+    expect(syntaxErrors).toEqual([]);
   });
 
 });
