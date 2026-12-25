@@ -4,8 +4,6 @@ on:
   push:
     branches:
       - clinic-package-ready-20261225
-    paths:
-      - '.github/workflows/package-clinic.yml'
 
 permissions:
   contents: read
