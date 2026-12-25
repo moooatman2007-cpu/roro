@@ -45,6 +45,8 @@ describe("Roro 3D Speech Therapy Clinic", () => {
     }
     expect(psychHtml).toContain("const speechGroup=new T.Group()");
     expect(psychHtml).toContain("speechEntryArch");
+    expect(psychHtml).toContain("add(officeGroup,box,'#b8bcc4',4.38,2.55,-1.9,.16,5.1,3.2,wallMat)");
+    expect(psychHtml).toContain("doctor.root.position.set(18.4+.92,0,-1.25)");
     expect(psychHtml).toContain("function speechRenderSOAP()");
     expect(psychHtml).toContain("function speechSendLiveTurn");
     expect(psychHtml).toContain("function speechUseTool(index)");
