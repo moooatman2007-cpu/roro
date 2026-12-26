@@ -195,6 +195,10 @@ describe("Roro clinic learning game", () => {
     expect(runtime).toContain("module.fillRoroHead(T, headRoot, B.Neck, hijabMat, CLINIC_ASSET_BASE, roroInteractiveTargets, m, B)");
     expect(head).toContain("const headScale = 1.17");
     expect(head).toContain("RoroReferenceFacePatch");
+    expect(head).toContain("geometry.morphAttributes.position = [new T.Float32BufferAttribute(mouthMorph, 3)]");
+    expect(head).toContain("RoroSpeechMouth");
+    expect(head).toContain("setSpeechAmount");
+    expect(runtime).toContain("face?.userData?.setSpeechAmount?.(voiceMouth)");
     expect(head).toContain("RoroFaceDepthBack");
     expect(head).toContain("RoroHairPartLeft");
     expect(head).toContain("RoroHairPartRight");
