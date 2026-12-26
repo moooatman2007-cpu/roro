@@ -31,7 +31,8 @@ describe("Roro unified 3D clinic world",()=>{
     expect(psychHtml).toContain("SpeechRecognition");
     expect(psychHtml).toContain("speechSynthesis");
     expect(psychHtml).toContain("clinic_type:'speech'");
-    expect(psychHtml).toContain("zoomArticulation");
+    expect(psychHtml).toContain("speechArticulationZoom");
+    expect(psychHtml).toContain("🔎 تكبير الفم ومخرج الصوت");
     expect(psychHtml).not.toContain("نقاط اللعب");
     expect(psychHtml).not.toContain("XP");
   });
@@ -54,7 +55,8 @@ describe("Roro unified 3D clinic world",()=>{
     expect(cinematic).toContain("RoroCinematicWorld");
     expect(cinematic).toContain("new T.PointLight");
     expect(cinematic).toContain("new T.Points");
-    expect(cinematic).toContain("animatedScreens");
+    expect(cinematic).toContain("screens.push");
+    expect(cinematic).toContain("screens.forEach");
   });
   it("reports 3D loading errors and supports reduced-motion and mobile graphics",()=>{
     expect(psychHtml).toContain("function markClinicModelFailed(name,error)");
