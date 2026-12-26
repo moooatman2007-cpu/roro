@@ -5169,11 +5169,48 @@ function applyDoctorReferenceLook(model,B){
  dressDrRoro(model,B);
 }
 
+// The replacement GLB ships as one skinned surface. Split its skull triangles into
+// their own material group so the photo-derived 3D face shell can cover the head
+// while the original skinned body stays visible.
+function splitRoroHeadMaterial(mesh,B){
+ if(!mesh?.isSkinnedMesh||!mesh.geometry?.index)return false;
+ const geometry=mesh.geometry,position=geometry.attributes.position,skinIndex=geometry.attributes.skinIndex,skinWeight=geometry.attributes.skinWeight;
+ const headIndex=mesh.skeleton?.bones.indexOf(B.Head);
+ if(!position||!skinIndex||!skinWeight||headIndex<0)return false;
+ const sourceIndex=geometry.index.array,bodyIndices=[],headIndices=[];
+ for(let i=0;i<sourceIndex.length;i+=3){
+  let headInfluence=0,meanY=0;
+  for(let j=0;j<3;j++){
+   const vertex=sourceIndex[i+j];meanY+=position.getY(vertex);
+   for(let lane=0;lane<4;lane++)if(skinIndex.getComponent(vertex,lane)===headIndex)headInfluence+=skinWeight.getComponent(vertex,lane);
+  }
+  // Head vertices sit above the neck and carry most of their weight on the Head bone.
+  const target=headInfluence/3>.38&&meanY/3>1.405;
+  const bucket=target?headIndices:bodyIndices;
+  bucket.push(sourceIndex[i],sourceIndex[i+1],sourceIndex[i+2]);
+ }
+ if(!headIndices.length||!bodyIndices.length)return false;
+ geometry.setIndex(bodyIndices.concat(headIndices));
+ geometry.clearGroups();
+ geometry.addGroup(0,bodyIndices.length,0);
+ geometry.addGroup(bodyIndices.length,headIndices.length,1);
+ const original=Array.isArray(mesh.material)?mesh.material[0]:mesh.material;
+ const bodyMaterial=original.clone(),headMaterial=original.clone();
+ bodyMaterial.name='roro_v6_body';headMaterial.name='roro_v6_head';
+ mesh.material=[bodyMaterial,headMaterial];
+ return true;
+}
+
 function person(n,height,x,z,turn){
  const loader=new GLTFLoader(),modelUrl=new URL(n+'.glb',CLINIC_ASSET_BASE).href;
  loader.load(modelUrl,g=>{
   try{
    const m=g.scene,root=new T.Group(),B={};
+   m.traverse(o=>{if(/^Bip\d{2}[ _]/.test(o.name))B[o.name.slice(6).replace(/[ _]/g,'')]=o;});
+   if(n==='roro'){
+    let roroSurface=null;m.traverse(o=>{if(!roroSurface&&o.isSkinnedMesh)roroSurface=o;});
+    if(!splitRoroHeadMaterial(roroSurface,B))throw new Error('تعذر فصل الرأس المجسم عن جسم الشخصية');
+   }
    // Build and pose characters offscreen. If a rig/seat step fails, never
    // leave the source GLB's upright bind pose visible in the clinic.
    root.visible=false;
