@@ -120,7 +120,7 @@ describe("Roro clinic learning game", () => {
   });
 
   it("frames the executive office and seats Dr. Roro behind her desk", () => {
-    expect(runtime).toContain("tCamX=9.2;tCamY=2.48;tCamZ=3.75;tLookX=9.2;tLookY=1.34;tLookZ=-.55;");
+    expect(runtime).toContain("tCamX=9.2;tCamY=2.48;tCamZ=3.2;tLookX=9.2;tLookY=1.34;tLookZ=-.55;");
     expect(runtime).toContain("function syncDoctorOfficePresence(room)");
     expect(runtime).toContain("doctor.root.position.set(9.3,0,-1.25)");
     expect(runtime).toContain("window.__clinicRoom=room");

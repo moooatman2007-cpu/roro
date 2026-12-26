@@ -1559,3 +1559,21 @@ header .world-live::before{content:"";width:6px;height:6px;border-radius:50%;bac
 #ui #sessionInfo small{color:#b8c8cc!important}
 #ui #info{background:rgba(236,246,244,.09)!important;border-color:rgba(207,227,230,.2)!important;color:#dce9e8!important}
 #ui #info::before{color:#9eb9ba!important}
+
+/* Header: one flex row, so the title, badges and buttons never overlap. */
+body header{display:flex!important;flex-direction:row!important;align-items:center!important;gap:8px!important;padding:6px 10px!important}
+body header>*{position:static!important;transform:none!important;margin:0!important;flex:0 0 auto}
+body header .clinic-brand{flex:1 1 0!important;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:760px){body header .world-live{display:none!important}body header{gap:5px!important}}
+@media (max-width:520px){body header .clinic-brand{visibility:hidden}}
+/* Keep the movement hint above the camera bar and the side-panel notes readable. */
+body #walkHint{bottom:68px!important}
+body #sessionInfo>summary,body .training-note{color:#3b4e6f!important}
+body header #speechWingBtn{width:auto!important;min-width:0!important;max-width:170px;min-height:34px;margin:0!important}
+body header .birthday-return{width:auto!important}
+body #ui #sessionInfo>summary,body #ui #sessionInfo>summary *,body #ui .training-note{color:#3b4e6f!important;opacity:1!important}
+html body header{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;justify-content:flex-start!important}
+html body header #snd{width:36px!important;min-width:36px!important;height:36px!important;min-height:36px!important}
+html body header #achievementsBtn{width:auto!important;min-width:40px!important;height:36px!important;min-height:36px!important;padding:0 10px!important}
+@media (max-width:520px){html body header{justify-content:space-between!important}html body header .clinic-brand{display:none!important}}
+html body header .birthday-return::after{content:none!important}

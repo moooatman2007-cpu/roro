@@ -4185,9 +4185,9 @@ R.setAnimationLoop(()=>{const d=Math.min(clock.getDelta(),.05),t=clock.elapsedTi
   tLookY=hp.y-.50;
   tLookZ=hp.z-forward.z*.42;
  }else if(buildingRoom==='office'){
-  tCamX=9.2;tCamY=2.48;tCamZ=3.75;tLookX=9.2;tLookY=1.34;tLookZ=-.55;
+  tCamX=9.2;tCamY=2.48;tCamZ=3.2;tLookX=9.2;tLookY=1.34;tLookZ=-.55;
  }else if(buildingRoom==='speech'){
-  tCamX=18.4;tCamY=2.48;tCamZ=3.65;tLookX=18.4;tLookY=1.30;tLookZ=-.48;
+  tCamX=18.4;tCamY=2.48;tCamZ=3.2;tLookX=18.4;tLookY=1.30;tLookZ=-.48;
  }else if(buildingRoom==='psych'){
   tCamX=-.42;tCamY=2.18;tCamZ=2.45;tLookX=-.42;tLookY=1.18;tLookZ=-.70;
  }else if(activeCam==='child'&&H[kidKey]?.B?.Head){
