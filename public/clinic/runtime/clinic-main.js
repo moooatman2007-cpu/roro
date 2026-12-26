@@ -1865,7 +1865,13 @@ function syncDoctorOfficePresence(room){
   }
  };
  if(room==='office'||room==='speech'){
+  // Leaving free-roam must also restore the rig state, not only its bone transforms.
+  // Otherwise liveHumans() sees poseMode='standing' and overwrites this seated pose
+  // with standingBase on the very next animation frame.
   restoreHome();
+  doctor.transition=null;
+  doctor.walking=null;
+  doctor.poseMode='seated';
   if(room==='office'){
    doctor.root.position.set(9.3,0,-1.25);
    doctor.root.rotation.set(0,0,0);
@@ -1901,6 +1907,9 @@ function syncDoctorOfficePresence(room){
  }else{
   doctor.chair=doctorChair;
   restoreHome();
+  doctor.transition=null;
+  doctor.walking=null;
+  doctor.poseMode='seated';
   doctor.motionQ={};
   for(const name in doctor.base)doctor.motionQ[name]=doctor.base[name].q.clone();
  }
