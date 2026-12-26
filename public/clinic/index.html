@@ -5136,6 +5136,13 @@ function dressDrRoro(m,B){
       window.__clinicDoctorLookPending = false;
       window.__clinicDoctorLookApplied = false;
       window.__clinicDoctorLookError = String(error?.message || error);
+      // Keep a failed face request from leaving the avatar headless: the GLB
+      // already contains a usable rigged head and its source material.
+      m.traverse(o=>{
+        if(!o.isMesh)return;
+        const mats=Array.isArray(o.material)?o.material:[o.material];
+        for(const mat of mats)if(String(mat?.name||'').toLowerCase().includes('head'))mat.visible=true;
+      });
       console.error('3D Dr. Roro head/hijab failed:', error);
       updateClinicModelStatus();
       const status = document.getElementById('sceneStatus');
@@ -5170,6 +5177,9 @@ function person(n,height,x,z,turn){
  loader.load(modelUrl,g=>{
   try{
    const m=g.scene,root=new T.Group(),B={};
+   // Build and pose characters offscreen. If a rig/seat step fails, never
+   // leave the source GLB's upright bind pose visible in the clinic.
+   root.visible=false;
    m.traverse(o=>{
     if(/^Bip\d{2}[ _]/.test(o.name))B[o.name.slice(6).replace(/[ _]/g,'')]=o;
     if(o.isMesh){
@@ -5253,6 +5263,7 @@ if(n==='parent'){try{createReceptionistAvatar(m,k,standingBase,standingModelPosi
    const base={},motionQ={};
    for(const b in B){base[b]={q:B[b].quaternion.clone(),p:B[b].position.clone()};motionQ[b]=B[b].quaternion.clone();}
    H[n]={name:n,root,model:m,B,base,standingBase,standingModelPosition,standingRootY,standingRootPosition:V3(root.position.x,standingRootY,root.position.z),motionQ,k,chair,seatOffset,rootBaseY:root.position.y,doctorReferenceLookApplied,poseMode:'seated',walking:null,transition:null};
+   root.visible=true;
    if(n==='roro'){syncDoctorOfficePresence(window.__clinicRoom||'psych');doc.visible=false;}
    clinicModelState.loaded++;updateClinicModelStatus();
   }catch(error){markClinicModelFailed(n,error)}
