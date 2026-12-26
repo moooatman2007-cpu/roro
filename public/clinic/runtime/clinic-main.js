@@ -4289,7 +4289,7 @@ if(camBarEl){
    camPreset=btnEl.dataset.cam||'auto';
    if(camPreset==='roro360'){
     roroOrbitYaw=0;roroOrbitPitch=0;R.domElement.style.touchAction='none';
-    if(buildingRoom!=='office')enterBuildingRoom('office');
+    if(!['psych','office','speech'].includes(buildingRoom))enterBuildingRoom('office');
     setRoroInspectionMode(true);
    }else{R.domElement.style.touchAction='manipulation';setRoroInspectionMode(false);}
    camBarEl.querySelectorAll('.cam-btn').forEach(x=>x.classList.toggle('active',x===btnEl));
@@ -4465,7 +4465,7 @@ R.setAnimationLoop(()=>{const d=Math.min(clock.getDelta(),.05),t=clock.elapsedTi
  }else if(buildingRoom==='journey'){
   const movingRig=clinicJourney?.phase==='inviting-caregiver'?adultRigForCase():childRigForCase();
   if(movingRig){tCamX=movingRig.root.position.x-.15;tCamY=2.35;tCamZ=Math.min(3.05,movingRig.root.position.z+3.0);tLookX=movingRig.root.position.x;tLookY=1.25;tLookZ=movingRig.root.position.z-.2;}
- }else if(buildingRoom==='office'&&camPreset==='roro360'&&H.roro?.B?.Pelvis){
+ }else if(['psych','office','speech'].includes(buildingRoom)&&camPreset==='roro360'&&H.roro?.B?.Pelvis){
   const pelvis=H.roro.B.Pelvis.getWorldPosition(V3()),targetY=pelvis.y+.68,radius=5.0,elevation=roroOrbitPitch;
   tCamX=pelvis.x+Math.sin(roroOrbitYaw)*radius*Math.cos(elevation);tCamY=targetY+Math.sin(elevation)*radius;tCamZ=pelvis.z+Math.cos(roroOrbitYaw)*radius*Math.cos(elevation);
   tLookX=pelvis.x;tLookY=targetY;tLookZ=pelvis.z;
