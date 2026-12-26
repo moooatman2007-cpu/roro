@@ -5,7 +5,6 @@ import { describe, expect, it } from "vitest";
 const shell = readFileSync(resolve(process.cwd(), "public/clinic/index.html"), "utf8");
 const runtime = readFileSync(resolve(process.cwd(), "public/clinic/runtime/clinic-main.js"), "utf8");
 const styles = readFileSync(resolve(process.cwd(), "public/clinic/runtime/clinic.css"), "utf8");
-const head = readFileSync(resolve(process.cwd(), "public/clinic/assets/roro_head.js"), "utf8");
 const html = `${shell}\n<style>${styles}</style>\n<script type="module">\n${runtime}\n</script>`;
 
 describe("Roro clinic learning game", () => {
@@ -180,35 +179,9 @@ describe("Roro clinic learning game", () => {
     expect(runtime).toContain("window.addEventListener('blur',()=>{Object.keys(walkKeys)");
   });
 
-  it("uses a photo-matched skinned face on Dr. Roro's original character rig", () => {
-    expect(runtime).toContain("function createDoctorPhotoFace(model)");
-    expect(runtime).toContain("function findDoctorSkinnedMesh(model,materialPart='head')");
-    expect(runtime).toContain("function bindDoctorOverlay(sourceMesh,geometry,material,name)");
-    expect(runtime).toContain("RoroPhotoFaceOverlay");
-    expect(runtime).toContain("window.__clinicDoctorLookPending = true");
-    expect(runtime).toContain("window.__clinicDoctorLookApplied = true;");
-    expect(runtime).toContain("window.__clinicDoctorLookError = String(error?.message || error)");
-  });
-
-  it("builds the continuous 3D hijab and face mesh with the photo-derived head module", () => {
-    expect(runtime).toContain("function dressDrRoro(m,B)");
-    expect(runtime).toContain("module.fillRoroHead(T, headRoot, B.Neck, hijabMat, CLINIC_ASSET_BASE, roroInteractiveTargets, m, B)");
-    expect(head).toContain("const headScale = 1.17");
-    expect(head).toContain("RoroReferenceFacePatch");
-    expect(head).toContain("geometry.morphAttributes.position = [new T.Float32BufferAttribute(mouthMorph, 3)]");
-    expect(head).toContain("RoroSpeechMouth");
-    expect(head).toContain("setSpeechAmount");
-    expect(runtime).toContain("face?.userData?.setSpeechAmount?.(voiceMouth)");
-    expect(head).toContain("RoroFaceDepthBack");
-    expect(head).toContain("RoroHairPartLeft");
-    expect(head).toContain("RoroHairPartRight");
-    expect(head).toContain("new T.SkinnedMesh(fabricGeometry, hijabMat)");
-    expect(head).toContain("const headIndex = skeleton.bones.indexOf(bones.Head)");
-    expect(head).toContain("const neckIndex = skeleton.bones.indexOf(bones.Neck)");
-    expect(head).toContain("const spineIndex = skeleton.bones.indexOf(bones.Spine2)");
-    expect(head).toContain("clothSkinIndices.push(headIndex, neckIndex, spineIndex, headIndex)");
-    expect(head).toContain("weaveTexture.repeat.set(3, 4)");
-    expect(head).toContain("RoroContinuousHijab");
+  it("keeps the doctor GLB materials without procedural overlays", () => {
+    expect(runtime).toContain("if(n==='roro')return sourceMaterial;");
+    expect(runtime).not.toContain("roro_head.js");
   });
 
   it("keeps Dr. Roro's hands naturally resting on the office desk", () => {

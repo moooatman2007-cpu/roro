@@ -21,7 +21,6 @@ describe("Roro unified 3D clinic world",()=>{
     expect(psychHtml).toContain("new GLTFLoader()");
     expect(psychHtml).toContain("new URL(n+'.glb',CLINIC_ASSET_BASE).href");
     expect(psychHtml).toContain("person('roro'");
-    expect(psychHtml).toContain("module.fillRoroHead(T, headRoot, B.Neck, hijabMat, CLINIC_ASSET_BASE, roroInteractiveTargets, m, B)");
   });
   it("provides five speech-language cases, voice support, articulation zoom and SOAP notes",()=>{
     for(const id of ["expressive","articulation","fluency","receptive","voice"])expect(psychHtml).toContain(`id:'${id}'`);
