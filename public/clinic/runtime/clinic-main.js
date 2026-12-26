@@ -1958,7 +1958,6 @@ function setClinicRoom(room){
  }
  syncDoctorOfficePresence(room);
  if(roomBarEl)roomBarEl.querySelectorAll('.room-btn').forEach(button=>button.classList.toggle('active',false));
- if(walkPadEl)walkPadEl.classList.toggle('visible',room==='walk');
  updateGameHud();
 }
 function childRigForCase(){return H[c?.model||(c?.n==='مريم'?'mariam':c?.n==='يوسف'?'youssef':'selim')]}
@@ -3893,22 +3892,9 @@ function liveHumans(t,delta){
  }
 }
 // Building room navigation + Free-Walk Exploration + Camera presets + floating 3D head bubbles
-let buildingRoom='walk';window.__clinicRoom='walk';
+let buildingRoom='psych';window.__clinicRoom='psych';
 let walkPos=V3(-9.2,.045,.45),walkYaw=0,walkPitch=-.08,walkTarget=null,walkVelocityX=0,walkVelocityZ=0,walkPlayerYaw=0,walkCycleDistance=0,walkPlayerSpeed=0;
 const walkKeys={fwd:false,back:false,left:false,right:false};
-const walkPadEl=document.getElementById('walkPad');
-if(walkPadEl){
- walkPadEl.querySelectorAll('button').forEach(b=>{
-  const dir=b.dataset.dir;
-  const set=(v)=>{if(dir)walkKeys[dir]=v;walkTarget=null};
-  b.addEventListener('click',()=>{if(b.dataset.action==='reset-camera'){walkYaw=0;walkPitch=-.08;walkTarget=null;walkVelocityX=0;walkVelocityZ=0;camTargetYaw=0;camTargetPitch=0}});
-  b.addEventListener('pointerdown',event=>{if(b.dataset.action==='reset-camera')return;set(true);try{b.setPointerCapture(event.pointerId)}catch(_){}});
-  b.addEventListener('pointerup',()=>set(false));
-  b.addEventListener('pointercancel',()=>set(false));
-  b.addEventListener('lostpointercapture',()=>set(false));
- });
- walkPadEl.classList.add('visible');
-}
 window.addEventListener('keydown',e=>{
  if(buildingRoom!=='walk'||['TEXTAREA','INPUT'].includes(document.activeElement?.tagName))return;
  const k=e.key.toLowerCase();
@@ -3935,13 +3921,12 @@ function enterBuildingRoom(room){
  if(room==='speech'){speechModeActive=true;setClinicRoom('speech');speechLobby();return}
  setClinicRoom(room);
  if(roomBarEl)roomBarEl.querySelectorAll('.room-btn').forEach(b=>b.classList.toggle('active',b.dataset.room===room));
- if(walkPadEl)walkPadEl.classList.toggle('visible',room==='walk');
  if(room==='walk'){
   if(previousRoom!=='walk'&&previousPlayer){walkPos.set(previousPlayer.x,.045,previousPlayer.z);walkYaw=previousYaw;walkPlayerYaw=previousYaw;walkCycleDistance=0;}
   walkTarget=null;walkVelocityX=0;walkVelocityZ=0;
   walkPlayerSpeed=0;
   if(H.roro){const doctor=H.roro;doctor.root.position.set(walkPos.x,doctor.standingRootY,walkPos.z);doctor.model.position.copy(doctor.standingModelPosition);doctor.root.rotation.set(0,walkPlayerYaw,0);doctor.base=cloneRigPose(doctor.standingBase);applyRigPose(doctor,doctor.base);doctor.transition=null;doctor.walking=null;doctor.poseMode='standing';doctor.motionQ={};for(const name in doctor.base)doctor.motionQ[name]=doctor.base[name].q.clone();}
-  screen('🚶 وضع التجوّل الحر في مركز د. رورو','المركز مبنى واحد متصل. اسحبي المشهد لتلفّي الكاميرا، واضغطي على الأرضية للمشي، أو استخدمي الأسهم. هتوصلي للاستقبال وغرف الجلسات والمكتب وجناح التخاطب عبر الممر الداخلي من غير قفز بين مشاهد.');
+  screen('🚶 وضع التجوّل الحر في مركز د. رورو','المركز مبنى واحد متصل. اسحبي المشهد لتلفّي الكاميرا، واضغطي على الأرضية للمشي. هتوصلي للاستقبال وغرف الجلسات والمكتب وجناح التخاطب عبر الممر الداخلي من غير قفز بين مشاهد.');
   btn('🏛️ بهو المركز',()=>enterBuildingRoom('lobby3d'));
   btn('🧠 غرفة العلاج النفسي',()=>enterBuildingRoom('psych'));
   btn('🗣️ جناح التخاطب والنطق',()=>enterBuildingRoom('speech'));
@@ -4125,7 +4110,7 @@ R.setAnimationLoop(()=>{const d=Math.min(clock.getDelta(),.05),t=clock.elapsedTi
  const adultKey=activeSpeechCase?.adultModel||c?.adultModel||(name==='يوسف'?'father':'parent');
  const activeCam=camPreset==='auto'?(activeSpeaker==='roro'?'roro':activeSpeaker==='child'?'child':activeSpeaker==='adult'?'adult':'wide'):camPreset;
  const logicalRoom=window.__clinicRoom||'psych';
- const lobbyFov=logicalRoom==='lobby3d'?58:logicalRoom==='speech'?(speechArticulationZoom?31:46):logicalRoom==='walk'?52:40;
+ const lobbyFov=logicalRoom==='psych'&&C.aspect<1.35?57:logicalRoom==='lobby3d'?58:logicalRoom==='speech'?(speechArticulationZoom?31:46):logicalRoom==='walk'?52:40;
  if(Math.abs(C.fov-lobbyFov)>.01){C.fov=lobbyFov;C.updateProjectionMatrix();}
  let tCamX=-.42,tCamY=narrowViewport?2.12:2.05,tCamZ=far,tLookX=-.42,tLookY=1.18,tLookZ=-.5;
  if(buildingRoom==='speech'&&speechArticulationZoom&&speechCaseSelected&&H[kidKey]?.B?.Head){

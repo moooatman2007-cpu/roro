@@ -151,7 +151,7 @@ describe("Roro clinic learning game", () => {
   });
 
   it("keeps reception, therapy, office and speech in one continuous walkable building", () => {
-    expect(runtime).toContain("let buildingRoom='walk';window.__clinicRoom='walk';");
+    expect(runtime).toContain("let buildingRoom='psych';window.__clinicRoom='psych';");
     expect(runtime).toContain("Street-facing reception facade with a real double-glass main entrance.");
     expect(runtime).toContain("One continuous circulation spine links all three wings without scene swaps.");
     expect(runtime).toContain("Keep one physical building; let the camera travel to the selected room anchor.");
@@ -175,7 +175,6 @@ describe("Roro clinic learning game", () => {
   });
 
   it("releases free-walk controls on touch cancellation and window blur", () => {
-    expect(runtime).toContain("b.addEventListener('pointercancel',()=>set(false))");
     expect(runtime).toContain("window.addEventListener('blur',()=>{Object.keys(walkKeys)");
   });
 

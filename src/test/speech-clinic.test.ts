@@ -73,7 +73,6 @@ describe("Roro unified 3D clinic world",()=>{
     expect(psychHtml).toContain("const destinations={");
     expect(psychHtml).toContain("const speed=2.05*d");
     expect(psychHtml).toContain("roro360");
-    expect(psychHtml).toContain("pointercancel");
     expect(psychHtml).toContain("walkCycleDistance*5.6");
   });
   it("keeps dialogue server-side with Groq and clinic-specific speech context",()=>{
