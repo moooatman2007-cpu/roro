@@ -76,16 +76,34 @@ export async function fillRoroHead(T, head, neckBone, hijabMat, base, targets, m
     g.computeBoundingSphere();
     return g;
   };
-  const makeSkinnedHeadMesh = (headLocalPositions, indices, uvs, material, name, renderOrder = 2) => {
+  const makeSkinnedHeadMesh = (headLocalPositions, indices, uvs, material, name, renderOrder = 2, speechMorph = false) => {
     const sourcePositions = [];
     const skinIndices = [];
     const skinWeights = [];
+    const mouthMorph = [];
     for (let i = 0; i < headLocalPositions.length; i += 3) {
       const x = headLocalPositions[i], y = headLocalPositions[i + 1], z = headLocalPositions[i + 2];
       const sourceLocal = toSourceLocalFromHead(new T.Vector3(x, y, z));
       sourcePositions.push(sourceLocal.x, sourceLocal.y, sourceLocal.z);
 
-      // Lower-face vertices follow MJaw; upper cheeks and the rest of the face stay on Head.
+      // The current Rocketbox GLB has no MJaw joint. Build a small, photo-aligned
+      // mouth morph on the textured face so speech still moves the lips naturally.
+      if (speechMorph && uvs) {
+        const u = uvs[(i / 3) * 2], v = uvs[(i / 3) * 2 + 1];
+        const width = 1 - T.MathUtils.smoothstep(Math.abs(u - 0.5), 0.028, 0.082);
+        const upperLip = T.MathUtils.smoothstep(v, 0.265, 0.285) *
+          (1 - T.MathUtils.smoothstep(v, 0.295, 0.315)) * width;
+        const lowerLip = T.MathUtils.smoothstep(v, 0.205, 0.225) *
+          (1 - T.MathUtils.smoothstep(v, 0.255, 0.28)) * width;
+        const targetY = y + upperLip * 0.0024 - lowerLip * 0.0052;
+        const opened = toSourceLocalFromHead(new T.Vector3(x, targetY, z));
+        mouthMorph.push(opened.x - sourceLocal.x, opened.y - sourceLocal.y, opened.z - sourceLocal.z);
+      } else {
+        mouthMorph.push(0, 0, 0);
+      }
+
+      // Lower-face vertices follow MJaw when a compatible rig provides it;
+      // otherwise the speech morph above animates the lips directly.
       const lowerFace = T.MathUtils.smoothstep(-y, 0.032, 0.078);
       const centerFace = 1 - T.MathUtils.smoothstep(Math.abs(x), 0.036, 0.072);
       const jawWeight = jawIndex >= 0 ? Math.min(0.88, lowerFace * (0.24 + 0.76 * centerFace)) : 0;
@@ -96,6 +114,10 @@ export async function fillRoroHead(T, head, neckBone, hijabMat, base, targets, m
     const geometry = makeGeometry(sourcePositions, indices, uvs);
     geometry.setAttribute('skinIndex', new T.Uint16BufferAttribute(skinIndices, 4));
     geometry.setAttribute('skinWeight', new T.Float32BufferAttribute(skinWeights, 4));
+    if (speechMorph) {
+      geometry.morphAttributes.position = [new T.Float32BufferAttribute(mouthMorph, 3)];
+      geometry.morphTargetsRelative = true;
+    }
     const mesh = new T.SkinnedMesh(geometry, material);
     mesh.name = name;
     mesh.renderOrder = renderOrder;
@@ -112,6 +134,7 @@ export async function fillRoroHead(T, head, neckBone, hijabMat, base, targets, m
     sourceSkinnedMesh.parent.updateWorldMatrix(true, true);
     mesh.bind(skeleton, sourceSkinnedMesh.bindMatrix.clone());
     mesh.normalizeSkinWeights();
+    if (speechMorph) mesh.updateMorphTargets();
     targets.push(mesh);
     return mesh;
   };
@@ -131,7 +154,29 @@ export async function fillRoroHead(T, head, neckBone, hijabMat, base, targets, m
     emissiveIntensity: 0.025,
     side: T.DoubleSide
   });
-  const faceMesh = makeSkinnedHeadMesh(facePositions, data.idx, data.uv, faceMaterial, 'RoroReferenceFacePatch', 2);
+  const faceMesh = makeSkinnedHeadMesh(facePositions, data.idx, data.uv, faceMaterial, 'RoroReferenceFacePatch', 2, true);
+
+  // Add a discreet inner-mouth cavity. The lips above morph around it while
+  // speaking; at rest the cavity is hidden so the reference smile stays intact.
+  const mouthCavity = new T.Mesh(
+    new T.SphereGeometry(1, 24, 16),
+    new T.MeshBasicMaterial({ color: '#3b2024', transparent: true, opacity: 0.94, depthWrite: false, side: T.DoubleSide })
+  );
+  mouthCavity.name = 'RoroSpeechMouth';
+  mouthCavity.position.set(0, -0.036, 0.094);
+  mouthCavity.scale.set(0.0105, 0.00045, 0.0011);
+  mouthCavity.visible = false;
+  mouthCavity.renderOrder = 4;
+  head.add(mouthCavity);
+
+  faceMesh.userData.speechAmount = 0;
+  faceMesh.userData.setSpeechAmount = amount => {
+    const value = T.MathUtils.clamp(Number.isFinite(amount) ? amount : 0, 0, 1);
+    faceMesh.userData.speechAmount = value;
+    if (faceMesh.morphTargetInfluences?.length) faceMesh.morphTargetInfluences[0] = value;
+    mouthCavity.visible = value > 0.16;
+    mouthCavity.scale.y = 0.00045 + value * 0.0038;
+  };
 
   // Add a shallow skin backing and a closed rim. This gives the cheek and jaw a real side profile.
   const backPositions = facePositions.map((value, index) => {
