@@ -6,9 +6,9 @@ export function createCinematicClinic(T, options = {}) {
   const { scene, lowPower = false, reducedMotion = false } = options;
   if (!T || !scene) throw new TypeError("createCinematicClinic requires Three.js and a scene.");
   const root = new T.Group(); root.name = "RoroCinematicWorld"; scene.add(root);
-  const trim = new T.MeshStandardMaterial({color:"#273b46",roughness:.34,metalness:.62});
+  const trim = new T.MeshStandardMaterial({color:"#34302c",roughness:.34,metalness:.62});
   const brass = new T.MeshStandardMaterial({color:"#b9915e",roughness:.32,metalness:.66});
-  const lightMat = new T.MeshStandardMaterial({color:"#e7fff8",emissive:"#a8f5e4",emissiveIntensity:1.25,roughness:.25,metalness:.04});
+  const lightMat = new T.MeshStandardMaterial({color:"#fff4e2",emissive:"#ffdcae",emissiveIntensity:1.25,roughness:.25,metalness:.04});
   const box = new T.BoxGeometry(1,1,1), fixtures=[], roomLights=[], screens=[];
   const rooms=[
     {id:"lobby3d",x:-9.2,title:"الاستقبال",sub:"WELCOME / RECEPTION",color:"#8debd4"},
@@ -23,7 +23,7 @@ export function createCinematicClinic(T, options = {}) {
     addBox(root,trim,4.5,.075,z,35.5,.12,.055);
     addBox(root,brass,4.5,.145,z+(z<0?.026:-.026),35.5,.018,.018);
   }
-  const route=new T.Mesh(new T.BoxGeometry(35.5,.012,.035),new T.MeshStandardMaterial({color:"#7fe6ce",emissive:"#54c8ad",emissiveIntensity:.28,roughness:.58,metalness:.16}));
+  const route=new T.Mesh(new T.BoxGeometry(35.5,.012,.035),new T.MeshStandardMaterial({color:"#8b7a66",emissive:"#000000",emissiveIntensity:.28,roughness:.58,metalness:.16}));
   route.position.set(4.5,.006,1.72);root.add(route);
   const plaqueTextures=[];
   for(const room of rooms){
@@ -47,7 +47,7 @@ export function createCinematicClinic(T, options = {}) {
       const plaque=new T.Mesh(new T.PlaneGeometry(1.53,.49),new T.MeshBasicMaterial({map:tex,toneMapped:false}));plaque.position.set(room.x,3.91,-3.294);root.add(plaque);
     }
   }
-  const acoustic=["#263d4b","#9b705e","#486a68"].map(color=>new T.MeshStandardMaterial({color,roughness:.96,metalness:.01}));
+  const acoustic=["#6f6a63","#8d7666","#7b776f"].map(color=>new T.MeshStandardMaterial({color,roughness:.96,metalness:.01}));
   for(let i=0;i<7;i++)addBox(root,acoustic[i%3],18.4-2.65+i*.88,2.35+(i%2)*.13,-3.285,.66,1.2+(i%3)*.12,.055);
   for(const x of [-13.62,-4.42,4.42,13.98,22.82]){
     addBox(root,trim,x,2.52,1.72,.09,4.95,.12);
