@@ -5178,7 +5178,7 @@ function person(n,height,x,z,turn){
      o.castShadow=true;o.frustumCulled=false;
      const fix=sourceMaterial=>{
       const part=sourceMaterial.name.split('_').pop(),alpha=part==='opacity';
-      const textureFile=n==='roro'&&part==='body'?'roro_body_custom.svg':n+'_'+part+'.'+(alpha?'png':'jpg');
+      const textureFile=n+'_'+part+'.'+(alpha?'png':'jpg');
       const textureUrl=new URL(textureFile,CLINIC_ASSET_BASE).href;
       const tx=new T.TextureLoader().load(textureUrl,undefined,undefined,error=>console.warn('Clinic character texture failed:',n,part,error));
       tx.flipY=false;tx.colorSpace=T.SRGBColorSpace;tx.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy());
@@ -5188,7 +5188,7 @@ function person(n,height,x,z,turn){
         : new T.MeshPhysicalMaterial({name:sourceMaterial.name,map:tx,roughness:.52,metalness:0,sheen:.32,sheenRoughness:.6,sheenColor:new T.Color('#ffccb8'),clearcoat:.06,envMapIntensity:.8,side:sourceMaterial.side});
       }
       if(alpha){
-       return new T.MeshStandardMaterial({name:sourceMaterial.name,map:tx,color:n==='roro'?new T.Color('#10192d'):new T.Color('#ffffff'),roughness:.45,metalness:0,transparent:true,alphaTest:.35,envMapIntensity:.85,side:sourceMaterial.side});
+       return new T.MeshStandardMaterial({name:sourceMaterial.name,map:tx,roughness:.45,metalness:0,transparent:true,alphaTest:.35,envMapIntensity:.85,side:sourceMaterial.side});
       }
       return new T.MeshStandardMaterial({name:sourceMaterial.name,map:tx,roughness:.88,metalness:.02,envMapIntensity:.55,side:sourceMaterial.side});
      };
