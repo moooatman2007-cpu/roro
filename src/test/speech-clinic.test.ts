@@ -33,8 +33,8 @@ describe("Roro unified 3D clinic world",()=>{
     expect(psychHtml).toContain("clinic_type:'speech'");
     expect(psychHtml).toContain("speechArticulationZoom");
     expect(psychHtml).toContain("🔎 تكبير الفم ومخرج الصوت");
-    expect(psychHtml).not.toContain("نقاط اللعب");
-    expect(psychHtml).not.toContain("XP");
+    expect(psychHtml).toContain("speechSetHud(false)");
+    expect(psychHtml).toContain("speechSetHud(true)");
   });
   it("integrates the speech wing into the continuous walkable building",()=>{
     expect(psychHtml).toContain("const speechGroup=new T.Group()");
