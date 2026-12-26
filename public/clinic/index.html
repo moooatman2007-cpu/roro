@@ -4732,7 +4732,7 @@ window.addEventListener('pointermove',e=>{
   const dx=e.clientX-camDragStartX,dy=e.clientY-camDragStartY;
   camDragStartX=e.clientX;camDragStartY=e.clientY;
   walkYaw-=dx*.0045;
-  walkPitch=T.MathUtils.clamp(walkPitch-dy*.0032,-.65,.55);
+  walkPitch=T.MathUtils.clamp(walkPitch-dy*.0032,-.45,.38);
   return;
  }
  camTargetYaw=T.MathUtils.clamp((e.clientX-camDragStartX)*.0022,-.32,.32);
@@ -5315,13 +5315,15 @@ async function walkRigTo(h,points,duration=1900){
   h.walking={path,lengths,total,duration:Math.max(650,duration,total/1.30*1000),started:performance.now(),onComplete:resolve};
  });
 }
-function applyWalkGait(h,stridePhase){
+function applyWalkGait(h,stridePhase,moveAmount=1){
+ const amount=T.MathUtils.clamp(moveAmount,0,1);
+ if(amount<.015)return;
  const leftSwing=Math.sin(stridePhase),rightSwing=Math.sin(stridePhase+Math.PI);
- turnBone(h,'LThigh',AX,leftSwing*.43);turnBone(h,'RThigh',AX,rightSwing*.43);
- turnBone(h,'LCalf',AX,Math.max(0,-leftSwing)*.68);turnBone(h,'RCalf',AX,Math.max(0,-rightSwing)*.68);
- turnBone(h,'LFoot',AX,Math.max(0,leftSwing)*.10);turnBone(h,'RFoot',AX,Math.max(0,rightSwing)*.10);
- turnBone(h,'LUpperArm',AX,-leftSwing*.19);turnBone(h,'RUpperArm',AX,-rightSwing*.19);
- turnBone(h,'Spine1',AX,Math.sin(stridePhase*2)*.014);
+ turnBone(h,'LThigh',AX,leftSwing*.32*amount);turnBone(h,'RThigh',AX,rightSwing*.32*amount);
+ turnBone(h,'LCalf',AX,Math.max(0,-leftSwing)*.46*amount);turnBone(h,'RCalf',AX,Math.max(0,-rightSwing)*.46*amount);
+ turnBone(h,'LFoot',AX,Math.max(0,leftSwing)*.13*amount);turnBone(h,'RFoot',AX,Math.max(0,rightSwing)*.13*amount);
+ turnBone(h,'LUpperArm',AX,-leftSwing*.15*amount);turnBone(h,'RUpperArm',AX,-rightSwing*.15*amount);
+ turnBone(h,'Spine1',AX,-.018*amount+Math.sin(stridePhase*2)*.010*amount);
 }
 function rigWalkFrame(h,t,delta){
  const walk=h.walking;if(!walk)return;
@@ -5453,7 +5455,7 @@ function liveHumans(t,delta){
   if(!h.root.visible)continue;
   for(const b in h.base){h.B[b].quaternion.copy(h.base[b].q);h.B[b].position.copy(h.base[b].p);}
   if(h.walking)rigWalkFrame(h,performance.now(),delta);
-  else if(n==='roro'&&logicalRoom==='walk'&&walkPlayerSpeed>.08)applyWalkGait(h,walkCycleDistance/1.18*Math.PI*2);
+  else if(n==='roro'&&logicalRoom==='walk'&&walkPlayerSpeed>.025)applyWalkGait(h,walkCycleDistance/1.45*Math.PI*2,T.MathUtils.clamp(walkPlayerSpeed/1.4,0,1));
   const isDoctorSpeaking=activeSpeaker==='roro'&&n==='roro';
   const isReceptionistSpeaking=activeSpeaker==='receptionist'&&isReceptionist;
   const isCurrentCharacter=
@@ -5641,6 +5643,7 @@ if(walkPadEl){
 window.addEventListener('keydown',e=>{
  if(buildingRoom!=='walk'||['TEXTAREA','INPUT'].includes(document.activeElement?.tagName))return;
  const k=e.key.toLowerCase();
+ if(e.key.startsWith('Arrow'))e.preventDefault();
  if(k==='w'||e.key==='ArrowUp')walkKeys.fwd=true;
  if(k==='s'||e.key==='ArrowDown')walkKeys.back=true;
  if(k==='a'||e.key==='ArrowLeft')walkKeys.left=true;
@@ -5901,11 +5904,11 @@ R.setAnimationLoop(()=>{const d=Math.min(clock.getDelta(),.05),t=clock.elapsedTi
    doctor.root.rotation.set(0,walkPlayerYaw,0);
   }
   else walkPlayerSpeed=0;
-  const orbitElevation=.35+walkPitch,orbitDistance=2.65*Math.cos(orbitElevation);
+  const orbitElevation=.34+walkPitch,orbitDistance=3.05*Math.cos(orbitElevation);
   tCamX=walkPos.x+Math.sin(walkYaw)*orbitDistance;
-  tCamY=walkPos.y+1.12+2.65*Math.sin(orbitElevation);
+  tCamY=walkPos.y+1.15+3.05*Math.sin(orbitElevation);
   tCamZ=walkPos.z+Math.cos(walkYaw)*orbitDistance;
-  tLookX=walkPos.x;tLookY=walkPos.y+1.12;tLookZ=walkPos.z;
+  tLookX=walkPos.x;tLookY=walkPos.y+1.15;tLookZ=walkPos.z;
  }else if(buildingRoom==='lobby3d'&&clinicJourney?.phase!=='idle'&&camPreset==='child'&&childRigForCase()?.B?.Head){
   const hp=childRigForCase().B.Head.getWorldPosition(V3());
   tCamX=hp.x+.2;tCamY=hp.y+.18;tCamZ=Math.min(3.15,hp.z+1.3);tLookX=hp.x;tLookY=hp.y-.12;tLookZ=hp.z;
