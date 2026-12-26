@@ -66,6 +66,10 @@ describe("Roro unified 3D clinic world",()=>{
     expect(psychHtml).toContain("const mobileGraphics=matchMedia('(max-width: 600px)').matches");
     expect(psychHtml).toContain("const calm=matchMedia('(prefers-reduced-motion:reduce)').matches");
   });
+  it("keeps 360-degree doctor inspection inside the currently selected clinic wing",()=>{
+    expect(clinicRuntime).toContain("if(!['psych','office','speech'].includes(buildingRoom))enterBuildingRoom('office');");
+    expect(clinicRuntime).toContain("['psych','office','speech'].includes(buildingRoom)&&camPreset==='roro360'");
+  });
   it("uses one smooth walk and camera system on desktop and touch devices",()=>{
     expect(psychHtml).toContain("const destinations={");
     expect(psychHtml).toContain("const speed=2.05*d");
