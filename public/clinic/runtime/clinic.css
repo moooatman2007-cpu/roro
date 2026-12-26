@@ -1538,3 +1538,24 @@ header .world-live::before{content:"";width:6px;height:6px;border-radius:50%;bac
 @media(max-width:600px){header .world-live{right:10px;top:auto;bottom:-31px;transform:none;font-size:9px;padding:4px 8px;background:rgba(10,22,33,.72)}#sceneStatus{top:calc(env(safe-area-inset-top) + 87px);font-size:11px;padding:8px 12px}#ui{max-height:min(52dvh,460px);border-radius:18px}}
 @media(max-height:500px) and (orientation:landscape){header .world-live{display:none}#sceneStatus{top:66px}#ui{max-height:57dvh}}
 @media(prefers-reduced-motion:reduce){header .world-live::before{animation:none}#v .room-btn,#v .cam-btn{transition:none!important}}
+
+/* High-contrast reading layer for the cinematic glass console */
+#ui{color:#edf5f5!important}
+#ui #say{color:#edf5f5!important}
+#ui #say .bubble{color:#edf5f5!important;background:rgba(237,246,247,.065)!important;border-color:rgba(215,235,237,.16)!important}
+#ui #say .bubble.patient{background:linear-gradient(110deg,rgba(242,169,149,.13),rgba(255,255,255,.045))!important;border-color:rgba(244,174,151,.2)!important;border-right-color:#f0a18c!important;color:#f3eceb!important}
+#ui #say .bubble.doctor{background:linear-gradient(110deg,rgba(141,235,212,.13),rgba(255,255,255,.045))!important;border-color:rgba(141,235,212,.2)!important;border-right-color:#8debd4!important;color:#eaf7f4!important}
+#ui #say .bubble.context{background:rgba(226,237,240,.07)!important;border-color:rgba(207,227,230,.17)!important;border-right-color:#dfbd86!important;color:#cbd8db!important}
+#ui #say .bubble .who{color:#a7c9c6!important}
+#ui #say .bubble.patient .who{color:#ffc2b2!important}
+#ui #say .bubble.doctor .who{color:#91ead4!important}
+#ui #say .coach{background:linear-gradient(120deg,rgba(102,206,179,.12),rgba(255,255,255,.05))!important;border-color:rgba(141,235,212,.24)!important;color:#d7e8e4!important}
+#ui #say .coach::before{color:#8debd4!important}
+#ui .training-note{color:#bdcbd2!important}
+#ui .statusline{color:#bbcbd0!important}
+#ui #rapport{background:rgba(236,246,244,.06)!important;border-color:rgba(207,227,230,.17)!important;color:#cbd8db!important}
+#ui #sessionInfo>summary{background:rgba(236,246,244,.08)!important;border-color:rgba(207,227,230,.18)!important;color:#e5efef!important}
+#ui #sessionInfo .info-content{color:#cbd8db!important}
+#ui #sessionInfo small{color:#b8c8cc!important}
+#ui #info{background:rgba(236,246,244,.09)!important;border-color:rgba(207,227,230,.2)!important;color:#dce9e8!important}
+#ui #info::before{color:#9eb9ba!important}
