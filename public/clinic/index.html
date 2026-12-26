@@ -5247,6 +5247,9 @@ if(n==='parent'){try{createReceptionistAvatar(m,k,standingBase,standingModelPosi
     const deskTop=doctorDeskBounds.max.y+.025;
     poseRoroHandToDesk(B,'L',V3(deskCenter.x+.18,deskTop+.015,deskCenter.z+.08));
     poseRoroHandToDesk(B,'R',V3(deskCenter.x-.18,deskTop+.015,deskCenter.z+.08));
+    // Reveal the doctor as soon as the seated body pose is ready; face
+    // decoration continues asynchronously and must not make her disappear.
+    root.visible=true;
    }
    let doctorReferenceLookApplied=false;
    if(n==='roro'){
@@ -5263,7 +5266,6 @@ if(n==='parent'){try{createReceptionistAvatar(m,k,standingBase,standingModelPosi
    const base={},motionQ={};
    for(const b in B){base[b]={q:B[b].quaternion.clone(),p:B[b].position.clone()};motionQ[b]=B[b].quaternion.clone();}
    H[n]={name:n,root,model:m,B,base,standingBase,standingModelPosition,standingRootY,standingRootPosition:V3(root.position.x,standingRootY,root.position.z),motionQ,k,chair,seatOffset,rootBaseY:root.position.y,doctorReferenceLookApplied,poseMode:'seated',walking:null,transition:null};
-   root.visible=true;
    if(n==='roro'){syncDoctorOfficePresence(window.__clinicRoom||'psych');doc.visible=false;}
    clinicModelState.loaded++;updateClinicModelStatus();
   }catch(error){markClinicModelFailed(n,error)}
