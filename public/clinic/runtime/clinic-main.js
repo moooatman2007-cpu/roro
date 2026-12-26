@@ -1877,8 +1877,8 @@ function syncDoctorOfficePresence(room){
    faceRigTowardWorldPoint(doctor,V3(9.2,1.2,3.05));
    const deskCenter=officeDeskBounds.getCenter(V3());
    const deskTop=officeDeskBounds.max.y+.025;
-   poseRoroHandToDesk(doctor.B,'L',V3(deskCenter.x+.34,deskTop+.015,deskCenter.z+.30));
-   poseRoroHandToDesk(doctor.B,'R',V3(deskCenter.x-.34,deskTop+.015,deskCenter.z+.30));
+   poseRoroHandToDesk(doctor.B,'L',V3(deskCenter.x+.24,deskTop+.035,deskCenter.z-.42));
+   poseRoroHandToDesk(doctor.B,'R',V3(deskCenter.x-.24,deskTop+.035,deskCenter.z-.42));
    doctor.chair=doctorChair;
   }else{
    doctor.root.position.set(18.4+.92,0,-1.25);
@@ -1886,8 +1886,8 @@ function syncDoctorOfficePresence(room){
    faceRigTowardWorldPoint(doctor,V3(18.4-1.55,1.2,-.48));
    const deskCenter=speechDeskBounds.getCenter(V3());
    const deskTop=speechDeskBounds.max.y+.025;
-   poseRoroHandToDesk(doctor.B,'L',V3(deskCenter.x+.34,deskTop+.015,deskCenter.z+.30));
-   poseRoroHandToDesk(doctor.B,'R',V3(deskCenter.x-.34,deskTop+.015,deskCenter.z+.30));
+   poseRoroHandToDesk(doctor.B,'L',V3(deskCenter.x+.24,deskTop+.035,deskCenter.z-.42));
+   poseRoroHandToDesk(doctor.B,'R',V3(deskCenter.x-.24,deskTop+.035,deskCenter.z-.42));
    doctor.chair=speechDoctorChair;
   }
   doctor.base={};doctor.motionQ={};
@@ -3290,6 +3290,9 @@ function fitSeatedLegs(B,root,chair){
 }
 function poseHandToDesk(B,side,target){
  const upper=B[side+'UpperArm'],elbow=B[side+'Forearm'],hand=B[side+'Hand'];
+ // Start the wrist from its rest rotation so repeated room changes do not stack turns.
+ if(!hand.userData.restQ)hand.userData.restQ=hand.quaternion.clone();
+ hand.quaternion.copy(hand.userData.restQ);
  upper.updateWorldMatrix(true,true);elbow.updateWorldMatrix(true,true);hand.updateWorldMatrix(true,true);
  const shoulder=upper.getWorldPosition(V3());
  const elbowStart=elbow.getWorldPosition(V3());
@@ -3326,12 +3329,19 @@ function poseRoroHandToDesk(B,side,target){
  const along=(upperLength*upperLength-forearmLength*forearmLength+distance*distance)/(2*distance);
  const height=Math.sqrt(Math.max(.0001,upperLength*upperLength-along*along));
  const sideOut=Math.sign(shoulder.x-rootCenterX(B))||(side==='L'?1:-1);
- let normal=V3(-sideOut,0,0);
+ let normal=V3(sideOut,-.35,0);
  normal.addScaledVector(direction,-normal.dot(direction)).normalize();
  if(normal.lengthSq()<.1)normal=V3(0,0,1).cross(direction).normalize();
  const elbowTarget=shoulder.clone().addScaledVector(direction,along).addScaledVector(normal,height*.76);
  aim(upper,elbow,elbowTarget.sub(shoulder));
  aim(elbow,hand,end.sub(elbow.getWorldPosition(V3())));
+ // Lay the hand on the desk: fingers forward and slightly inward, palm turned down.
+ hand.updateWorldMatrix(true,true);
+ const reach=hand.getWorldPosition(V3()).sub(elbow.getWorldPosition(V3())).normalize();
+ const flat=V3(-sideOut*.35,-.06,1).normalize();
+ const lay=new T.Quaternion().setFromUnitVectors(reach,flat);
+ lay.premultiply(new T.Quaternion().setFromAxisAngle(flat,sideOut*1.2));
+ hand.quaternion.copy(WQ(hand.parent).invert().multiply(lay.multiply(WQ(hand))));
 }
 function rootCenterX(B){return B.Pelvis.getWorldPosition(V3()).x;}
 function cloneSkinnedCharacter(source){
@@ -3463,8 +3473,8 @@ if(n==='parent'){try{createReceptionistAvatar(m,k,standingBase,standingModelPosi
    if(n==='roro'){
     const deskCenter=doctorDeskBounds.getCenter(V3());
     const deskTop=doctorDeskBounds.max.y+.025;
-    poseRoroHandToDesk(B,'L',V3(deskCenter.x+.34,deskTop+.015,deskCenter.z+.30));
-    poseRoroHandToDesk(B,'R',V3(deskCenter.x-.34,deskTop+.015,deskCenter.z+.30));
+    poseRoroHandToDesk(B,'L',V3(deskCenter.x+.24,deskTop+.035,deskCenter.z-.42));
+    poseRoroHandToDesk(B,'R',V3(deskCenter.x-.24,deskTop+.035,deskCenter.z-.42));
     // Reveal the doctor as soon as the seated body pose is ready; face
     // decoration continues asynchronously and must not make her disappear.
     root.visible=true;

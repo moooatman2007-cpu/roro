@@ -1577,3 +1577,6 @@ html body header #snd{width:36px!important;min-width:36px!important;height:36px!
 html body header #achievementsBtn{width:auto!important;min-width:40px!important;height:36px!important;min-height:36px!important;padding:0 10px!important}
 @media (max-width:520px){html body header{justify-content:space-between!important}html body header .clinic-brand{display:none!important}}
 html body header .birthday-return::after{content:none!important}
+/* Goal text takes its own line so it never collapses to one letter per row. */
+body #gameHud .game-hud-bottom{display:flex!important;flex-wrap:wrap!important;gap:6px 12px!important}
+body #gameHud #hudGoal{flex:1 1 100%!important;min-width:0}

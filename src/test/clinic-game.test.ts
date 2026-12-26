@@ -185,8 +185,8 @@ describe("Roro clinic learning game", () => {
   });
 
   it("keeps Dr. Roro's hands naturally resting on the office desk", () => {
-    expect(runtime).toContain("poseRoroHandToDesk(doctor.B,'L',V3(deskCenter.x+.34,deskTop+.015,deskCenter.z+.30))");
-    expect(runtime).toContain("poseRoroHandToDesk(doctor.B,'R',V3(deskCenter.x-.34,deskTop+.015,deskCenter.z+.30))");
+    expect(runtime).toContain("poseRoroHandToDesk(doctor.B,'L',V3(deskCenter.x+.24,deskTop+.035,deskCenter.z-.42))");
+    expect(runtime).toContain("poseRoroHandToDesk(doctor.B,'R',V3(deskCenter.x-.24,deskTop+.035,deskCenter.z-.42))");
     expect(runtime).toContain("faceRigTowardWorldPoint(doctor,V3(9.2,1.2,3.05))");
     expect(runtime).toContain("doctor.base=cloneRigPose(doctor.officeHome.base)");
   });
