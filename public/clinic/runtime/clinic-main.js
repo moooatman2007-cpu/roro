@@ -64,7 +64,9 @@ const limb=(p,c,x,y,z,r,l,rx=0,rz=0)=>{const m=add(p,new T.CapsuleGeometry(r,l,8
 function rounded(p,w,d,h,c,x,y,z,r=.08,material=null){
  const s=new T.Shape(),a=Math.min(r,w*.22,d*.22);
  s.moveTo(-w/2+a,-d/2);s.lineTo(w/2-a,-d/2);s.absarc(w/2-a,-d/2+a,a,-Math.PI/2,0,false);s.lineTo(w/2,d/2-a);s.absarc(w/2-a,d/2-a,a,0,Math.PI/2,false);s.lineTo(-w/2+a,d/2);s.absarc(-w/2+a,d/2-a,a,Math.PI/2,Math.PI,false);s.lineTo(-w/2,-d/2+a);s.absarc(-w/2+a,-d/2+a,a,Math.PI,Math.PI*1.5,false);s.closePath();
- const geo=new T.ExtrudeGeometry(s,{depth:h,steps:1,bevelEnabled:true,bevelSegments:3,bevelSize:Math.min(.025,a*.35),bevelThickness:Math.min(.025,h*.18),curveSegments:5});geo.computeVertexNormals();
+ // Upholstery gets a deep, soft edge; the offset keeps the outer size unchanged.
+ const soft=material&&material===upholstery,edge=soft?Math.min(.065,a*.6,h*.3):Math.min(.025,a*.35);
+ const geo=new T.ExtrudeGeometry(s,{depth:soft?h-edge*2:h,steps:1,bevelEnabled:true,bevelSegments:soft?6:3,bevelSize:edge,bevelOffset:soft?-edge:0,bevelThickness:soft?edge:Math.min(.025,h*.18),curveSegments:soft?10:5});if(soft)geo.translate(0,0,edge);geo.computeVertexNormals();
  const m=new T.Mesh(geo,material||mat(c,.76));m.rotation.x=-Math.PI/2;m.position.set(x,y-h/2,z);m.castShadow=true;m.receiveShadow=true;p.add(m);return m;
 }
 function roundedPanel(p,w,h,depth,c,x,y,z,r=.07,material=null){
@@ -228,6 +230,7 @@ function createSeatAnchor(x,z,color,kind='adult'){
  };
 }
 const childChair=createSeatAnchor(-1.55,-.48,'#29344f','child');
+
 const caregiverChair=createSeatAnchor(-.35,-.42,'#38445f','adult');
 // Doctor's adjustable chair sits behind the desk, facing the patient.
 function createDoctorChair(x,z){
@@ -312,16 +315,29 @@ new T.TextureLoader().load(PHOTO,tx=>{
 // Side-wall door, brass hardware, floor plant and warm ceiling pendants complete the architecture.
 add(S,box,'#6f513c',-4.31,1.16,-1.1,.09,2.22,1.12,darkWood);add(S,box,'#a77e59',-4.255,1.16,-1.1,.035,2.08,1.0,panelMat);add(S,new T.SphereGeometry(.055,16,12),'#c79b56',-4.20,1.12,-.72,1,1,1,brass);
 const clinicLeafAnimations=[];
-function plant(x,z,scale=1){
- add(S,new T.CylinderGeometry(.2*scale,.26*scale,.34*scale,28),'#83644f',x,.18*scale,z,1,1,1,mat('#83644f',.85));
- add(S,new T.CylinderGeometry(.055*scale,.075*scale,.68*scale,12),'#6e523e',x,.62*scale,z,1,1,1,mat('#6e523e'));
- for(let i=0;i<9;i++){
-  const a=i*2.399,r=.17+((i*7)%4)*.045;
-  const leaf=add(S,ball,i%2?'#6f9276':'#83a184',x+Math.cos(a)*r*scale,.82*scale+(i%4)*.18*scale,z+Math.sin(a)*r*scale,.09*scale,.24*scale,.11*scale,mat(i%2?'#6f9276':'#83a184',.92));
-  leaf.rotation.z=Math.cos(a)*.42;leaf.rotation.x=Math.sin(a)*.3;
+function contactShadow(x,z,w,d,strength=.42,parent=S){
+ const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');
+ const fade=g.createRadialGradient(64,64,8,64,64,64);fade.addColorStop(0,`rgba(30,20,12,${strength})`);fade.addColorStop(1,'rgba(30,20,12,0)');
+ g.fillStyle=fade;g.fillRect(0,0,128,128);
+ const m=new T.Mesh(new T.PlaneGeometry(w,d),new T.MeshBasicMaterial({map:new T.CanvasTexture(c),transparent:true,depthWrite:false}));
+ m.rotation.x=-Math.PI/2;m.position.set(x,.062,z);parent.add(m);return m;
+}
+const leafShape=new T.Shape();leafShape.moveTo(0,0);leafShape.quadraticCurveTo(.55,.35,0,1);leafShape.quadraticCurveTo(-.55,.35,0,0);
+const leafGeo=new T.ShapeGeometry(leafShape,8);
+const leafMats=['#3f5d3a','#52713f','#66844c'].map(color=>new T.MeshStandardMaterial({color,roughness:.62,side:T.DoubleSide}));
+function plant(x,z,scale=1,parent=S){
+ contactShadow(x,z,.95*scale,.95*scale,.42,parent);
+ add(parent,new T.CylinderGeometry(.26*scale,.19*scale,.4*scale,32),'#d8d2c8',x,.2*scale,z,1,1,1,mat('#d8d2c8',.55));
+ add(parent,new T.CylinderGeometry(.235*scale,.235*scale,.02,32),'#3b2c22',x,.405*scale,z,1,1,1,mat('#3b2c22',1));
+ for(let i=0;i<64;i++){
+  const a=i*2.399,h=i/64,len=(.28-.1*h)*scale,r=(.05+.17*Math.sin(h*Math.PI))*scale;
+  add(parent,new T.CylinderGeometry(.004,.006,.01+h*.62*scale,5),'#4d5a36',x,.4*scale+h*.31*scale,z,1,1,1);
+  const leaf=add(parent,leafGeo,'#52713f',x+Math.cos(a)*r,(.5+h*.72)*scale,z+Math.sin(a)*r,len*.8,len,len,leafMats[i%3]);
+  leaf.rotation.order='YXZ';leaf.rotation.set(.55+((i*5)%7)*.1,Math.PI/2-a,((i%5)-2)*.12);
   clinicLeafAnimations.push({leaf,baseX:leaf.rotation.x,baseZ:leaf.rotation.z,phase:i*.71+x*.23+z*.17});
  }
 }
+contactShadow(-1.55,-.48,1.25,1.2);contactShadow(-.35,-.42,1.45,1.35);
 plant(3.92,1.65,1.15);plant(3.92,-1.65,.86);plant(-4.0,2.55,.9);
 // Circular Moon Wall Art on the concrete wall (inspired by the reference photo).
 const moonCanvas=document.createElement('canvas');moonCanvas.width=512;moonCanvas.height=512;const mg=moonCanvas.getContext('2d');
@@ -432,9 +448,7 @@ for(const lx of[1.88,2.62])for(const lz of[.70,1.14])add(lobbyGroup,new T.Cylind
  const waitingCaregiverChair=createSeatAnchor(-8.65,.78,'#38445f','adult');
 
 // Lobby Floor Plant
-add(lobbyGroup,new T.CylinderGeometry(.22,.27,.36,24),'#83644f',-3.65,.18,-2.55,1,1,1,mat('#83644f',.85));
-add(lobbyGroup,new T.CylinderGeometry(.055,.075,.72,12),'#5b4434',-3.65,.62,-2.55,1,1,1,darkWood);
-for(let lf=0;lf<8;lf++){const a=lf*2.4;const leaf=add(lobbyGroup,ball,lf%2?'#5b7e63':'#709477',-3.65+Math.cos(a)*.2,.9+(lf%3)*.18,-2.55+Math.sin(a)*.2,.1,.25,.12,mat(lf%2?'#5b7e63':'#709477',.9));leaf.rotation.z=Math.cos(a)*.4;}
+plant(-3.65,-2.55,1,lobbyGroup);
 // 3 Interactive Clinic Doors in Reception
 // Reception wayfinding wall: rooms are reached through the connected internal corridor.
 const lobbyWayfinding=makeSignPlate(3.65,.82,'#5e4b3c','#fff8eb','#a38d6b',
@@ -502,9 +516,7 @@ add(officeGroup,new T.CylinderGeometry(.12,.18,.14,20),'#f2f4f8',-.88,1.42,-.58,
 rounded(officeGroup,.9,.44,2.25,'#3b2c22',3.75,1.18,-3.08,.05,darkWood);
 for(const sy of[.42,1.0,1.58,2.14])rounded(officeGroup,.86,.44,.06,'#5b4434',3.75,sy,-3.04,.03,wood);
 for(let sh=0;sh<3;sh++)for(let bi=0;bi<5;bi++)add(officeGroup,box,['#1e2f4d','#c9b99a','#868a90','#b89d76','#3b4e6f'][(sh+bi)%5],3.42+bi*.15,.62+sh*.58,-2.95,.1,.32,.18,mat(['#1e2f4d','#c9b99a','#868a90','#b89d76','#3b4e6f'][(sh+bi)%5],.8));
-add(officeGroup,new T.CylinderGeometry(.22,.27,.36,24),'#83644f',2.85,.18,-2.65,1,1,1,mat('#83644f',.85));
-add(officeGroup,new T.CylinderGeometry(.055,.075,.72,12),'#5b4434',2.85,.62,-2.65,1,1,1,darkWood);
-for(let lf=0;lf<8;lf++){const a=lf*2.4;const leaf=add(officeGroup,ball,lf%2?'#5b7e63':'#709477',2.85+Math.cos(a)*.2,.9+(lf%3)*.18,-2.65+Math.sin(a)*.2,.1,.25,.12,mat(lf%2?'#5b7e63':'#709477',.9));leaf.rotation.z=Math.cos(a)*.4;}
+plant(2.85,-2.65,1,officeGroup);
 // Wall Plaque (Clinical Center Credentials)
 const gratitudeTx=makeSignPlate(3.1,1.45,'#161E31','#f2f4f8','#b89d76',['مكتب د. رورو — الإدارة والتشخيص','استشاري الصحة النفسية للأطفال وتنمية المهارات','ملفات الحالات · التقارير الإكلينيكية · المتابعة'],[40,28,24]);
 roundedPanel(officeGroup,3.24,1.58,.06,'#b89d76',.1,2.78,-3.36,.04,brass);
@@ -596,12 +608,7 @@ for(let shelf=0;shelf<4;shelf++){
   bookMesh.rotation.z=(book%2?-.04:.04);
  }
 }
-add(speechGroup,new T.CylinderGeometry(.22,.27,.34,24),'#83644f',3.65,.17,-1.15,1,1,1,mat('#83644f',.84));
-for(let leaf=0;leaf<9;leaf++){
- const a=leaf*Math.PI*2/9;
- const foliage=add(speechGroup,ball,leaf%2?'#6f9174':'#89a787',3.65+Math.cos(a)*.19,.88+(leaf%3)*.14,-1.15+Math.sin(a)*.19,.09,.24,.10,mat(leaf%2?'#6f9174':'#89a787',.92));
- foliage.rotation.z=Math.cos(a)*.35;
-}
+plant(3.65,-1.15,.95,speechGroup);
 // Soft woven rug, phoneme cards and four selectable 3D tools.
 rounded(speechGroup,4.10,2.48,.035,'#5e4b3c',-.20,.025,.70,.20,upholstery);
 rounded(speechGroup,3.88,2.26,.040,'#d9c8ad',-.20,.042,.70,.18,fabric);
