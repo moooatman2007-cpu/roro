@@ -44,10 +44,8 @@ await page.route('**/clinic/runtime/clinic-main.js*', async route => {
       };
       window.__roroQaGetRigSnapshot=()=>{
         const d=H.roro,patch=S.getObjectByName('RoroReferenceFacePatch');
-        const weights=patch?.geometry?.getAttribute('skinWeight');let jawWeightedVertices=0;
-        if(weights)for(let i=0;i<weights.count;i++)if(weights.getY(i)>.01)jawWeightedVertices++;
         const point=b=>{const p=b.getWorldPosition(V3());return [p.x,p.y,p.z];};
-        return {poseMode:d.poseMode,activeSpeaker,jawBoneAvailable:!!d.B.MJaw,faceSkinned:!!patch?.isSkinnedMesh,jawWeightedVertices,headQuaternion:d.B.Head.quaternion.toArray(),jawQuaternion:d.B.MJaw.quaternion.toArray(),spineQuaternion:d.B.Spine1.quaternion.toArray(),rightHand:point(d.B.RHand),leftHand:point(d.B.LHand)};
+        return {poseMode:d.poseMode,activeSpeaker,jawBoneAvailable:!!d.B.MJaw,faceSkinned:!!patch?.isSkinnedMesh,mouthAmount:patch?.userData?.speechAmount||0,mouthMorphWeight:patch?.morphTargetInfluences?.[0]||0,headQuaternion:d.B.Head.quaternion.toArray(),spineQuaternion:d.B.Spine1.quaternion.toArray(),rightHand:point(d.B.RHand),leftHand:point(d.B.LHand)};
       };
     }
   `);
@@ -155,8 +153,8 @@ try {
   }, status);
   const restingPose = await page.evaluate(() => window.__roroQaGetRigSnapshot());
   if (restingPose.poseMode !== 'seated') throw new Error('Dr. Roro did not load in the seated office pose');
-  if (!restingPose.faceSkinned || restingPose.jawWeightedVertices < 10) {
-    throw new Error('Dr. Roro facial mesh is not skinned to the jaw');
+  if (!restingPose.faceSkinned) {
+    throw new Error('Dr. Roro photo-matched facial surface did not load as a skinned mesh');
   }
   await page.evaluate(() => window.__roroQaSetSpeaker('roro'));
   await page.waitForTimeout(850);
@@ -167,19 +165,22 @@ try {
   }
   await page.evaluate(() => window.__roroQaSetSpeaker('none'));
   const distance = (a,b) => Math.sqrt(a.reduce((sum,value,index)=>sum+(value-b[index])**2,0));
-  const jawMotion = Math.max(...speakingSamples.map(pose=>distance(restingPose.jawQuaternion,pose.jawQuaternion)));
+  const mouthMotion = Math.max(...speakingSamples.map(pose=>Math.abs(pose.mouthAmount-restingPose.mouthAmount)));
+  const headMotion = Math.max(...speakingSamples.map(pose=>distance(restingPose.headQuaternion,pose.headQuaternion)));
   const handMotion = Math.max(...speakingSamples.map(pose=>distance(restingPose.rightHand,pose.rightHand)));
-  if (jawMotion < 0.008) throw new Error('Dr. Roro jaw did not move while speaking; diagnostics: '+JSON.stringify({
+  if (mouthMotion < 0.10) throw new Error('Dr. Roro procedural lip morph did not animate while speaking; diagnostics: '+JSON.stringify({
     activeSpeaker:speakingSamples[0]?.activeSpeaker,
     jawBoneAvailable:speakingSamples[0]?.jawBoneAvailable,
-    jawMotion,
-    jawWeightedVertices:restingPose.jawWeightedVertices
+    mouthAmount:restingPose.mouthAmount,
+    mouthSamples:speakingSamples.map(pose=>pose.mouthAmount)
   }));
+  if (headMotion < 0.003) throw new Error('Dr. Roro head did not respond while speaking');
   if (handMotion < 0.004) throw new Error('Dr. Roro right hand/arm did not move while speaking');
-  console.log('[qa] seated rig, jaw skinning and doctor speech motion passed:', JSON.stringify({
-    pose: restingPose.poseMode,
-    jawWeightedVertices: restingPose.jawWeightedVertices,
-    jawMotion,
+  console.log('[qa] seated rig, procedural lip morph and doctor speech motion passed:', JSON.stringify({
+    pose:restingPose.poseMode,
+    jawBoneAvailable:restingPose.jawBoneAvailable,
+    mouthMotion,
+    headMotion,
     handMotion
   }));
   await assertOrbitDrag(page, '__roroQaOrbitSnapshot', 'psychology clinic');
