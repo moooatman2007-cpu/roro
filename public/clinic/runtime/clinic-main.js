@@ -1074,6 +1074,7 @@ FOLLOWUPS.push(...CASES.slice(3).flatMap(x=>x.scenes.map(s=>s.followup)));
 CASES.forEach((item,k)=>item.scenes.forEach((scene,i)=>{scene.followup=FOLLOWUPS[k*6+i]}));
 const CLINIC_AI_ENDPOINT="https://uevccntxjchswppgasmb.supabase.co/functions/v1/clinic-dialogue";
 const CLINIC_SUPABASE_PUBLIC_KEY="sb_publishable_vAED0nhwBG20U36tKLLqFA_c4ca4lpS";
+window.__clinicLive={url:CLINIC_AI_ENDPOINT,key:CLINIC_SUPABASE_PUBLIC_KEY};
 
 let speechModeActive=false,speechCaseSelected=false,speechCaseIndex=0,speechSceneIndex=0,speechArticulationZoom=false;
 let speechTrust=.52,speechCurrentActor='child',speechCurrentEmotion='neutral',speechCurrentGesture='still';
@@ -4242,7 +4243,8 @@ R.setAnimationLoop(()=>{const d=Math.min(clock.getDelta(),.05),t=clock.elapsedTi
  curCamX+=(tCamX+camYaw*1.4-curCamX)*camK;curCamY+=(tCamY+camPitch*.8-curCamY)*camK;curCamZ+=(tCamZ-curCamZ)*camK;
  curLookX+=(tLookX+camYaw*.4-curLookX)*camK;curLookY+=(tLookY+camPitch*.35-curLookY)*camK;curLookZ+=(tLookZ-curLookZ)*camK;
  C.position.set(curCamX+(calm?0:Math.sin(t*.12)*.022),curCamY+(buildingRoom==='walk'&&!calm?Math.sin(walkCycleDistance*5.6)*.014:0),curCamZ);
- C.lookAt(curLookX,curLookY,curLookZ);cinematicClinic?.update(t,d);liveHumans(t,d);if(roroInspectionKeep){for(const object of S.children)if(object!==roroInspectionFloor)object.visible=roroInspectionKeep.has(object);}updateFloatingHeadBubble();R.render(S,C);
+ C.lookAt(curLookX,curLookY,curLookZ);
+ if(window.__pov){const narrow=C.aspect<1;C.position.set(-.95,1.42,narrow?2.75:2.35);C.lookAt(-.95,narrow?.8:1.0,-.45);const fov=narrow?66:42;if(C.fov!==fov){C.fov=fov;C.updateProjectionMatrix();}}cinematicClinic?.update(t,d);liveHumans(t,d);if(window.__pov&&H.roro)H.roro.root.visible=false;if(roroInspectionKeep){for(const object of S.children)if(object!==roroInspectionFloor)object.visible=roroInspectionKeep.has(object);}updateFloatingHeadBubble();R.render(S,C);
  if(!window.__clinicHasRendered){
   window.__clinicHasRendered=true;document.body.dataset.clinicRenderMode='webgl';updateClinicModelStatus();
  }
