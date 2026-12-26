@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 const shell = readFileSync(resolve(process.cwd(), "public/clinic/index.html"), "utf8");
 const runtime = readFileSync(resolve(process.cwd(), "public/clinic/runtime/clinic-main.js"), "utf8");
 const styles = readFileSync(resolve(process.cwd(), "public/clinic/runtime/clinic.css"), "utf8");
+const head = readFileSync(resolve(process.cwd(), "public/clinic/assets/roro_head.js"), "utf8");
 const html = `${shell}\n<style>${styles}</style>\n<script type="module">\n${runtime}\n</script>`;
 
 describe("Roro clinic learning game", () => {
