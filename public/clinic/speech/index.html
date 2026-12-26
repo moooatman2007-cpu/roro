@@ -1451,8 +1451,17 @@ R.setAnimationLoop(() => {
     tx = kidHead.x + (zoomArticulation ? 0.15 : 0.25); ty = kidHead.y + (zoomArticulation ? 0.08 : 0.12); tz = kidHead.z + (zoomArticulation ? 1.85 : 2.25);
     lx = kidHead.x; ly = kidHead.y - (zoomArticulation ? 0.04 : 0.12); lz = kidHead.z;
   }else if(activeCam === 'roro' && H.roro?.B?.Head){
-    const hp = H.roro.B.Head.getWorldPosition(V3());
-    tx = hp.x - 0.25; ty = hp.y + 0.12; tz = hp.z + 2.45; lx = hp.x; ly = hp.y - 0.12; lz = hp.z;
+    const doctor=H.roro,hp=doctor.B.Head.getWorldPosition(V3());
+    const nose=doctor.B.MNose?.getWorldPosition(V3());
+    const forward=nose?nose.sub(hp):V3(0,0,1);
+    forward.y=0;
+    if(forward.lengthSq()<.0001)forward.set(0,0,1);
+    forward.normalize();
+    const distance=Math.max(3.85,3.05/Math.max(C.aspect,.45));
+    tx=hp.x+forward.x*distance-forward.z*.08;
+    ty=hp.y+.42;
+    tz=hp.z+forward.z*distance+forward.x*.08;
+    lx=hp.x-forward.x*.42;ly=hp.y-.50;lz=hp.z-forward.z*.42;
   }else if(activeCam === 'adult' && H[adultKey]?.B?.Head){
     const hp = H[adultKey].B.Head.getWorldPosition(V3());
     tx = hp.x + 0.15; ty = hp.y + 0.12; tz = hp.z + 2.35; lx = hp.x; ly = hp.y - 0.12; lz = hp.z;
