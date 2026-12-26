@@ -5172,17 +5172,17 @@ function applyDoctorReferenceLook(model,B){
 // while the original skinned body stays visible.
 function splitRoroHeadMaterial(mesh,B){
  if(!mesh?.isSkinnedMesh||!mesh.geometry?.index)return false;
- const geometry=mesh.geometry,position=geometry.attributes.position,skinIndex=geometry.attributes.skinIndex,skinWeight=geometry.attributes.skinWeight;
+ const geometry=mesh.geometry,skinIndex=geometry.attributes.skinIndex,skinWeight=geometry.attributes.skinWeight;
  const headIndex=mesh.skeleton?.bones.indexOf(B.Head);
- if(!position||!skinIndex||!skinWeight||headIndex<0)return false;
+ if(!skinIndex||!skinWeight||!Number.isInteger(headIndex)||headIndex<0)return false;
  const sourceIndex=geometry.index.array,bodyIndices=[],headIndices=[];
  for(let i=0;i<sourceIndex.length;i+=3){
-  let headInfluence=0,meanY=0;
+  let headInfluence=0;
   for(let j=0;j<3;j++){
-   const vertex=sourceIndex[i+j];meanY+=position.getY(vertex);
+   const vertex=sourceIndex[i+j];
    for(let lane=0;lane<4;lane++)if(skinIndex.getComponent(vertex,lane)===headIndex)headInfluence+=skinWeight.getComponent(vertex,lane);
   }
-  // The exported GLB uses local body-space heights, so select the 3D skull by its Head-bone weights.
+  // Select the 3D skull triangles by their Head-bone weights.
   const target=headInfluence/3>.38;
   const bucket=target?headIndices:bodyIndices;
   bucket.push(sourceIndex[i],sourceIndex[i+1],sourceIndex[i+2]);
