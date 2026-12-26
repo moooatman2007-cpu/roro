@@ -3972,6 +3972,11 @@ function liveHumans(t,delta){
    (['family','school','caregiver','teacher'].includes(currentActor)&&n===adult&&activeSpeaker==='adult');
   const speaking=isDoctorSpeaking||isReceptionistSpeaking||isCurrentCharacter;
   const phase=n.length*.71+(isKid?0.4:n==='roro'?1.9:isReceptionist?2.6:3.1);
+  if(n==='roro'){
+   const face=h.model.getObjectByName('RoroReferenceFacePatch');
+   const voiceMouth=speaking&&!calm?.12+Math.abs(Math.sin(t*9.5+phase))*.88:0;
+   face?.userData?.setSpeechAmount?.(voiceMouth);
+  }
   const toyGazeActive=lastToyPos&&(performance.now()-lastToyFocusTime)<2600;
   if(isReceptionist&&!calm&&clinicJourney?.phase!=='idle'){
    turnBone(h,'Head',AX,Math.sin(t*.8+phase)*.022);
