@@ -5167,18 +5167,56 @@ function applyDoctorReferenceLook(model,B){
  dressDrRoro(model,B);
 }
 
+// The replacement GLB ships as one skinned surface. Split its skull triangles into
+// their own material group so the photo-derived 3D face shell can cover the head
+// while the original skinned body stays visible.
+function splitRoroHeadMaterial(mesh,B){
+ if(!mesh?.isSkinnedMesh||!mesh.geometry?.index)return false;
+ const geometry=mesh.geometry,skinIndex=geometry.attributes.skinIndex,skinWeight=geometry.attributes.skinWeight;
+ const headIndex=mesh.skeleton?.bones.indexOf(B.Head);
+ if(!skinIndex||!skinWeight||!Number.isInteger(headIndex)||headIndex<0)return false;
+ const sourceIndex=geometry.index.array,bodyIndices=[],headIndices=[];
+ for(let i=0;i<sourceIndex.length;i+=3){
+  let headInfluence=0;
+  for(let j=0;j<3;j++){
+   const vertex=sourceIndex[i+j];
+   for(let lane=0;lane<4;lane++)if(skinIndex.getComponent(vertex,lane)===headIndex)headInfluence+=skinWeight.getComponent(vertex,lane);
+  }
+  // Select the 3D skull triangles by their Head-bone weights.
+  const target=headInfluence/3>.38;
+  const bucket=target?headIndices:bodyIndices;
+  bucket.push(sourceIndex[i],sourceIndex[i+1],sourceIndex[i+2]);
+ }
+ if(!headIndices.length||!bodyIndices.length)return false;
+ geometry.setIndex(bodyIndices.concat(headIndices));
+ geometry.clearGroups();
+ geometry.addGroup(0,bodyIndices.length,0);
+ geometry.addGroup(bodyIndices.length,headIndices.length,1);
+ const original=Array.isArray(mesh.material)?mesh.material[0]:mesh.material;
+ const bodyMaterial=original.clone(),headMaterial=original.clone();
+ bodyMaterial.name='roro_v6_body';headMaterial.name='roro_v6_head';
+ mesh.material=[bodyMaterial,headMaterial];
+ return true;
+}
+
 function person(n,height,x,z,turn){
  const loader=new GLTFLoader(),modelUrl=new URL(n+'.glb',CLINIC_ASSET_BASE).href;
  loader.load(modelUrl,g=>{
   try{
    const m=g.scene,root=new T.Group(),B={};
+   m.traverse(o=>{if(/^Bip\d{2}[ _]/.test(o.name))B[o.name.slice(6).replace(/[ _]/g,'')]=o;});
+   if(n==='roro'){
+    let roroSurface=null;m.traverse(o=>{if(!roroSurface&&o.isSkinnedMesh)roroSurface=o;});
+    if(!splitRoroHeadMaterial(roroSurface,B))throw new Error('تعذر فصل الرأس المجسم عن جسم الشخصية');
+   }
    m.traverse(o=>{
     if(/^Bip\d{2}[ _]/.test(o.name))B[o.name.slice(6).replace(/[ _]/g,'')]=o;
     if(o.isMesh){
      o.castShadow=true;o.frustumCulled=false;
      const fix=sourceMaterial=>{
       const part=sourceMaterial.name.split('_').pop(),alpha=part==='opacity';
-      const textureUrl=new URL(n+'_'+part+'.'+(alpha?'png':'jpg'),CLINIC_ASSET_BASE).href;
+      const textureFile=n==='roro'&&part==='body'?'roro_body_custom.svg':n+'_'+part+'.'+(alpha?'png':'jpg');
+      const textureUrl=new URL(textureFile,CLINIC_ASSET_BASE).href;
       const tx=new T.TextureLoader().load(textureUrl,undefined,undefined,error=>console.warn('Clinic character texture failed:',n,part,error));
       tx.flipY=false;tx.colorSpace=T.SRGBColorSpace;tx.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy());
       if(part==='head'){
