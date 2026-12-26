@@ -11,9 +11,9 @@ const edgeFn=readFileSync(resolve(process.cwd(),"supabase/functions/clinic-dialo
 
 describe("Roro unified 3D clinic world",()=>{
   it("keeps the speech URL as a compatibility route into the shared clinic building",()=>{
-    expect(speechHtml).toContain("../?room=speech");
+    expect(speechHtml).toContain("../index.html?room=speech");
     expect(speechHtml).toContain("window.location.replace");
-    expect(speechHtml).toContain('href="../?room=speech"');
+    expect(speechHtml).toContain('href="../index.html?room=speech"');
   });
   it("loads one shared character and Three.js runtime for every clinic wing",()=>{
     expect(clinicShell).toContain('src="./runtime/clinic-main.js"');
