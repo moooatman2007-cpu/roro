@@ -5182,8 +5182,8 @@ function splitRoroHeadMaterial(mesh,B){
    const vertex=sourceIndex[i+j];meanY+=position.getY(vertex);
    for(let lane=0;lane<4;lane++)if(skinIndex.getComponent(vertex,lane)===headIndex)headInfluence+=skinWeight.getComponent(vertex,lane);
   }
-  // Head vertices sit above the neck and carry most of their weight on the Head bone.
-  const target=headInfluence/3>.38&&meanY/3>1.405;
+  // The exported GLB uses local body-space heights, so select the 3D skull by its Head-bone weights.
+  const target=headInfluence/3>.38;
   const bucket=target?headIndices:bodyIndices;
   bucket.push(sourceIndex[i],sourceIndex[i+1],sourceIndex[i+2]);
  }
