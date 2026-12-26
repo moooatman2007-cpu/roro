@@ -45,7 +45,11 @@ await page.route('**/clinic/runtime/clinic-main.js*', async route => {
       window.__roroQaGetRigSnapshot=()=>{
         const d=H.roro,patch=S.getObjectByName('RoroReferenceFacePatch');
         const point=b=>{const p=b.getWorldPosition(V3());return [p.x,p.y,p.z];};
-        return {poseMode:d.poseMode,activeSpeaker,jawBoneAvailable:!!d.B.MJaw,faceSkinned:!!patch?.isSkinnedMesh,mouthAmount:patch?.userData?.speechAmount||0,mouthMorphWeight:patch?.morphTargetInfluences?.[0]||0,headQuaternion:d.B.Head.quaternion.toArray(),spineQuaternion:d.B.Spine1.quaternion.toArray(),rightHand:point(d.B.RHand),leftHand:point(d.B.LHand)};
+        const hip=d.B.LThigh.getWorldPosition(V3()),knee=d.B.LCalf.getWorldPosition(V3());
+        const thighLength=Math.max(.0001,hip.distanceTo(knee));
+        const chairParts=[d.chair?.seat,d.chair?.back,...(d.chair?.parts||[])].filter(Boolean);
+        const chairVisible=chairParts.length>0&&chairParts.every(part=>part.visible&&part.parent?.visible!==false);
+        return {poseMode:d.poseMode,activeSpeaker,jawBoneAvailable:!!d.B.MJaw,faceSkinned:!!patch?.isSkinnedMesh,mouthAmount:patch?.userData?.speechAmount||0,mouthMorphWeight:patch?.morphTargetInfluences?.[0]||0,headQuaternion:d.B.Head.quaternion.toArray(),spineQuaternion:d.B.Spine1.quaternion.toArray(),rightHand:point(d.B.RHand),leftHand:point(d.B.LHand),chairVisible,leftThighVerticalRatio:Math.abs(knee.y-hip.y)/thighLength};
       };
     }
   `);
@@ -153,6 +157,8 @@ try {
   }, status);
   const restingPose = await page.evaluate(() => window.__roroQaGetRigSnapshot());
   if (restingPose.poseMode !== 'seated') throw new Error('Dr. Roro did not load in the seated office pose');
+  if (!restingPose.chairVisible) throw new Error('Dr. Roro office chair is hidden or missing in inspection mode');
+  if (restingPose.leftThighVerticalRatio > 0.72) throw new Error('Dr. Roro legs are still in a standing pose; thigh vertical ratio: '+restingPose.leftThighVerticalRatio.toFixed(3));
   if (!restingPose.faceSkinned) {
     throw new Error('Dr. Roro photo-matched facial surface did not load as a skinned mesh');
   }
