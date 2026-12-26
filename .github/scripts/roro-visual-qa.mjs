@@ -61,7 +61,7 @@ await page.route('**/clinic/runtime/clinic-main.js*', async route => {
   await route.fulfill({response,body:source});
 });
 
-async function assertOrbitDrag(page, snapshotName, label) {
+async function assertOrbitDrag(page, snapshotName, label, expectedRoom) {
   await page.evaluate(() => {
     window.__roroQaView = null;
     window.__roroSpeechQaView = null;
@@ -72,6 +72,9 @@ async function assertOrbitDrag(page, snapshotName, label) {
   await page.waitForFunction(name => typeof window[name] === 'function' && window[name]().preset === 'roro360',
     snapshotName, { timeout: 10000 });
   const before = await page.evaluate(name => window[name](), snapshotName);
+  if (before.room !== expectedRoom) {
+    throw new Error(label + ': 360° inspection changed the active room; expected ' + expectedRoom + ', received ' + before.room);
+  }
   const canvas = page.locator('#v canvas');
   const box = await canvas.boundingBox();
   if (!box) throw new Error(label + ': 3D canvas has no visible bounds');
@@ -83,6 +86,9 @@ async function assertOrbitDrag(page, snapshotName, label) {
   await page.mouse.up();
   await page.waitForTimeout(120);
   const after = await page.evaluate(name => window[name](), snapshotName);
+  if (after.room !== expectedRoom) {
+    throw new Error(label + ': 360° drag moved the scene out of ' + expectedRoom + ' into ' + after.room);
+  }
   if (Math.abs(after.yaw - before.yaw) < 0.2) {
     throw new Error(label + ': dragging did not rotate the 360° camera');
   }
@@ -189,7 +195,7 @@ try {
     headMotion,
     handMotion
   }));
-  await assertOrbitDrag(page, '__roroQaOrbitSnapshot', 'psychology clinic');
+  await assertOrbitDrag(page, '__roroQaOrbitSnapshot', 'psychology clinic', 'office');
 
   console.log('[qa] opening the shared speech wing through its legacy URL');
   await page.goto('http://127.0.0.1:5173/clinic/speech/index.html?qa=roro-views',{waitUntil:'domcontentloaded',timeout:30000});
@@ -222,7 +228,7 @@ try {
     await writeFile(`${outputDir}/${view.name}.png`,Buffer.from(captured.data,'base64'));
     console.log('[qa] captured '+view.name);
   }
-  await assertOrbitDrag(page,'__roroQaOrbitSnapshot','speech wing in shared building');
+  await assertOrbitDrag(page,'__roroQaOrbitSnapshot','speech wing in shared building','speech');
 
   console.log(JSON.stringify({
     status, focus, speechFocus, sharedWorld:speechStatus,
