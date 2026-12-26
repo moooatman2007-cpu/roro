@@ -25,7 +25,7 @@ describe("Roro clinic learning game", () => {
 
   it("includes observation, touch-play, follow-up planning and the 36-stage journey", () => {
     for (const wording of ["0 / 36 مرحلة","تحدي الملاحظة","ركن اللعب","اختاري أداة من الغرفة","لعبة ترتيب خطة المتابعة","ملخص اللعبة","أذن الاستماع","شجاعة الإصلاح"]) {
-      expect(runtime).toContain(wording);
+      expect(html).toContain(wording);
     }
   });
 
