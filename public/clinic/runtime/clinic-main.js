@@ -3316,6 +3316,36 @@ function poseHandToDesk(B,side,target){
  const currentElbow=elbow.getWorldPosition(V3());
  aim(elbow,hand,end.sub(currentElbow));
 }
+// Finger direction and palm normal in the hand bone's own space, measured from the
+// vertices skinned to it, so the wrist can be laid flat without finger bones.
+function roroHandAxes(hand,side){
+ if(hand.userData.axes)return hand.userData.axes;
+ let top=hand;while(top.parent&&!top.parent.isScene)top=top.parent;
+ let mesh=null;top.traverse(o=>{if(!mesh&&o.isSkinnedMesh&&o.skeleton.bones.includes(hand))mesh=o;});
+ if(!mesh)return null;
+ const bone=mesh.skeleton.bones.indexOf(hand),inverse=mesh.skeleton.boneInverses[bone];
+ const {position,skinIndex,skinWeight}=mesh.geometry.attributes,points=[];
+ for(let v=0;v<position.count;v++){
+  let weight=0;for(let k=0;k<4;k++)if(skinIndex.getComponent(v,k)===bone)weight+=skinWeight.getComponent(v,k);
+  if(weight>.6)points.push(V3().fromBufferAttribute(position,v).applyMatrix4(mesh.bindMatrix).applyMatrix4(inverse));
+ }
+ if(points.length<12)return null;
+ const centre=points.reduce((sum,q)=>sum.add(q),V3()).divideScalar(points.length);
+ const finger=centre.clone().normalize();
+ // Thinnest direction of the hand, across the finger axis, is the palm normal.
+ const flatPoints=points.map(q=>{const d=q.clone().sub(centre);return d.addScaledVector(finger,-d.dot(finger));});
+ const spread=flatPoints.reduce((sum,d)=>sum+d.lengthSq(),0);
+ let palm=V3(1,.7,.4);
+ for(let step=0;step<80;step++){
+  const next=palm.clone().multiplyScalar(spread);
+  for(const d of flatPoints)next.addScaledVector(d,-d.dot(palm));
+  next.addScaledVector(finger,-next.dot(finger));palm=next.normalize();
+ }
+ // In the rest pose the palms face the body.
+ const restTurn=new T.Quaternion().setFromRotationMatrix(inverse.clone().invert());
+ if(palm.clone().applyQuaternion(restTurn).x*(side==='L'?1:-1)>0)palm.negate();
+ return hand.userData.axes={finger,palm};
+}
 function poseRoroHandToDesk(B,side,target){
  const upper=B[side+'UpperArm'],elbow=B[side+'Forearm'],hand=B[side+'Hand'];
  if(!upper||!elbow||!hand)return;
@@ -3337,11 +3367,13 @@ function poseRoroHandToDesk(B,side,target){
  aim(elbow,hand,end.sub(elbow.getWorldPosition(V3())));
  // Lay the hand on the desk: fingers forward and slightly inward, palm turned down.
  hand.updateWorldMatrix(true,true);
- const reach=hand.getWorldPosition(V3()).sub(elbow.getWorldPosition(V3())).normalize();
- const flat=V3(-sideOut*.35,-.06,1).normalize();
- const lay=new T.Quaternion().setFromUnitVectors(reach,flat);
- lay.premultiply(new T.Quaternion().setFromAxisAngle(flat,sideOut*1.2));
- hand.quaternion.copy(WQ(hand.parent).invert().multiply(lay.multiply(WQ(hand))));
+ const axes=roroHandAxes(hand,side);
+ if(!axes)return;
+ const flat=V3(-sideOut*.45,-.04,1).normalize();
+ const down=V3(sideOut*.12,-1,0);down.addScaledVector(flat,-down.dot(flat)).normalize();
+ const basis=(f,n)=>new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(f,n,f.clone().cross(n)));
+ const world=basis(flat,down).multiply(basis(axes.finger,axes.palm).invert());
+ hand.quaternion.copy(WQ(hand.parent).invert().multiply(world));
 }
 function rootCenterX(B){return B.Pelvis.getWorldPosition(V3()).x;}
 function cloneSkinnedCharacter(source){
@@ -3721,6 +3753,10 @@ function liveHumans(t,delta){
   // Natural gaze tracking: look at toy when touched, otherwise track the speaker or Dr. Roro.
   if(isReceptionist&&!speaking&&activeSpeaker==='child'&&H[kidKey]){
    turnBone(h,'Head',AY,yawToward(h,H[kidKey].B.Head.getWorldPosition(V3()))*.82);
+  }else if(n==='roro'&&['psych','office','speech'].includes(logicalRoom)){
+   // Dr. Roro looks at the player, whichever way her seat is turned.
+   const eye=h.B.Head.getWorldPosition(V3()),look=Math.atan2(C.position.x-eye.x,C.position.z-eye.z)-h.root.rotation.y;
+   turnBone(h,'Head',AY,T.MathUtils.clamp(Math.atan2(Math.sin(look),Math.cos(look)),-.7,.7));
   }else if(toyGazeActive&&(isChild||n==='roro')){
    turnBone(h,'Head',AY,yawToward(h,lastToyPos)*.78);
    turnBone(h,'Head',AX,.14);
