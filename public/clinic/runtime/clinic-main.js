@@ -1069,7 +1069,7 @@ CASES.forEach((item,k)=>item.scenes.forEach((scene,i)=>{scene.followup=FOLLOWUPS
 const CLINIC_AI_ENDPOINT="https://uevccntxjchswppgasmb.supabase.co/functions/v1/clinic-dialogue";
 const CLINIC_SUPABASE_PUBLIC_KEY="sb_publishable_vAED0nhwBG20U36tKLLqFA_c4ca4lpS";
 
-let speechModeActive=false,speechCaseSelected=false,speechCaseIndex=0,speechSceneIndex=0;
+let speechModeActive=false,speechCaseSelected=false,speechCaseIndex=0,speechSceneIndex=0,speechArticulationZoom=false;
 let speechTrust=.52,speechCurrentActor='child',speechCurrentEmotion='neutral',speechCurrentGesture='still';
 let speechTurns=[],speechSoap={s:'',o:'',a:'',p:''};
 const SPEECH_ROOM_TOOLS=[
@@ -2035,6 +2035,7 @@ function speechSetHud(visible){
  const hud=$('gameHud');if(hud)hud.style.display=visible?'':'none';
 }
 function speechLobby(){
+ speechArticulationZoom=false;camPreset='auto';
  speechModeActive=true;speechCaseSelected=false;speechCurrentActor='child';activeSpeaker='none';
  speechSetHud(false);
  screen('🏥 جناح التخاطب والنطق','أهلًا بيكي في عيادة التخاطب داخل نفس مركز د. رورو. اختاري ملف الحالة، ثم استخدمي أدوات المفردات ومخارج الحروف والقصص والطلاقة الموجودة داخل الغرفة.');
@@ -2043,7 +2044,7 @@ function speechLobby(){
 }
 async function speechStartCase(index){
  const item=SPEECH_CASES[index];if(!item)return;
- speechModeActive=true;speechCaseSelected=true;speechCaseIndex=index;speechSceneIndex=0;
+ speechModeActive=true;speechCaseSelected=true;speechCaseIndex=index;speechSceneIndex=0;speechArticulationZoom=false;
  speechTrust=.5;speechCurrentActor='child';speechCurrentEmotion='neutral';speechCurrentGesture='still';speechTurns=[];
  speechSoap={s:item.complaint,o:item.history,a:item.diagnosis,p:item.target};
  speechSetHud(false);setClinicRoom('speech');
@@ -2091,6 +2092,13 @@ function speechRenderScene(){
   btn(speechSceneIndex+1<item.scenes.length?'الانتقال للخطوة التالية':'عرض ملخص الجلسة وتقرير SOAP',()=>{speechSceneIndex++;speechRenderScene()});
   btn('حوار حر مباشر مع الحالة الآن',speechRenderLiveDialogue);
  }));
+ if(item.id==='articulation'){
+  btn(speechArticulationZoom?'إغلاق تكبير الفم':'🔎 تكبير الفم ومخرج الصوت',()=>{
+   speechArticulationZoom=!speechArticulationZoom;camPreset='auto';activeSpeaker='child';
+   screen(speechArticulationZoom?'تكبير مخرج الصوت واللسان':'العودة لمنظور الجلسة',
+    speechArticulationZoom?'اقتربي من منطقة الفم لملاحظة وضع اللسان وتدفق الهواء أثناء المحاكاة. ده منظور ملاحظة بصري، مش قياس آلي للنطق.':'رجعنا لمنظور الجلسة الكامل؛ كمّلي الملاحظة والحوار مع الحالة.');
+  });
+ }
  btn('حوار حر مباشر (ميكروفون / كتابة)',speechRenderLiveDialogue);
  btn('العودة لملف الحالة',speechRenderOverview);
 }
@@ -4163,7 +4171,7 @@ const roomBarEl=document.getElementById('roomBar');
 function enterBuildingRoom(room){
  const previousRoom=window.__clinicRoom,previousPlayer=H.roro?.root.position.clone(),previousYaw=H.roro?.root.rotation.y||walkYaw;
  if(camPreset==='roro360'&&room!=='office'){camPreset='auto';setRoroInspectionMode(false);}
- if(room!=='speech'){speechModeActive=false;speechCaseSelected=false;speechSetHud(true);}
+ if(room!=='speech'){speechModeActive=false;speechCaseSelected=false;speechArticulationZoom=false;speechSetHud(true);}
  if(room==='speech'){speechModeActive=true;setClinicRoom('speech');speechLobby();return}
  setClinicRoom(room);
  if(roomBarEl)roomBarEl.querySelectorAll('.room-btn').forEach(b=>b.classList.toggle('active',b.dataset.room===room));
@@ -4357,10 +4365,14 @@ R.setAnimationLoop(()=>{const d=Math.min(clock.getDelta(),.05),t=clock.elapsedTi
  const adultKey=activeSpeechCase?.adultModel||c?.adultModel||(name==='يوسف'?'father':'parent');
  const activeCam=camPreset==='auto'?(activeSpeaker==='roro'?'roro':activeSpeaker==='child'?'child':activeSpeaker==='adult'?'adult':'wide'):camPreset;
  const logicalRoom=window.__clinicRoom||'psych';
- const lobbyFov=logicalRoom==='lobby3d'?58:logicalRoom==='speech'?46:logicalRoom==='walk'?52:40;
+ const lobbyFov=logicalRoom==='lobby3d'?58:logicalRoom==='speech'?(speechArticulationZoom?31:46):logicalRoom==='walk'?52:40;
  if(Math.abs(C.fov-lobbyFov)>.01){C.fov=lobbyFov;C.updateProjectionMatrix();}
  let tCamX=-.42,tCamY=narrowViewport?2.12:2.05,tCamZ=far,tLookX=-.42,tLookY=1.18,tLookZ=-.5;
- if(buildingRoom==='walk'){
+ if(buildingRoom==='speech'&&speechArticulationZoom&&speechCaseSelected&&H[kidKey]?.B?.Head){
+  const speechHead=H[kidKey].B.Head.getWorldPosition(V3());
+  tCamX=speechHead.x;tCamY=speechHead.y+.10;tCamZ=speechHead.z+1.35;
+  tLookX=speechHead.x;tLookY=speechHead.y-.16;tLookZ=speechHead.z;
+ }else if(buildingRoom==='walk'){
   const previousX=walkPos.x,previousZ=walkPos.z;
   const speed=2.05*d,fwdX=-Math.sin(walkYaw),fwdZ=-Math.cos(walkYaw),rightX=Math.cos(walkYaw),rightZ=-Math.sin(walkYaw);
   let desiredX=(walkKeys.fwd?fwdX:0)-(walkKeys.back?fwdX:0)+(walkKeys.right?rightX:0)-(walkKeys.left?rightX:0);
