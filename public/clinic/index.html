@@ -1546,8 +1546,8 @@ header .birthday-return{background:#e9dfd1!important;border-color:#e9dfd1!import
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 try {
-const PHOTO='/__l5e/assets-v1/da2ff9aa-8e8e-49fb-bbfb-151db84ca0e8/her-photo.jpg';
 const CLINIC_ASSET_BASE=new URL('assets/',document.baseURI).href;
+const PHOTO=new URL('roro_avatar_cutout.png',CLINIC_ASSET_BASE).href;
 const clinicModelState={loaded:0,failed:[],total:6};
 function updateClinicModelStatus(){
  const status=document.getElementById('sceneStatus');if(!status)return;
@@ -1852,8 +1852,8 @@ new T.TextureLoader().load(PHOTO,tx=>{
  tx.colorSpace=T.SRGBColorSpace;const h=1.08,w=h*tx.image.width/tx.image.height;
  roundedPanel(S,w+.13,h+.13,.045,'#b8903f',.72,2.82,-3.42,.04,brass);
  const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:tx}));m.name='RoroOriginalPhoto';m.position.set(.72,2.82,-3.35);S.add(m);
- document.body.dataset.photoLoaded='true';photoStatus.textContent='الصورة الأصلية جاهزة ❤️';photoStatus.classList.add('asset-loaded');
-},undefined,()=>{document.body.dataset.photoLoaded='error';photoStatus.textContent='تعذر تحميل الصورة من أصول الموقع؛ باقي اللعبة متاح.';photoStatus.classList.add('asset-error')});
+ document.body.dataset.photoLoaded='true';photoStatus.textContent='صورة رورو في إطارها ❤️';photoStatus.classList.add('asset-loaded');
+},undefined,error=>{document.body.dataset.photoLoaded='error';photoStatus.hidden=true;console.warn('Clinic portrait asset failed:',error)});
 // Side-wall door, brass hardware, floor plant and warm ceiling pendants complete the architecture.
 add(S,box,'#6f513c',-4.31,1.16,-1.1,.09,2.22,1.12,darkWood);add(S,box,'#a77e59',-4.255,1.16,-1.1,.035,2.08,1.0,panelMat);add(S,new T.SphereGeometry(.055,16,12),'#c79b56',-4.20,1.12,-.72,1,1,1,brass);
 const clinicLeafAnimations=[];
@@ -3416,8 +3416,8 @@ function syncDoctorOfficePresence(room){
    faceRigTowardWorldPoint(doctor,V3(9.2,1.2,3.05));
    const deskCenter=officeDeskBounds.getCenter(V3());
    const deskTop=officeDeskBounds.max.y+.025;
-   poseRoroHandToDesk(doctor.B,'L',V3(deskCenter.x+.18,deskTop+.015,deskCenter.z+.08));
-   poseRoroHandToDesk(doctor.B,'R',V3(deskCenter.x-.18,deskTop+.015,deskCenter.z+.08));
+   poseRoroHandToDesk(doctor.B,'L',V3(deskCenter.x+.34,deskTop+.015,deskCenter.z+.30));
+   poseRoroHandToDesk(doctor.B,'R',V3(deskCenter.x-.34,deskTop+.015,deskCenter.z+.30));
    doctor.chair=doctorChair;
   }else{
    doctor.root.position.set(18.4+.92,0,-1.25);
@@ -3425,8 +3425,8 @@ function syncDoctorOfficePresence(room){
    faceRigTowardWorldPoint(doctor,V3(18.4-1.55,1.2,-.48));
    const deskCenter=speechDeskBounds.getCenter(V3());
    const deskTop=speechDeskBounds.max.y+.025;
-   poseRoroHandToDesk(doctor.B,'L',V3(deskCenter.x+.18,deskTop+.015,deskCenter.z+.08));
-   poseRoroHandToDesk(doctor.B,'R',V3(deskCenter.x-.18,deskTop+.015,deskCenter.z+.08));
+   poseRoroHandToDesk(doctor.B,'L',V3(deskCenter.x+.34,deskTop+.015,deskCenter.z+.30));
+   poseRoroHandToDesk(doctor.B,'R',V3(deskCenter.x-.34,deskTop+.015,deskCenter.z+.30));
    doctor.chair=speechDoctorChair;
   }
   doctor.base={};doctor.motionQ={};
@@ -5279,8 +5279,8 @@ if(n==='parent'){try{createReceptionistAvatar(m,k,standingBase,standingModelPosi
    if(n==='roro'){
     const deskCenter=doctorDeskBounds.getCenter(V3());
     const deskTop=doctorDeskBounds.max.y+.025;
-    poseRoroHandToDesk(B,'L',V3(deskCenter.x+.18,deskTop+.015,deskCenter.z+.08));
-    poseRoroHandToDesk(B,'R',V3(deskCenter.x-.18,deskTop+.015,deskCenter.z+.08));
+    poseRoroHandToDesk(B,'L',V3(deskCenter.x+.34,deskTop+.015,deskCenter.z+.30));
+    poseRoroHandToDesk(B,'R',V3(deskCenter.x-.34,deskTop+.015,deskCenter.z+.30));
     // Reveal the doctor as soon as the seated body pose is ready; face
     // decoration continues asynchronously and must not make her disappear.
     root.visible=true;
