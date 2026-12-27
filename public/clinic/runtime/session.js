@@ -62,7 +62,7 @@ async function ask(message) {
   const reply = await liveReply(message)
     ?? (match ? match[child ? 1 : 2] : child ? '(بيبص لمامته)' : 'مش فاهمة قصدك قوي، ممكن تسأليني بطريقة تانية؟');
   turns.push({ role: target, stage: 'المقابلة الأولى', clinician_message: message, character_response: reply, topic: match?.[3] ?? 'general' });
-  if (document.body.classList.contains('pov')) { say(child ? 'سليم' : 'الأم', reply); speak(reply, child); }
+  if (document.body.classList.contains('pov')) { window.__speaking = { who: child ? 'child' : 'caregiver', until: performance.now() + 1200 + reply.length * 60 }; say(child ? 'سليم' : 'الأم', reply); speak(reply, child); }
   busy = false;
 }
 function finish() {

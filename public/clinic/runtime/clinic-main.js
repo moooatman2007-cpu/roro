@@ -211,6 +211,21 @@ function turnChair(chair,x,z,yaw){
 function squareChair(chair,square){
  if(!chair.pivot)return;chair.pivot.rotation.y=square?0:chair.yaw;chair.pivot.updateWorldMatrix(true,true);
 }
+// Small life-like motion for seated people, layered on top of the seated pose every frame.
+function livingMotion(t){
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const talk=window.__speaking;
+ Object.entries(H).forEach(([n,h],i)=>{
+  if(h.poseMode!=='seated'||h.transition)return;
+  const child=['selim','mariam','youssef'].includes(n),phase=i*1.7;
+  const turn=(bone,x,y,z)=>{if(!h.B[bone])return;if(x)turnBone(h,bone,new T.Vector3(1,0,0),x);if(y)turnBone(h,bone,new T.Vector3(0,1,0),y);if(z)turnBone(h,bone,new T.Vector3(0,0,1),z);};
+  turn('Spine1',Math.sin(t*1.5+phase)*.012,0,Math.sin(t*.37+phase)*.012);
+  turn('Head',Math.sin(t*.53+phase)*.025,Math.sin(t*.29+phase*2)*(child?.16:.06),Math.sin(t*.41+phase)*.02);
+  if(child){turn('LCalf',Math.max(0,Math.sin(t*2.3))*.09,0,0);turn('RForearm',Math.sin(t*1.1)*.05,0,0);}
+  const speaking=talk&&performance.now()<talk.until&&(talk.who==='child'?child:n==='parent');
+  if(speaking){turn('Head',Math.sin(t*7)*.045,0,0);turn('RForearm',-.22-Math.sin(t*4)*.12,0,0);turn('RHand',0,Math.sin(t*5)*.2,0);}
+ });
+}
 function faceSeatedVisitors(){
  for(const[n,h]of Object.entries(H)){
   const chair=h.chair||chairAnchors[n];
@@ -4266,7 +4281,7 @@ R.setAnimationLoop(()=>{const d=Math.min(clock.getDelta(),.05),t=clock.elapsedTi
  C.position.set(curCamX+(calm?0:Math.sin(t*.12)*.022),curCamY+(buildingRoom==='walk'&&!calm?Math.sin(walkCycleDistance*5.6)*.014:0),curCamZ);
  C.lookAt(curLookX,curLookY,curLookZ);
  window.__exterior?.(C);
- if(window.__pov){const narrow=C.aspect<1;C.position.set(.92,narrow?2.35:1.85,narrow?-1.95:-1.65);C.lookAt(.92,narrow?.45:.7,.8);const fov=narrow?94:60;if(C.fov!==fov){C.fov=fov;C.updateProjectionMatrix();}}cinematicClinic?.update(t,d);liveHumans(t,d);faceSeatedVisitors();if(window.__pov&&H.roro)H.roro.root.visible=false;if(roroInspectionKeep){for(const object of S.children)if(object!==roroInspectionFloor)object.visible=roroInspectionKeep.has(object);}updateFloatingHeadBubble();R.render(S,C);
+ if(window.__pov){const narrow=C.aspect<1;C.position.set(.92,narrow?2.35:1.85,narrow?-1.95:-1.65);C.lookAt(.92,narrow?.45:.7,.8);const fov=narrow?94:60;if(C.fov!==fov){C.fov=fov;C.updateProjectionMatrix();}}cinematicClinic?.update(t,d);liveHumans(t,d);faceSeatedVisitors();livingMotion(t);if(window.__pov&&H.roro)H.roro.root.visible=false;if(roroInspectionKeep){for(const object of S.children)if(object!==roroInspectionFloor)object.visible=roroInspectionKeep.has(object);}updateFloatingHeadBubble();R.render(S,C);
  if(!window.__clinicHasRendered){
   window.__clinicHasRendered=true;document.body.dataset.clinicRenderMode='webgl';updateClinicModelStatus();
  }
