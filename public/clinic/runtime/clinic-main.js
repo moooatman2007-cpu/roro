@@ -264,6 +264,7 @@ turnChair(childChair,-.13,.78,1.92);
 
 const caregiverChair=createSeatAnchor(1.97,.78,'#38445f','adult');
 turnChair(caregiverChair,1.97,.78,-1.92);
+window.__visitorChairs=[childChair,caregiverChair];
 // Doctor's adjustable chair sits behind the desk, facing the patient.
 function createDoctorChair(x,z){
  const parts=[];

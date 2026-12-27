@@ -1,0 +1,3 @@
+Furniture models from KhronosGroup/glTF-Sample-Assets (https://github.com/KhronosGroup/glTF-Sample-Assets)
+chair.glb - "Sheen Chair", Eric Chadwick / Wayfair, CC0 1.0
+sofa.glb  - "Glam Velvet Sofa", (c) 2021 Wayfair LLC, artist Eric Chadwick, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
