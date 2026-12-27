@@ -3718,7 +3718,7 @@ function liveHumans(t,delta){
  const speechItem=speechModeActive&&speechCaseSelected?SPEECH_CASES[speechCaseIndex]:null;
  const logicalRoom=window.__clinicRoom||'psych';
  const name=speechItem?.n||(c?c.n:'سليم');
- const kidKey=speechItem?.model||c?.model||(name==='مريم'?'mariam':name==='يوسف'?'youssef':'selim');
+ const kidKey=window.__sessionKid||speechItem?.model||c?.model||(name==='مريم'?'mariam':name==='يوسف'?'youssef':'selim');
  const adult=speechItem?.adultModel||c?.adultModel||(name==='يوسف'?'father':'parent');
  const currentActor=speechModeActive?speechCurrentActor:(caseMemory?.dialogue?.currentActor||'child');
  const emotion=speechModeActive?speechCurrentEmotion:(caseMemory?.dialogue?.currentEmotion||'neutral');
@@ -4083,7 +4083,7 @@ function updateFloatingHeadBubble(){
  }
  const speechItem=speechModeActive&&speechCaseSelected?SPEECH_CASES[speechCaseIndex]:null;
  const name=speechItem?.n||(c?c.n:'سليم');
- const kidKey=speechItem?.model||c?.model||(name==='مريم'?'mariam':name==='يوسف'?'youssef':'selim');
+ const kidKey=window.__sessionKid||speechItem?.model||c?.model||(name==='مريم'?'mariam':name==='يوسف'?'youssef':'selim');
  const adultKey=speechItem?.adultModel||c?.adultModel||(name==='يوسف'?'father':'parent');
  const key=floatingBubbleState.actor==='roro'?'roro':floatingBubbleState.actor==='receptionist'?'receptionist':floatingBubbleState.actor==='adult'?adultKey:kidKey;
  const rig=H[key];
@@ -4151,7 +4151,7 @@ R.setAnimationLoop(()=>{const d=Math.min(clock.getDelta(),.05),t=clock.elapsedTi
  camYaw+=(camTargetYaw-camYaw)*Math.min(d*4.5,1);camPitch+=(camTargetPitch-camPitch)*Math.min(d*4.5,1);
  const activeSpeechCase=speechModeActive&&speechCaseSelected?SPEECH_CASES[speechCaseIndex]:null;
  const name=activeSpeechCase?.n||(c?c.n:'سليم');
- const kidKey=activeSpeechCase?.model||c?.model||(name==='مريم'?'mariam':name==='يوسف'?'youssef':'selim');
+ const kidKey=window.__sessionKid||activeSpeechCase?.model||c?.model||(name==='مريم'?'mariam':name==='يوسف'?'youssef':'selim');
  const adultKey=activeSpeechCase?.adultModel||c?.adultModel||(name==='يوسف'?'father':'parent');
  const activeCam=camPreset==='auto'?(activeSpeaker==='roro'?'roro':activeSpeaker==='child'?'child':activeSpeaker==='adult'?'adult':'wide'):camPreset;
  const logicalRoom=window.__clinicRoom||'psych';
@@ -4282,7 +4282,7 @@ R.setAnimationLoop(()=>{const d=Math.min(clock.getDelta(),.05),t=clock.elapsedTi
  C.position.set(curCamX+(calm?0:Math.sin(t*.12)*.022),curCamY+(buildingRoom==='walk'&&!calm?Math.sin(walkCycleDistance*5.6)*.014:0),curCamZ);
  C.lookAt(curLookX,curLookY,curLookZ);
  window.__exterior?.(C);
- if(window.__pov){const narrow=C.aspect<1;C.position.set(.92,narrow?2.35:1.85,narrow?-1.95:-1.65);C.lookAt(.92,narrow?.45:.7,.8);const fov=narrow?94:60;if(C.fov!==fov){C.fov=fov;C.updateProjectionMatrix();}}cinematicClinic?.update(t,d);liveHumans(t,d);faceSeatedVisitors();livingMotion(t);if(window.__pov&&H.roro)H.roro.root.visible=false;if(roroInspectionKeep){for(const object of S.children)if(object!==roroInspectionFloor)object.visible=roroInspectionKeep.has(object);}updateFloatingHeadBubble();R.render(S,C);
+ if(window.__pov){const narrow=C.aspect<1;C.position.set(.92,narrow?2.35:1.85,narrow?-1.95:-1.65);C.lookAt(.92,narrow?.45:.7,.8);const fov=narrow?94:60;if(C.fov!==fov){C.fov=fov;C.updateProjectionMatrix();}}cinematicClinic?.update(t,d);liveHumans(t,d);faceSeatedVisitors();livingMotion(t);if(window.__sessionKid)for(const k of['selim','mariam','youssef'])if(H[k])H[k].root.visible=k===window.__sessionKid;if(window.__pov&&H.roro)H.roro.root.visible=false;if(roroInspectionKeep){for(const object of S.children)if(object!==roroInspectionFloor)object.visible=roroInspectionKeep.has(object);}updateFloatingHeadBubble();R.render(S,C);
  if(!window.__clinicHasRendered){
   window.__clinicHasRendered=true;document.body.dataset.clinicRenderMode='webgl';updateClinicModelStatus();
  }
