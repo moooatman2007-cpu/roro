@@ -35,6 +35,12 @@ async function furnish() {
   sofa.scale.setScalar(2.1 / size.x);
   sofa.position.set(-6.4, 0.05, -2.35);
   scene.add(sofa);
+  // Reading corner in the reception: one mid-century lounge chair facing the sofa.
+  const lounge = await load('lounge');
+  lounge.scale.setScalar(1.15 / bounds(lounge).getSize(new T.Vector3()).y);
+  lounge.position.set(-8.25, 0.05, -1.9);
+  lounge.rotation.y = 0.55;
+  scene.add(lounge);
   const note = document.createElement('small');
   note.textContent = 'الأثاث: Sheen Chair (CC0) و Glam Velvet Sofa © Wayfair, Eric Chadwick (CC BY 4.0).';
   document.querySelector('#sessionInfo .info-content')?.append(note);
