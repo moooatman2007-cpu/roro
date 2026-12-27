@@ -30,7 +30,7 @@ const v=document.getElementById('v'),R=new T.WebGLRenderer({
 document.body.dataset.clinicRenderMode='webgl';
 R.domElement.setAttribute('aria-label','مشهد العيادة ثلاثي الأبعاد');
 R.setPixelRatio(Math.min(devicePixelRatio,mobileGraphics?2:1.65));R.shadowMap.enabled=!mobileGraphics;R.shadowMap.type=T.PCFSoftShadowMap;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.02;R.outputColorSpace=T.SRGBColorSpace;v.append(R.domElement);
-const S=new T.Scene();let cinematicClinic=null;S.background=new T.Color('#d9d4c8');S.fog=new T.Fog('#d9d4c8',34,68);const C=new T.PerspectiveCamera(40,1,.1,60);
+const S=new T.Scene();window.__clinicScene=S;let cinematicClinic=null;S.background=new T.Color('#d9d4c8');S.fog=new T.Fog('#d9d4c8',34,68);const C=new T.PerspectiveCamera(40,1,.1,60);
 const resizeClinicScene=()=>{
  const w=Math.max(1,v.clientWidth),h=Math.max(1,v.clientHeight);
  R.setSize(w,h,false);C.aspect=w/h;C.updateProjectionMatrix();
@@ -4244,6 +4244,7 @@ R.setAnimationLoop(()=>{const d=Math.min(clock.getDelta(),.05),t=clock.elapsedTi
  curLookX+=(tLookX+camYaw*.4-curLookX)*camK;curLookY+=(tLookY+camPitch*.35-curLookY)*camK;curLookZ+=(tLookZ-curLookZ)*camK;
  C.position.set(curCamX+(calm?0:Math.sin(t*.12)*.022),curCamY+(buildingRoom==='walk'&&!calm?Math.sin(walkCycleDistance*5.6)*.014:0),curCamZ);
  C.lookAt(curLookX,curLookY,curLookZ);
+ window.__exterior?.(C);
  if(window.__pov){const narrow=C.aspect<1;C.position.set(-.95,1.42,narrow?2.75:2.35);C.lookAt(-.95,narrow?.8:1.0,-.45);const fov=narrow?66:42;if(C.fov!==fov){C.fov=fov;C.updateProjectionMatrix();}}cinematicClinic?.update(t,d);liveHumans(t,d);if(window.__pov&&H.roro)H.roro.root.visible=false;if(roroInspectionKeep){for(const object of S.children)if(object!==roroInspectionFloor)object.visible=roroInspectionKeep.has(object);}updateFloatingHeadBubble();R.render(S,C);
  if(!window.__clinicHasRendered){
   window.__clinicHasRendered=true;document.body.dataset.clinicRenderMode='webgl';updateClinicModelStatus();
