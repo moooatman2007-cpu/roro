@@ -1580,3 +1580,6 @@ html body header .birthday-return::after{content:none!important}
 /* Goal text takes its own line so it never collapses to one letter per row. */
 body #gameHud .game-hud-bottom{display:flex!important;flex-wrap:wrap!important;gap:6px 12px!important}
 body #gameHud #hudGoal{flex:1 1 100%!important;min-width:0}
+/* Dialogue cards in the side panel: solid background and dark text so they are always readable. */
+body #ui #say>*{background:#fffaf2!important;opacity:1!important}
+body #ui #say>*,body #ui #say>* *{color:#1f2a44!important;-webkit-text-fill-color:#1f2a44!important;text-shadow:none!important}

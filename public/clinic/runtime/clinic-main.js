@@ -300,9 +300,12 @@ const acousticFelt=new T.MeshStandardMaterial({color:'#8a8781',map:fabricTex,bum
 const acousticRose=new T.MeshStandardMaterial({color:'#a39488',map:fabricTex,bumpMap:fabricTex,bumpScale:.028,roughness:.98});
 const speechGlass=new T.MeshPhysicalMaterial({color:'#e8f0e8',roughness:.12,metalness:.025,transparent:true,opacity:.26,transmission:.48,thickness:.06,clearcoat:.45});
 
-const speechChildChair=createSeatAnchor(18.4-1.55,-.48,'#857c72','child');
-const speechCaregiverChair=createSeatAnchor(18.4-.35,-.42,'#a39488','adult');
+const speechChildChair=createSeatAnchor(18.4-.13,.78,'#857c72','child');
+turnChair(speechChildChair,18.4-.13,.78,1.92);
+const speechCaregiverChair=createSeatAnchor(18.4+1.97,.78,'#a39488','adult');
+turnChair(speechCaregiverChair,18.4+1.97,.78,-1.92);
 const speechDoctorChair=createDoctorChair(18.4+.92,-1.22);
+window.__visitorChairs.push(speechChildChair,speechCaregiverChair);
 const speechDeskTop=rounded(speechGroup,2.12,1.04,.12,'#76563f',.92,.95,-.35,.12,speechWood);
 speechDeskTop.updateWorldMatrix(true,true);
 const speechDeskBounds=new T.Box3().setFromObject(speechDeskTop);
@@ -1924,7 +1927,7 @@ function syncDoctorOfficePresence(room){
   }else{
    doctor.root.position.set(18.4+.92,0,-1.25);
    doctor.root.rotation.set(0,0,0);
-   faceRigTowardWorldPoint(doctor,V3(18.4-1.55,1.2,-.48));
+   faceRigTowardWorldPoint(doctor,V3(19.32,1.2,3.05));
    const deskCenter=speechDeskBounds.getCenter(V3());
    const deskTop=speechDeskBounds.max.y+.025;
    poseRoroHandToDesk(doctor.B,'L',V3(deskCenter.x+.24,deskTop+.035,deskCenter.z-.42));
@@ -2102,11 +2105,11 @@ async function speechStartCase(index){
  const movements=[];
  if(child){
   setRigStandingAt(child,V3(14.65,0,2.58),0);
-  movements.push(walkRigTo(child,[V3(15.15,0,1.75),V3(16.85,0,.20)],2400).then(()=>seatRigAtChair(child,speechChildChair)));
+  movements.push(walkRigTo(child,[V3(15.15,0,1.75),V3(16.9,0,1.3),V3(18.27,0,.78)],2400).then(()=>seatRigAtChair(child,speechChildChair)));
  }
  if(adult){
   setRigStandingAt(adult,V3(14.40,0,3.05),0);
-  movements.push(walkRigTo(adult,[V3(15.45,0,2.35),V3(16.15,0,1.55),V3(18.05,0,.28)],2700).then(()=>seatRigAtChair(adult,speechCaregiverChair)));
+  movements.push(walkRigTo(adult,[V3(15.45,0,2.35),V3(17.3,0,1.9),V3(20.37,0,.78)],2700).then(()=>seatRigAtChair(adult,speechCaregiverChair)));
  }
  await Promise.all(movements);
  speechRenderOverview();
@@ -4155,7 +4158,7 @@ R.setAnimationLoop(()=>{const d=Math.min(clock.getDelta(),.05),t=clock.elapsedTi
  const adultKey=activeSpeechCase?.adultModel||c?.adultModel||(name==='يوسف'?'father':'parent');
  const activeCam=camPreset==='auto'?(activeSpeaker==='roro'?'roro':activeSpeaker==='child'?'child':activeSpeaker==='adult'?'adult':'wide'):camPreset;
  const logicalRoom=window.__clinicRoom||'psych';
- const lobbyFov=logicalRoom==='psych'&&C.aspect<1.35?57:logicalRoom==='lobby3d'?58:logicalRoom==='speech'?(speechArticulationZoom?31:46):logicalRoom==='walk'?52:40;
+ const lobbyFov=logicalRoom==='speech'?(C.aspect<1.35?60:50):logicalRoom==='psych'&&C.aspect<1.35?57:logicalRoom==='lobby3d'?58:logicalRoom==='speech'?(speechArticulationZoom?31:46):logicalRoom==='walk'?52:40;
  if(Math.abs(C.fov-lobbyFov)>.01){C.fov=lobbyFov;C.updateProjectionMatrix();}
  let tCamX=.92,tCamY=narrowViewport?2.12:2.05,tCamZ=far,tLookX=.92,tLookY=1.05,tLookZ=-.2;
  if(buildingRoom==='speech'&&speechArticulationZoom&&speechCaseSelected&&H[kidKey]?.B?.Head){
@@ -4263,7 +4266,7 @@ R.setAnimationLoop(()=>{const d=Math.min(clock.getDelta(),.05),t=clock.elapsedTi
  }else if(buildingRoom==='office'){
   tCamX=9.2;tCamY=2.48;tCamZ=3.2;tLookX=9.2;tLookY=1.34;tLookZ=-.55;
  }else if(buildingRoom==='speech'){
-  tCamX=18.4;tCamY=2.48;tCamZ=3.2;tLookX=18.4;tLookY=1.30;tLookZ=-.48;
+  tCamX=19.32;tCamY=2.4;tCamZ=3.3;tLookX=19.32;tLookY=.95;tLookZ=-.2;
  }else if(buildingRoom==='psych'){
   tCamX=.92;tCamY=2.3;tCamZ=3.25;tLookX=.92;tLookY=.95;tLookZ=-.2;
  }else if(activeCam==='child'&&H[kidKey]?.B?.Head){

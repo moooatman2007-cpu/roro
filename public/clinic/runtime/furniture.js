@@ -22,9 +22,10 @@ async function furnish() {
   const ray = new T.Raycaster(new T.Vector3(middle.x, 0.62, middle.z + 0.05), new T.Vector3(0, -1, 0));
   const cushion = ray.intersectObject(chair, true)[0]?.point.y ?? 0.45;
   chairs.forEach((anchor, index) => {
-    const seatTop = index === 0 ? 0.39 : 0.48;
+    const child = index % 2 === 0;
+    const seatTop = child ? 0.39 : 0.48;
     const model = chair.clone(true);
-    model.scale.setScalar(seatTop / cushion * (index === 0 ? 1 : 1.08));
+    model.scale.setScalar(seatTop / cushion * (child ? 1 : 1.08));
     model.position.set(0, seatTop - cushion * model.scale.y, 0);
     anchor.pivot.add(model);
     anchor.parts.forEach(part => { part.visible = false; });
