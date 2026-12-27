@@ -41,6 +41,34 @@ async function furnish() {
   lounge.position.set(-8.25, 0.05, -1.9);
   lounge.rotation.y = 0.55;
   scene.add(lounge);
+  // Poly Haven pieces. Their units are metres; the clinic is built at about 1.35 units per metre.
+  const place = async (name, spots) => {
+    const source = await load(name);
+    for (const [x, y, z, turn = 0, scale = 1.35] of spots) {
+      const piece = source.clone(true);
+      piece.scale.setScalar(scale);
+      piece.rotation.y = turn;
+      piece.position.set(x, y, z);
+      if (name === 'lamp') {
+        // The lamp's origin is not at its base, so seat it by its measured bounds.
+        const box = bounds(piece), centre = box.getCenter(new T.Vector3());
+        piece.position.add(new T.Vector3(x - centre.x, y - box.min.y, z - centre.z));
+      }
+      scene.add(piece);
+    }
+  };
+  await Promise.all([
+    place('shelves', [[7.25, 0.05, -2.55, Math.PI / 2]]),
+    place('greenchair', [[-10.75, 0.05, -1.7, 0.6]]),
+    place('lamp', [[0.22, 1.085, -0.32, 0.5]]),
+    place('fan', [[0.4, 3.05, -0.3], [-9.2, 3.05, -0.3]]),
+  ]);
+  const blades = [];
+  scene.traverse(o => { if (o.name === 'ceiling_fan_blades') blades.push(o); });
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const spin = time => { for (const blade of blades) blade.rotation.y = time * 0.004; requestAnimationFrame(spin); };
+    requestAnimationFrame(spin);
+  }
   const note = document.createElement('small');
   note.textContent = 'الأثاث: Sheen Chair (CC0) و Glam Velvet Sofa © Wayfair, Eric Chadwick (CC BY 4.0).';
   document.querySelector('#sessionInfo .info-content')?.append(note);

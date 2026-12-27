@@ -2,3 +2,4 @@ Furniture models from KhronosGroup/glTF-Sample-Assets (https://github.com/Khrono
 chair.glb - "Sheen Chair", Eric Chadwick / Wayfair, CC0 1.0
 sofa.glb  - "Glam Velvet Sofa", (c) 2021 Wayfair LLC, artist Eric Chadwick, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
 lounge.glb - "Mid Century Lounge Chair", Poly Haven (polyhaven.com), CC0 1.0
+shelves.glb, greenchair.glb, lamp.glb, fan.glb - Wooden Display Shelves 01, Green Chair 01, Industrial Pipe Lamp, Ceiling Fan; Poly Haven (polyhaven.com), CC0 1.0
