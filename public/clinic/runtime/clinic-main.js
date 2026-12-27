@@ -319,12 +319,11 @@ const chairAnchors={selim:childChair,mariam:childChair,youssef:childChair,parent
 const doctorDeskTop=rounded(S,1.95,1.05,.14,'#75594e',.92,.99,-.28,.11,wood);
 doctorDeskTop.updateWorldMatrix(true,false);
 const doctorDeskBounds=new T.Box3().setFromObject(doctorDeskTop);
-rounded(S,.72,.9,.79,'#4f4549',1.55,.54,-.34,.075,panelMat);
-rounded(S,.82,.86,.1,'#ae825d',.1,.56,-.28,.06,panelMat);
-for(let i=0;i<3;i++){rounded(S,.58,.04,.18,'#b48a60',1.55,.72+i*.22,.12,.025,mat('#b48a60',.52));add(S,box,'#d2b27e',1.55,.72+i*.22,.17,.12,.025,.025,brass)}
-for(const x of[.15,1.7])for(const z of[-.66,.12])add(S,new T.CylinderGeometry(.038,.05,.88,12),'#654b38',x,.51,z,1,1,1,darkWood);
-rounded(S,.54,.43,.035,'#263a44',.58,1.11,-.32,.025,mat('#263a44',.35,.18));rounded(S,.08,.08,.24,'#788b91',.58,.97,-.32,.02,metal);
-rounded(S,.42,.29,.035,'#eee8dc',1.22,1.08,-.32,.025,mat('#eee8dc',.94));add(S,new T.CylinderGeometry(.025,.025,.2,12),'#b28a4d',1.2,1.22,-.31,1,1,1,brass);
+// Solid executive desk: two side panels and a front panel facing the visitors.
+for(const x of[.04,1.8])rounded(S,.09,.92,.86,'#5b4434',x,.49,-.3,.02,wood);
+rounded(S,1.72,.07,.8,'#6a503d',.92,.52,.14,.02,wood);
+rounded(S,.46,.33,.025,'#263a44',.38,1.1,-.08,.025,mat('#263a44',.35,.18));
+rounded(S,.32,.24,.012,'#eee8dc',1.5,1.092,-.1,.015,mat('#eee8dc',.94));
 
 // Bookcase, framed certificates and small room details.
 rounded(S,.88,.42,2.2,'#70503b',-4.02,1.17,-3.12,.055,panelMat);
@@ -1921,8 +1920,8 @@ function syncDoctorOfficePresence(room){
    faceRigTowardWorldPoint(doctor,V3(9.2,1.2,3.05));
    const deskCenter=officeDeskBounds.getCenter(V3());
    const deskTop=officeDeskBounds.max.y+.025;
-   poseRoroHandToDesk(doctor.B,'L',V3(deskCenter.x+.24,deskTop+.035,deskCenter.z-.42));
-   poseRoroHandToDesk(doctor.B,'R',V3(deskCenter.x-.24,deskTop+.035,deskCenter.z-.42));
+   poseRoroHandToDesk(doctor.B,'L',V3(deskCenter.x+.13,deskTop+.025,deskCenter.z-.40));
+   poseRoroHandToDesk(doctor.B,'R',V3(deskCenter.x-.13,deskTop+.025,deskCenter.z-.40));
    doctor.chair=doctorChair;
   }else{
    doctor.root.position.set(18.4+.92,0,-1.25);
@@ -1930,8 +1929,8 @@ function syncDoctorOfficePresence(room){
    faceRigTowardWorldPoint(doctor,V3(19.32,1.2,3.05));
    const deskCenter=speechDeskBounds.getCenter(V3());
    const deskTop=speechDeskBounds.max.y+.025;
-   poseRoroHandToDesk(doctor.B,'L',V3(deskCenter.x+.24,deskTop+.035,deskCenter.z-.42));
-   poseRoroHandToDesk(doctor.B,'R',V3(deskCenter.x-.24,deskTop+.035,deskCenter.z-.42));
+   poseRoroHandToDesk(doctor.B,'L',V3(deskCenter.x+.13,deskTop+.025,deskCenter.z-.40));
+   poseRoroHandToDesk(doctor.B,'R',V3(deskCenter.x-.13,deskTop+.025,deskCenter.z-.40));
    doctor.chair=speechDoctorChair;
   }
   doctor.base={};doctor.motionQ={};
@@ -3550,8 +3549,8 @@ if(n==='parent'){try{createReceptionistAvatar(m,k,standingBase,standingModelPosi
    if(n==='roro'){
     const deskCenter=doctorDeskBounds.getCenter(V3());
     const deskTop=doctorDeskBounds.max.y+.025;
-    poseRoroHandToDesk(B,'L',V3(deskCenter.x+.24,deskTop+.035,deskCenter.z-.42));
-    poseRoroHandToDesk(B,'R',V3(deskCenter.x-.24,deskTop+.035,deskCenter.z-.42));
+    poseRoroHandToDesk(B,'L',V3(deskCenter.x+.13,deskTop+.025,deskCenter.z-.40));
+    poseRoroHandToDesk(B,'R',V3(deskCenter.x-.13,deskTop+.025,deskCenter.z-.40));
     // Reveal the doctor as soon as the seated body pose is ready; face
     // decoration continues asynchronously and must not make her disappear.
     root.visible=true;

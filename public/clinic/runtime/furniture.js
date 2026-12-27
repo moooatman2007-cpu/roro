@@ -69,6 +69,33 @@ async function furnish() {
     const spin = time => { for (const blade of blades) blade.rotation.y = time * 0.004; requestAnimationFrame(spin); };
     requestAnimationFrame(spin);
   }
+  // Dr. Roro's own photos: two framed on the office wall and one standing on her desk.
+  const textures = new T.TextureLoader();
+  const frame = async (file, height) => {
+    const map = await textures.loadAsync(new URL(`../assets/photos/${file}.jpg`, import.meta.url).href);
+    map.colorSpace = T.SRGBColorSpace;
+    const width = height * map.image.width / map.image.height;
+    const group = new T.Group();
+    const wood = new T.Mesh(new T.BoxGeometry(width + 0.09, height + 0.09, 0.04), new T.MeshStandardMaterial({ color: '#6b4a2f', roughness: 0.5 }));
+    const picture = new T.Mesh(new T.PlaneGeometry(width, height), new T.MeshBasicMaterial({ map, toneMapped: false }));
+    picture.position.z = 0.022;
+    group.add(wood, picture);
+    return group;
+  };
+  const down = new T.Raycaster();
+  const hang = async (file, height, x, y) => {
+    const group = await frame(file, height);
+    down.set(new T.Vector3(x, y, 0.5), new T.Vector3(0, 0, -1));
+    const wall = down.intersectObjects(scene.children, true).find(hit => hit.object.visible && hit.point.z < -1.8);
+    group.position.set(x, y, (wall ? wall.point.z : -2.8) + 0.04);
+    scene.add(group);
+  };
+  await hang('1', 0.95, 10.45, 1.95);
+  await hang('2', 0.7, 11.25, 1.85);
+  const standing = await frame('3', 0.36);
+  standing.position.set(8.55, 1.22, -0.28);
+  standing.rotation.set(-0.08, 0.2, 0);
+  scene.add(standing);
   const note = document.createElement('small');
   note.textContent = 'الأثاث: Sheen Chair (CC0) و Glam Velvet Sofa © Wayfair, Eric Chadwick (CC BY 4.0).';
   document.querySelector('#sessionInfo .info-content')?.append(note);
