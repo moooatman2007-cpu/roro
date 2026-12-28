@@ -2205,7 +2205,7 @@ async function speechSendLiveTurn(rawText,source='child'){
  let data=null,liveError='';
  const speaker=source==='caregiver'?'caregiver':'child';
  const priorTurns=speechTurns.filter(turn=>!turn.live||turn.groundingStatus==='evidence_found').slice(-10).map(turn=>({
-  role:turn.role,clinician_message:turn.clinician_message,character_response:turn.character_response,topic:turn.topic||'general'
+  role:turn.role,clinician_message:turn.clinician_message,character_response:turn.character_response,topic:turn.topic||'general',grounding_status:turn.groundingStatus||'not_checked'
  }));
  try{
   const response=await fetch(CLINIC_AI_ENDPOINT,{
@@ -2809,7 +2809,7 @@ async function requestLiveClinicResponse(userMessage,source){
   stage:turn.stage,
   clinician_message:String(turn.text||'').slice(0,1400),
   character_response:String(turn.reply||'').slice(0,1400),
-  topic:String(turn.topic||'general')
+  topic:String(turn.topic||'general'),grounding_status:turn.groundingStatus||'not_checked'
  }));
  const payload={
   source:source==='school'?'teacher':source==='family'?'caregiver':'child',
