@@ -130,7 +130,7 @@ describe("Roro clinic learning game", () => {
     expect(edge).toContain('record.grounding_status !== "evidence_found"');
     expect(runtime).toContain("turn.groundingStatus||'not_checked'");
     expect(edge).toContain("insufficient_evidence");
-    expect(edge).toContain("مش عارف/ة يا دكتورة، المعلومة دي مش واضحة");
+    expect(edge).toContain("مش عارف أقول المعلومة دي دلوقتي يا دكتورة.");
     expect(edge).toContain('let characterReply = replyKind === "fact" && !factGrounded ? safeUnknownReply : candidateReply');
     expect(runtime).toContain("دالة clinic-dialogue غير منشورة في مشروع Supabase الحالي");
     expect(edge).toContain("SUPABASE_SECRET_KEYS");
