@@ -81,8 +81,8 @@ const schema = {
   type: "object",
   additionalProperties: false,
   properties: {
-    character_reply: { type: "string", maxLength: 420 },
-    next_question: { type: "string", maxLength: 240 },
+    character_reply: { type: "string" },
+    next_question: { type: "string" },
     body_language: { type: "string" },
     emotion: {
       type: "string",
