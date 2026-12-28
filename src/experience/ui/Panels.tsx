@@ -119,7 +119,7 @@ export function DreamPanel() {
   return (
     <div className="space-y-4 text-center">
       <Card>
-        <div className="space-y-3 font-display text-[1.15rem] leading-[1.9] text-warm-white">
+        <div className="birthday-copy space-y-3 font-display text-[1.15rem] leading-[1.9] text-warm-white">
           {opening.paragraphs.map((p, i) => (
             <p key={p} className="animate-fade-up" style={fade(200 + i * 900)}>
               {p}
@@ -161,7 +161,7 @@ export function EnvelopePanel() {
               lines={current.paragraphs}
               resetKey={page}
               onDone={() => setTypedPage(page)}
-              className="font-letter text-[1.15rem] leading-[1.95] text-ink"
+              className="birthday-copy font-letter text-[1.15rem] leading-[1.95] text-ink"
             />
           </div>
         </div>
@@ -211,7 +211,7 @@ export function PhotoPanel() {
           {msg.paragraphs.map((p, i) => (
             <p
               key={p}
-              className={cn("animate-fade-up leading-[1.85]", i === 0 ? "font-display text-xl text-champagne" : "text-[1.05rem] text-warm-white/90")}
+              className={cn("animate-fade-up leading-[1.85]", i === 0 ? "birthday-copy-title font-display text-xl text-champagne" : "birthday-copy text-[1.05rem] text-warm-white/90")}
               style={fade(i * 500)}
             >
               {p}
@@ -242,7 +242,7 @@ export function GiftPanel() {
     <div className="space-y-3 text-center">
       <div className="luxe-card animate-fade-up rounded-[1.6rem] px-5 py-6">
         <p className="mb-3 text-champagne">✦</p>
-        <div className="space-y-3 font-letter text-[1.2rem] leading-[1.95] text-warm-white">
+        <div className="birthday-copy space-y-3 font-letter text-[1.2rem] leading-[1.95] text-warm-white">
           {giftMessage.paragraphs.map((p, i) => (
             <p key={p} className="animate-fade-up" style={fade(300 + i * 1200)}>
               {p}
@@ -325,7 +325,7 @@ export function CakePanel() {
     <div className="space-y-3 text-center">
       {showWishes && (
         <Card className="py-4">
-          <div className="scroll-soft max-h-[28svh] space-y-2 overflow-y-auto text-[1.05rem] leading-[1.85] text-warm-white">
+          <div className="birthday-copy scroll-soft max-h-[28svh] space-y-2 overflow-y-auto text-[1.05rem] leading-[1.85] text-warm-white">
             {birthday.wishes.map((w, i) => (
               <p key={w} className="animate-fade-up" style={fade(i * 900)}>
                 {w}
@@ -422,9 +422,9 @@ export function CosmicPanel() {
         role="dialog"
         aria-modal="true"
         aria-labelledby="clinic-gift-title"
-        className="pointer-events-auto fixed inset-0 z-[60] flex min-h-[100dvh] items-center justify-center overflow-y-auto bg-[radial-gradient(ellipse_at_50%_0%,#293d56_0%,#111b2d_48%,#080e19_100%)] px-5 py-[max(env(safe-area-inset-top),24px)] text-center"
+        className="birthday-clinic-gift pointer-events-auto fixed inset-0 z-[60] flex min-h-[100dvh] items-center justify-center overflow-y-auto bg-[radial-gradient(ellipse_at_50%_0%,#293d56_0%,#111b2d_48%,#080e19_100%)] px-5 py-[max(env(safe-area-inset-top),24px)] text-center"
       >
-        <div className="relative mx-auto w-full max-w-lg space-y-5 rounded-[2rem] border border-champagne/30 bg-[linear-gradient(145deg,#17263beF,#111b2df5)] px-6 py-8 shadow-[0_24px_90px_#0009] sm:px-9">
+        <div className="birthday-clinic-gift-card relative mx-auto w-full max-w-lg space-y-5 rounded-[2rem] border border-champagne/30 bg-[linear-gradient(145deg,#17263beF,#111b2df5)] px-6 py-8 shadow-[0_24px_90px_#0009] sm:px-9">
           <div aria-hidden="true" className="mx-auto flex items-center justify-center gap-3 text-champagne">
             <span className="h-px w-12 bg-gradient-to-l from-transparent to-champagne/80" />
             <Gift className="size-7" />
@@ -433,10 +433,10 @@ export function CosmicPanel() {
           <p className="font-latin text-[0.65rem] tracking-[0.38em] text-champagne/75" dir="ltr">
             ONE MORE LITTLE SURPRISE
           </p>
-          <h1 id="clinic-gift-title" className="font-display text-3xl leading-relaxed text-gold sm:text-4xl">
+          <h1 id="clinic-gift-title" className="birthday-clinic-gift-title font-display text-3xl leading-relaxed text-gold sm:text-4xl">
             {clinicGift.title}
           </h1>
-          <div className="space-y-3 font-letter text-lg leading-[1.95] text-warm-white/95">
+          <div className="birthday-copy space-y-3 font-letter text-lg leading-[1.95] text-warm-white/95">
             {clinicGift.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
           </div>
           <div className="mx-auto h-px w-24 bg-gradient-to-r from-transparent via-champagne/70 to-transparent" />
@@ -475,8 +475,8 @@ export function CosmicPanel() {
             resetKey="final"
             speed={48}
             onDone={() => setTyped(true)}
-            className="font-letter text-[1.1rem] leading-[1.9] text-warm-white"
-            lineClassName={(i) => (i === lines.length - 1 ? "text-gold pt-2 font-display text-2xl" : undefined)}
+            className="birthday-copy font-letter text-[1.1rem] leading-[1.9] text-warm-white"
+            lineClassName={(i) => (i === lines.length - 1 ? "birthday-copy-title text-gold pt-2 font-display text-2xl" : undefined)}
           />
           {signature && <p className="signature-in mt-3 font-letter text-base text-rose italic">{finalLetter.signature}</p>}
         </div>
