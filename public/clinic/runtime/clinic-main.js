@@ -1963,6 +1963,7 @@ function setClinicRoom(room){
  buildingRoom=room;
  cinematicClinic?.setRoom(room);
  if(changed){
+  roomLookYaw=roomLookPitch=roomLookYawCurrent=roomLookPitchCurrent=0;
   const destinations={
    lobby3d:V3(-9.2,1.72,2.55),
    psych:V3(-.42,1.72,2.55),
@@ -3154,8 +3155,12 @@ function end(){
 // toys react to touch + subtle camera look-around on drag
 const ray=new T.Raycaster();
 let camDragActive=false,camDragStartX=0,camDragStartY=0,camTargetYaw=0,camTargetPitch=0,camYaw=0,camPitch=0,walkTapCandidate=null;
-R.domElement.onpointerdown=e=>{
- if(camPreset==='roro360'){camDragActive=true;camDragStartX=e.clientX;camDragStartY=e.clientY;R.domElement.setPointerCapture?.(e.pointerId);return;}
+let roomLookYaw=0,roomLookPitch=0,roomLookYawCurrent=0,roomLookPitchCurrent=0;
+const cameraGestureSurface=document.getElementById('v')||R.domElement;
+cameraGestureSurface.addEventListener('pointerdown',e=>{
+ if(e.target instanceof Element&&e.target.closest('button,a,input,textarea,select,[role="button"],#roomBar,#camBar'))return;
+ if(camDragActive)return;
+ if(camPreset==='roro360'){camDragActive=true;camDragStartX=e.clientX;camDragStartY=e.clientY;cameraGestureSurface.setPointerCapture?.(e.pointerId);return;}
  const r=R.domElement.getBoundingClientRect();
  ray.setFromCamera(new T.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),C);
  const doorHit=ray.intersectObjects(portalDoors,true)[0];
@@ -3199,7 +3204,8 @@ R.domElement.onpointerdown=e=>{
   }else walkTapCandidate=null;
  }
  camDragActive=true;camDragStartX=e.clientX;camDragStartY=e.clientY;
-};
+ cameraGestureSurface.setPointerCapture?.(e.pointerId);
+});
 window.addEventListener('pointermove',e=>{
  if(!camDragActive){
   if(roroInteractiveTargets.length){
@@ -3220,16 +3226,21 @@ window.addEventListener('pointermove',e=>{
   walkPitch=T.MathUtils.clamp(walkPitch-dy*.0032,-.45,.38);
   return;
  }
- camTargetYaw=T.MathUtils.clamp((e.clientX-camDragStartX)*.0022,-.32,.32);
- camTargetPitch=T.MathUtils.clamp((e.clientY-camDragStartY)*.0014,-.16,.16);
+ const dx=e.clientX-camDragStartX,dy=e.clientY-camDragStartY;
+ camDragStartX=e.clientX;camDragStartY=e.clientY;
+ // Accumulate touch movement so the view stays pointed at the wall after the finger lifts.
+ roomLookYaw-=dx*.0085;
+ roomLookPitch=T.MathUtils.clamp(roomLookPitch+dy*.0075,-.72,.72);
 });
-window.addEventListener('pointerup',event=>{
- if(walkTapCandidate){
+function finishClinicPointer(event,cancelled=false){
+ if(walkTapCandidate&&!cancelled){
   const distance=Math.hypot(event.clientX-walkTapCandidate.x,event.clientY-walkTapCandidate.y);
   if(distance<10)walkTarget=walkTapCandidate.target;
  }
  walkTapCandidate=null;camDragActive=false;camTargetYaw=0;camTargetPitch=0;
-});
+}
+window.addEventListener('pointerup',event=>finishClinicPointer(event,false));
+window.addEventListener('pointercancel',event=>finishClinicPointer(event,true));
 let enter=0,walk=0,breath=0;const clock=new T.Clock();
 // يظل مشهد Three.js ظاهرًا طوال المحاكاة؛ لا يتم تبديله بصور خارجية غير مرفقة.
 intro();
@@ -4248,6 +4259,23 @@ R.setAnimationLoop(()=>{const d=Math.min(clock.getDelta(),.05),t=clock.elapsedTi
  }else if(activeCam==='adult'&&H[adultKey]?.B?.Head){
   const hp=H[adultKey].B.Head.getWorldPosition(V3());
   tCamX=hp.x+.15;tCamY=hp.y+.12;tCamZ=hp.z+2.35;tLookX=hp.x;tLookY=hp.y-.12;tLookZ=hp.z;
+ }
+ if(buildingRoom!=='walk'&&camPreset!=='roro360'&&!window.__pov){
+  const lookEase=Math.min(d*8,1);
+  roomLookYawCurrent+=(roomLookYaw-roomLookYawCurrent)*lookEase;
+  roomLookPitchCurrent+=(roomLookPitch-roomLookPitchCurrent)*lookEase;
+  // Rotate only the view direction; the camera position remains fixed in the office.
+  const viewOrigin=V3(tCamX,tCamY,tCamZ);
+  const viewDirection=V3(tLookX-tCamX,tLookY-tCamY,tLookZ-tCamZ);
+  const viewDistance=Math.max(.001,viewDirection.length());
+  const baseYaw=Math.atan2(viewDirection.x,viewDirection.z);
+  const basePitch=Math.asin(T.MathUtils.clamp(viewDirection.y/viewDistance,-1,1));
+  const viewYaw=baseYaw+roomLookYawCurrent;
+  const viewPitch=T.MathUtils.clamp(basePitch+roomLookPitchCurrent,-1.30,1.30);
+  const horizontalViewDistance=viewDistance*Math.cos(viewPitch);
+  tLookX=viewOrigin.x+Math.sin(viewYaw)*horizontalViewDistance;
+  tLookY=viewOrigin.y+Math.sin(viewPitch)*viewDistance;
+  tLookZ=viewOrigin.z+Math.cos(viewYaw)*horizontalViewDistance;
  }
  const camK=1-Math.exp(-d*4.8);
  curCamX+=(tCamX+camYaw*1.4-curCamX)*camK;curCamY+=(tCamY+camPitch*.8-curCamY)*camK;curCamZ+=(tCamZ-curCamZ)*camK;
