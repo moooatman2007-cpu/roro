@@ -97,6 +97,10 @@ describe("Roro clinic learning game", () => {
     expect(edge).toContain('Deno.env.get("GROQ_API_KEY")');
     expect(edge).toContain('Deno.env.get("GROQ_MODEL") || "openai/gpt-oss-120b"');
     expect(edge).toContain("consumeDurableRateLimit");
+    expect(edge).toContain('response_source: "groq"');
+    expect(runtime).toContain("data.response_source!=='groq'");
+    expect(runtime).toContain("signal:AbortSignal.timeout(28000)");
+    expect(runtime).toContain("دالة clinic-dialogue غير منشورة في مشروع Supabase الحالي");
     expect(edge).toContain("SUPABASE_SECRET_KEYS");
     expect(config).toContain('project_id = "uevccntxjchswppgasmb"');
     expect(config).toContain("[functions.clinic-dialogue]");
