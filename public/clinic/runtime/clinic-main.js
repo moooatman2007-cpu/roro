@@ -111,23 +111,7 @@ for(const hx of[-2.8,-1.8,-.8,.2,1.1])for(const hy of[1.65,2.15]){add(S,new T.Cy
 // Warm dark walnut hardwood floor with realistic plank variation and satin sheen.
 add(S,box,'#ad8b65',0,-.13,0,9,.22,7.05,floorBase);
 const plankGeo=new T.BoxGeometry(2.98,.035,.292),plankGeoShort=new T.BoxGeometry(1.48,.035,.292),plankMats=['#b18a61','#a78058','#be976d','#9f774f','#b58e65'].map((c,i)=>new T.MeshStandardMaterial({color:c,map:plankTextures[i],bumpMap:plankTextures[i],bumpScale:.012,roughness:.42,metalness:0}));
-// Floor boards that share a shape and wood tone are drawn together in one call.
-function layPlanks(planks,parent){
- const batches=new Map();
- for(const [geometry,material,x,y,z] of planks){
-  const key=geometry.uuid+material.uuid;
-  if(!batches.has(key))batches.set(key,{geometry,material,places:[]});
-  batches.get(key).places.push(new T.Matrix4().makeTranslation(x,y,z));
- }
- for(const {geometry,material,places} of batches.values()){
-  const boards=new T.InstancedMesh(geometry,material,places.length);
-  places.forEach((matrix,i)=>boards.setMatrixAt(i,matrix));
-  boards.receiveShadow=true;parent.add(boards);
- }
-}
-const planks=[];
-for(let row=0;row<23;row++){const z=-3.35+row*.305,segments=row%2===0?[[-3,plankGeo],[0,plankGeo],[3,plankGeo]]:[[-3.75,plankGeoShort],[-1.5,plankGeo],[1.5,plankGeo],[3.75,plankGeoShort]];for(let j=0;j<segments.length;j++){planks.push([segments[j][1],plankMats[(row+j*2)%plankMats.length],segments[j][0],-.012,z])}}
-layPlanks(planks,S);
+for(let row=0;row<23;row++){const z=-3.35+row*.305,segments=row%2===0?[[-3,plankGeo],[0,plankGeo],[3,plankGeo]]:[[-3.75,plankGeoShort],[-1.5,plankGeo],[1.5,plankGeo],[3.75,plankGeoShort]];for(let j=0;j<segments.length;j++){const m=new T.Mesh(segments[j][1],plankMats[(row+j*2)%plankMats.length]);m.position.set(segments[j][0],-.012,z);m.castShadow=false;m.receiveShadow=true;S.add(m)}}
 for(let z=-3.28;z<=3.3;z+=.305)add(S,box,'#75563f',0,.006,z,8.98,.008,.012,mat('#53484b',.96));
 // Skirting, framed lower wall panels and restrained architectural moulding.
 add(S,box,'#433a3c',0,.13,-3.31,8.9,.2,.16,darkWood);add(S,box,'#b7a48e',0,.255,-3.29,8.9,.035,.18,brass);
@@ -394,7 +378,7 @@ const moteCount=90,motePos=new Float32Array(moteCount*3);
 for(let i=0;i<moteCount;i++){motePos[i*3]=-2.5+((i*73)%500)/100;motePos[i*3+1]=.4+((i*137)%340)/100;motePos[i*3+2]=-2.8+((i*89)%420)/100}
 const moteGeo=new T.BufferGeometry();moteGeo.setAttribute('position',new T.BufferAttribute(motePos,3));
 const dustMotes=new T.Points(moteGeo,new T.PointsMaterial({color:'#e5e2ec',size:.028,transparent:true,opacity:.32,depthWrite:false}));
-dustMotes.visible=false;
+S.add(dustMotes);
 
 // ================= FULL 3D CLINIC BUILDING: RECEPTION LOBBY (x=-9.2) & DR. RORO OFFICE (x=+9.2) =================
 const portalDoors=[];
@@ -447,8 +431,8 @@ add(lobbyGroup,box,'#3b2c22',0,.13,-3.31,9.4,.2,.14,darkWood);
 const lobbyLight=new T.PointLight('#ffe8c8',1.55,13,1.4);lobbyLight.position.set(0,3.9,.2);lobbyGroup.add(lobbyLight);
 // Center Sign
 const signTx=makeSignPlate(3.6,.96,'#161E31','#f2f4f8','#c9b99a',['مركز رورو الصغير','مساحة للكلام والمشاعر'],[44,24]);
-if(false)roundedPanel(lobbyGroup,3.72,1.08,.06,'#b89d76',0,3.75,-3.36,.04,brass);
-const signMesh=new T.Mesh(new T.PlaneGeometry(3.6,.96),new T.MeshBasicMaterial({map:signTx}));signMesh.position.set(0,3.75,-3.31);
+roundedPanel(lobbyGroup,3.72,1.08,.06,'#b89d76',0,3.75,-3.36,.04,brass);
+const signMesh=new T.Mesh(new T.PlaneGeometry(3.6,.96),new T.MeshBasicMaterial({map:signTx}));signMesh.position.set(0,3.75,-3.31);lobbyGroup.add(signMesh);
 // A restrained oak-slat feature wall gives reception a tactile, real-clinic focal point.
 for(const side of[-1,1])for(let slat=0;slat<9;slat++){
  const x=side*(2.05+slat*.23);
@@ -489,18 +473,18 @@ for(let step=0;step<3;step++){
  const z=3.95+step*.48, y=-.04-step*.08;
  add(S,box,'#b4a995',-9.2,y,z,3.5,.18,.48,mat(step%2?'#b9ad99':'#c5b9a5',.92));
 }
-rounded(S,3.12,.78,.12,'#71523b',-9.2,3.35,4.13,.045,darkWood);
-for(const sx of[-10.45,-7.95])add(S,box,'#71523b',sx,1.72,4.27,.13,3.44,.13,darkWood);
-roundedPanel(S,2.72,.66,.09,'#5e4b3c',-9.2,3.84,4.28,.06,brass);
+rounded(S,3.8,.88,.12,'#71523b',-9.2,3.35,4.13,.045,darkWood);
+for(const sx of[-10.75,-7.65])add(S,box,'#71523b',sx,1.72,4.27,.13,3.44,.13,darkWood);
+roundedPanel(S,3.1,.72,.09,'#5e4b3c',-9.2,3.84,4.28,.06,brass);
 const exteriorSignCanvas=document.createElement('canvas');exteriorSignCanvas.width=900;exteriorSignCanvas.height=220;
 const exteriorSignCtx=exteriorSignCanvas.getContext('2d');
 exteriorSignCtx.fillStyle='#5e4b3c';exteriorSignCtx.fillRect(0,0,900,220);
 exteriorSignCtx.strokeStyle='#a38d6b';exteriorSignCtx.lineWidth=8;exteriorSignCtx.strokeRect(10,10,880,200);
 exteriorSignCtx.fillStyle='#fff8eb';exteriorSignCtx.textAlign='center';exteriorSignCtx.textBaseline='middle';exteriorSignCtx.direction='rtl';
-exteriorSignCtx.font='bold 50px Tajawal,system-ui';exteriorSignCtx.fillText('مركز رورو الصغير',450,78);
-exteriorSignCtx.font='28px Tajawal,system-ui';exteriorSignCtx.fillText('مساحة للكلام والمشاعر',450,154);
+exteriorSignCtx.font='bold 58px Tajawal,system-ui';exteriorSignCtx.fillText('مركز رورو الصغير',450,78);
+exteriorSignCtx.font='32px Tajawal,system-ui';exteriorSignCtx.fillText('مساحة للكلام والمشاعر',450,154);
 const exteriorSignTexture=new T.CanvasTexture(exteriorSignCanvas);exteriorSignTexture.colorSpace=T.SRGBColorSpace;
-const exteriorSign=new T.Mesh(new T.PlaneGeometry(2.50,.60),new T.MeshBasicMaterial({map:exteriorSignTexture}));
+const exteriorSign=new T.Mesh(new T.PlaneGeometry(2.82,.69),new T.MeshBasicMaterial({map:exteriorSignTexture}));
 exteriorSign.position.set(-9.2,3.84,4.345);S.add(exteriorSign);
 plant(-13.2,5.5,1.2);plant(-5.2,5.5,1.2);
 
@@ -538,8 +522,15 @@ rounded(officeGroup,.36,.28,.03,'#c9b99a',.82,1.03,-.24,.02,mat('#c9b99a',.75));
 add(officeGroup,new T.CylinderGeometry(.07,.09,.04,16),'#b89d76',-.88,1.03,-.58,1,1,1,brass);
 add(officeGroup,new T.CylinderGeometry(.02,.02,.36,10),'#b89d76',-.88,1.21,-.58,1,1,1,brass);
 add(officeGroup,new T.CylinderGeometry(.12,.18,.14,20),'#f2f4f8',-.88,1.42,-.58,1,1,1,fabric);
-// The office back wall stays clear for Dr. Roro's personal framed photographs.
+// Executive Bookcase & Floor Plant
+rounded(officeGroup,.9,.44,2.25,'#3b2c22',3.75,1.18,-3.08,.05,darkWood);
+for(const sy of[.42,1.0,1.58,2.14])rounded(officeGroup,.86,.44,.06,'#5b4434',3.75,sy,-3.04,.03,wood);
+for(let sh=0;sh<3;sh++)for(let bi=0;bi<5;bi++)add(officeGroup,box,['#1e2f4d','#c9b99a','#868a90','#b89d76','#3b4e6f'][(sh+bi)%5],3.42+bi*.15,.62+sh*.58,-2.95,.1,.32,.18,mat(['#1e2f4d','#c9b99a','#868a90','#b89d76','#3b4e6f'][(sh+bi)%5],.8));
 plant(2.85,-2.65,1,officeGroup);
+// Wall Plaque (Clinical Center Credentials)
+const gratitudeTx=makeSignPlate(3.1,1.45,'#161E31','#f2f4f8','#b89d76',['مكتب د. رورو — الإدارة والتشخيص','استشاري الصحة النفسية للأطفال وتنمية المهارات','ملفات الحالات · التقارير الإكلينيكية · المتابعة'],[40,28,24]);
+roundedPanel(officeGroup,3.24,1.58,.06,'#b89d76',.1,2.78,-3.36,.04,brass);
+const gratitudeMesh=new T.Mesh(new T.PlaneGeometry(3.1,1.45),new T.MeshBasicMaterial({map:gratitudeTx}));gratitudeMesh.position.set(.1,2.78,-3.31);officeGroup.add(gratitudeMesh);
 // Office wall plaque points back to the same internal corridor; no teleport door.
 const officeCorridorTx=makeSignPlate(1.65,.55,'#5e4b3c','#fff8eb','#a38d6b',['الممر الداخلي','الاستقبال ←'],[34,26]);
 roundedPanel(officeGroup,1.78,.68,.055,'#a38d6b',-2.9,2.62,-3.36,.04,brass);
@@ -560,14 +551,23 @@ add(speechGroup,box,'#a38d6b',0,.245,-3.27,9.35,.035,.16,brass);
 // Staggered oak planks with a low-gloss finish.
 const speechPlankGeo=new T.BoxGeometry(2.96,.032,.29);
 const speechPlankMats=['#b18a61','#a78058','#be976d','#9f774f','#b58e65'].map((c,i)=>new T.MeshStandardMaterial({color:c,map:plankTextures[i],bumpMap:plankTextures[i],bumpScale:.012,roughness:.42,metalness:0}));
-const speechPlanks=[];
 for(let row=0;row<23;row++){
  const z=-3.34+row*.305,offset=row%2?1.47:0;
  for(let seg=0;seg<4;seg++){
-  speechPlanks.push([speechPlankGeo,speechPlankMats[(row+seg)%speechPlankMats.length],-4.42+offset+seg*2.96,-.012,z]);
+  const plank=new T.Mesh(speechPlankGeo,speechPlankMats[(row+seg)%speechPlankMats.length]);
+  plank.position.set(-4.42+offset+seg*2.96,-.012,z);plank.castShadow=false;plank.receiveShadow=true;speechGroup.add(plank);
  }
 }
-layPlanks(speechPlanks,speechGroup);
+// Timber-backed felt acoustic panels add a recognisable sound-treatment finish.
+for(let panel=0;panel<5;panel++){
+ const x=-3.45+panel*1.42;
+ roundedPanel(speechGroup,.92,1.42,.08,'#8a8781',x,2.38,-3.34,.08,acousticFelt);
+ for(let slat=0;slat<5;slat++)add(speechGroup,box,'#76563f',x-.32+slat*.16,2.38,-3.285,.035,1.20,.045,speechWood);
+}
+for(let row=0;row<3;row++)for(let col=0;col<4;col++){
+ const panel=roundedPanel(speechGroup,.70,.52,.055,row%2?'#a39488':'#8a8781',-4.30,1.35+row*.95,-2.45+col*.84,.06,row%2?acousticRose:acousticFelt);
+ panel.rotation.y=Math.PI/2;
+}
 // Large daylight window, timber reveals, divided glazing and linen curtains.
 add(speechGroup,box,'#76563f',2.72,2.73,-3.37,2.95,2.78,.16,speechWood);
 add(speechGroup,box,'#e8f0e8',2.72,2.73,-3.275,2.68,2.53,.035,speechGlass);
@@ -1088,7 +1088,7 @@ window.__clinicLive={url:CLINIC_AI_ENDPOINT,key:CLINIC_SUPABASE_PUBLIC_KEY};
 
 let speechModeActive=false,speechCaseSelected=false,speechCaseIndex=0,speechSceneIndex=0,speechArticulationZoom=false;
 let speechTrust=.52,speechCurrentActor='child',speechCurrentEmotion='neutral',speechCurrentGesture='still';
-let speechTurns=[],speechDialogueMemory={child:[],caregiver:[]},speechDialogueBusy=false,speechSoap={s:'',o:'',a:'',p:''};
+let speechTurns=[],speechSoap={s:'',o:'',a:'',p:''};
 const SPEECH_ROOM_TOOLS=[
  {name:'بطاقات المفردات',detail:'اختاري صورة واطلبي من الطفل تسميتها أو الإشارة إليها دون ضغط.'},
  {name:'مرآة مخارج الحروف',detail:'استخدمي المرآة لملاحظة وضع الشفتين واللسان مع نموذج بصري لطيف.'},
@@ -1975,7 +1975,7 @@ function setClinicRoom(room){
   if(room==='lobby3d'&&Math.abs(walkPos.x+9.2)<2.0){walkYaw=0;walkPitch=-.08;}
  }
  syncDoctorOfficePresence(room);
- if(roomBarEl)roomBarEl.querySelectorAll('.room-btn').forEach(button=>button.classList.toggle('active',button.dataset.room===room));
+ if(roomBarEl)roomBarEl.querySelectorAll('.room-btn').forEach(button=>button.classList.toggle('active',false));
  updateGameHud();
 }
 function childRigForCase(){return H[c?.model||(c?.n==='مريم'?'mariam':c?.n==='يوسف'?'youssef':'selim')]}
@@ -2070,7 +2070,7 @@ function speechLobby(){
 async function speechStartCase(index){
  const item=SPEECH_CASES[index];if(!item)return;
  speechModeActive=true;speechCaseSelected=true;speechCaseIndex=index;speechSceneIndex=0;speechArticulationZoom=false;
- speechTrust=.5;speechCurrentActor='child';speechCurrentEmotion='neutral';speechCurrentGesture='still';speechTurns=[];speechDialogueMemory={child:[],caregiver:[]};speechDialogueBusy=false;
+ speechTrust=.5;speechCurrentActor='child';speechCurrentEmotion='neutral';speechCurrentGesture='still';speechTurns=[];
  speechSoap={s:item.complaint,o:item.history,a:item.diagnosis,p:item.target};
  speechSetHud(false);setClinicRoom('speech');
  screen('تجهيز جلسة التخاطب — '+item.n,'الدكتورة بتجهز أدوات الجلسة، والطفل وولي الأمر بيتحركوا لمقاعدهم داخل جناح التخاطب.');
@@ -2156,13 +2156,7 @@ function speechRenderSOAP(){
 function speechRenderLiveDialogue(){
  const item=SPEECH_CASES[speechCaseIndex];if(!item)return;
  screen('حوار إكلينيكي مباشر — '+item.n,'اكتبي توجيهًا أو سؤالًا للطفل، أو بدّلي المخاطب إلى ولي الأمر. يمكن استخدام الميكروفون إذا كان المتصفح يدعمه.');
- speechTurns.slice(-3).forEach(turn=>{
-  bubble('د. رورو',turn.clinician_message||turn.doctor||'','doctor');
-  bubble(turn.role==='caregiver'?'ولي الأمر':item.n,turn.character_response||turn.patient||'','patient');
-  if(turn.next_question)bubble('متابعة مقترحة',turn.next_question,'context');
-  if(turn.live===false)bubble('حالة المحرك','الرد السابق من الوضع الاحتياطي المحلي، وليس من Groq.','context');
-  else if(turn.groundingStatus==='insufficient_evidence')bubble('حالة الرد','لم تظهر معلومة تسنده في سياق الحالة؛ تم استخدام رد تحفظي بدل التخمين.','context');
- });
+ speechTurns.slice(-3).forEach(turn=>{bubble('د. رورو',turn.doctor,'doctor');bubble(item.n,turn.patient,'patient')});
  const box=document.createElement('div');box.className='dialogue-box';
  const label=document.createElement('label');label.textContent='تحدثي أو اكتبي توجيهك أو سؤالك للحالة أو ولي الأمر:';
  const area=document.createElement('textarea');area.rows=3;area.placeholder='مثال: بص يا سليم، فين العربية؟ أو نلعب ببطاقات التسمية…';
@@ -2189,66 +2183,33 @@ function speechRenderLiveDialogue(){
  btn('العودة للخطوات الموجهة',speechRenderScene);btn('تقرير SOAP',speechRenderSOAP);
 }
 async function speechSendLiveTurn(rawText,source='child'){
- const msg=String(rawText||'').trim();if(!msg||speechDialogueBusy)return;
+ const msg=String(rawText||'').trim();if(!msg)return;
  const item=SPEECH_CASES[speechCaseIndex];if(!item)return;
- speechDialogueBusy=true;
  screen('رد د. رورو — '+item.n,'جاري تجهيز استجابة الشخصية بناءً على سياق جلسة التخاطب.');
  bubble('د. رورو',msg,'doctor');
  const waiting=document.createElement('div');waiting.className='bubble context';waiting.textContent='جاري الاستجابة…';say.append(waiting);
- let data=null,liveError='';
- const speaker=source==='caregiver'?'caregiver':'child';
- const priorTurns=speechTurns.filter(turn=>!turn.live||turn.groundingStatus==='evidence_found'||turn.groundingStatus==='not_applicable').slice(-10).map(turn=>({
-  role:turn.role,clinician_message:turn.clinician_message,character_response:turn.character_response,topic:turn.topic||'general',grounding_status:turn.groundingStatus||'not_checked'
- }));
+ let data=null;
  try{
   const response=await fetch(CLINIC_AI_ENDPOINT,{
    method:'POST',headers:{'Content-Type':'application/json','apikey':CLINIC_SUPABASE_PUBLIC_KEY},
    body:JSON.stringify({
-    clinic_type:'speech',source:speaker,user_message:msg,
-    case_context:{id:item.id,name:item.n,age:item.age,diagnosis:item.diagnosis,complaint:item.complaint,history:item.history||'',target:item.target,clinic_type:'speech'},
-    history:priorTurns,
-    memory:{rapport:Math.round(speechTrust*100),child_memory:speechDialogueMemory.child.slice(-6),caregiver_memory:speechDialogueMemory.caregiver.slice(-6)}
-   }),cache:'no-store',signal:AbortSignal.timeout(28000)
+    clinic_type:'speech',source:source==='caregiver'?'caregiver':'child',user_message:msg,
+    case_context:{name:item.n,age:item.age,diagnosis:item.diagnosis,complaint:item.complaint,target:item.target},
+    history:speechTurns.slice(-6),memory:{rapport:Math.round(speechTrust*100)}
+   }),cache:'no-store'
   });
-  try{data=await response.json()}catch(_){data=null}
-  if(!response.ok){
-   const code=String(data?.code||'');
-   liveError=code==='missing_groq_key'?'مفتاح GROQ_API_KEY غير موجود في أسرار Supabase.':
-    code==='rate_limiter_unavailable'?'خدمة تحديد الطلبات في Supabase غير متاحة.':
-    code==='invalid_public_key'||code==='origin_not_allowed'?'تم رفض الوصول إلى خدمة المحادثة.':
-    code==='provider_rate_limited'||response.status===429?'Groq وصل للحد المؤقت للطلبات.':
-    code==='provider_request_failed'?'Groq رفض الطلب؛ راجعي إعداد النموذج ومفتاح API.':
-    code==='model_unavailable'?'انتهت مهلة الاتصال بـ Groq.':
-    'فشل الاتصال (HTTP '+response.status+', '+(code||'unknown')+').';
-   data=null;
-  }else if(!data?.character_reply||!data?.next_question||data?.response_source!=='groq'){
-   liveError='وصل رد غير مكتمل أو غير موثّق من الخادم؛ لم يتم اعتباره رد Groq.';
-   data=null;
-  }
- }catch(error){
-  liveError=error?.name==='TimeoutError'?'انتهت مهلة انتظار Groq.':'تعذر الوصول إلى خادم المحادثة.';
-  data=null;
- }
- const live=Boolean(data?.response_source==='groq'&&data?.character_reply&&data?.next_question);
+  try{data=await response.json()}catch(_){}
+  if(!response.ok)data=null;
+ }catch(_){data=null;}
  const fallback=source==='caregiver'
-  ?'ولي الأمر: «محتاج/ة أفكر في اللي قلتيه. ممكن توضحي لي قصدك؟»'
-  :(item.id==='articulation'?'«مش عارف أقولها دلوقتي… ممكن نجرب تاني براحة؟»':item.id==='fluency'?'«استني عليّا شوية… أنا لسه بجهز كلامي.»':'«ممكن توريني الصورة تاني؟»');
- const reply=String(live?data.character_reply:fallback);
+  ?'ولي الأمر: «هجرّب أدي له وقته وأستخدم الاختيارات في البيت من غير ضغط».'
+  :(item.id==='articulation'?'«حاضر يا دكتورة… سسس… سمكة!»':item.id==='fluency'?'«أيوة… أنا… عـ عايز أجرب القصة».':'«أرنب… نط!»');
+ const reply=String(data?.character_reply||fallback);
  waiting.remove();bubble(source==='caregiver'?'ولي الأمر':item.n,reply,'patient');
- if(live&&data.coach_note)coach(data.coach_note);
- speechCurrentEmotion=live?data.emotion:'neutral';speechCurrentGesture=live?data.gesture:'still';
+ if(data?.coach_note)coach(data.coach_note);
+ speechCurrentEmotion=data?.emotion||'curious';speechCurrentGesture=data?.gesture||'nod';
  speechCurrentActor=source;activeSpeaker=source==='caregiver'?'adult':'child';
- if(live){
-  speechTrust=T.MathUtils.clamp(speechTrust+.015,0,1);
-  const bucket=speaker==='caregiver'?'caregiver':'child';
-  if(data.memory_update)speechDialogueMemory[bucket].push(data.memory_update);
-  bubble('متابعة مقترحة',data.next_question,'context');
-  bubble('حالة المحرك',data.grounding_status==='evidence_found'?'رد مباشر من Groq ومستند إلى سياق الحالة.':'تم منع التخمين؛ المعلومة غير مثبتة، فعُرض رد تحفظي.','context');
- }else{
-  bubble('حالة المحرك','وضع احتياطي محلي — الرد التالي ليس من Groq. '+liveError,'context');
- }
- speechTurns.push({role:speaker,clinician_message:msg,character_response:reply,topic:data?.topic||'general',next_question:live?data.next_question:'',live,groundingStatus:live?data.grounding_status:'not_checked'});
- speechDialogueBusy=false;
+ speechTrust=T.MathUtils.clamp(speechTrust+.02,0,1);speechTurns.push({doctor:msg,patient:reply});
  speakClinicVoice(reply,activeSpeaker);
  btn('متابعة الحوار الحر',speechRenderLiveDialogue);btn('تقرير SOAP',speechRenderSOAP);
 }
@@ -2797,12 +2758,12 @@ function freePractice(targetSource=''){
 }
 async function requestLiveClinicResponse(userMessage,source){
  const scene=c.scenes[i];
- const turns=(caseMemory.dialogue?.turns||[]).filter(turn=>!turn.live||turn.groundingStatus==='evidence_found'||turn.groundingStatus==='not_applicable').slice(-12).map(turn=>({
+ const turns=(caseMemory.dialogue?.turns||[]).slice(-12).map(turn=>({
   role:turn.source==='child'?'child':turn.source==='school'?'teacher':'caregiver',
   stage:turn.stage,
   clinician_message:String(turn.text||'').slice(0,1400),
   character_response:String(turn.reply||'').slice(0,1400),
-  topic:String(turn.topic||'general'),grounding_status:turn.groundingStatus||'not_checked'
+  topic:String(turn.topic||'general')
  }));
  const payload={
   source:source==='school'?'teacher':source==='family'?'caregiver':'child',
@@ -2834,24 +2795,18 @@ async function requestLiveClinicResponse(userMessage,source){
    'apikey':CLINIC_SUPABASE_PUBLIC_KEY
   },
   body:JSON.stringify(payload),
-  cache:'no-store',
-  signal:AbortSignal.timeout(28000)
+  cache:'no-store'
  });
  let data={};
  try{data=await response.json()}catch{}
  if(!response.ok){
   const code=String(data.code||'');
-  if(code==='missing_groq_key')throw new Error('مفتاح GROQ_API_KEY غير موجود في أسرار Supabase Edge Function.');
-  if(code==='rate_limiter_unavailable')throw new Error('خدمة تحديد عدد الطلبات في Supabase غير متاحة؛ لم يصل الطلب إلى Groq.');
-  if(code==='invalid_public_key'||code==='origin_not_allowed')throw new Error('تم رفض الطلب بسبب إعدادات الوصول إلى خدمة المحادثة.');
-  if(code==='provider_rate_limited'||response.status===429)throw new Error('Groq وصل للحد المؤقت للطلبات. حاولي مرة أخرى بعد قليل.');
-  if(code==='provider_request_failed')throw new Error('Groq رفض الطلب أو إعدادات النموذج؛ راجعي إعداد GROQ_MODEL ومفتاح API.');
-  if(code==='model_unavailable')throw new Error('انتهت مهلة اتصال Groq أو تعذر الوصول إليه.');
-  if(response.status===404)throw new Error('دالة clinic-dialogue غير منشورة في مشروع Supabase الحالي.');
-  throw new Error('فشل اتصال المحادثة (HTTP '+response.status+', '+(code||'unknown')+'). سيظهر رد محلي احتياطي بوضوح.');
+  if(response.status===503&&code==='missing_groq_key')throw new Error('المحرك الحي جاهز برمجيًا، لكن مفتاح GROQ_API_KEY لم يُحفظ في أسرار Lovable بعد.');
+  if(response.status===404)throw new Error('وظيفة المحادثة الحية لم تُنشر في Lovable Cloud بعد.');
+  if(response.status===429)throw new Error('وصلنا للحد المؤقت للطلبات. خدي استراحة قصيرة ثم حاولي تاني.');
+  throw new Error('تعذر الاتصال بمحرك المحادثة الحية. سنستخدم المحرك المحلي مؤقتًا.');
  }
- if(!data||!data.character_reply||!data.next_question)throw new Error('وصل رد ناقص من خادم المحادثة.');
- if(data.response_source!=='groq')throw new Error('الخادم لم يؤكد أن الرد صادر من Groq؛ لن نعرضه كمحادثة حية.');
+ if(!data||!data.character_reply||!data.next_question)throw new Error('استجابة المحرك الحي غير مكتملة.');
  return data;
 }
 async function runTypedDialogue(value,retry=false,sourceOverride=''){
@@ -2881,8 +2836,8 @@ async function runTypedDialogue(value,retry=false,sourceOverride=''){
   localAnalysis.signals.pressure?'look_away':'still'
  );
  const turn={
-  stage:i+1,source,text:value,topic,label:live?.grounding_status==='insufficient_evidence'?'رد تحفظي — المعلومة غير مثبتة':live?'استجابة Groq حية':localAnalysis.label,
-  reply,kind:localAnalysis.kind,live:Boolean(live),groundingStatus:live?.grounding_status||'not_checked',bodyLanguage:live?.body_language||'',
+  stage:i+1,source,text:value,topic,label:live?'استجابة Groq حية':localAnalysis.label,
+  reply,kind:localAnalysis.kind,live:Boolean(live),bodyLanguage:live?.body_language||'',
   memoryUpdate:live?.memory_update||'',emotion,gesture
  };
  caseMemory.dialogue.turns.push(turn);
@@ -2891,7 +2846,6 @@ async function runTypedDialogue(value,retry=false,sourceOverride=''){
  caseMemory.dialogue.branchHistory.push({stage:i+1,branch:topic,live:Boolean(live)});
  caseMemory.branch=topic;
  caseMemory.dialogue.activeQuestion=nextQuestion;
- caseMemory.dialogue.activeSource=live?.next_source==='caregiver'?'family':live?.next_source==='teacher'?'school':live?.next_source==='child'?'child':source;
  caseMemory.dialogue.currentActor=source;
  caseMemory.dialogue.motionCue=localAnalysis.signals.pressure||localAnalysis.kind==='risky'?'pressure':
   localAnalysis.signals.empathy?'empathetic':
@@ -2926,7 +2880,7 @@ async function runTypedDialogue(value,retry=false,sourceOverride=''){
  updateGameHud();
  bubble(sourceLabel,reply,'patient');
  if(live?.body_language)bubble('لغة الجسد التمثيلية',live.body_language,'context');
- if(live)bubble('حالة المحرك',live.grounding_status==='evidence_found'?'رد مباشر من Groq مستند إلى معلومات الحالة.':'تم منع التخمين؛ المعلومة غير مثبتة في الحالة، فعُرض رد تحفظي.','context');
+ if(live)bubble('حالة المحرك','اتصال مباشر بنموذج Groq عبر الخادم الآمن.','context');
  else bubble('حالة المحرك',liveError+'\\nالرد الظاهر من المحرك المحلي الاحتياطي، وليس من نموذج لغوي حي.','context');
  if(live?.memory_update)bubble('ذاكرة الشخصية',live.memory_update,'context');
  if('speechSynthesis' in window)btn('🔊 اسمعي رد '+sourceLabel,()=>speakText(reply));
@@ -2980,8 +2934,7 @@ function followUp(){
  const cfg=CASE_REALISM[cur];
  const adaptiveQuestion=adaptiveFollowupQuestion(s,previous,cfg);
  const parentPrompt=/^(ماما|الأم|بابا|الأب|ولي الأمر|والد|والدة)/.test(f.prompt.trim());
- const suggestedSource=caseMemory?.dialogue?.activeSource;
- const followSource=['child','family','school'].includes(suggestedSource)?suggestedSource:(parentPrompt?'family':dialogueSourceForScene(s));
+ const followSource=parentPrompt?'family':dialogueSourceForScene(s);
  const followLabel=sourceLabelFor(followSource);
  // The person speaks first; then the clinician asks a follow-up based on the conversation.
  bubble(parentPrompt?'ولي الأمر':(s.from||c.n),f.prompt,'patient');
@@ -3198,13 +3151,11 @@ function end(){
  updateJourney();
 }
 
-// Drag anywhere on the 3D canvas to orbit the fixed camera; taps still activate scene objects.
+// toys react to touch + subtle camera look-around on drag
 const ray=new T.Raycaster();
-let camDragActive=false,camDragMoved=false,camDragPointerId=null;
-let camDragStartX=0,camDragStartY=0,camDragOriginX=0,camDragOriginY=0;
-let roomOrbitYaw=0,roomOrbitPitch=0,roomOrbitYawCurrent=0,roomOrbitPitchCurrent=0;
-let camTargetYaw=0,camTargetPitch=0,camYaw=0,camPitch=0;
-function handleSceneTap(e){
+let camDragActive=false,camDragStartX=0,camDragStartY=0,camTargetYaw=0,camTargetPitch=0,camYaw=0,camPitch=0,walkTapCandidate=null;
+R.domElement.onpointerdown=e=>{
+ if(camPreset==='roro360'){camDragActive=true;camDragStartX=e.clientX;camDragStartY=e.clientY;R.domElement.setPointerCapture?.(e.pointerId);return;}
  const r=R.domElement.getBoundingClientRect();
  ray.setFromCamera(new T.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),C);
  const doorHit=ray.intersectObjects(portalDoors,true)[0];
@@ -3231,64 +3182,57 @@ function handleSceneTap(e){
  const roroHit=roroInteractiveTargets.length?ray.intersectObjects(roroInteractiveTargets,false)[0]:null;
  if(roroHit){
   roroInteractPulse=1.0;mood=Math.min(1,mood+.08);tone(659);
-  camPreset='roro';roomOrbitYaw=roomOrbitPitch=roomOrbitYawCurrent=roomOrbitPitchCurrent=0;
-  document.querySelectorAll('.cam-btn').forEach(b=>b.classList.toggle('active',b.dataset.cam==='roro'));
+  if(typeof camPreset!=='undefined'){
+   camPreset='roro';
+   document.querySelectorAll('.cam-btn').forEach(b=>b.classList.toggle('active',b.dataset.cam==='roro'));
+  }
   showFloatingHeadBubble('roro','د. رورو','أهلاً بكِ! أنا د. رورو، جاهزة نبدأ الجلسة معاً 💙','doctor');
   return;
  }
  if(buildingRoom==='walk'){
   const floorHit=ray.intersectObjects(S.children,true).find(hit=>hit.point&&hit.point.y<.14&&hit.point.y>-.22);
-  if(floorHit)walkTarget=V3(
-   T.MathUtils.clamp(floorHit.point.x,-12.8,23.0),1.72,
-   T.MathUtils.clamp(floorHit.point.z,-3.0,5.35)
-  );
+  if(floorHit){
+   walkTapCandidate={x:e.clientX,y:e.clientY,target:V3(
+    T.MathUtils.clamp(floorHit.point.x,-12.8,23.0),1.72,
+    T.MathUtils.clamp(floorHit.point.z,-3.0,5.35)
+   )};
+  }else walkTapCandidate=null;
  }
-}
-function finishScenePointer(event,cancelled=false){
- if(!camDragActive)return;
- if(camDragPointerId!==null&&event.pointerId!==camDragPointerId)return;
- if(!cancelled&&!camDragMoved&&camPreset!=='roro360')handleSceneTap(event);
- camDragActive=false;camDragMoved=false;camDragPointerId=null;
- camTargetYaw=0;camTargetPitch=0;
-}
-R.domElement.onpointerdown=e=>{
- if(e.pointerType==='mouse'&&e.button!==0)return;
- if(camDragActive)return;
- camDragActive=true;camDragMoved=false;camDragPointerId=e.pointerId??null;
- camDragStartX=camDragOriginX=e.clientX;camDragStartY=camDragOriginY=e.clientY;
- if(camDragPointerId!==null)R.domElement.setPointerCapture?.(camDragPointerId);
- e.preventDefault?.();
+ camDragActive=true;camDragStartX=e.clientX;camDragStartY=e.clientY;
 };
 window.addEventListener('pointermove',e=>{
  if(!camDragActive){
-  if(e.target===R.domElement&&roroInteractiveTargets.length){
+  if(roroInteractiveTargets.length){
    const r=R.domElement.getBoundingClientRect();
    ray.setFromCamera(new T.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),C);
    R.domElement.style.cursor=ray.intersectObjects(roroInteractiveTargets,false).length?'pointer':'';
   }
   return;
  }
- if(camDragPointerId!==null&&e.pointerId!==camDragPointerId)return;
- if(!camDragMoved&&Math.hypot(e.clientX-camDragOriginX,e.clientY-camDragOriginY)<5)return;
- camDragMoved=true;
- const dx=e.clientX-camDragStartX,dy=e.clientY-camDragStartY;
- camDragStartX=e.clientX;camDragStartY=e.clientY;
  if(camPreset==='roro360'){
+  const dx=e.clientX-camDragStartX,dy=e.clientY-camDragStartY;camDragStartX=e.clientX;camDragStartY=e.clientY;
   roroOrbitYaw-=dx*.0075;roroOrbitPitch=T.MathUtils.clamp(roroOrbitPitch+dy*.0045,-.48,.48);return;
  }
  if(buildingRoom==='walk'){
-  walkYaw-=dx*.0045;walkPitch=T.MathUtils.clamp(walkPitch-dy*.0032,-.45,.38);return;
+  const dx=e.clientX-camDragStartX,dy=e.clientY-camDragStartY;
+  camDragStartX=e.clientX;camDragStartY=e.clientY;
+  walkYaw-=dx*.0045;
+  walkPitch=T.MathUtils.clamp(walkPitch-dy*.0032,-.45,.38);
+  return;
  }
- // Rotate the view around the current room target without moving the characters or player.
- roomOrbitYaw-=dx*.0065;
- roomOrbitPitch=T.MathUtils.clamp(roomOrbitPitch+dy*.0045,-.48,.48);
- if(e.cancelable)e.preventDefault();
+ camTargetYaw=T.MathUtils.clamp((e.clientX-camDragStartX)*.0022,-.32,.32);
+ camTargetPitch=T.MathUtils.clamp((e.clientY-camDragStartY)*.0014,-.16,.16);
 });
-window.addEventListener('pointerup',event=>finishScenePointer(event,false));
-window.addEventListener('pointercancel',event=>finishScenePointer(event,true));
-R.domElement.addEventListener('lostpointercapture',event=>finishScenePointer(event,true));
-let enter=1,walk=0,breath=0;const clock=new T.Clock();
-// The clinic now opens directly at reception; the tutorial remains available from the reception menu.
+window.addEventListener('pointerup',event=>{
+ if(walkTapCandidate){
+  const distance=Math.hypot(event.clientX-walkTapCandidate.x,event.clientY-walkTapCandidate.y);
+  if(distance<10)walkTarget=walkTapCandidate.target;
+ }
+ walkTapCandidate=null;camDragActive=false;camTargetYaw=0;camTargetPitch=0;
+});
+let enter=0,walk=0,breath=0;const clock=new T.Clock();
+// يظل مشهد Three.js ظاهرًا طوال المحاكاة؛ لا يتم تبديله بصور خارجية غير مرفقة.
+intro();
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 // realistic humans (Microsoft Rocketbox, MIT). The simple figures stay only if a model fails to load.
@@ -3966,7 +3910,7 @@ function liveHumans(t,delta){
  }
 }
 // Building room navigation + Free-Walk Exploration + Camera presets + floating 3D head bubbles
-let buildingRoom='lobby3d';window.__clinicRoom='lobby3d';
+let buildingRoom='psych';window.__clinicRoom='psych';
 let walkPos=V3(-9.2,.045,.45),walkYaw=0,walkPitch=-.08,walkTarget=null,walkVelocityX=0,walkVelocityZ=0,walkPlayerYaw=0,walkCycleDistance=0,walkPlayerSpeed=0;
 const walkKeys={fwd:false,back:false,left:false,right:false};
 window.addEventListener('keydown',e=>{
@@ -3988,22 +3932,7 @@ window.addEventListener('keyup',e=>{
 });
 window.addEventListener('blur',()=>{Object.keys(walkKeys).forEach(key=>{walkKeys[key]=false});walkTarget=null});
 const roomBarEl=document.getElementById('roomBar');
-const camBarEl=document.getElementById('camBar');
-const camToggleEl=document.getElementById('camToggle');
-if(camToggleEl&&camBarEl){
- camToggleEl.addEventListener('click',()=>{
-  const open=camBarEl.classList.toggle('is-open');
-  camToggleEl.setAttribute('aria-expanded',String(open));
- });
- camBarEl.addEventListener('click',event=>{
-  if(event.target.closest('.cam-btn')){
-   camBarEl.classList.remove('is-open');
-   camToggleEl.setAttribute('aria-expanded','false');
-  }
- });
-}
 function enterBuildingRoom(room){
- roomOrbitYaw=roomOrbitPitch=roomOrbitYawCurrent=roomOrbitPitchCurrent=0;
  const previousRoom=window.__clinicRoom,previousPlayer=H.roro?.root.position.clone(),previousYaw=H.roro?.root.rotation.y||walkYaw;
  if(camPreset==='roro360'&&room!=='office'){camPreset='auto';setRoroInspectionMode(false);}
  if(room!=='speech'){speechModeActive=false;speechCaseSelected=false;speechArticulationZoom=false;speechSetHud(true);}
@@ -4102,16 +4031,16 @@ function setRoroInspectionMode(active){
  }
 }
 
+const camBarEl=document.getElementById('camBar');
 if(camBarEl){
  camBarEl.querySelectorAll('.cam-btn').forEach(btnEl=>{
   btnEl.onclick=()=>{
    camPreset=btnEl.dataset.cam||'auto';
-   roomOrbitYaw=roomOrbitPitch=roomOrbitYawCurrent=roomOrbitPitchCurrent=0;
    if(camPreset==='roro360'){
     roroOrbitYaw=0;roroOrbitPitch=0;R.domElement.style.touchAction='none';
     if(!['psych','office','speech'].includes(buildingRoom))enterBuildingRoom('office');
     setRoroInspectionMode(true);
-   }else{R.domElement.style.touchAction='none';setRoroInspectionMode(false);}
+   }else{R.domElement.style.touchAction='manipulation';setRoroInspectionMode(false);}
    camBarEl.querySelectorAll('.cam-btn').forEach(x=>x.classList.toggle('active',x===btnEl));
   };
  });
@@ -4165,7 +4094,6 @@ R.setAnimationLoop(()=>{const d=Math.min(clock.getDelta(),.05),t=clock.elapsedTi
  const doorAngle=Math.abs(walkPos.x+9.2)<1.7&&walkPos.z>2.25?1.02:.62,doorEase=calm?1:Math.min(d*2.4,1);
  entryLeft.rotation.y+=(doorAngle-entryLeft.rotation.y)*doorEase;
  entryRight.rotation.y+=(-doorAngle-entryRight.rotation.y)*doorEase;
- entryLeft.visible=entryRight.visible=buildingRoom!=='lobby3d';
  if(!calm)for(const motion of clinicLeafAnimations){
   const sway=Math.sin(t*.72+motion.phase)*.018;
   motion.leaf.rotation.z=motion.baseZ+sway;
@@ -4321,24 +4249,6 @@ R.setAnimationLoop(()=>{const d=Math.min(clock.getDelta(),.05),t=clock.elapsedTi
   const hp=H[adultKey].B.Head.getWorldPosition(V3());
   tCamX=hp.x+.15;tCamY=hp.y+.12;tCamZ=hp.z+2.35;tLookX=hp.x;tLookY=hp.y-.12;tLookZ=hp.z;
  }
- if(buildingRoom!=='walk'&&camPreset!=='roro360'&&!window.__pov){
-  const lookEase=Math.min(d*8,1);
-  roomOrbitYawCurrent+=(roomOrbitYaw-roomOrbitYawCurrent)*lookEase;
-  roomOrbitPitchCurrent+=(roomOrbitPitch-roomOrbitPitchCurrent)*lookEase;
-  // Keep the camera at its selected room position. Rotate only its viewing direction,
-  // so dragging can look directly at the walls without the camera entering the walls.
-  const viewOrigin=V3(tCamX,tCamY,tCamZ);
-  const viewDirection=V3(tLookX-tCamX,tLookY-tCamY,tLookZ-tCamZ);
-  const viewDistance=Math.max(.001,viewDirection.length());
-  const baseYaw=Math.atan2(viewDirection.x,viewDirection.z);
-  const basePitch=Math.asin(T.MathUtils.clamp(viewDirection.y/viewDistance,-1,1));
-  const viewYaw=baseYaw+roomOrbitYawCurrent;
-  const viewPitch=T.MathUtils.clamp(basePitch+roomOrbitPitchCurrent,-1.18,1.18);
-  const horizontalViewDistance=viewDistance*Math.cos(viewPitch);
-  tLookX=viewOrigin.x+Math.sin(viewYaw)*horizontalViewDistance;
-  tLookY=viewOrigin.y+Math.sin(viewPitch)*viewDistance;
-  tLookZ=viewOrigin.z+Math.cos(viewYaw)*horizontalViewDistance;
- }
  const camK=1-Math.exp(-d*4.8);
  curCamX+=(tCamX+camYaw*1.4-curCamX)*camK;curCamY+=(tCamY+camPitch*.8-curCamY)*camK;curCamZ+=(tCamZ-curCamZ)*camK;
  curLookX+=(tLookX+camYaw*.4-curLookX)*camK;curLookY+=(tLookY+camPitch*.35-curLookY)*camK;curLookZ+=(tLookZ-curLookZ)*camK;
@@ -4353,5 +4263,4 @@ R.setAnimationLoop(()=>{const d=Math.min(clock.getDelta(),.05),t=clock.elapsedTi
 window.__clinicReady=true;
 const requestedClinicRoom=new URLSearchParams(location.search).get('room');
 if(requestedClinicRoom==='speech')requestAnimationFrame(()=>enterBuildingRoom('speech'));
-else requestAnimationFrame(()=>lobby());
 }catch(startupError){console.error('Clinic 3D startup failed:',startupError);window.__clinicShow3DError(startupError)}
