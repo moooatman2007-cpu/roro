@@ -1,3 +1,4 @@
+import { createFileRoute } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 import { ArrowLeft, Gift, Heart, LockKeyhole, Sparkles, Stethoscope } from "lucide-react";
 import { resolveGiftDestination } from "@/lib/gift-access";
@@ -108,5 +109,3 @@ function GiftAccessGate() {
   );
 }
 
-// Imported below to keep the route declaration near its component.
-import { createFileRoute } from "@tanstack/react-router";
