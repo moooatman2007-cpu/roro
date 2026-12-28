@@ -2166,6 +2166,7 @@ function speechRenderLiveDialogue(){
  speechTurns.slice(-3).forEach(turn=>{
   bubble('د. رورو',turn.clinician_message||turn.doctor||'','doctor');
   bubble(turn.role==='caregiver'?'ولي الأمر':item.n,turn.character_response||turn.patient||'','patient');
+  if(turn.next_question)bubble('متابعة مقترحة',turn.next_question,'context');
   if(turn.live===false)bubble('حالة المحرك','الرد السابق من الوضع الاحتياطي المحلي، وليس من Groq.','context');
  });
  const box=document.createElement('div');box.className='dialogue-box';
@@ -2252,7 +2253,7 @@ async function speechSendLiveTurn(rawText,source='child'){
  }else{
   bubble('حالة المحرك','وضع احتياطي محلي — الرد التالي ليس من Groq. '+liveError,'context');
  }
- speechTurns.push({role:speaker,clinician_message:msg,character_response:reply,topic:data?.topic||'general',live});
+ speechTurns.push({role:speaker,clinician_message:msg,character_response:reply,topic:data?.topic||'general',next_question:live?data.next_question:'',live});
  speechDialogueBusy=false;
  speakClinicVoice(reply,activeSpeaker);
  btn('متابعة الحوار الحر',speechRenderLiveDialogue);btn('تقرير SOAP',speechRenderSOAP);
