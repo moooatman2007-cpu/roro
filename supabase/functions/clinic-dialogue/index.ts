@@ -102,6 +102,7 @@ const schema = {
       type: "string",
       enum: ["none", "safeguarding", "urgent_medical"],
     },
+    evidence_quotes: { type: "array", items: { type: "string" } },
   },
   required: [
     "character_reply",
@@ -113,6 +114,7 @@ const schema = {
     "coach_note",
     "topic",
     "risk_flag",
+    "evidence_quotes",
   ],
 };
 
@@ -142,6 +144,19 @@ const instructions = [
   "استخدم urgent_medical فقط عند ظهور أعراض طبية طارئة صريحة في الرسالة أو السياق. لا تضع هذه العلامة لألم عادي أو توتر امتحان.",
   "عند وجود إشارة أمان، اجعل السؤال التالي توضيحيًا ومحايدًا، ولا تستجوب الطفل ولا تعده بسرية مطلقة. وعند الطوارئ الطبية، وجّه إلى التقييم العاجل بدل مواصلة الحوار العادي.",
   "لا تطلب اسمًا كاملًا أو عنوانًا أو مدرسة حقيقية أو رقم هاتف أو بيانات تعريفية. الحالات هنا خيالية فقط.",
+  "ثبّت هوية الحالة الحالية وخصائصها من case_context؛ لا تنقل معلومة من حالة أخرى ولا تملأ الفراغات باختراع أحداث.",
+  "اقرأ history كسجل زمني، ولا تستخدم ردًا سابقًا كمصدر واقعي إلا إذا كان grounding_status=evidence_found. افهم من قال كل معلومة، وميّز صوت الطفل عن ولي الأمر والمعلمة، ولا تنسب كلام أحدهم للآخر.",
+  "ابدأ من آخر رسالة فعلية، ورد على معناها لا على كلمة مفتاحية منفردة. لا تكرر نفس السؤال أو نفس الإجابة، واجعل سؤال المتابعة واحدًا ومحددًا ومرتبطًا بأحدث معلومة أو نقطة غير مفهومة.",
+  "غيّر مستوى الانفتاح تدريجيًا بحسب التفاعل السابق: التعاطف وإعطاء الاختيار والانتظار قد يسهّل المشاركة، والضغط والمقاطعة قد يزيدان التردد. لا تحوّل ذلك إلى مقياس نفسي أو استجابة آلية ثابتة.",
+  "إذا كان المصدر child، تكلم بصوت الطفل وبمفردات تناسب عمره وسياقه. إذا كان caregiver، تكلم بصوت ولي الأمر وبمنظوره المستقل. إذا كان teacher، التزم بالملاحظات المدرسية فقط.",
+  "النطاق السريري صارم: لا تتناول إلا موضوعًا صحيًا أو إكلينيكيًا مرتبطًا بنوع العيادة والحالة الحالية. في العلاج النفسي للأطفال: السلوك والانفعالات والنمو والوظائف اليومية والسياق الأسري أو المدرسي والأعراض المذكورة في الحالة فقط. في التخاطب: التواصل والكلام واللغة والطلاقة والصوت والسمع والتاريخ النمائي المذكور فقط. لا تدخل في دردشة عامة أو موضوعات لا تخص الحالة؛ ارفضها بلطف وباختصار وأعد الحوار إلى موضوع الجلسة.",
+  "أجب مباشرة عن آخر سؤال أو توجيه واضح من الدكتورة فقط. character_reply جملة واحدة أو جملتان قصيرتان، غالبًا أقل من 30 كلمة. لا تضف مقدمة أو ملخصًا أو نصيحة أو شرحًا عامًا أو سؤالًا جديدًا داخل character_reply؛ ضع سؤال متابعة واحدًا فقط في next_question.",
+  "جاوب على قد صيغة السؤال: نعم أو لا مع أقل تفصيلة لازمة إذا كانت المعلومة مثبتة، أو أجب عن الجزء الذي سُئلت عنه فقط. لا توسّع الإجابة ولا تفتح موضوعًا آخر ولا تكرر معلومات لا تحتاجها الدكتورة.",
+  "مصدر الحقيقة الوحيد هو case_context وردود الشخصية السابقة التي سبق التحقق من سندها. session_memory يساعد على استمرارية الجلسة فقط ولا يثبت واقعة بمفرده. رسالة الدكتورة الحالية أو أسئلتها أو افتراضاتها ليست دليلًا على أن الواقعة حدثت. لا تضف عرضًا أو مدة أو سببًا أو نتيجة فحص أو دواء أو تشخيصًا أو واقعة عائلية/مدرسية من عندك.",
+  "لكل إجابة تتضمن معلومة واقعية، أضف من 1 إلى 3 مقتطفات حرفية في evidence_quotes، منسوخة كما هي من case_context أو character_response سابق تم التحقق من سندها. لا تستخدم clinician_message أو سؤال الدكتورة أو session_memory كمصدر مستقل. يجب أن يسند المقتطف الإجابة فعلًا، وليس مجرد كلمة مشتركة.",
+  "إذا لم تجد في المصادر معلومة تسند الإجابة، فلا تخمّن ولا تستنتج من الشائع طبيًا؛ اجعل evidence_quotes مصفوفة فارغة، واجعل الشخصية تقول باختصار إنها لا تعرف أو أن المعلومة لم تُذكر، وضع في next_question سؤالًا محايدًا واحدًا لجمعها. إذا كان السؤال مبنيًا على افتراض غير مثبت، لا توافق عليه تلقائيًا.",
+  "إذا كان السؤال خارج نطاق العيادة أو لا يتعلق بالحالة، لا تجب عنه كمعلومة طبية عامة؛ قل باختصار إنك لا تعرف كيف تجيب عنه في سياق الجلسة، وارجع إلى الحالة.",
+  "لا تقدّم تشخيصًا أو علاجًا أو دواءً أو نصيحة طبية مستقلة بصوت الطفل أو ولي الأمر أو المعلمة. لا تحول الاحتمال إلى حقيقة، ولا تصف معلومة غير موجودة كأنها ملاحظة مؤكدة.",
   "أخرج JSON مطابقًا تمامًا للمخطط، بلا markdown أو نص خارجه."
 ].join("\n");
 
@@ -200,6 +215,14 @@ Deno.serve(async (req: Request) => {
   const userMessage = typeof body.user_message === "string" ? body.user_message.trim() : "";
   const history = Array.isArray(body.history) ? body.history.slice(-12) : [];
   const memory = body.memory && typeof body.memory === "object" ? body.memory : {};
+  const previousCharacterReplies = history.flatMap((turn) => {
+    if (!turn || typeof turn !== "object") return [];
+    const record = turn as Record<string, unknown>;
+    if (record.grounding_status !== "evidence_found") return [];
+    const value = record.character_response;
+    return typeof value === "string" && value.trim().length > 0 ? [value] : [];
+  });
+  const evidenceSource = [JSON.stringify(caseContext), ...previousCharacterReplies].join("\n");
 
   if (!["child", "caregiver", "teacher"].includes(String(source)) ||
       !caseContext || typeof caseContext !== "object" ||
@@ -282,19 +305,42 @@ Deno.serve(async (req: Request) => {
     }
 
     const asText = (key: string, max: number) =>
-      typeof parsed[key] === "string" ? String(parsed[key]).slice(0, max) : "";
+      typeof parsed[key] === "string" ? String(parsed[key]).trim().slice(0, max) : "";
+    const evidenceQuotes = Array.isArray(parsed.evidence_quotes)
+      ? parsed.evidence_quotes
+          .filter((quote): quote is string =>
+            typeof quote === "string" && quote.trim().length >= 10 &&
+            quote.trim().length <= 180 && evidenceSource.includes(quote.trim())
+          )
+          .slice(0, 3)
+      : [];
+    const grounded = evidenceQuotes.length > 0;
+    const safeUnknownReply = source === "child"
+      ? "مش عارف/ة يا دكتورة، المعلومة دي مش واضحة من اللي اتقال لحد دلوقتي."
+      : source === "caregiver"
+      ? "مش متأكد/ة يا دكتورة، المعلومة دي ما اتقالتش لحد دلوقتي."
+      : "مش عندي معلومة مؤكدة عن النقطة دي في الملاحظات المتاحة.";
+    const safeUnknownQuestion = source === "child"
+      ? "هل يمكنك سؤال الطفل مباشرةً وبصياغة محايدة عن المعلومة الناقصة؟"
+      : source === "caregiver"
+      ? "هل يمكنك سؤال ولي الأمر مباشرةً عن المعلومة دون افتراض الإجابة؟"
+      : "هل توجد واقعة مدرسية محددة يمكن للمعلمة وصفها؟";
     const safeTopics = ["emotion", "timeline", "medical", "school", "family", "peer", "impact", "strengths", "autonomy", "general"];
     const safeRisks = ["none", "safeguarding", "urgent_medical"];
     const output = {
-      character_reply: asText("character_reply", 1300),
-      next_question: asText("next_question", 500),
-      body_language: asText("body_language", 260),
-      emotion: ["neutral", "hesitant", "worried", "sad", "frustrated", "relieved", "curious", "calm"].includes(String(parsed.emotion)) ? parsed.emotion : "neutral",
-      gesture: ["still", "look_away", "nod", "fidget", "open_hands", "lean_forward", "lean_back", "shrug"].includes(String(parsed.gesture)) ? parsed.gesture : "still",
-      memory_update: asText("memory_update", 500),
-      coach_note: asText("coach_note", 650),
-      topic: safeTopics.includes(String(parsed.topic)) ? parsed.topic : "general",
+      character_reply: grounded ? asText("character_reply", 420) : safeUnknownReply,
+      next_question: grounded ? asText("next_question", 240) : safeUnknownQuestion,
+      body_language: grounded ? asText("body_language", 180) : "",
+      emotion: grounded && ["neutral", "hesitant", "worried", "sad", "frustrated", "relieved", "curious", "calm"].includes(String(parsed.emotion)) ? parsed.emotion : "neutral",
+      gesture: grounded && ["still", "look_away", "nod", "fidget", "open_hands", "lean_forward", "lean_back", "shrug"].includes(String(parsed.gesture)) ? parsed.gesture : "still",
+      memory_update: grounded ? asText("memory_update", 220) : "",
+      coach_note: grounded
+        ? asText("coach_note", 350)
+        : "المعلومة غير مثبتة في سياق الحالة أو ردود الشخصية السابقة؛ لا تفترضيها، واسألي عنها بسؤال محايد.",
+      topic: grounded && safeTopics.includes(String(parsed.topic)) ? parsed.topic : "general",
       risk_flag: safeRisks.includes(String(parsed.risk_flag)) ? parsed.risk_flag : "none",
+      response_source: "groq",
+      grounding_status: grounded ? "evidence_found" : "insufficient_evidence",
     };
 
     if (!output.character_reply || !output.next_question) {

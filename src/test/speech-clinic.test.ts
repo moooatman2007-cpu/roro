@@ -30,6 +30,13 @@ describe("Roro unified 3D clinic world",()=>{
     expect(psychHtml).toContain("SpeechRecognition");
     expect(psychHtml).toContain("speechSynthesis");
     expect(psychHtml).toContain("clinic_type:'speech'");
+    expect(edgeFn).toContain('response_source: "groq"');
+    expect(psychHtml).toContain("data?.response_source!=='groq'");
+    expect(psychHtml).toContain("وضع احتياطي محلي — الرد التالي ليس من Groq");
+    expect(psychHtml).toContain("speechDialogueMemory={child:[],caregiver:[]}");
+    expect(psychHtml).toContain("history:priorTurns");
+    expect(psychHtml).toContain("turn.next_question");
+    expect(psychHtml).toContain("turn.role==='caregiver'?'ولي الأمر':item.n");
     expect(psychHtml).toContain("speechArticulationZoom");
     expect(psychHtml).toContain("🔎 تكبير الفم ومخرج الصوت");
     expect(psychHtml).toContain("speechSetHud(false)");
@@ -81,5 +88,11 @@ describe("Roro unified 3D clinic world",()=>{
     expect(edgeFn).toContain('Deno.env.get("GROQ_API_KEY")');
     expect(edgeFn).toContain('clinic_type === "speech"');
     expect(edgeFn).toContain("speechInstructions");
+    expect(edgeFn).toContain("النطاق السريري صارم");
+    expect(edgeFn).toContain("character_reply جملة واحدة أو جملتان قصيرتان");
+    expect(edgeFn).toContain("لا تضف عرضًا أو مدة أو سببًا أو نتيجة فحص أو دواء");
+    expect(edgeFn).toContain("evidence_quotes");
+    expect(edgeFn).toContain("grounding_status: grounded ? \"evidence_found\" : \"insufficient_evidence\"");
+    expect(psychHtml).toContain("turn.groundingStatus||'not_checked'");
   });
 });

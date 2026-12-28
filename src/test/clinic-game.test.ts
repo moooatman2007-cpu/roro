@@ -6,6 +6,7 @@ const shell = readFileSync(resolve(process.cwd(), "public/clinic/index.html"), "
 const runtime = readFileSync(resolve(process.cwd(), "public/clinic/runtime/clinic-main.js"), "utf8");
 const styles = readFileSync(resolve(process.cwd(), "public/clinic/runtime/clinic.css"), "utf8");
 const cinematic = readFileSync(resolve(process.cwd(), "public/clinic/runtime/clinic-cinematic.js"), "utf8");
+const eyes = readFileSync(resolve(process.cwd(), "public/clinic/runtime/eyes.js"), "utf8");
 const html = `${shell}\n<style>${styles}</style>\n<script type="module">\n${runtime}\n</script>`;
 
 describe("Roro clinic learning game", () => {
@@ -17,14 +18,20 @@ describe("Roro clinic learning game", () => {
   });
 
   it("mounts clinical displays on clear wall sections and keeps the reception sign restrained", () => {
-    // The psychology window begins at x=1.38; its compact display occupies x=.28..1.32.
     expect(cinematic).toContain('displayX:.80,displayWidth:1.04,displayHeight:.64');
-    // The speech window begins at local x=1.42; its display occupies local x=.11..1.29.
     expect(cinematic).toContain('displayX:19.10,displayWidth:1.18,displayHeight:.72');
     expect(cinematic).toContain('frame.position.set(room.displayX??room.x+2.35,2.45,-3.325)');
     expect(cinematic).toContain('display.position.set(room.displayX??room.x+2.35,2.45,-3.282)');
     expect(runtime).toContain("roundedPanel(S,2.72,.66,.09,'#5e4b3c',-9.2,3.84,4.28,.06,brass)");
     expect(runtime).toContain('new T.PlaneGeometry(2.50,.60)');
+  });
+
+  it("keeps Dr. Roro's eye texture open between short, synchronized blinks", () => {
+    expect(eyes).toContain("const closed = await load('head_blink')");
+    expect(eyes).not.toContain('head_look_left');
+    expect(eyes).not.toContain('head_look_right');
+    expect(eyes).toContain('blinkUntil = now + 90');
+    expect(eyes).toContain('now < blinkUntil ? closed : open');
   });
 
   it("keeps the four birthday certificates explicitly honorary", () => {
@@ -109,6 +116,21 @@ describe("Roro clinic learning game", () => {
     expect(edge).toContain('Deno.env.get("GROQ_API_KEY")');
     expect(edge).toContain('Deno.env.get("GROQ_MODEL") || "openai/gpt-oss-120b"');
     expect(edge).toContain("consumeDurableRateLimit");
+    expect(edge).toContain('response_source: "groq"');
+    expect(runtime).toContain("data.response_source!=='groq'");
+    expect(runtime).toContain("signal:AbortSignal.timeout(28000)");
+    expect(edge).toContain("لا تستخدم ردًا سابقًا كمصدر واقعي إلا إذا كان grounding_status=evidence_found");
+    expect(edge).toContain("لا تنسب كلام أحدهم للآخر");
+    expect(edge).toContain("أجب مباشرة عن آخر سؤال أو توجيه واضح من الدكتورة فقط");
+    expect(edge).toContain("مصدر الحقيقة الوحيد هو case_context وردود الشخصية السابقة");
+    expect(edge).toContain("evidence_quotes");
+    expect(edge).toContain("evidenceSource.includes(quote.trim())");
+    expect(edge).toContain('record.grounding_status !== "evidence_found"');
+    expect(runtime).toContain("turn.groundingStatus||'not_checked'");
+    expect(edge).toContain("insufficient_evidence");
+    expect(edge).toContain("مش عارف/ة يا دكتورة، المعلومة دي مش واضحة");
+    expect(edge).toContain('character_reply: grounded ? asText("character_reply", 420) : safeUnknownReply');
+    expect(runtime).toContain("دالة clinic-dialogue غير منشورة في مشروع Supabase الحالي");
     expect(edge).toContain("SUPABASE_SECRET_KEYS");
     expect(config).toContain('project_id = "uevccntxjchswppgasmb"');
     expect(config).toContain("[functions.clinic-dialogue]");
