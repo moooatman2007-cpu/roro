@@ -118,7 +118,7 @@ describe("Roro clinic learning game", () => {
   });
 
   it("declares the camera bar once so the clinic module can initialize on mobile", () => {
-    expect((runtime.match(/^const camBarEl=document\\.getElementById\\('camBar'\\);$/gm)||[]).length).toBe(1);
+    expect((runtime.match(/const camBarEl=document\.getElementById/g)||[]).length).toBe(1);
     expect(runtime).toContain("camBarEl.querySelectorAll('.cam-btn')");
   });
 
