@@ -121,17 +121,22 @@ describe("Roro clinic learning game", () => {
     expect(runtime).toContain("let roomOrbitYaw=0,roomOrbitPitch=0,roomOrbitYawCurrent=0,roomOrbitPitchCurrent=0");
     expect(runtime).toContain("function handleSceneTap(e)");
     expect(runtime).toContain("if(!camDragMoved&&Math.hypot(e.clientX-camDragOriginX,e.clientY-camDragOriginY)<5)return");
-    expect(runtime).toContain("roomOrbitYaw-=dx*.0065");
-    expect(runtime).toContain("roomOrbitPitch=T.MathUtils.clamp(roomOrbitPitch+dy*.0045,-.48,.48)");
+    expect(runtime).toContain("roomOrbitYaw-=dx*.0085");
+    expect(runtime).toContain("roomOrbitPitch=T.MathUtils.clamp(roomOrbitPitch+dy*.0075,-.72,.72)");
+    expect(runtime).toContain("const cameraGestureSurface=document.getElementById('v')||R.domElement");
+    expect(runtime).toContain("camDragCanTap=e.target===R.domElement");
+    expect(runtime).toContain("cameraGestureSurface.setPointerCapture?.(camDragPointerId)");
+    expect(runtime).toContain("if(!cancelled&&!camDragMoved&&camDragCanTap&&camPreset!=='roro360')handleSceneTap(event)");
+    expect(runtime).toContain("cameraGestureSurface.addEventListener('pointerdown'");
     expect(runtime).toContain("const viewOrigin=V3(tCamX,tCamY,tCamZ)");
     expect(runtime).toContain("const viewDirection=V3(tLookX-tCamX,tLookY-tCamY,tLookZ-tCamZ)");
     expect(runtime).toContain("tLookX=viewOrigin.x+Math.sin(viewYaw)*horizontalViewDistance");
     expect(runtime).toContain("tLookZ=viewOrigin.z+Math.cos(viewYaw)*horizontalViewDistance");
     expect(runtime).not.toContain("tCamX=orbitTarget.x+Math.sin(orbitYaw)*horizontalRadius");
     expect(runtime).toContain("window.addEventListener('pointercancel'");
-    expect(runtime).toContain("R.domElement.setPointerCapture?.(camDragPointerId)");
     expect(styles).toContain("touch-action:none");
-    expect(shell).toContain("اسحبي بإصبعك لتلفّي اتجاه النظر وتشوفي الحيطان وباقي الأوضة");
+    expect(styles).toContain("#v #roomBar{top:6px!important;bottom:auto!important;touch-action:none!important}");
+    expect(shell).toContain("اسحبي يمين/شمال لتلفّي، واسحبي لتحت عشان تشوفي صور الحيطة ورا د. رورو");
   });
 
   it("declares the camera bar once so the clinic module can initialize on mobile", () => {
