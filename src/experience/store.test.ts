@@ -34,6 +34,29 @@ describe("story flow", () => {
     });
   });
 
+  it("persists a full reset so the next birthday-code entry starts at the first stage", () => {
+    s().goTo(5);
+    s().openEnvelope();
+    s().openGift();
+    s().findSecret(3);
+    s().restart();
+
+    const payload = JSON.parse(localStorage.getItem("roqaya-birthday-progress-v1") || "{}");
+    expect(payload.state).toMatchObject({
+      chapter: 0,
+      maxVisited: 0,
+      found: [],
+      heartTouched: false,
+      envelopeOpen: false,
+      letterPage: 0,
+      photoMsg: 0,
+      giftOpen: false,
+      candlesLit: true,
+      blownCount: 0,
+      heartFormed: false,
+    });
+  });
+
   it("persists the last visited chapter and interactions for automatic resume", async () => {
     s().goTo(3);
     s().openGift();
