@@ -132,7 +132,7 @@ function SecretCard() {
         tabIndex={-1}
         onClick={(e) => e.stopPropagation()}
         key={id}
-        className="luxe-card secret-reveal relative w-full max-w-sm rounded-[1.6rem] px-6 pt-8 pb-6 text-center"
+        className="birthday-secret-card luxe-card secret-reveal relative w-full max-w-sm rounded-[1.6rem] px-6 pt-8 pb-6 text-center"
       >
         <Button variant="ghost" type="button" data-secret-close onClick={close} aria-label="قفلي" className="absolute top-3 left-3 flex h-10 w-10 items-center justify-center rounded-full text-champagne/70">
           <X size={18} />
@@ -239,7 +239,7 @@ export function Overlay() {
       </header>
 
       {CHAPTERS[chapter] === "cake" && (
-        <div key="cake-title" className="mt-3 px-4">
+        <div key="cake-title" className="birthday-cake-title mt-3 px-4">
           <CakeTitle />
         </div>
       )}
