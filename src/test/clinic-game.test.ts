@@ -272,7 +272,7 @@ describe("Roro clinic learning game", () => {
     expect(runtime).toContain("const partitionCross=[-4.42,4.42,13.98,22.82]");
     expect(runtime).toContain("partitionCross===13.98");
     expect(runtime).toContain("partitionCross===22.82?false:nextWalkZ>=-.28");
-    expect(runtime).toContain("if(distance<10)walkTarget=walkTapCandidate.target;");
+    expect(runtime).toContain("if(floorHit)walkTarget=V3(");
     expect(runtime).toContain("walkTarget=V3(doorHit.point.x,1.72,doorHit.point.z)");
     expect(runtime).not.toContain('data-room="lobby3d"');
     expect(runtime).not.toContain("const doorSpecs=[");
