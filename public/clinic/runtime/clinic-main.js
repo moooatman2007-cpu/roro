@@ -538,15 +538,8 @@ rounded(officeGroup,.36,.28,.03,'#c9b99a',.82,1.03,-.24,.02,mat('#c9b99a',.75));
 add(officeGroup,new T.CylinderGeometry(.07,.09,.04,16),'#b89d76',-.88,1.03,-.58,1,1,1,brass);
 add(officeGroup,new T.CylinderGeometry(.02,.02,.36,10),'#b89d76',-.88,1.21,-.58,1,1,1,brass);
 add(officeGroup,new T.CylinderGeometry(.12,.18,.14,20),'#f2f4f8',-.88,1.42,-.58,1,1,1,fabric);
-// Executive Bookcase & Floor Plant
-rounded(officeGroup,.9,.44,2.25,'#3b2c22',3.75,1.18,-3.08,.05,darkWood);
-for(const sy of[.42,1.0,1.58,2.14])rounded(officeGroup,.86,.44,.06,'#5b4434',3.75,sy,-3.04,.03,wood);
-for(let sh=0;sh<3;sh++)for(let bi=0;bi<5;bi++)add(officeGroup,box,['#1e2f4d','#c9b99a','#868a90','#b89d76','#3b4e6f'][(sh+bi)%5],3.42+bi*.15,.62+sh*.58,-2.95,.1,.32,.18,mat(['#1e2f4d','#c9b99a','#868a90','#b89d76','#3b4e6f'][(sh+bi)%5],.8));
+// The office back wall stays clear for Dr. Roro's personal framed photographs.
 plant(2.85,-2.65,1,officeGroup);
-// Wall Plaque (Clinical Center Credentials)
-const gratitudeTx=makeSignPlate(3.1,1.45,'#161E31','#f2f4f8','#b89d76',['مكتب د. رورو — الإدارة والتشخيص','استشاري الصحة النفسية للأطفال وتنمية المهارات','ملفات الحالات · التقارير الإكلينيكية · المتابعة'],[40,28,24]);
-roundedPanel(officeGroup,3.24,1.58,.06,'#b89d76',.1,2.78,-3.36,.04,brass);
-const gratitudeMesh=new T.Mesh(new T.PlaneGeometry(3.1,1.45),new T.MeshBasicMaterial({map:gratitudeTx}));gratitudeMesh.position.set(.1,2.78,-3.31);officeGroup.add(gratitudeMesh);
 // Office wall plaque points back to the same internal corridor; no teleport door.
 const officeCorridorTx=makeSignPlate(1.65,.55,'#5e4b3c','#fff8eb','#a38d6b',['الممر الداخلي','الاستقبال ←'],[34,26]);
 roundedPanel(officeGroup,1.78,.68,.055,'#a38d6b',-2.9,2.62,-3.36,.04,brass);
