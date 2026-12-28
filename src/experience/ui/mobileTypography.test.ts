@@ -1,9 +1,10 @@
 import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
-const styles = readFileSync(new URL("../../styles.css", import.meta.url), "utf8");
-const panels = readFileSync(new URL("./Panels.tsx", import.meta.url), "utf8");
-const overlay = readFileSync(new URL("./Overlay.tsx", import.meta.url), "utf8");
+const styles = readFileSync(resolve(process.cwd(), "src/styles.css"), "utf8");
+const panels = readFileSync(resolve(process.cwd(), "src/experience/ui/Panels.tsx"), "utf8");
+const overlay = readFileSync(resolve(process.cwd(), "src/experience/ui/Overlay.tsx"), "utf8");
 
 describe("birthday mobile typography", () => {
   it("reduces story copy and headings only at mobile widths", () => {
