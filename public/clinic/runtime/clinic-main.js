@@ -4091,7 +4091,6 @@ function setRoroInspectionMode(active){
  }
 }
 
-const camBarEl=document.getElementById('camBar');
 if(camBarEl){
  camBarEl.querySelectorAll('.cam-btn').forEach(btnEl=>{
   btnEl.onclick=()=>{
