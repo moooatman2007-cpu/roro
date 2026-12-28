@@ -80,6 +80,10 @@ export function studioEnvironment(renderer) {
 export function createPipeline(renderer, scene, camera, sun, { lowPower }) {
   // The building is much wider than one shadow map, so the sun moves with the room being viewed.
   scene.add(sun.target);
+  // Redrawing every shadow caster costs as much as drawing the scene again, and people here
+  // move slowly, so the shadow map is refreshed every third frame (and at once on a room change).
+  renderer.shadowMap.autoUpdate = false;
+  let shadowFrame = 0, shadowView = '';
   const offset = new T.Vector3(-2.6, 7.5, 3.4), streetOffset = new T.Vector3(-11, 17, 15);
   let street = false;
   const followRoom = () => {
@@ -124,12 +128,18 @@ export function createPipeline(renderer, scene, camera, sun, { lowPower }) {
   return {
     render() {
       followRoom();
+      const view = `${street}:${sun.target.position.x}`;
+      if (shadowFrame++ % 3 === 0 || view !== shadowView) renderer.shadowMap.needsUpdate = true;
+      shadowView = view;
       if (!composer) { renderer.render(scene, camera); return; }
       renderer.getSize(size);
       if (!size.equals(applied)) {
         applied.copy(size);
         composer.setPixelRatio(renderer.getPixelRatio());
         composer.setSize(size.x, size.y);
+        // Occlusion is soft shading, so half resolution looks the same for a quarter of the pixels.
+        const half = renderer.getPixelRatio() / 2;
+        occlusion.setSize(Math.ceil(size.x * half), Math.ceil(size.y * half));
       }
       composer.render();
       // Drop the extra passes for good if the device cannot keep up (ignores tab switches).
@@ -137,7 +147,7 @@ export function createPipeline(renderer, scene, camera, sun, { lowPower }) {
       last = now;
       if (forced === '1' || measured >= 240 || frame > 1000) return;
       measured++;
-      if (frame > 40) slow++;
+      if (frame > 24) slow++;
       if (measured >= 60 && slow > measured * 0.6) composer = null;
     },
   };

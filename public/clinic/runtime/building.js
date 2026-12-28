@@ -265,6 +265,19 @@ for (const x of [-12.9, 1.6, 18.4]) {
   rod('#2c2c30', x, 4.24, 10.5, 0.03, 0.3, 0.16, iron);
 }
 
+// Draw all the plain boxes that share a material in one call each.
+const batches = new Map();
+for (const m of outside.children.filter(child => child.isMesh && child.geometry === cube)) {
+  if (!batches.has(m.material)) batches.set(m.material, []);
+  batches.get(m.material).push(m);
+}
+for (const [material, meshes] of batches) {
+  const batch = new T.InstancedMesh(cube, material, meshes.length);
+  meshes.forEach((m, i) => { m.updateMatrix(); batch.setMatrixAt(i, m.matrix); outside.remove(m); });
+  batch.castShadow = batch.receiveShadow = true;
+  outside.add(batch);
+}
+
 const sky = canvasTexture(1024, 768, (g, w, h) => {
   const fill = g.createLinearGradient(0, 0, 0, h);
   fill.addColorStop(0, '#5f8fc4'); fill.addColorStop(0.55, '#a9c8e4'); fill.addColorStop(1, '#e8e4d8');

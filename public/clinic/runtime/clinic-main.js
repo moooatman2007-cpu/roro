@@ -111,7 +111,23 @@ for(const hx of[-2.8,-1.8,-.8,.2,1.1])for(const hy of[1.65,2.15]){add(S,new T.Cy
 // Warm dark walnut hardwood floor with realistic plank variation and satin sheen.
 add(S,box,'#ad8b65',0,-.13,0,9,.22,7.05,floorBase);
 const plankGeo=new T.BoxGeometry(2.98,.035,.292),plankGeoShort=new T.BoxGeometry(1.48,.035,.292),plankMats=['#b18a61','#a78058','#be976d','#9f774f','#b58e65'].map((c,i)=>new T.MeshStandardMaterial({color:c,map:plankTextures[i],bumpMap:plankTextures[i],bumpScale:.012,roughness:.42,metalness:0}));
-for(let row=0;row<23;row++){const z=-3.35+row*.305,segments=row%2===0?[[-3,plankGeo],[0,plankGeo],[3,plankGeo]]:[[-3.75,plankGeoShort],[-1.5,plankGeo],[1.5,plankGeo],[3.75,plankGeoShort]];for(let j=0;j<segments.length;j++){const m=new T.Mesh(segments[j][1],plankMats[(row+j*2)%plankMats.length]);m.position.set(segments[j][0],-.012,z);m.castShadow=false;m.receiveShadow=true;S.add(m)}}
+// Floor boards that share a shape and wood tone are drawn together in one call.
+function layPlanks(planks,parent){
+ const batches=new Map();
+ for(const [geometry,material,x,y,z] of planks){
+  const key=geometry.uuid+material.uuid;
+  if(!batches.has(key))batches.set(key,{geometry,material,places:[]});
+  batches.get(key).places.push(new T.Matrix4().makeTranslation(x,y,z));
+ }
+ for(const {geometry,material,places} of batches.values()){
+  const boards=new T.InstancedMesh(geometry,material,places.length);
+  places.forEach((matrix,i)=>boards.setMatrixAt(i,matrix));
+  boards.receiveShadow=true;parent.add(boards);
+ }
+}
+const planks=[];
+for(let row=0;row<23;row++){const z=-3.35+row*.305,segments=row%2===0?[[-3,plankGeo],[0,plankGeo],[3,plankGeo]]:[[-3.75,plankGeoShort],[-1.5,plankGeo],[1.5,plankGeo],[3.75,plankGeoShort]];for(let j=0;j<segments.length;j++){planks.push([segments[j][1],plankMats[(row+j*2)%plankMats.length],segments[j][0],-.012,z])}}
+layPlanks(planks,S);
 for(let z=-3.28;z<=3.3;z+=.305)add(S,box,'#75563f',0,.006,z,8.98,.008,.012,mat('#53484b',.96));
 // Skirting, framed lower wall panels and restrained architectural moulding.
 add(S,box,'#433a3c',0,.13,-3.31,8.9,.2,.16,darkWood);add(S,box,'#b7a48e',0,.255,-3.29,8.9,.035,.18,brass);
@@ -551,13 +567,14 @@ add(speechGroup,box,'#a38d6b',0,.245,-3.27,9.35,.035,.16,brass);
 // Staggered oak planks with a low-gloss finish.
 const speechPlankGeo=new T.BoxGeometry(2.96,.032,.29);
 const speechPlankMats=['#b18a61','#a78058','#be976d','#9f774f','#b58e65'].map((c,i)=>new T.MeshStandardMaterial({color:c,map:plankTextures[i],bumpMap:plankTextures[i],bumpScale:.012,roughness:.42,metalness:0}));
+const speechPlanks=[];
 for(let row=0;row<23;row++){
  const z=-3.34+row*.305,offset=row%2?1.47:0;
  for(let seg=0;seg<4;seg++){
-  const plank=new T.Mesh(speechPlankGeo,speechPlankMats[(row+seg)%speechPlankMats.length]);
-  plank.position.set(-4.42+offset+seg*2.96,-.012,z);plank.castShadow=false;plank.receiveShadow=true;speechGroup.add(plank);
+  speechPlanks.push([speechPlankGeo,speechPlankMats[(row+seg)%speechPlankMats.length],-4.42+offset+seg*2.96,-.012,z]);
  }
 }
+layPlanks(speechPlanks,speechGroup);
 // Timber-backed felt acoustic panels add a recognisable sound-treatment finish.
 for(let panel=0;panel<5;panel++){
  const x=-3.45+panel*1.42;
