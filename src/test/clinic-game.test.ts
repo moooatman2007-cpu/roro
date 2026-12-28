@@ -108,7 +108,7 @@ describe("Roro clinic learning game", () => {
     expect(edge).toContain("evidenceSource.includes(quote.trim())");
     expect(edge).toContain("insufficient_evidence");
     expect(edge).toContain("مش عارف/ة يا دكتورة، المعلومة دي مش واضحة");
-    expect(edge).toContain('character_reply: { type: "string", maxLength: 420 }');
+    expect(edge).toContain('character_reply: grounded ? asText("character_reply", 420) : safeUnknownReply');
     expect(runtime).toContain("دالة clinic-dialogue غير منشورة في مشروع Supabase الحالي");
     expect(edge).toContain("SUPABASE_SECRET_KEYS");
     expect(config).toContain('project_id = "uevccntxjchswppgasmb"');
