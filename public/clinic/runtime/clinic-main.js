@@ -2114,7 +2114,7 @@ function speechRenderScene(){
   activeSpeaker=speechCurrentActor==='caregiver'?'adult':'child';
   if(opt.speech)speakClinicVoice(opt.speech,activeSpeaker);
   else setTimeout(()=>{if(speechModeActive)activeSpeaker='none'},2400);
-  speechTurns.push({doctor:opt.text,patient:opt.reply});
+  speechTurns.push({role:speechCurrentActor,doctor:opt.text,patient:opt.reply});
   btn(speechSceneIndex+1<item.scenes.length?'الانتقال للخطوة التالية':'عرض ملخص الجلسة وتقرير SOAP',()=>{speechSceneIndex++;speechRenderScene()});
   btn('حوار حر مباشر مع الحالة الآن',speechRenderLiveDialogue);
  }));
@@ -2131,7 +2131,7 @@ function speechRenderScene(){
 function speechRenderSummary(){
  const item=SPEECH_CASES[speechCaseIndex];if(!item)return;
  screen('ملخص جلسة التخاطب — '+item.n,'انتهت الخطوات الموجهة. راجعي ما لوحظ وما زال يحتاج متابعة، ثم دوّني تقرير SOAP أو تابعي حوارًا حرًا. هذه محاكاة تعليمية وليست تشخيصًا.');
- speechTurns.slice(-6).forEach(turn=>{bubble('د. رورو',turn.doctor,'doctor');bubble(item.n,turn.patient,'patient')});
+ speechTurns.slice(-6).forEach(turn=>{bubble('د. رورو',turn.doctor,'doctor');bubble(turn.role==='caregiver'?'ولي الأمر':item.n,turn.patient,'patient');if(turn.next_question)bubble('متابعة مقترحة',turn.next_question,'context')});
  btn('تدوين / طباعة تقرير SOAP',speechRenderSOAP);
  btn('متابعة الحوار الإكلينيكي الحر',speechRenderLiveDialogue);
  btn('اختيار حالة تخاطب أخرى',speechLobby);
@@ -2157,7 +2157,7 @@ function speechRenderSOAP(){
 function speechRenderLiveDialogue(){
  const item=SPEECH_CASES[speechCaseIndex];if(!item)return;
  screen('حوار إكلينيكي مباشر — '+item.n,'اكتبي توجيهًا أو سؤالًا للطفل، أو بدّلي المخاطب إلى ولي الأمر. يمكن استخدام الميكروفون إذا كان المتصفح يدعمه.');
- speechTurns.slice(-3).forEach(turn=>{bubble('د. رورو',turn.doctor,'doctor');bubble(item.n,turn.patient,'patient')});
+ speechTurns.slice(-3).forEach(turn=>{bubble('د. رورو',turn.doctor,'doctor');bubble(turn.role==='caregiver'?'ولي الأمر':item.n,turn.patient,'patient');if(turn.next_question)bubble('متابعة مقترحة',turn.next_question,'context')});
  const box=document.createElement('div');box.className='dialogue-box';
  const label=document.createElement('label');label.textContent='تحدثي أو اكتبي توجيهك أو سؤالك للحالة أو ولي الأمر:';
  const area=document.createElement('textarea');area.rows=3;area.placeholder='مثال: بص يا سليم، فين العربية؟ أو نلعب ببطاقات التسمية…';
@@ -2200,17 +2200,19 @@ async function speechSendLiveTurn(rawText,source='child'){
    }),cache:'no-store'
   });
   try{data=await response.json()}catch(_){}
-  if(!response.ok)data=null;
+  if(!response.ok||data?.response_source!=='groq'||!data?.character_reply||!data?.next_question)data=null;
  }catch(_){data=null;}
  const fallback=source==='caregiver'
   ?'ولي الأمر: «هجرّب أدي له وقته وأستخدم الاختيارات في البيت من غير ضغط».'
   :(item.id==='articulation'?'«حاضر يا دكتورة… سسس… سمكة!»':item.id==='fluency'?'«أيوة… أنا… عـ عايز أجرب القصة».':'«أرنب… نط!»');
  const reply=String(data?.character_reply||fallback);
  waiting.remove();bubble(source==='caregiver'?'ولي الأمر':item.n,reply,'patient');
+ if(!data)bubble('حالة المحرك','وضع احتياطي محلي — الرد التالي ليس من Groq.','context');
  if(data?.coach_note)coach(data.coach_note);
+ if(data?.next_question)bubble('متابعة مقترحة',data.next_question,'context');
  speechCurrentEmotion=data?.emotion||'curious';speechCurrentGesture=data?.gesture||'nod';
  speechCurrentActor=source;activeSpeaker=source==='caregiver'?'adult':'child';
- speechTrust=T.MathUtils.clamp(speechTrust+.02,0,1);speechTurns.push({doctor:msg,patient:reply});
+ speechTrust=T.MathUtils.clamp(speechTrust+.02,0,1);speechTurns.push({role:source==='caregiver'?'caregiver':'child',doctor:msg,patient:reply,next_question:data?.next_question||'',grounding_status:data?.grounding_status||'not_checked'});
  speakClinicVoice(reply,activeSpeaker);
  btn('متابعة الحوار الحر',speechRenderLiveDialogue);btn('تقرير SOAP',speechRenderSOAP);
 }
@@ -2225,7 +2227,7 @@ function speechUseTool(index){
   const replies=['الطفل ينظر للصور ويختار بطاقة.','الطفل يقترب من المرآة ويجرب وضع الفم.','الطفل يرتب بطاقتين ويشير إلى بداية القصة.','الطفل يتابع دوران المروحة ويجرب إخراج الهواء.'];
   bubble('د. رورو',prompts[index],'doctor');bubble(SPEECH_CASES[speechCaseIndex].n,replies[index],'patient');
   speechCurrentActor='child';speechCurrentEmotion='curious';speechCurrentGesture='lean_forward';activeSpeaker='child';
-  speechTurns.push({doctor:prompts[index],patient:replies[index]});
+  speechTurns.push({role:'child',doctor:prompts[index],patient:replies[index]});
  }
  btn('العودة إلى جناح التخاطب',speechLobby);
  if(speechCaseSelected)btn('العودة لملف الحالة',speechRenderOverview);
@@ -2796,6 +2798,7 @@ async function requestLiveClinicResponse(userMessage,source){
    'apikey':CLINIC_SUPABASE_PUBLIC_KEY
   },
   body:JSON.stringify(payload),
+  signal:AbortSignal.timeout(28000),
   cache:'no-store'
  });
  let data={};
@@ -2807,7 +2810,7 @@ async function requestLiveClinicResponse(userMessage,source){
   if(response.status===429)throw new Error('وصلنا للحد المؤقت للطلبات. خدي استراحة قصيرة ثم حاولي تاني.');
   throw new Error('تعذر الاتصال بمحرك المحادثة الحية. سنستخدم المحرك المحلي مؤقتًا.');
  }
- if(!data||!data.character_reply||!data.next_question)throw new Error('استجابة المحرك الحي غير مكتملة.');
+ if(!data||data.response_source!=='groq'||!data.character_reply||!data.next_question)throw new Error('استجابة المحرك الحي غير مكتملة أو غير موثّقة من Groq.');
  return data;
 }
 async function runTypedDialogue(value,retry=false,sourceOverride=''){
@@ -3242,8 +3245,7 @@ function finishClinicPointer(event,cancelled=false){
 window.addEventListener('pointerup',event=>finishClinicPointer(event,false));
 window.addEventListener('pointercancel',event=>finishClinicPointer(event,true));
 let enter=0,walk=0,breath=0;const clock=new T.Clock();
-// يظل مشهد Three.js ظاهرًا طوال المحاكاة؛ لا يتم تبديله بصور خارجية غير مرفقة.
-intro();
+// Keep the same Three.js scene; the initial reception view is selected after the world is ready.
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 // realistic humans (Microsoft Rocketbox, MIT). The simple figures stay only if a model fails to load.
@@ -3921,7 +3923,7 @@ function liveHumans(t,delta){
  }
 }
 // Building room navigation + Free-Walk Exploration + Camera presets + floating 3D head bubbles
-let buildingRoom='psych';window.__clinicRoom='psych';
+let buildingRoom='lobby3d';window.__clinicRoom='lobby3d';
 let walkPos=V3(-9.2,.045,.45),walkYaw=0,walkPitch=-.08,walkTarget=null,walkVelocityX=0,walkVelocityZ=0,walkPlayerYaw=0,walkCycleDistance=0,walkPlayerSpeed=0;
 const walkKeys={fwd:false,back:false,left:false,right:false};
 window.addEventListener('keydown',e=>{
@@ -4291,4 +4293,5 @@ R.setAnimationLoop(()=>{const d=Math.min(clock.getDelta(),.05),t=clock.elapsedTi
 window.__clinicReady=true;
 const requestedClinicRoom=new URLSearchParams(location.search).get('room');
 if(requestedClinicRoom==='speech')requestAnimationFrame(()=>enterBuildingRoom('speech'));
+else requestAnimationFrame(()=>lobby());
 }catch(startupError){console.error('Clinic 3D startup failed:',startupError);window.__clinicShow3DError(startupError)}
