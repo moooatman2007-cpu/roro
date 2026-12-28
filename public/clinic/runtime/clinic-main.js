@@ -3148,17 +3148,17 @@ function end(){
  updateJourney();
 }
 
-// toys react to touch + subtle camera look-around on drag
+// Camera gestures are resolved as drag-vs-tap after the pointer is released.
 const ray=new T.Raycaster();
-let camDragActive=false,camDragStartX=0,camDragStartY=0,camTargetYaw=0,camTargetPitch=0,camYaw=0,camPitch=0,walkTapCandidate=null;
+let camPointerId=null,camDragActive=false,camDragMoved=false,camDragStartX=0,camDragStartY=0,camDragOriginX=0,camDragOriginY=0;
+let camTargetYaw=0,camTargetPitch=0,camYaw=0,camPitch=0;
 let roomLookYaw=0,roomLookPitch=0,roomLookYawCurrent=0,roomLookPitchCurrent=0;
 const cameraGestureSurface=document.getElementById('v')||R.domElement;
-cameraGestureSurface.addEventListener('pointerdown',e=>{
- if(e.target instanceof Element&&e.target.closest('button,a,input,textarea,select,[role="button"],#roomBar,#camBar'))return;
- if(camDragActive)return;
- if(camPreset==='roro360'){camDragActive=true;camDragStartX=e.clientX;camDragStartY=e.clientY;cameraGestureSurface.setPointerCapture?.(e.pointerId);return;}
- const r=R.domElement.getBoundingClientRect();
- ray.setFromCamera(new T.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),C);
+function handleClinicSceneTap(event){
+ if(camPreset==='roro360')return;
+ const rect=R.domElement.getBoundingClientRect();
+ if(!rect.width||!rect.height)return;
+ ray.setFromCamera(new T.Vector2((event.clientX-rect.left)/rect.width*2-1,1-(event.clientY-rect.top)/rect.height*2),C);
  const doorHit=ray.intersectObjects(portalDoors,true)[0];
  if(doorHit){
   const roomKey=doorHit.object.userData.portalRoom;
@@ -3172,71 +3172,80 @@ cameraGestureSurface.addEventListener('pointerdown',e=>{
   speechUseTool(speechToolHit.object.userData.speechToolIndex??0);
   return;
  }
- const h=ray.intersectObjects(toys,true)[0];
- if(h){
-  if(toolMode){selectPlayTool(h.object.userData.toolIndex??0);return}
-  h.object.userData.hop=1;mood=.6;tone(587);
-  lastToyPos=h.object.getWorldPosition(new T.Vector3()).add(new T.Vector3(0,.15,0));
+ const toyHit=ray.intersectObjects(toys,true)[0];
+ if(toyHit){
+  if(toolMode){selectPlayTool(toyHit.object.userData.toolIndex??0);return;}
+  toyHit.object.userData.hop=1;mood=.6;tone(587);
+  lastToyPos=toyHit.object.getWorldPosition(new T.Vector3()).add(new T.Vector3(0,.15,0));
   lastToyFocusTime=performance.now();
   return;
  }
  const roroHit=roroInteractiveTargets.length?ray.intersectObjects(roroInteractiveTargets,false)[0]:null;
  if(roroHit){
   roroInteractPulse=1.0;mood=Math.min(1,mood+.08);tone(659);
-  if(typeof camPreset!=='undefined'){
-   camPreset='roro';
-   document.querySelectorAll('.cam-btn').forEach(b=>b.classList.toggle('active',b.dataset.cam==='roro'));
-  }
+  camPreset='roro';
+  roomLookYaw=roomLookPitch=roomLookYawCurrent=roomLookPitchCurrent=0;
+  R.domElement.style.touchAction='none';
+  document.querySelectorAll('.cam-btn').forEach(button=>button.classList.toggle('active',button.dataset.cam==='roro'));
   showFloatingHeadBubble('roro','د. رورو','أهلاً بكِ! أنا د. رورو، جاهزة نبدأ الجلسة معاً 💙','doctor');
   return;
  }
  if(buildingRoom==='walk'){
   const floorHit=ray.intersectObjects(S.children,true).find(hit=>hit.point&&hit.point.y<.14&&hit.point.y>-.22);
-  if(floorHit){
-   walkTapCandidate={x:e.clientX,y:e.clientY,target:V3(
-    T.MathUtils.clamp(floorHit.point.x,-12.8,23.0),1.72,
-    T.MathUtils.clamp(floorHit.point.z,-3.0,5.35)
-   )};
-  }else walkTapCandidate=null;
+  if(floorHit)walkTarget=V3(
+   T.MathUtils.clamp(floorHit.point.x,-12.8,23.0),1.72,
+   T.MathUtils.clamp(floorHit.point.z,-3.0,5.35)
+  );
  }
- camDragActive=true;camDragStartX=e.clientX;camDragStartY=e.clientY;
- cameraGestureSurface.setPointerCapture?.(e.pointerId);
+}
+function applyClinicCameraDrag(dx,dy){
+ if(camPreset==='roro360'){
+  roroOrbitYaw-=dx*.0075;
+  roroOrbitPitch=T.MathUtils.clamp(roroOrbitPitch+dy*.0045,-.48,.48);
+ }else if(buildingRoom==='walk'){
+  walkYaw-=dx*.0045;
+  walkPitch=T.MathUtils.clamp(walkPitch-dy*.0032,-.45,.38);
+ }else{
+  roomLookYaw-=dx*.0085;
+  roomLookPitch=T.MathUtils.clamp(roomLookPitch+dy*.0075,-.72,.72);
+ }
+}
+cameraGestureSurface.addEventListener('pointerdown',event=>{
+ if(event.target instanceof Element&&event.target.closest('button,a,input,textarea,select,[role="button"],#roomBar,#camBar'))return;
+ if(!event.isPrimary||camPointerId!==null)return;
+ if(event.pointerType==='mouse'&&event.button!==0)return;
+ camPointerId=event.pointerId;camDragActive=false;camDragMoved=false;
+ camDragStartX=camDragOriginX=event.clientX;
+ camDragStartY=camDragOriginY=event.clientY;
+ cameraGestureSurface.setPointerCapture?.(event.pointerId);
 });
-window.addEventListener('pointermove',e=>{
- if(!camDragActive){
-  if(roroInteractiveTargets.length){
-   const r=R.domElement.getBoundingClientRect();
-   ray.setFromCamera(new T.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),C);
-   R.domElement.style.cursor=ray.intersectObjects(roroInteractiveTargets,false).length?'pointer':'';
+window.addEventListener('pointermove',event=>{
+ if(camPointerId===null||event.pointerId!==camPointerId){
+  if(camPointerId===null&&roroInteractiveTargets.length){
+   const rect=R.domElement.getBoundingClientRect();
+   if(rect.width&&rect.height){
+    ray.setFromCamera(new T.Vector2((event.clientX-rect.left)/rect.width*2-1,1-(event.clientY-rect.top)/rect.height*2),C);
+    R.domElement.style.cursor=ray.intersectObjects(roroInteractiveTargets,false).length?'pointer':'';
+   }
   }
   return;
  }
- if(camPreset==='roro360'){
-  const dx=e.clientX-camDragStartX,dy=e.clientY-camDragStartY;camDragStartX=e.clientX;camDragStartY=e.clientY;
-  roroOrbitYaw-=dx*.0075;roroOrbitPitch=T.MathUtils.clamp(roroOrbitPitch+dy*.0045,-.48,.48);return;
- }
- if(buildingRoom==='walk'){
-  const dx=e.clientX-camDragStartX,dy=e.clientY-camDragStartY;
-  camDragStartX=e.clientX;camDragStartY=e.clientY;
-  walkYaw-=dx*.0045;
-  walkPitch=T.MathUtils.clamp(walkPitch-dy*.0032,-.45,.38);
-  return;
- }
- const dx=e.clientX-camDragStartX,dy=e.clientY-camDragStartY;
- camDragStartX=e.clientX;camDragStartY=e.clientY;
- // Accumulate touch movement so the view stays pointed at the wall after the finger lifts.
- roomLookYaw-=dx*.0085;
- roomLookPitch=T.MathUtils.clamp(roomLookPitch+dy*.0075,-.72,.72);
+ const dx=event.clientX-camDragStartX,dy=event.clientY-camDragStartY;
+ camDragStartX=event.clientX;camDragStartY=event.clientY;
+ if(!camDragMoved&&Math.hypot(event.clientX-camDragOriginX,event.clientY-camDragOriginY)<6)return;
+ camDragMoved=true;camDragActive=true;
+ applyClinicCameraDrag(dx,dy);
 });
 function finishClinicPointer(event,cancelled=false){
- if(walkTapCandidate&&!cancelled){
-  const distance=Math.hypot(event.clientX-walkTapCandidate.x,event.clientY-walkTapCandidate.y);
-  if(distance<10)walkTarget=walkTapCandidate.target;
- }
- walkTapCandidate=null;camDragActive=false;camTargetYaw=0;camTargetPitch=0;
+ if(camPointerId===null||event.pointerId!==camPointerId)return;
+ const wasTap=!cancelled&&!camDragMoved;
+ camPointerId=null;camDragActive=false;camDragMoved=false;
+ camTargetYaw=0;camTargetPitch=0;
+ if(wasTap)handleClinicSceneTap(event);
 }
 window.addEventListener('pointerup',event=>finishClinicPointer(event,false));
 window.addEventListener('pointercancel',event=>finishClinicPointer(event,true));
+
 let enter=0,walk=0,breath=0;const clock=new T.Clock();
 // Keep the same Three.js scene; the initial reception view is selected after the world is ready.
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -4042,11 +4051,13 @@ if(camBarEl){
  camBarEl.querySelectorAll('.cam-btn').forEach(btnEl=>{
   btnEl.onclick=()=>{
    camPreset=btnEl.dataset.cam||'auto';
+   roomLookYaw=roomLookPitch=roomLookYawCurrent=roomLookPitchCurrent=0;
+   R.domElement.style.touchAction='none';
    if(camPreset==='roro360'){
-    roroOrbitYaw=0;roroOrbitPitch=0;R.domElement.style.touchAction='none';
+    roroOrbitYaw=0;roroOrbitPitch=0;
     if(!['psych','office','speech'].includes(buildingRoom))enterBuildingRoom('office');
     setRoroInspectionMode(true);
-   }else{R.domElement.style.touchAction='manipulation';setRoroInspectionMode(false);}
+   }else{setRoroInspectionMode(false);}
    camBarEl.querySelectorAll('.cam-btn').forEach(x=>x.classList.toggle('active',x===btnEl));
   };
  });
