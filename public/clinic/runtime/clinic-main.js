@@ -2168,6 +2168,7 @@ function speechRenderLiveDialogue(){
   bubble(turn.role==='caregiver'?'ولي الأمر':item.n,turn.character_response||turn.patient||'','patient');
   if(turn.next_question)bubble('متابعة مقترحة',turn.next_question,'context');
   if(turn.live===false)bubble('حالة المحرك','الرد السابق من الوضع الاحتياطي المحلي، وليس من Groq.','context');
+  else if(turn.groundingStatus==='insufficient_evidence')bubble('حالة الرد','لم تظهر معلومة تسنده في سياق الحالة؛ تم استخدام رد تحفظي بدل التخمين.','context');
  });
  const box=document.createElement('div');box.className='dialogue-box';
  const label=document.createElement('label');label.textContent='تحدثي أو اكتبي توجيهك أو سؤالك للحالة أو ولي الأمر:';
@@ -2203,7 +2204,7 @@ async function speechSendLiveTurn(rawText,source='child'){
  const waiting=document.createElement('div');waiting.className='bubble context';waiting.textContent='جاري الاستجابة…';say.append(waiting);
  let data=null,liveError='';
  const speaker=source==='caregiver'?'caregiver':'child';
- const priorTurns=speechTurns.slice(-10).map(turn=>({
+ const priorTurns=speechTurns.filter(turn=>!turn.live||turn.groundingStatus==='evidence_found').slice(-10).map(turn=>({
   role:turn.role,clinician_message:turn.clinician_message,character_response:turn.character_response,topic:turn.topic||'general'
  }));
  try{
@@ -2249,11 +2250,11 @@ async function speechSendLiveTurn(rawText,source='child'){
   const bucket=speaker==='caregiver'?'caregiver':'child';
   if(data.memory_update)speechDialogueMemory[bucket].push(data.memory_update);
   bubble('متابعة مقترحة',data.next_question,'context');
-  bubble('حالة المحرك','رد مباشر موثّق من Groq.','context');
+  bubble('حالة المحرك',data.grounding_status==='evidence_found'?'رد مباشر من Groq ومستند إلى سياق الحالة.':'تم منع التخمين؛ المعلومة غير مثبتة، فعُرض رد تحفظي.','context');
  }else{
   bubble('حالة المحرك','وضع احتياطي محلي — الرد التالي ليس من Groq. '+liveError,'context');
  }
- speechTurns.push({role:speaker,clinician_message:msg,character_response:reply,topic:data?.topic||'general',next_question:live?data.next_question:'',live});
+ speechTurns.push({role:speaker,clinician_message:msg,character_response:reply,topic:data?.topic||'general',next_question:live?data.next_question:'',live,groundingStatus:live?data.grounding_status:'not_checked'});
  speechDialogueBusy=false;
  speakClinicVoice(reply,activeSpeaker);
  btn('متابعة الحوار الحر',speechRenderLiveDialogue);btn('تقرير SOAP',speechRenderSOAP);
@@ -2803,7 +2804,7 @@ function freePractice(targetSource=''){
 }
 async function requestLiveClinicResponse(userMessage,source){
  const scene=c.scenes[i];
- const turns=(caseMemory.dialogue?.turns||[]).slice(-12).map(turn=>({
+ const turns=(caseMemory.dialogue?.turns||[]).filter(turn=>!turn.live||turn.groundingStatus==='evidence_found').slice(-12).map(turn=>({
   role:turn.source==='child'?'child':turn.source==='school'?'teacher':'caregiver',
   stage:turn.stage,
   clinician_message:String(turn.text||'').slice(0,1400),
@@ -2887,8 +2888,8 @@ async function runTypedDialogue(value,retry=false,sourceOverride=''){
   localAnalysis.signals.pressure?'look_away':'still'
  );
  const turn={
-  stage:i+1,source,text:value,topic,label:live?'استجابة Groq حية':localAnalysis.label,
-  reply,kind:localAnalysis.kind,live:Boolean(live),bodyLanguage:live?.body_language||'',
+  stage:i+1,source,text:value,topic,label:live?.grounding_status==='insufficient_evidence'?'رد تحفظي — المعلومة غير مثبتة':live?'استجابة Groq حية':localAnalysis.label,
+  reply,kind:localAnalysis.kind,live:Boolean(live),groundingStatus:live?.grounding_status||'not_checked',bodyLanguage:live?.body_language||'',
   memoryUpdate:live?.memory_update||'',emotion,gesture
  };
  caseMemory.dialogue.turns.push(turn);
@@ -2931,7 +2932,7 @@ async function runTypedDialogue(value,retry=false,sourceOverride=''){
  updateGameHud();
  bubble(sourceLabel,reply,'patient');
  if(live?.body_language)bubble('لغة الجسد التمثيلية',live.body_language,'context');
- if(live)bubble('حالة المحرك','اتصال مباشر بنموذج Groq عبر الخادم الآمن.','context');
+ if(live)bubble('حالة المحرك',live.grounding_status==='evidence_found'?'رد مباشر من Groq مستند إلى معلومات الحالة.':'تم منع التخمين؛ المعلومة غير مثبتة في الحالة، فعُرض رد تحفظي.','context');
  else bubble('حالة المحرك',liveError+'\\nالرد الظاهر من المحرك المحلي الاحتياطي، وليس من نموذج لغوي حي.','context');
  if(live?.memory_update)bubble('ذاكرة الشخصية',live.memory_update,'context');
  if('speechSynthesis' in window)btn('🔊 اسمعي رد '+sourceLabel,()=>speakText(reply));
