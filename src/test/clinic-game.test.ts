@@ -117,6 +117,20 @@ describe("Roro clinic learning game", () => {
     expect(styles).toContain("animation-duration:.01ms!important");
   });
 
+  it("supports full touch-drag room orbit while preserving taps and free-walk camera controls", () => {
+    expect(runtime).toContain("let roomOrbitYaw=0,roomOrbitPitch=0,roomOrbitYawCurrent=0,roomOrbitPitchCurrent=0");
+    expect(runtime).toContain("function handleSceneTap(e)");
+    expect(runtime).toContain("if(!camDragMoved&&Math.hypot(e.clientX-camDragOriginX,e.clientY-camDragOriginY)<5)return");
+    expect(runtime).toContain("roomOrbitYaw-=dx*.0065");
+    expect(runtime).toContain("roomOrbitPitch=T.MathUtils.clamp(roomOrbitPitch+dy*.0045,-.48,.48)");
+    expect(runtime).toContain("const orbitTarget=V3(tLookX,tLookY,tLookZ)");
+    expect(runtime).toContain("const orbitOffset=V3(tCamX,tCamY,tCamZ).sub(orbitTarget)");
+    expect(runtime).toContain("window.addEventListener('pointercancel'");
+    expect(runtime).toContain("R.domElement.setPointerCapture?.(camDragPointerId)");
+    expect(styles).toContain("touch-action:none");
+    expect(shell).toContain("اسحبي بإصبعك لتلفّي الكاميرا وتشوفي باقي الأوضة");
+  });
+
   it("declares the camera bar once so the clinic module can initialize on mobile", () => {
     expect((runtime.match(/const camBarEl=document\.getElementById/g)||[]).length).toBe(1);
     expect(runtime).toContain("camBarEl.querySelectorAll('.cam-btn')");
@@ -258,7 +272,7 @@ describe("Roro clinic learning game", () => {
     expect(runtime).toContain("const partitionCross=[-4.42,4.42,13.98,22.82]");
     expect(runtime).toContain("partitionCross===13.98");
     expect(runtime).toContain("partitionCross===22.82?false:nextWalkZ>=-.28");
-    expect(runtime).toContain("if(distance<10)walkTarget=walkTapCandidate.target;");
+    expect(runtime).toContain("if(floorHit)walkTarget=V3(");
     expect(runtime).toContain("walkTarget=V3(doorHit.point.x,1.72,doorHit.point.z)");
     expect(runtime).not.toContain('data-room="lobby3d"');
     expect(runtime).not.toContain("const doorSpecs=[");

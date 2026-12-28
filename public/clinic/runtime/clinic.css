@@ -119,7 +119,7 @@ header #achievementsBtn{position:absolute;right:7px;top:5px;width:auto;min-width
 html,body{width:100%;height:100%;min-width:320px;min-height:0}
 body{position:relative;display:block;overflow:hidden;height:100vh;height:100dvh;color:var(--paper);background:#161E31;font-family:Tajawal,system-ui,sans-serif}
 #v{position:absolute;inset:0;z-index:0;width:100%;height:100%;min-height:0;overflow:hidden;background:radial-gradient(ellipse at 52% 18%,#3B4E6F 0%,transparent 55%),linear-gradient(145deg,#1E2F4D,#161E31)}
-#v canvas{width:100%;height:100%;display:block;touch-action:manipulation;filter:saturate(1.06) contrast(1.03)}
+#v canvas{width:100%;height:100%;display:block;touch-action:none;filter:saturate(1.06) contrast(1.03)}
 #v::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#0c122040 0%,transparent 24%,transparent 56%,#0c122045 100%)}
 header{position:absolute;z-index:12;top:14px;left:clamp(10px,2vw,24px);right:clamp(10px,2vw,24px);display:block;width:auto;min-height:54px;padding:14px 18px 13px 330px;border:1px solid #C3C2CD38;border-radius:18px;background:#161E31d9;color:#f2f4f8;box-shadow:0 10px 36px #090e1a66;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);text-align:right;font-size:15px;font-weight:700}
 header #snd,header #achievementsBtn{position:absolute;top:6px;left:8px;width:42px;height:42px;min-height:42px;margin:0;padding:0;display:grid;place-items:center;border:1px solid #C3C2CD30;border-radius:13px;background:#3B4E6F44;color:#fff;font-size:17px;box-shadow:none}
@@ -338,7 +338,7 @@ header button:focus-visible,header a:focus-visible{outline:3px solid #e6ad91;out
   width:100%;
   height:100%;
   max-width:100%;
-  touch-action:manipulation;
+  touch-action:none;
   filter:saturate(1.03) contrast(1.01);
 }
 #v::after{display:none}

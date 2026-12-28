@@ -3198,11 +3198,13 @@ function end(){
  updateJourney();
 }
 
-// toys react to touch + subtle camera look-around on drag
+// Drag anywhere on the 3D canvas to orbit the fixed camera; taps still activate scene objects.
 const ray=new T.Raycaster();
-let camDragActive=false,camDragStartX=0,camDragStartY=0,camTargetYaw=0,camTargetPitch=0,camYaw=0,camPitch=0,walkTapCandidate=null;
-R.domElement.onpointerdown=e=>{
- if(camPreset==='roro360'){camDragActive=true;camDragStartX=e.clientX;camDragStartY=e.clientY;R.domElement.setPointerCapture?.(e.pointerId);return;}
+let camDragActive=false,camDragMoved=false,camDragPointerId=null;
+let camDragStartX=0,camDragStartY=0,camDragOriginX=0,camDragOriginY=0;
+let roomOrbitYaw=0,roomOrbitPitch=0,roomOrbitYawCurrent=0,roomOrbitPitchCurrent=0;
+let camTargetYaw=0,camTargetPitch=0,camYaw=0,camPitch=0;
+function handleSceneTap(e){
  const r=R.domElement.getBoundingClientRect();
  ray.setFromCamera(new T.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),C);
  const doorHit=ray.intersectObjects(portalDoors,true)[0];
@@ -3229,54 +3231,62 @@ R.domElement.onpointerdown=e=>{
  const roroHit=roroInteractiveTargets.length?ray.intersectObjects(roroInteractiveTargets,false)[0]:null;
  if(roroHit){
   roroInteractPulse=1.0;mood=Math.min(1,mood+.08);tone(659);
-  if(typeof camPreset!=='undefined'){
-   camPreset='roro';
-   document.querySelectorAll('.cam-btn').forEach(b=>b.classList.toggle('active',b.dataset.cam==='roro'));
-  }
+  camPreset='roro';roomOrbitYaw=roomOrbitPitch=roomOrbitYawCurrent=roomOrbitPitchCurrent=0;
+  document.querySelectorAll('.cam-btn').forEach(b=>b.classList.toggle('active',b.dataset.cam==='roro'));
   showFloatingHeadBubble('roro','د. رورو','أهلاً بكِ! أنا د. رورو، جاهزة نبدأ الجلسة معاً 💙','doctor');
   return;
  }
  if(buildingRoom==='walk'){
   const floorHit=ray.intersectObjects(S.children,true).find(hit=>hit.point&&hit.point.y<.14&&hit.point.y>-.22);
-  if(floorHit){
-   walkTapCandidate={x:e.clientX,y:e.clientY,target:V3(
-    T.MathUtils.clamp(floorHit.point.x,-12.8,23.0),1.72,
-    T.MathUtils.clamp(floorHit.point.z,-3.0,5.35)
-   )};
-  }else walkTapCandidate=null;
+  if(floorHit)walkTarget=V3(
+   T.MathUtils.clamp(floorHit.point.x,-12.8,23.0),1.72,
+   T.MathUtils.clamp(floorHit.point.z,-3.0,5.35)
+  );
  }
- camDragActive=true;camDragStartX=e.clientX;camDragStartY=e.clientY;
+}
+function finishScenePointer(event,cancelled=false){
+ if(!camDragActive)return;
+ if(camDragPointerId!==null&&event.pointerId!==camDragPointerId)return;
+ if(!cancelled&&!camDragMoved&&camPreset!=='roro360')handleSceneTap(event);
+ camDragActive=false;camDragMoved=false;camDragPointerId=null;
+ camTargetYaw=0;camTargetPitch=0;
+}
+R.domElement.onpointerdown=e=>{
+ if(e.pointerType==='mouse'&&e.button!==0)return;
+ if(camDragActive)return;
+ camDragActive=true;camDragMoved=false;camDragPointerId=e.pointerId??null;
+ camDragStartX=camDragOriginX=e.clientX;camDragStartY=camDragOriginY=e.clientY;
+ if(camDragPointerId!==null)R.domElement.setPointerCapture?.(camDragPointerId);
+ e.preventDefault?.();
 };
 window.addEventListener('pointermove',e=>{
  if(!camDragActive){
-  if(roroInteractiveTargets.length){
+  if(e.target===R.domElement&&roroInteractiveTargets.length){
    const r=R.domElement.getBoundingClientRect();
    ray.setFromCamera(new T.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),C);
    R.domElement.style.cursor=ray.intersectObjects(roroInteractiveTargets,false).length?'pointer':'';
   }
   return;
  }
+ if(camDragPointerId!==null&&e.pointerId!==camDragPointerId)return;
+ if(!camDragMoved&&Math.hypot(e.clientX-camDragOriginX,e.clientY-camDragOriginY)<5)return;
+ camDragMoved=true;
+ const dx=e.clientX-camDragStartX,dy=e.clientY-camDragStartY;
+ camDragStartX=e.clientX;camDragStartY=e.clientY;
  if(camPreset==='roro360'){
-  const dx=e.clientX-camDragStartX,dy=e.clientY-camDragStartY;camDragStartX=e.clientX;camDragStartY=e.clientY;
   roroOrbitYaw-=dx*.0075;roroOrbitPitch=T.MathUtils.clamp(roroOrbitPitch+dy*.0045,-.48,.48);return;
  }
  if(buildingRoom==='walk'){
-  const dx=e.clientX-camDragStartX,dy=e.clientY-camDragStartY;
-  camDragStartX=e.clientX;camDragStartY=e.clientY;
-  walkYaw-=dx*.0045;
-  walkPitch=T.MathUtils.clamp(walkPitch-dy*.0032,-.45,.38);
-  return;
+  walkYaw-=dx*.0045;walkPitch=T.MathUtils.clamp(walkPitch-dy*.0032,-.45,.38);return;
  }
- camTargetYaw=T.MathUtils.clamp((e.clientX-camDragStartX)*.0022,-.32,.32);
- camTargetPitch=T.MathUtils.clamp((e.clientY-camDragStartY)*.0014,-.16,.16);
+ // Rotate the view around the current room target without moving the characters or player.
+ roomOrbitYaw-=dx*.0065;
+ roomOrbitPitch=T.MathUtils.clamp(roomOrbitPitch+dy*.0045,-.48,.48);
+ if(e.cancelable)e.preventDefault();
 });
-window.addEventListener('pointerup',event=>{
- if(walkTapCandidate){
-  const distance=Math.hypot(event.clientX-walkTapCandidate.x,event.clientY-walkTapCandidate.y);
-  if(distance<10)walkTarget=walkTapCandidate.target;
- }
- walkTapCandidate=null;camDragActive=false;camTargetYaw=0;camTargetPitch=0;
-});
+window.addEventListener('pointerup',event=>finishScenePointer(event,false));
+window.addEventListener('pointercancel',event=>finishScenePointer(event,true));
+R.domElement.addEventListener('lostpointercapture',event=>finishScenePointer(event,true));
 let enter=1,walk=0,breath=0;const clock=new T.Clock();
 // The clinic now opens directly at reception; the tutorial remains available from the reception menu.
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -3993,6 +4003,7 @@ if(camToggleEl&&camBarEl){
  });
 }
 function enterBuildingRoom(room){
+ roomOrbitYaw=roomOrbitPitch=roomOrbitYawCurrent=roomOrbitPitchCurrent=0;
  const previousRoom=window.__clinicRoom,previousPlayer=H.roro?.root.position.clone(),previousYaw=H.roro?.root.rotation.y||walkYaw;
  if(camPreset==='roro360'&&room!=='office'){camPreset='auto';setRoroInspectionMode(false);}
  if(room!=='speech'){speechModeActive=false;speechCaseSelected=false;speechArticulationZoom=false;speechSetHud(true);}
@@ -4095,11 +4106,12 @@ if(camBarEl){
  camBarEl.querySelectorAll('.cam-btn').forEach(btnEl=>{
   btnEl.onclick=()=>{
    camPreset=btnEl.dataset.cam||'auto';
+   roomOrbitYaw=roomOrbitPitch=roomOrbitYawCurrent=roomOrbitPitchCurrent=0;
    if(camPreset==='roro360'){
     roroOrbitYaw=0;roroOrbitPitch=0;R.domElement.style.touchAction='none';
     if(!['psych','office','speech'].includes(buildingRoom))enterBuildingRoom('office');
     setRoroInspectionMode(true);
-   }else{R.domElement.style.touchAction='manipulation';setRoroInspectionMode(false);}
+   }else{R.domElement.style.touchAction='none';setRoroInspectionMode(false);}
    camBarEl.querySelectorAll('.cam-btn').forEach(x=>x.classList.toggle('active',x===btnEl));
   };
  });
@@ -4308,6 +4320,22 @@ R.setAnimationLoop(()=>{const d=Math.min(clock.getDelta(),.05),t=clock.elapsedTi
  }else if(activeCam==='adult'&&H[adultKey]?.B?.Head){
   const hp=H[adultKey].B.Head.getWorldPosition(V3());
   tCamX=hp.x+.15;tCamY=hp.y+.12;tCamZ=hp.z+2.35;tLookX=hp.x;tLookY=hp.y-.12;tLookZ=hp.z;
+ }
+ if(buildingRoom!=='walk'&&camPreset!=='roro360'&&!window.__pov){
+  const orbitEase=Math.min(d*8,1);
+  roomOrbitYawCurrent+=(roomOrbitYaw-roomOrbitYawCurrent)*orbitEase;
+  roomOrbitPitchCurrent+=(roomOrbitPitch-roomOrbitPitchCurrent)*orbitEase;
+  const orbitTarget=V3(tLookX,tLookY,tLookZ);
+  const orbitOffset=V3(tCamX,tCamY,tCamZ).sub(orbitTarget);
+  const orbitRadius=Math.max(.001,orbitOffset.length());
+  const baseYaw=Math.atan2(orbitOffset.x,orbitOffset.z);
+  const basePitch=Math.asin(T.MathUtils.clamp(orbitOffset.y/orbitRadius,-1,1));
+  const orbitYaw=baseYaw+roomOrbitYawCurrent;
+  const orbitPitch=T.MathUtils.clamp(basePitch+roomOrbitPitchCurrent,-.62,.82);
+  const horizontalRadius=orbitRadius*Math.cos(orbitPitch);
+  tCamX=orbitTarget.x+Math.sin(orbitYaw)*horizontalRadius;
+  tCamY=orbitTarget.y+Math.sin(orbitPitch)*orbitRadius;
+  tCamZ=orbitTarget.z+Math.cos(orbitYaw)*horizontalRadius;
  }
  const camK=1-Math.exp(-d*4.8);
  curCamX+=(tCamX+camYaw*1.4-curCamX)*camK;curCamY+=(tCamY+camPitch*.8-curCamY)*camK;curCamZ+=(tCamZ-curCamZ)*camK;
