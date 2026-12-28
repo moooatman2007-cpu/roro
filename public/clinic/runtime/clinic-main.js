@@ -2163,7 +2163,11 @@ function speechRenderSOAP(){
 function speechRenderLiveDialogue(){
  const item=SPEECH_CASES[speechCaseIndex];if(!item)return;
  screen('حوار إكلينيكي مباشر — '+item.n,'اكتبي توجيهًا أو سؤالًا للطفل، أو بدّلي المخاطب إلى ولي الأمر. يمكن استخدام الميكروفون إذا كان المتصفح يدعمه.');
- speechTurns.slice(-3).forEach(turn=>{bubble('د. رورو',turn.doctor,'doctor');bubble(item.n,turn.patient,'patient')});
+ speechTurns.slice(-3).forEach(turn=>{
+  bubble('د. رورو',turn.clinician_message||turn.doctor||'','doctor');
+  bubble(turn.role==='caregiver'?'ولي الأمر':item.n,turn.character_response||turn.patient||'','patient');
+  if(turn.live===false)bubble('حالة المحرك','الرد السابق من الوضع الاحتياطي المحلي، وليس من Groq.','context');
+ });
  const box=document.createElement('div');box.className='dialogue-box';
  const label=document.createElement('label');label.textContent='تحدثي أو اكتبي توجيهك أو سؤالك للحالة أو ولي الأمر:';
  const area=document.createElement('textarea');area.rows=3;area.placeholder='مثال: بص يا سليم، فين العربية؟ أو نلعب ببطاقات التسمية…';
