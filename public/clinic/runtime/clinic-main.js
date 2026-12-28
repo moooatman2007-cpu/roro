@@ -3361,38 +3361,21 @@ function poseRoroHandToDesk(B,side,target){
  upper.updateWorldMatrix(true,true);elbow.updateWorldMatrix(true,true);hand.updateWorldMatrix(true,true);
  const shoulder=upper.getWorldPosition(V3()),elbowStart=elbow.getWorldPosition(V3()),handStart=hand.getWorldPosition(V3());
  const upperLength=shoulder.distanceTo(elbowStart),forearmLength=elbowStart.distanceTo(handStart);
+ const sideOut=Math.sign(shoulder.x-rootCenterX(B))||(side==='L'?1:-1);
+ // Seated hands rest by her sides, below the desk top, so they stay out of view.
+ target=V3(shoulder.x+sideOut*.16,shoulder.y-.78,shoulder.z+.06);
  let direction=target.clone().sub(shoulder);
  let distance=T.MathUtils.clamp(direction.length(),Math.abs(upperLength-forearmLength)+.015,upperLength+forearmLength-.018);
  direction.normalize();
  const end=shoulder.clone().addScaledVector(direction,distance);
  const along=(upperLength*upperLength-forearmLength*forearmLength+distance*distance)/(2*distance);
  const height=Math.sqrt(Math.max(.0001,upperLength*upperLength-along*along));
- const sideOut=Math.sign(shoulder.x-rootCenterX(B))||(side==='L'?1:-1);
- let normal=V3(sideOut,-.35,0);
+ let normal=V3(sideOut*.3,0,-1);
  normal.addScaledVector(direction,-normal.dot(direction)).normalize();
  if(normal.lengthSq()<.1)normal=V3(0,0,1).cross(direction).normalize();
  const elbowTarget=shoulder.clone().addScaledVector(direction,along).addScaledVector(normal,height*.76);
  aim(upper,elbow,elbowTarget.sub(shoulder));
  aim(elbow,hand,end.sub(elbow.getWorldPosition(V3())));
- // Lay the hand on the desk: fingers forward and slightly inward, palm turned down.
- hand.updateWorldMatrix(true,true);
- const axes=roroHandAxes(hand,side);
- if(!axes)return;
- const flat=V3(-sideOut*.16,-.09,1).normalize();
- const down=V3(sideOut*.12,-1,0);down.addScaledVector(flat,-down.dot(flat)).normalize();
- const basis=(f,n)=>new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(f,n,f.clone().cross(n)));
- const world=basis(flat,down).multiply(basis(axes.finger,axes.palm).invert());
- hand.quaternion.copy(WQ(hand.parent).invert().multiply(world));
- // Lay the fingers out along the desk, each keeping its own direction with a soft natural bend.
- hand.updateWorldMatrix(true,true);
- for(const base of hand.children.filter(o=>/^roro_finger_.*_a$/.test(o.name))){
-  const middle=base.children[0],tip=middle.children[0];
-  for(const joint of[base,middle]){if(!joint.userData.restQ)joint.userData.restQ=joint.quaternion.clone();joint.quaternion.copy(joint.userData.restQ);}
-  base.updateWorldMatrix(true,true);
-  const along=tip.getWorldPosition(V3()).sub(base.getWorldPosition(V3()));along.y=0;along.normalize();
-  aim(base,middle,along.clone().setY(-.06));
-  aim(middle,tip,along.clone().setY(-.2));
- }
 }
 function rootCenterX(B){return B.Pelvis.getWorldPosition(V3()).x;}
 function cloneSkinnedCharacter(source){
