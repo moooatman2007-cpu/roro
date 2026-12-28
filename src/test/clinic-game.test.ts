@@ -106,6 +106,8 @@ describe("Roro clinic learning game", () => {
     expect(edge).toContain("case_context والذكريات والسجل السابق لردود الشخصية نفسها");
     expect(edge).toContain("evidence_quotes");
     expect(edge).toContain("evidenceSource.includes(quote.trim())");
+    expect(edge).toContain('record.grounding_status !== "evidence_found"');
+    expect(runtime).toContain("turn.groundingStatus||'not_checked'");
     expect(edge).toContain("insufficient_evidence");
     expect(edge).toContain("مش عارف/ة يا دكتورة، المعلومة دي مش واضحة");
     expect(edge).toContain('character_reply: grounded ? asText("character_reply", 420) : safeUnknownReply');
