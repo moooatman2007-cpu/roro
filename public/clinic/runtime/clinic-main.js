@@ -4322,20 +4322,22 @@ R.setAnimationLoop(()=>{const d=Math.min(clock.getDelta(),.05),t=clock.elapsedTi
   tCamX=hp.x+.15;tCamY=hp.y+.12;tCamZ=hp.z+2.35;tLookX=hp.x;tLookY=hp.y-.12;tLookZ=hp.z;
  }
  if(buildingRoom!=='walk'&&camPreset!=='roro360'&&!window.__pov){
-  const orbitEase=Math.min(d*8,1);
-  roomOrbitYawCurrent+=(roomOrbitYaw-roomOrbitYawCurrent)*orbitEase;
-  roomOrbitPitchCurrent+=(roomOrbitPitch-roomOrbitPitchCurrent)*orbitEase;
-  const orbitTarget=V3(tLookX,tLookY,tLookZ);
-  const orbitOffset=V3(tCamX,tCamY,tCamZ).sub(orbitTarget);
-  const orbitRadius=Math.max(.001,orbitOffset.length());
-  const baseYaw=Math.atan2(orbitOffset.x,orbitOffset.z);
-  const basePitch=Math.asin(T.MathUtils.clamp(orbitOffset.y/orbitRadius,-1,1));
-  const orbitYaw=baseYaw+roomOrbitYawCurrent;
-  const orbitPitch=T.MathUtils.clamp(basePitch+roomOrbitPitchCurrent,-.62,.82);
-  const horizontalRadius=orbitRadius*Math.cos(orbitPitch);
-  tCamX=orbitTarget.x+Math.sin(orbitYaw)*horizontalRadius;
-  tCamY=orbitTarget.y+Math.sin(orbitPitch)*orbitRadius;
-  tCamZ=orbitTarget.z+Math.cos(orbitYaw)*horizontalRadius;
+  const lookEase=Math.min(d*8,1);
+  roomOrbitYawCurrent+=(roomOrbitYaw-roomOrbitYawCurrent)*lookEase;
+  roomOrbitPitchCurrent+=(roomOrbitPitch-roomOrbitPitchCurrent)*lookEase;
+  // Keep the camera at its selected room position. Rotate only its viewing direction,
+  // so dragging can look directly at the walls without the camera entering the walls.
+  const viewOrigin=V3(tCamX,tCamY,tCamZ);
+  const viewDirection=V3(tLookX-tCamX,tLookY-tCamY,tLookZ-tCamZ);
+  const viewDistance=Math.max(.001,viewDirection.length());
+  const baseYaw=Math.atan2(viewDirection.x,viewDirection.z);
+  const basePitch=Math.asin(T.MathUtils.clamp(viewDirection.y/viewDistance,-1,1));
+  const viewYaw=baseYaw+roomOrbitYawCurrent;
+  const viewPitch=T.MathUtils.clamp(basePitch+roomOrbitPitchCurrent,-1.18,1.18);
+  const horizontalViewDistance=viewDistance*Math.cos(viewPitch);
+  tLookX=viewOrigin.x+Math.sin(viewYaw)*horizontalViewDistance;
+  tLookY=viewOrigin.y+Math.sin(viewPitch)*viewDistance;
+  tLookZ=viewOrigin.z+Math.cos(viewYaw)*horizontalViewDistance;
  }
  const camK=1-Math.exp(-d*4.8);
  curCamX+=(tCamX+camYaw*1.4-curCamX)*camK;curCamY+=(tCamY+camPitch*.8-curCamY)*camK;curCamZ+=(tCamZ-curCamZ)*camK;
