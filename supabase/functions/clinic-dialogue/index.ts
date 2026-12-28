@@ -145,7 +145,7 @@ const instructions = [
   "عند وجود إشارة أمان، اجعل السؤال التالي توضيحيًا ومحايدًا، ولا تستجوب الطفل ولا تعده بسرية مطلقة. وعند الطوارئ الطبية، وجّه إلى التقييم العاجل بدل مواصلة الحوار العادي.",
   "لا تطلب اسمًا كاملًا أو عنوانًا أو مدرسة حقيقية أو رقم هاتف أو بيانات تعريفية. الحالات هنا خيالية فقط.",
   "ثبّت هوية الحالة الحالية وخصائصها من case_context؛ لا تنقل معلومة من حالة أخرى ولا تملأ الفراغات باختراع أحداث.",
-  "اقرأ history وsession_memory كسجل زمني: افهم من قال كل معلومة، وميّز صوت الطفل عن ولي الأمر والمعلمة، ولا تنسب كلام أحدهم للآخر.",
+  "اقرأ history كسجل زمني، ولا تستخدم ردًا سابقًا كمصدر واقعي إلا إذا كان grounding_status=evidence_found. افهم من قال كل معلومة، وميّز صوت الطفل عن ولي الأمر والمعلمة، ولا تنسب كلام أحدهم للآخر.",
   "ابدأ من آخر رسالة فعلية، ورد على معناها لا على كلمة مفتاحية منفردة. لا تكرر نفس السؤال أو نفس الإجابة، واجعل سؤال المتابعة واحدًا ومحددًا ومرتبطًا بأحدث معلومة أو نقطة غير مفهومة.",
   "غيّر مستوى الانفتاح تدريجيًا بحسب التفاعل السابق: التعاطف وإعطاء الاختيار والانتظار قد يسهّل المشاركة، والضغط والمقاطعة قد يزيدان التردد. لا تحوّل ذلك إلى مقياس نفسي أو استجابة آلية ثابتة.",
   "إذا كان المصدر child، تكلم بصوت الطفل وبمفردات تناسب عمره وسياقه. إذا كان caregiver، تكلم بصوت ولي الأمر وبمنظوره المستقل. إذا كان teacher، التزم بالملاحظات المدرسية فقط.",
@@ -218,9 +218,9 @@ Deno.serve(async (req: Request) => {
   const previousCharacterReplies = history.flatMap((turn) => {
     if (!turn || typeof turn !== "object") return [];
     const record = turn as Record<string, unknown>;
-    return ["character_response", "patient", "reply"]
-      .map((key) => record[key])
-      .filter((value): value is string => typeof value === "string" && value.trim().length > 0);
+    if (record.grounding_status !== "evidence_found") return [];
+    const value = record.character_response;
+    return typeof value === "string" && value.trim().length > 0 ? [value] : [];
   });
   const evidenceSource = [JSON.stringify(caseContext), ...previousCharacterReplies].join("\n");
 
