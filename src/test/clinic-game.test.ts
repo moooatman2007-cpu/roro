@@ -97,9 +97,19 @@ describe("Roro clinic learning game", () => {
     expect(runtime).toContain("لا يمكن تشخيص طفل من مشهد قصير");
   });
 
-  it("opens with the guided tutorial and responsive dialogue console", () => {
+  it("opens directly at reception and keeps the mobile scene controls uncluttered", () => {
     expect(runtime).toContain("ابدئي بحالة");
     expect(runtime).toContain("لاحظي واختاري");
+    expect(runtime).toContain("let buildingRoom='lobby3d';window.__clinicRoom='lobby3d'");
+    expect(runtime).toContain("else requestAnimationFrame(()=>lobby())");
+    expect(runtime).toContain("screen('🏛️ استقبال مركز د. رورو — اختاري الحالة'");
+    expect(runtime).not.toContain("intro();");
+    expect(shell).toContain('id="camToggle"');
+    expect(styles).toContain("#v #camBar.is-open{display:flex!important}");
+    expect(styles).toContain("#v #streetStart{display:none!important}");
+    expect(styles).toContain("grid-template-rows:56px minmax(0,48dvh) minmax(0,1fr)");
+    expect(runtime).toContain("clinicGameProfileV1");
+    expect(runtime).toContain("localStorage.setItem('clinic3'");
     expect(runtime).toContain("كمّلي الرحلة");
     expect(styles).toContain("#ui{position:absolute;z-index:10;");
     expect(styles).toContain("choice-arrive");
@@ -232,7 +242,7 @@ describe("Roro clinic learning game", () => {
   });
 
   it("keeps reception, therapy, office and speech in one continuous walkable building", () => {
-    expect(runtime).toContain("let buildingRoom='psych';window.__clinicRoom='psych';");
+    expect(runtime).toContain("let buildingRoom='lobby3d';window.__clinicRoom='lobby3d';");
     expect(runtime).toContain("Street-facing reception facade with a real double-glass main entrance.");
     expect(runtime).toContain("One continuous circulation spine links all three wings without scene swaps.");
     expect(runtime).toContain("Keep one physical building; let the camera travel to the selected room anchor.");
