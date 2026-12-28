@@ -6,7 +6,7 @@ const cases = [
     hello: 'صباح الخير يا دكتورة. أنا قلقانة على سليم، بيتكلم أقل من أصحابه.',
     rules: [
       [/كلم|جمل|بيتكلم/, '…عربية. (بيشاور)', 'أول كلمة قالها وعنده سنة ونص، ولسه بيقول كلمتين بالعافية.', 'الكلام'],
-      [/سمع|ودن|اسمه/, 'هه؟ (بيبص ناحيتك)', 'بيرد على اسمه، بس عمرنا ما عملنا له كشف سمع.', 'السمع'],
+      [/سمع|ودن/, 'هه؟ (بيبص ناحيتك)', 'بيرد على اسمه، بس عمرنا ما عملنا له كشف سمع.', 'السمع'],
       [/تعليمات|بيفهم|هات/, '(بيجيب الكورة)', 'أيوه، لو قلتله هات الكورة بيجيبها.', 'الفهم'],
       [/حضانة|صحاب|أصحاب|اصحاب/, 'بلعب لوحدي.', 'المُدرّسة بتقول إنه بيلعب لوحده كتير.', 'الحضانة'],
       [/البيت|موبايل|شاشة|تلفزيون|تليفزيون/, 'كرتون!', 'بصراحة بيقعد على الموبايل وقت طويل.', 'البيت'],
@@ -53,11 +53,12 @@ body.pov #v{position:fixed!important;inset:0!important;width:100vw!important;hei
 document.head.append(css);
 
 const el = (tag, props = {}, ...kids) => { const node = Object.assign(document.createElement(tag), props); node.append(...kids); return node; };
-let panel, log, target, covered, turns, busy;
+let panel, log, target, covered, turns, busy, activeInput, speakerButtons = [], retryControl;
+let speakerMemory = { child: [], caregiver: [] };
 
 function say(who, text) {
   log.append(el('p', { className: 'line', textContent: `${who}: ${text}` }));
-  while (log.children.length > 3) log.firstChild.remove();
+  while (log.children.length > 8) log.firstChild.remove();
 }
 function speak(text, child) {
   const voice = window.speechSynthesis?.getVoices().find(v => v.lang.startsWith('ar'));
@@ -67,35 +68,132 @@ function speak(text, child) {
 }
 async function liveReply(message) {
   const live = window.__clinicLive;
-  if (!live) return null;
+  if (!live) throw new Error('إعداد الاتصال بخدمة المحادثة غير موجود.');
+  let response;
   try {
-    const response = await fetch(live.url, {
+    response = await fetch(live.url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', apikey: live.key },
-      signal: AbortSignal.timeout(9000),
+      signal: AbortSignal.timeout(32000),
+      cache: 'no-store',
       body: JSON.stringify({
         clinic_type: current.clinic,
-        source: target, user_message: message, history: turns.slice(-12), memory: {},
-        case_context: { name: current.name, age: current.age, reason: current.reason, story: current.story, current_stage: 'المقابلة الأولى', stage_intro: '', stage_prompt: '', stage_domain: current.clinic === 'speech' ? 'language' : 'emotion', case_storyline: '' },
+        source: target,
+        user_message: message,
+        history: turns.slice(-12),
+        memory: {
+          child_memory: speakerMemory.child.slice(-8),
+          caregiver_memory: speakerMemory.caregiver.slice(-8),
+        },
+        case_context: {
+          name: current.name,
+          age: current.age,
+          reason: current.reason,
+          story: current.story,
+          current_stage: 'المقابلة الأولى',
+          stage_intro: '',
+          stage_prompt: '',
+          stage_domain: current.clinic === 'speech' ? 'language' : 'emotion',
+          case_storyline: '',
+        },
       }),
     });
-    const data = await response.json();
-    return response.ok && data.character_reply ? data : null;
-  } catch { return null; }
+  } catch (error) {
+    if (error?.name === 'TimeoutError') throw new Error('انتهت مهلة انتظار رد Groq. احتفظت بسؤالك؛ اضغطي إعادة المحاولة.');
+    throw new Error('تعذر الاتصال بخادم المحادثة. احتفظت بسؤالك؛ اضغطي إعادة المحاولة.');
+  }
+
+  let data = {};
+  try { data = await response.json(); } catch { /* checked below */ }
+  if (!response.ok) {
+    const code = String(data?.code || '');
+    if (code === 'missing_groq_key') throw new Error('مفتاح GROQ_API_KEY غير موجود في أسرار Supabase.');
+    if (code === 'rate_limiter_unavailable') throw new Error('خدمة تحديد الطلبات في Supabase غير متاحة.');
+    if (code === 'invalid_public_key' || code === 'origin_not_allowed') throw new Error('تم رفض الاتصال بإعدادات الوصول.');
+    if (code === 'provider_rate_limited' || response.status === 429) throw new Error('Groq وصل للحد المؤقت للطلبات. حاولي مرة أخرى بعد قليل.');
+    if (code === 'provider_request_failed') throw new Error('Groq رفض الطلب. راجعي إعداد النموذج ومفتاح API.');
+    if (code === 'model_unavailable') throw new Error('Groq غير متاح الآن أو انتهت مهلة الاتصال.');
+    throw new Error('فشل الاتصال (HTTP ' + response.status + ', ' + (code || 'unknown') + ').');
+  }
+  if (!data?.character_reply || !data?.next_question || data?.response_source !== 'groq') {
+    throw new Error('وصل رد غير مكتمل أو غير موثّق من Groq. لم أستبدله برد جاهز.');
+  }
+  return data;
 }
-async function ask(message) {
-  if (busy || !message) return;
+function updateSpeakerButtons() {
+  speakerButtons.forEach((button, index) => {
+    const value = index === 0 ? 'caregiver' : 'child';
+    button.ariaPressed = String(value === target);
+  });
+}
+function offerRetry(message, error) {
+  if (retryControl?.isConnected) retryControl.remove();
+  const row = el('div', { className: 'row' });
+  const retry = el('button', {
+    type: 'button',
+    textContent: 'إعادة المحاولة',
+    onclick: () => { row.remove(); retryControl = null; ask(message, true); },
+  });
+  row.append(el('span', { className: 'line', textContent: 'لم يصل رد حي من Groq، لذلك لم أسجل ردًا بديلًا: ' + error }), retry);
+  log.append(row);
+  retryControl = row;
+}
+async function ask(message, isRetry = false) {
+  if (busy || !message) return false;
   busy = true;
-  say('إنتِ', message);
-  const match = current.rules.find(([pattern]) => pattern.test(message));
-  if (match) covered.add(match[3]);
-  const child = target === 'child';
-  const live = await liveReply(message);
-  const reply = live?.character_reply
-    ?? (match ? match[child ? 1 : 2] : child ? '(بيبص لمامته)' : 'مش فاهمة قصدك قوي، ممكن تسأليني بطريقة تانية؟');
-  turns.push({ role: target, stage: 'المقابلة الأولى', clinician_message: message, character_response: reply, topic: match?.[3] ?? 'general' });
-  if (document.body.classList.contains('pov')) { window.__speaking = { who: child ? 'child' : 'caregiver', until: performance.now() + 1200 + reply.length * 60 }; say(child ? current.name : 'الأم', live?.body_language ? `${reply} (${live.body_language})` : reply); speak(reply, child); }
-  busy = false;
+  if (!isRetry) say('إنتِ', message);
+  else if (retryControl?.isConnected) { retryControl.remove(); retryControl = null; }
+
+  const askedSource = target;
+  const child = askedSource === 'child';
+  const waiting = el('p', { className: 'line', textContent: 'الشخصية بتفكر وبترد…' });
+  log.append(waiting);
+  try {
+    const live = await liveReply(message);
+    waiting.remove();
+    const reply = live.character_reply;
+    const replyLabel = askedSource === 'teacher' ? 'المعلمة' : child ? current.name : 'الأم';
+    if (live.grounding_status === 'evidence_found') {
+      const match = current.rules.find(([pattern]) => pattern.test(message));
+      if (match) covered.add(match[3]);
+    }
+    turns.push({
+      role: askedSource,
+      stage: 'المقابلة الأولى',
+      clinician_message: message,
+      character_response: reply,
+      topic: live.topic || 'general',
+      grounding_status: live.grounding_status || 'not_applicable',
+      reply_kind: live.reply_kind || 'uncertain',
+      next_source: live.next_source || askedSource,
+    });
+    if (live.memory_update && live.grounding_status === 'evidence_found') {
+      speakerMemory[askedSource === 'child' ? 'child' : 'caregiver'].push(live.memory_update);
+    }
+    window.__speaking = {
+      who: child ? 'child' : 'caregiver',
+      until: performance.now() + 1200 + reply.length * 60,
+    };
+    say(replyLabel, live.body_language ? reply + ' (' + live.body_language + ')' : reply);
+    speak(reply, child);
+    say('متابعة مقترحة', live.next_question);
+
+    target = live.next_source === 'child' ? 'child' : 'caregiver';
+    updateSpeakerButtons();
+    if (target !== askedSource) {
+      say('توجيه الحوار', target === 'child'
+        ? 'دلوقتي تقدري توجهي سؤال جديد لسليم.'
+        : 'دلوقتي الأفضل نكمل مع الأم بدل تكرار السؤال على الطفل.');
+    }
+    if (activeInput && activeInput.value.trim() === message) activeInput.value = '';
+    return true;
+  } catch (error) {
+    waiting.remove();
+    offerRetry(message, error?.message || 'تعذر الاتصال.');
+    return false;
+  } finally {
+    busy = false;
+  }
 }
 function finish() {
   const all = current.rules.map(rule => rule[3]);
@@ -134,17 +232,34 @@ function enter(chosen) {
   current = chosen;
   window.__sessionKid = current.kid;
   document.querySelector('[data-room="psych"]')?.click();
-  target = 'caregiver'; covered = new Set(); turns = []; busy = false;
+  target = 'caregiver';
+  covered = new Set();
+  turns = [];
+  busy = false;
+  speakerMemory = { child: [], caregiver: [] };
+  speakerButtons = [];
+  retryControl = null;
   log = el('div', { ariaLive: 'polite' });
-  const input = el('input', { placeholder: 'اكتبي سؤالك…', ariaLabel: 'سؤالك', enterKeyHint: 'send' });
-  const send = () => { const text = input.value.trim(); if (!busy && text) { input.value = ''; ask(text); } };
-  input.onkeydown = event => { if (event.key === 'Enter') send(); };
-  const who = [['caregiver', 'أكلم الأم'], ['child', 'أكلم سليم']].map(([value, label]) =>
-    el('button', { type: 'button', textContent: label.replace('سليم', current.name), ariaPressed: String(value === target) }));
-  who.forEach((button, index) => { button.onclick = () => { target = index ? 'child' : 'caregiver'; who.forEach(b => { b.ariaPressed = String(b === button); }); }; });
+  activeInput = el('input', { placeholder: 'اكتبي سؤالك…', ariaLabel: 'سؤالك', enterKeyHint: 'send' });
+  const send = () => {
+    const text = activeInput.value.trim();
+    if (!busy && text) ask(text);
+  };
+  activeInput.onkeydown = event => { if (event.key === 'Enter') send(); };
+  const who = [
+    el('button', { type: 'button', textContent: 'أكلم الأم', ariaPressed: 'true' }),
+    el('button', { type: 'button', textContent: 'أكلم ' + current.name, ariaPressed: 'false' }),
+  ];
+  speakerButtons = who;
+  who.forEach((button, index) => {
+    button.onclick = () => {
+      target = index === 0 ? 'caregiver' : 'child';
+      updateSpeakerButtons();
+    };
+  });
   panel = el('section', { id: 'pov' }, log,
     el('div', { className: 'row' }, ...who, el('button', { type: 'button', textContent: 'إنهاء الجلسة', onclick: finish })),
-    el('div', { className: 'row' }, input, el('button', { type: 'button', textContent: 'اسألي', onclick: send })));
+    el('div', { className: 'row' }, activeInput, el('button', { type: 'button', textContent: 'اسألي', onclick: send })));
   window.__pov = true;
   document.body.classList.add('pov');
   document.body.append(panel);
