@@ -241,7 +241,7 @@ describe("Roro clinic learning game", () => {
   });
 
   it("keeps reception, therapy, office and speech in one continuous walkable building", () => {
-    expect(runtime).toContain("let buildingRoom='psych';window.__clinicRoom='psych';");
+    expect(runtime).toContain("let buildingRoom='lobby3d';window.__clinicRoom='lobby3d';");
     expect(runtime).toContain("Street-facing reception facade with a real double-glass main entrance.");
     expect(runtime).toContain("One continuous circulation spine links all three wings without scene swaps.");
     expect(runtime).toContain("Keep one physical building; let the camera travel to the selected room anchor.");
