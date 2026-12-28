@@ -1,6 +1,7 @@
 import * as T from 'three';
 import { createCinematicClinic } from './clinic-cinematic.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {surfaceTexture,studioEnvironment,createPipeline} from './realism.js';
 try {
 const CLINIC_ASSET_BASE=new URL('assets/',document.baseURI).href;
 const PHOTO=new URL('roro_avatar_cutout.png',CLINIC_ASSET_BASE).href;
@@ -29,7 +30,7 @@ const v=document.getElementById('v'),R=new T.WebGLRenderer({
 });
 document.body.dataset.clinicRenderMode='webgl';
 R.domElement.setAttribute('aria-label','مشهد العيادة ثلاثي الأبعاد');
-R.setPixelRatio(Math.min(devicePixelRatio,mobileGraphics?2:1.65));R.shadowMap.enabled=!mobileGraphics;R.shadowMap.type=T.PCFSoftShadowMap;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.02;R.outputColorSpace=T.SRGBColorSpace;v.append(R.domElement);
+R.setPixelRatio(Math.min(devicePixelRatio,mobileGraphics?2:1.65));R.shadowMap.enabled=!mobileGraphics;R.shadowMap.type=T.PCFSoftShadowMap;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.04;R.outputColorSpace=T.SRGBColorSpace;v.append(R.domElement);
 const S=new T.Scene();window.__clinicScene=S;let cinematicClinic=null;S.background=new T.Color('#d9d4c8');S.fog=new T.Fog('#d9d4c8',34,68);const C=new T.PerspectiveCamera(40,1,.1,60);
 const resizeClinicScene=()=>{
  const w=Math.max(1,v.clientWidth),h=Math.max(1,v.clientHeight);
@@ -41,21 +42,15 @@ R.domElement.addEventListener('webglcontextlost',event=>{
  event.preventDefault();window.__clinicShow3DError(new Error('فقد المتصفح اتصال WebGL. أعيدي تحميل الصفحة لاستعادة المشهد.'));
 });
 R.domElement.addEventListener('webglcontextrestored',()=>location.reload());
-S.add(new T.HemisphereLight('#f4f1ec','#54483d',1.05));
-const L=new T.DirectionalLight('#ffead0',2.45);L.position.set(-2.5,4.7,5.5);L.castShadow=!mobileGraphics;L.shadow.mapSize.set(2048,2048);L.shadow.camera.left=-7;L.shadow.camera.right=7;L.shadow.camera.top=7;L.shadow.camera.bottom=-7;L.shadow.bias=-.00018;L.shadow.normalBias=.025;L.shadow.radius=4;S.add(L);
-const fillLight=new T.DirectionalLight('#dbe2ea',.7);fillLight.position.set(4.2,3.4,-1.8);S.add(fillLight);
+S.add(new T.HemisphereLight('#f4f1ec','#54483d',.55));
+const L=new T.DirectionalLight('#ffe6c6',2.6);L.position.set(-2.5,4.7,5.5);L.castShadow=!mobileGraphics;L.shadow.mapSize.set(2048,2048);L.shadow.camera.left=-7;L.shadow.camera.right=7;L.shadow.camera.top=7;L.shadow.camera.bottom=-7;L.shadow.bias=-.00018;L.shadow.normalBias=.025;L.shadow.radius=4;S.add(L);
+const fillLight=new T.DirectionalLight('#dbe2ea',.45);fillLight.position.set(4.2,3.4,-1.8);S.add(fillLight);
 const rimLight=new T.DirectionalLight('#c3cede',.35);rimLight.position.set(0,3.8,-4.5);S.add(rimLight);
 const windowLight=new T.PointLight('#e2edff',1.65,12,1.6);windowLight.position.set(2.5,3,-2.5);S.add(windowLight);
 const warmLight=new T.PointLight('#ffe0b5',1.15,14,1.6);warmLight.position.set(-.3,3.5,.2);S.add(warmLight);
-const faceFill=new T.DirectionalLight('#fff2e6',.65);faceFill.position.set(-.4,1.8,3.6);S.add(faceFill);
-try{
- const pmrem=new T.PMREMGenerator(R),envScene=new T.Scene();
- envScene.background=new T.Color('#aeb6c4');
- envScene.add(new T.HemisphereLight('#fff6eb','#2f384a',1.4));
- S.environment=pmrem.fromScene(envScene,.04).texture;
- S.environmentIntensity=.55;
- pmrem.dispose();
-}catch(_){}
+const faceFill=new T.DirectionalLight('#fff2e6',.5);faceFill.position.set(-.4,1.8,3.6);S.add(faceFill);
+try{S.environment=studioEnvironment(R);S.environmentIntensity=.5;}catch(error){console.warn('Reflection environment unavailable:',error)}
+const pipeline=createPipeline(R,S,C,L,{lowPower:mobileGraphics});
 const ball=new T.SphereGeometry(1,40,28),box=new T.BoxGeometry(1,1,1);
 const matCache=new Map();
 function mat(color,rough=.78,metal=0){const key=color+'|'+rough+'|'+metal;if(!matCache.has(key))matCache.set(key,new T.MeshStandardMaterial({color,roughness:rough,metalness:metal}));return matCache.get(key)}
@@ -75,37 +70,8 @@ function roundedPanel(p,w,h,depth,c,x,y,z,r=.07,material=null){
  const g=new T.ExtrudeGeometry(sh,{depth,steps:1,bevelEnabled:true,bevelSegments:3,bevelSize:Math.min(.025,a*.35),bevelThickness:Math.min(.025,depth*.2),curveSegments:5});g.computeVertexNormals();
  const m=new T.Mesh(g,material||mat(c,.76));m.position.set(x,y,z-depth/2);m.castShadow=true;m.receiveShadow=true;p.add(m);return m;
 }
-function texCanvas(kind){
- const c=document.createElement('canvas');c.width=512;c.height=512;const g=c.getContext('2d');
- if(kind==='wood'){
-  g.fillStyle='#b99a73';g.fillRect(0,0,512,512);
-  for(let i=0;i<150;i++){const y=(i*47)%512;g.strokeStyle=i%4===0?'rgba(74,51,35,.12)':'rgba(255,248,228,.18)';g.lineWidth=i%5===0?2:1;g.beginPath();g.moveTo(0,y);for(let x=0;x<=512;x+=32)g.lineTo(x,y+Math.sin((x+i*13)*.025)*2.4);g.stroke()}
-  for(let i=0;i<14;i++){g.strokeStyle='rgba(74,51,35,.10)';g.beginPath();g.ellipse((i*71)%512,(i*97)%512,18+(i%4)*8,3,0,0,Math.PI*2);g.stroke()}
- }else if(kind==='fabric'){
-  g.fillStyle='#c4c3c5';g.fillRect(0,0,512,512);
-  for(let y=0;y<512;y+=4){g.fillStyle='rgba(255,255,255,.075)';g.fillRect(0,y,512,1)}
-  for(let x=0;x<512;x+=4){g.fillStyle='rgba(35,40,54,.055)';g.fillRect(x,0,1,512)}
- }else{
-  // Warm limewash with gentle tonal movement and fine mineral grain.
-  g.fillStyle='#eee6d9';g.fillRect(0,0,512,512);
-  for(let i=0;i<44;i++){
-   const x=(i*97)%512,y=(i*163)%512,w=42+(i*17)%110,h=22+(i*29)%78;
-   const patch=g.createRadialGradient(x,y,2,x,y,Math.max(w,h));
-   patch.addColorStop(0,i%2?'rgba(255,252,243,.13)':'rgba(163,139,111,.045)');patch.addColorStop(1,'rgba(255,255,255,0)');
-   g.fillStyle=patch;g.fillRect(x-w,y-h,w*2,h*2);
-  }
-  for(let i=0;i<3200;i++){
-   const x=(i*73)%512,y=(i*139)%512,a=.018+(i%6)*.007;
-   g.fillStyle='rgba(91,72,53,'+a+')';g.fillRect(x,y,1+(i%3),1+(i%2));
-  }
-  for(let y=0;y<512;y+=8){
-   g.strokeStyle='rgba(255,255,255,.10)';g.lineWidth=1;
-   g.beginPath();g.moveTo(0,y);g.lineTo(512,y+Math.sin(y*.04)*1.8);g.stroke();
-  }
- }
- const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy());return t;
-}
-const woodTex=texCanvas('wood'),fabricTex=texCanvas('fabric'),plasterTex=texCanvas('plaster');
+const woodTex=surfaceTexture('wood',R),fabricTex=surfaceTexture('fabric',R,2),plasterTex=surfaceTexture('plaster',R,3);
+const plankTextures=[11,12,13,14,15].map(seed=>surfaceTexture('wood',R,seed));
 const wood=new T.MeshStandardMaterial({color:'#a98863',map:woodTex,bumpMap:woodTex,bumpScale:.018,roughness:.58,metalness:.025});
 const floorBase=new T.MeshStandardMaterial({color:'#ad8b65',map:woodTex,bumpMap:woodTex,bumpScale:.014,roughness:.62,metalness:.015});
 const wallMat=new T.MeshStandardMaterial({color:'#e4e0d9',map:plasterTex,bumpMap:plasterTex,bumpScale:.025,roughness:.94});
@@ -144,7 +110,7 @@ const roomCeiling=add(S,box,'#c3c2cd',0,5.12,0,9,.18,7.05,mat('#d2d4dc',.9));roo
 for(const hx of[-2.8,-1.8,-.8,.2,1.1])for(const hy of[1.65,2.15]){add(S,new T.CylinderGeometry(.016,.016,.02,10),'#6a707a',hx,hy,-3.37,1,1,1,mat('#6a707a',.9)).rotation.x=Math.PI/2}
 // Warm dark walnut hardwood floor with realistic plank variation and satin sheen.
 add(S,box,'#ad8b65',0,-.13,0,9,.22,7.05,floorBase);
-const plankGeo=new T.BoxGeometry(2.98,.035,.292),plankGeoShort=new T.BoxGeometry(1.48,.035,.292),plankMats=['#b18a61','#a78058','#be976d','#9f774f','#b58e65'].map(c=>new T.MeshStandardMaterial({color:c,map:woodTex,bumpMap:woodTex,bumpScale:.016,roughness:.58,metalness:.015}));
+const plankGeo=new T.BoxGeometry(2.98,.035,.292),plankGeoShort=new T.BoxGeometry(1.48,.035,.292),plankMats=['#b18a61','#a78058','#be976d','#9f774f','#b58e65'].map((c,i)=>new T.MeshStandardMaterial({color:c,map:plankTextures[i],bumpMap:plankTextures[i],bumpScale:.012,roughness:.42,metalness:0}));
 for(let row=0;row<23;row++){const z=-3.35+row*.305,segments=row%2===0?[[-3,plankGeo],[0,plankGeo],[3,plankGeo]]:[[-3.75,plankGeoShort],[-1.5,plankGeo],[1.5,plankGeo],[3.75,plankGeoShort]];for(let j=0;j<segments.length;j++){const m=new T.Mesh(segments[j][1],plankMats[(row+j*2)%plankMats.length]);m.position.set(segments[j][0],-.012,z);m.castShadow=false;m.receiveShadow=true;S.add(m)}}
 for(let z=-3.28;z<=3.3;z+=.305)add(S,box,'#75563f',0,.006,z,8.98,.008,.012,mat('#53484b',.96));
 // Skirting, framed lower wall panels and restrained architectural moulding.
@@ -575,7 +541,7 @@ add(speechGroup,box,'#654936',0,.13,-3.31,9.4,.2,.14,darkWood);
 add(speechGroup,box,'#a38d6b',0,.245,-3.27,9.35,.035,.16,brass);
 // Staggered oak planks with a low-gloss finish.
 const speechPlankGeo=new T.BoxGeometry(2.96,.032,.29);
-const speechPlankMats=['#b18a61','#a78058','#be976d','#9f774f','#b58e65'].map(c=>new T.MeshStandardMaterial({color:c,map:woodTex,bumpMap:woodTex,bumpScale:.018,roughness:.58,metalness:.015}));
+const speechPlankMats=['#b18a61','#a78058','#be976d','#9f774f','#b58e65'].map((c,i)=>new T.MeshStandardMaterial({color:c,map:plankTextures[i],bumpMap:plankTextures[i],bumpScale:.012,roughness:.42,metalness:0}));
 for(let row=0;row<23;row++){
  const z=-3.34+row*.305,offset=row%2?1.47:0;
  for(let seg=0;seg<4;seg++){
@@ -4295,7 +4261,7 @@ R.setAnimationLoop(()=>{const d=Math.min(clock.getDelta(),.05),t=clock.elapsedTi
  C.position.set(curCamX+(calm?0:Math.sin(t*.12)*.022),curCamY+(buildingRoom==='walk'&&!calm?Math.sin(walkCycleDistance*5.6)*.014:0),curCamZ);
  C.lookAt(curLookX,curLookY,curLookZ);
  window.__exterior?.(C);
- if(window.__pov){const narrow=C.aspect<1;C.position.set(.92,narrow?2.35:1.85,narrow?-1.95:-1.65);C.lookAt(.92,narrow?.45:.7,.8);const fov=narrow?94:60;if(C.fov!==fov){C.fov=fov;C.updateProjectionMatrix();}}cinematicClinic?.update(t,d);liveHumans(t,d);faceSeatedVisitors();livingMotion(t);if(window.__sessionKid)for(const k of['selim','mariam','youssef'])if(H[k])H[k].root.visible=k===window.__sessionKid;if(window.__pov&&H.roro)H.roro.root.visible=false;if(roroInspectionKeep){for(const object of S.children)if(object!==roroInspectionFloor)object.visible=roroInspectionKeep.has(object);}updateFloatingHeadBubble();R.render(S,C);
+ if(window.__pov){const narrow=C.aspect<1;C.position.set(.92,narrow?2.35:1.85,narrow?-1.95:-1.65);C.lookAt(.92,narrow?.45:.7,.8);const fov=narrow?94:60;if(C.fov!==fov){C.fov=fov;C.updateProjectionMatrix();}}cinematicClinic?.update(t,d);liveHumans(t,d);faceSeatedVisitors();livingMotion(t);if(window.__sessionKid)for(const k of['selim','mariam','youssef'])if(H[k])H[k].root.visible=k===window.__sessionKid;if(window.__pov&&H.roro)H.roro.root.visible=false;if(roroInspectionKeep){for(const object of S.children)if(object!==roroInspectionFloor)object.visible=roroInspectionKeep.has(object);}updateFloatingHeadBubble();pipeline.render();
  if(!window.__clinicHasRendered){
   window.__clinicHasRendered=true;document.body.dataset.clinicRenderMode='webgl';updateClinicModelStatus();
  }

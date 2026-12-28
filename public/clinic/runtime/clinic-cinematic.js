@@ -71,7 +71,7 @@ export function createCinematicClinic(T, options = {}) {
   const count=lowPower?84:220,pos=new Float32Array(count*3),base=new Float32Array(count*3),phase=new Float32Array(count);
   for(let i=0;i<count;i++){const x=-14+((i*73)%3700)/100,y=.45+((i*137)%390)/100,z=-2.9+((i*89)%570)/100;pos.set([x,y,z],i*3);base.set([x,y,z],i*3);phase[i]=i*.71;}
   const geo=new T.BufferGeometry();geo.setAttribute("position",new T.BufferAttribute(pos,3));
-  const dust=new T.Points(geo,new T.PointsMaterial({color:"#d9f2ed",size:lowPower?.022:.028,transparent:true,opacity:.18,depthWrite:false,sizeAttenuation:true}));dust.frustumCulled=false;root.add(dust);
+  const dust=new T.Points(geo,new T.PointsMaterial({color:"#d9f2ed",size:lowPower?.022:.028,transparent:true,opacity:.18,depthWrite:false,sizeAttenuation:true}));dust.frustumCulled=false;dust.visible=false;root.add(dust);
   const colors=new Map(rooms.map(r=>[r.id,new T.Color(r.color)]));let activeRoom="walk",lastScreenTick=-1;
   const setRoom=room=>{activeRoom=rooms.some(r=>r.id===room)?room:"walk";};
   const update=(time=0,delta=0)=>{

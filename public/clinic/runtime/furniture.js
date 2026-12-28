@@ -61,7 +61,7 @@ async function furnish() {
     place('shelves', [[7.25, 0.05, -2.55, Math.PI / 2]]),
     place('greenchair', [[-10.75, 0.05, -1.7, 0.6]]),
     place('lamp', [[0.22, 1.085, -0.32, 0.5]]),
-    place('fan', [[0.4, 3.05, -0.3], [-9.2, 3.05, -0.3]]),
+    place('fan', [[0.4, 3.9, -0.9], [-9.2, 3.9, -0.9]]),
   ]);
   const blades = [];
   scene.traverse(o => { if (o.name === 'ceiling_fan_blades') blades.push(o); });
