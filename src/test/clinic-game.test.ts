@@ -100,6 +100,8 @@ describe("Roro clinic learning game", () => {
     expect(edge).toContain('response_source: "groq"');
     expect(runtime).toContain("data.response_source!=='groq'");
     expect(runtime).toContain("signal:AbortSignal.timeout(28000)");
+    expect(edge).toContain("اقرأ history وsession_memory كسجل زمني");
+    expect(edge).toContain("لا تنسب كلام أحدهم للآخر");
     expect(runtime).toContain("دالة clinic-dialogue غير منشورة في مشروع Supabase الحالي");
     expect(edge).toContain("SUPABASE_SECRET_KEYS");
     expect(config).toContain('project_id = "uevccntxjchswppgasmb"');
