@@ -7,6 +7,7 @@ const runtime = readFileSync(resolve(process.cwd(), "public/clinic/runtime/clini
 const styles = readFileSync(resolve(process.cwd(), "public/clinic/runtime/clinic.css"), "utf8");
 const cinematic = readFileSync(resolve(process.cwd(), "public/clinic/runtime/clinic-cinematic.js"), "utf8");
 const furniture = readFileSync(resolve(process.cwd(), "public/clinic/runtime/furniture.js"), "utf8");
+const session = readFileSync(resolve(process.cwd(), "public/clinic/runtime/session.js"), "utf8");
 const eyes = readFileSync(resolve(process.cwd(), "public/clinic/runtime/eyes.js"), "utf8");
 const html = `${shell}\n<style>${styles}</style>\n<script type="module">\n${runtime}\n</script>`;
 
@@ -115,7 +116,7 @@ describe("Roro clinic learning game", () => {
     expect(runtime).toContain("الرد الظاهر من المحرك المحلي الاحتياطي");
     expect(edge).toContain("https://api.groq.com/openai/v1/responses");
     expect(edge).toContain('Deno.env.get("GROQ_API_KEY")');
-    expect(edge).toContain('Deno.env.get("GROQ_MODEL") || "openai/gpt-oss-120b"');
+    expect(edge).toContain('model: "qwen/qwen3.8-27b"');
     expect(edge).toContain("consumeDurableRateLimit");
     expect(edge).toContain('response_source: "groq"');
     expect(runtime).toContain("data.response_source!=='groq'");
@@ -129,8 +130,8 @@ describe("Roro clinic learning game", () => {
     expect(edge).toContain('record.grounding_status !== "evidence_found"');
     expect(runtime).toContain("turn.groundingStatus||'not_checked'");
     expect(edge).toContain("insufficient_evidence");
-    expect(edge).toContain("مش عارف/ة يا دكتورة، المعلومة دي مش واضحة");
-    expect(edge).toContain('character_reply: grounded ? asText("character_reply", 420) : safeUnknownReply');
+    expect(edge).toContain("مش عارف أقول المعلومة دي دلوقتي يا دكتورة.");
+    expect(edge).toContain('let characterReply = replyKind === "fact" && !factGrounded ? safeUnknownReply : candidateReply');
     expect(runtime).toContain("دالة clinic-dialogue غير منشورة في مشروع Supabase الحالي");
     expect(edge).toContain("SUPABASE_SECRET_KEYS");
     expect(config).toContain('project_id = "uevccntxjchswppgasmb"');
@@ -173,6 +174,38 @@ describe("Roro clinic learning game", () => {
     expect(furniture).toContain("hang('1', 1.18, 7.8, 2.42)");
     expect(furniture).toContain("hang('2', 1.18, 8.95, 2.42)");
     expect(furniture).toContain("standing.rotation.set(0, 0, 0)");
+  });
+
+  it("uses live role-aware POV dialogue without fixed repeated fallback replies", () => {
+    expect(session).toContain("signal: AbortSignal.timeout(32000)");
+    expect(session).toContain("child_memory: speakerMemory.child.slice(-8)");
+    expect(session).toContain("caregiver_memory: speakerMemory.caregiver.slice(-8)");
+    expect(session).toContain("grounding_status: live.grounding_status");
+    expect(session).toContain("next_source");
+    expect(session).toContain("offerRetry(message");
+    expect(session).not.toContain("مش فاهمة قصدك قوي، ممكن تسأليني بطريقة تانية؟");
+    expect(session).not.toContain("?? (match ? current.rules");
+    expect(session).not.toContain("[/سمع|ودن|اسمه/");
+  });
+
+  it("keeps non-factual conversation turns in history while routing the next speaker", () => {
+    expect(runtime).toContain("turn.groundingStatus==='not_applicable'");
+    expect(runtime).toContain("caseMemory.dialogue.activeSource=live?.next_source");
+    expect(runtime).toContain("suggestedSource");
+  });
+
+  it("fixes Supabase preflight and uses Qwen 3.8 structured dialogue responses", () => {
+    const edge = readFileSync(resolve(process.cwd(), "supabase/functions/clinic-dialogue/index.ts"), "utf8");
+    expect(edge).toContain('new Response(null, { status: 204, headers })');
+    expect(edge).not.toContain('new Response("ok", { status: 204, headers })');
+    expect(edge).toContain('model: "qwen/qwen3.8-27b"');
+    expect(edge).toContain('reasoning: { effort: "none" }');
+    expect(edge).toContain("strict: true");
+    expect(edge).toContain('reply_kind: { type: "string", enum: ["fact", "social", "nonverbal", "uncertain"] }');
+    expect(edge).toContain('next_source: { type: "string", enum: ["child", "caregiver", "teacher"] }');
+    expect(edge).toContain('let groundingStatus = replyKind === "fact"');
+    expect(edge).toContain("const repeatedReply =");
+    expect(edge).toContain('"Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info"');
   });
 
   it("declares adaptiveFollowupQuestion exactly once", () => {

@@ -72,7 +72,7 @@ const jsonHeaders = (origin: string) => ({
   "Content-Type": "application/json",
   "Cache-Control": "no-store",
   "Access-Control-Allow-Origin": origin,
-  "Access-Control-Allow-Headers": "apikey, content-type, x-client-info",
+  "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Vary": "Origin",
 });
@@ -82,7 +82,9 @@ const schema = {
   additionalProperties: false,
   properties: {
     character_reply: { type: "string" },
+    reply_kind: { type: "string", enum: ["fact", "social", "nonverbal", "uncertain"] },
     next_question: { type: "string" },
+    next_source: { type: "string", enum: ["child", "caregiver", "teacher"] },
     body_language: { type: "string" },
     emotion: {
       type: "string",
@@ -106,7 +108,9 @@ const schema = {
   },
   required: [
     "character_reply",
+    "reply_kind",
     "next_question",
+    "next_source",
     "body_language",
     "emotion",
     "gesture",
@@ -157,6 +161,15 @@ const instructions = [
   "إذا لم تجد في المصادر معلومة تسند الإجابة، فلا تخمّن ولا تستنتج من الشائع طبيًا؛ اجعل evidence_quotes مصفوفة فارغة، واجعل الشخصية تقول باختصار إنها لا تعرف أو أن المعلومة لم تُذكر، وضع في next_question سؤالًا محايدًا واحدًا لجمعها. إذا كان السؤال مبنيًا على افتراض غير مثبت، لا توافق عليه تلقائيًا.",
   "إذا كان السؤال خارج نطاق العيادة أو لا يتعلق بالحالة، لا تجب عنه كمعلومة طبية عامة؛ قل باختصار إنك لا تعرف كيف تجيب عنه في سياق الجلسة، وارجع إلى الحالة.",
   "لا تقدّم تشخيصًا أو علاجًا أو دواءً أو نصيحة طبية مستقلة بصوت الطفل أو ولي الأمر أو المعلمة. لا تحول الاحتمال إلى حقيقة، ولا تصف معلومة غير موجودة كأنها ملاحظة مؤكدة.",
+  "تعامل مع التحية كتحية: إذا قالت الدكتورة سلام عليكم، يرد ولي الأمر وعليكم السلام بجملة طبيعية ثم يكمل من نفس قلقه، ولا ترد بتحية من الشخصية التي تتحدث معها الدكتورة.",
+  "ميّز بين السؤال الاجتماعي والسؤال عن معلومة: سؤال مثل إزيك يا سليم أو عامل إيه لا يحتاج اقتباس دليل من الحالة؛ أجب كطفل صغير بإجابة طبيعية قصيرة، أو تردد، أو صمت مفهوم.",
+  "إذا نظر الطفل إلى أمه أو أشار أو سكت، فهذا رد غير لفظي صالح داخل المحاكاة. لا تخترع له جملة، ولا تطلب من الدكتورة تكرار نفس السؤال. اكتب وصفًا قصيرًا لما فعله في character_reply أو body_language، واجعل next_source=caregiver واقترح سؤالًا واحدًا مختلفًا للأم.",
+  "لا تكرر character_reply نفسه للشخصية نفسها في التبادل التالي. اقرأ آخر ردود المتحدث الحالي، وغيّر الاستجابة بما يناسب السؤال الجديد، أو قل إنه لا يريد الإجابة الآن، أو حوّل الدور للطرف الآخر.",
+  "إذا سألته الدكتورة أن يقول اسمه وهو معروف في الحالة، تعامل مع ذلك كتعارف/طلب مشاركة وليس كسؤال عن السمع. لا تستنتج ضعف سمع من عدم الرد أو النظر للأم.",
+  "صنّف reply_kind=fact فقط عندما تذكر معلومة واقعية من قصة الحالة أو تاريخها. استخدم social للتحية والتعارف والطمأنة، nonverbal للصمت أو النظرة أو الإشارة، uncertain للتردد أو عدم الرغبة أو عدم المعرفة.",
+  "لكل دور حدد next_source حسب أفضل شخص تسأله الدكتورة بعد هذا الرد: child أو caregiver أو teacher. إذا كان الطفل لا يرد أو يكتفي بالنظر إلى أمه، اختر caregiver ولا تجعل الدكتورة تعيد نفس السؤال للطفل.",
+  "في ردود social وnonverbal وuncertain لا تضع evidence_quotes؛ هذه أدوار حوارية أو سلوكية وليست ادعاءات عن تاريخ الحالة. لا تشترط اقتباسًا حرفيًا إلا على الادعاءات الواقعية المصنفة fact.",
+  "استخدم اللهجة المصرية الطبيعية في رد الشخصية، وتجنب التحية أو السؤال الرسمي المتكرر. لا تقل سلام عليكم إلا إذا كانت الشخصية هي التي تبدأ التحية.",
   "أخرج JSON مطابقًا تمامًا للمخطط، بلا markdown أو نص خارجه."
 ].join("\n");
 
@@ -171,7 +184,7 @@ Deno.serve(async (req: Request) => {
   }
 
   const headers = jsonHeaders(allowed);
-  if (req.method === "OPTIONS") return new Response("ok", { status: 204, headers });
+  if (req.method === "OPTIONS") return new Response(null, { status: 204, headers });
   if (req.method !== "POST") {
     return new Response(JSON.stringify({ code: "method_not_allowed" }), { status: 405, headers });
   }
@@ -261,7 +274,9 @@ Deno.serve(async (req: Request) => {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        model: Deno.env.get("GROQ_MODEL") || "openai/gpt-oss-120b",
+        model: "qwen/qwen3.8-27b",
+        reasoning: { effort: "none" },
+        temperature: 0.7,
         max_output_tokens: 750,
         instructions: instructions + speechInstructions,
         input: [{ role: "user", content: JSON.stringify(userPayload) }],
@@ -269,7 +284,8 @@ Deno.serve(async (req: Request) => {
           format: {
             type: "json_schema",
             name: "clinic_dialogue_turn",
-                schema,
+            strict: true,
+            schema,
           },
         },
       }),
@@ -306,7 +322,7 @@ Deno.serve(async (req: Request) => {
 
     const asText = (key: string, max: number) =>
       typeof parsed[key] === "string" ? String(parsed[key]).trim().slice(0, max) : "";
-    const evidenceQuotes = Array.isArray(parsed.evidence_quotes)
+    const quoteList = Array.isArray(parsed.evidence_quotes)
       ? parsed.evidence_quotes
           .filter((quote): quote is string =>
             typeof quote === "string" && quote.trim().length >= 10 &&
@@ -314,38 +330,104 @@ Deno.serve(async (req: Request) => {
           )
           .slice(0, 3)
       : [];
-    const grounded = evidenceQuotes.length > 0;
+    const replyKind = ["fact", "social", "nonverbal", "uncertain"].includes(String(parsed.reply_kind))
+      ? String(parsed.reply_kind)
+      : "fact";
+    const factGrounded = quoteList.length > 0;
+    const sourceReplies = history.flatMap((turn) => {
+      if (!turn || typeof turn !== "object") return [];
+      const record = turn as Record<string, unknown>;
+      if (record.role !== source) return [];
+      const value = record.character_response;
+      return typeof value === "string" && value.trim() ? [value] : [];
+    });
+    const normalizeReply = (value: string) => value
+      .normalize("NFKC")
+      .replace(/[ًٌٍَُِّْـ]/g, "")
+      .replace(/[^\p{L}\p{N}\s]/gu, " ")
+      .replace(/\s+/g, " ")
+      .trim()
+      .toLowerCase();
+    const candidateReply = asText("character_reply", 420);
+    const candidateNormalized = normalizeReply(candidateReply);
+    const repeatedReply = candidateNormalized.length > 5 &&
+      sourceReplies.some((reply) => normalizeReply(reply) === candidateNormalized);
     const safeUnknownReply = source === "child"
-      ? "مش عارف/ة يا دكتورة، المعلومة دي مش واضحة من اللي اتقال لحد دلوقتي."
+      ? "مش عارف أقول المعلومة دي دلوقتي يا دكتورة."
       : source === "caregiver"
-      ? "مش متأكد/ة يا دكتورة، المعلومة دي ما اتقالتش لحد دلوقتي."
-      : "مش عندي معلومة مؤكدة عن النقطة دي في الملاحظات المتاحة.";
-    const safeUnknownQuestion = source === "child"
-      ? "هل يمكنك سؤال الطفل مباشرةً وبصياغة محايدة عن المعلومة الناقصة؟"
-      : source === "caregiver"
-      ? "هل يمكنك سؤال ولي الأمر مباشرةً عن المعلومة دون افتراض الإجابة؟"
-      : "هل توجد واقعة مدرسية محددة يمكن للمعلمة وصفها؟";
+      ? "مش متأكدة من المعلومة دي يا دكتورة، ومش عايزة أخمّن."
+      : "المعلومة دي مش موجودة في ملاحظاتي يا دكتورة.";
     const safeTopics = ["emotion", "timeline", "medical", "school", "family", "peer", "impact", "strengths", "autonomy", "general"];
     const safeRisks = ["none", "safeguarding", "urgent_medical"];
-    const output = {
-      character_reply: grounded ? asText("character_reply", 420) : safeUnknownReply,
-      next_question: grounded ? asText("next_question", 240) : safeUnknownQuestion,
-      body_language: grounded ? asText("body_language", 180) : "",
-      emotion: grounded && ["neutral", "hesitant", "worried", "sad", "frustrated", "relieved", "curious", "calm"].includes(String(parsed.emotion)) ? parsed.emotion : "neutral",
-      gesture: grounded && ["still", "look_away", "nod", "fidget", "open_hands", "lean_forward", "lean_back", "shrug"].includes(String(parsed.gesture)) ? parsed.gesture : "still",
-      memory_update: grounded ? asText("memory_update", 220) : "",
-      coach_note: grounded
-        ? asText("coach_note", 350)
-        : "المعلومة غير مثبتة في سياق الحالة أو ردود الشخصية السابقة؛ لا تفترضيها، واسألي عنها بسؤال محايد.",
-      topic: grounded && safeTopics.includes(String(parsed.topic)) ? parsed.topic : "general",
-      risk_flag: safeRisks.includes(String(parsed.risk_flag)) ? parsed.risk_flag : "none",
-      response_source: "groq",
-      grounding_status: grounded ? "evidence_found" : "insufficient_evidence",
-    };
+    let finalReplyKind = replyKind;
+    let characterReply = replyKind === "fact" && !factGrounded ? safeUnknownReply : candidateReply;
+    let nextQuestion = replyKind === "fact" && !factGrounded
+      ? source === "child"
+        ? "ممكن تسألي ولي الأمر عن المعلومة الناقصة من غير ما تفترضي الإجابة؟"
+        : "ممكن تسألي عن مثال محدد أو وقت حدوث المعلومة دي؟"
+      : asText("next_question", 240);
+    let nextSource = ["child", "caregiver", "teacher"].includes(String(parsed.next_source))
+      ? String(parsed.next_source)
+      : source;
+    let groundingStatus = replyKind === "fact"
+      ? (factGrounded ? "evidence_found" : "insufficient_evidence")
+      : "not_applicable";
+    const bodyLanguage = asText("body_language", 180);
+    const emotion = ["neutral", "hesitant", "worried", "sad", "frustrated", "relieved", "curious", "calm"].includes(String(parsed.emotion))
+      ? String(parsed.emotion)
+      : "neutral";
+    const gesture = ["still", "look_away", "nod", "fidget", "open_hands", "lean_forward", "lean_back", "shrug"].includes(String(parsed.gesture))
+      ? String(parsed.gesture)
+      : "still";
+    let coachNote = asText("coach_note", 350);
+    let memoryUpdate = groundingStatus === "evidence_found" ? asText("memory_update", 220) : "";
+    let evidenceQuotes = groundingStatus === "evidence_found" ? quoteList : [];
 
-    if (!output.character_reply || !output.next_question) {
+    if (repeatedReply) {
+      finalReplyKind = "uncertain";
+      groundingStatus = "not_applicable";
+      characterReply = source === "child"
+        ? "مش عارف أقول حاجة تانية دلوقتي."
+        : source === "caregiver"
+        ? "دي نفس المعلومة اللي قلتها قبل كده، ومش عندي إضافة جديدة دلوقتي."
+        : "دي نفس الملاحظة اللي قلتها قبل كده، ومش عندي مثال تاني دلوقتي.";
+      nextSource = source === "child" ? "caregiver" : source === "caregiver" ? "child" : "caregiver";
+      nextQuestion = source === "child"
+        ? "هل لاحظتي يا ماما إنه بيستخدم الإشارة بدل الكلام في البيت كمان، ولا ده بيختلف من موقف للتاني؟"
+        : source === "caregiver"
+        ? "ممكن نسأل سليم بهدوء إذا كان يحب يورّينا أو يشاور على الحاجة اللي عايزها؟"
+        : "ممكن نرجع لولي الأمر ونسأل عن موقف مشابه في البيت؟";
+      coachNote = "الرد اتكرر من نفس المتحدث؛ الأفضل تغيير طريقة السؤال أو إعطاء مساحة للطرف الآخر بدل تكراره.";
+      memoryUpdate = "";
+      evidenceQuotes = [];
+    } else if (source === "child" && finalReplyKind === "nonverbal") {
+      nextSource = "caregiver";
+      if (!nextQuestion) nextQuestion = "هل لاحظتي يا ماما إنه بيستخدم الإشارة بدل الكلام في البيت كمان؟";
+    }
+
+    if (!characterReply || !nextQuestion) {
       return new Response(JSON.stringify({ code: "incomplete_model_response" }), { status: 502, headers });
     }
+
+    const output = {
+      character_reply: characterReply,
+      reply_kind: finalReplyKind,
+      next_question: nextQuestion,
+      next_source: nextSource,
+      body_language: bodyLanguage,
+      emotion,
+      gesture,
+      memory_update: memoryUpdate,
+      coach_note: coachNote || (groundingStatus === "insufficient_evidence"
+        ? "المعلومة غير مثبتة؛ اسألي عنها مباشرةً من غير افتراض."
+        : ""),
+      topic: safeTopics.includes(String(parsed.topic)) ? parsed.topic : "general",
+      risk_flag: safeRisks.includes(String(parsed.risk_flag)) ? parsed.risk_flag : "none",
+      evidence_quotes: evidenceQuotes,
+      response_source: "groq",
+      grounding_status: groundingStatus,
+    };
+
     return new Response(JSON.stringify(output), { status: 200, headers });
   } catch (error) {
     console.error("Clinic dialogue function error", error instanceof Error ? error.name : "unknown");

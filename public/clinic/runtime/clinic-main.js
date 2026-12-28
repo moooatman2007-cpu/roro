@@ -2197,7 +2197,7 @@ async function speechSendLiveTurn(rawText,source='child'){
  const waiting=document.createElement('div');waiting.className='bubble context';waiting.textContent='جاري الاستجابة…';say.append(waiting);
  let data=null,liveError='';
  const speaker=source==='caregiver'?'caregiver':'child';
- const priorTurns=speechTurns.filter(turn=>!turn.live||turn.groundingStatus==='evidence_found').slice(-10).map(turn=>({
+ const priorTurns=speechTurns.filter(turn=>!turn.live||turn.groundingStatus==='evidence_found'||turn.groundingStatus==='not_applicable').slice(-10).map(turn=>({
   role:turn.role,clinician_message:turn.clinician_message,character_response:turn.character_response,topic:turn.topic||'general',grounding_status:turn.groundingStatus||'not_checked'
  }));
  try{
@@ -2797,7 +2797,7 @@ function freePractice(targetSource=''){
 }
 async function requestLiveClinicResponse(userMessage,source){
  const scene=c.scenes[i];
- const turns=(caseMemory.dialogue?.turns||[]).filter(turn=>!turn.live||turn.groundingStatus==='evidence_found').slice(-12).map(turn=>({
+ const turns=(caseMemory.dialogue?.turns||[]).filter(turn=>!turn.live||turn.groundingStatus==='evidence_found'||turn.groundingStatus==='not_applicable').slice(-12).map(turn=>({
   role:turn.source==='child'?'child':turn.source==='school'?'teacher':'caregiver',
   stage:turn.stage,
   clinician_message:String(turn.text||'').slice(0,1400),
@@ -2891,6 +2891,7 @@ async function runTypedDialogue(value,retry=false,sourceOverride=''){
  caseMemory.dialogue.branchHistory.push({stage:i+1,branch:topic,live:Boolean(live)});
  caseMemory.branch=topic;
  caseMemory.dialogue.activeQuestion=nextQuestion;
+ caseMemory.dialogue.activeSource=live?.next_source==='caregiver'?'family':live?.next_source==='teacher'?'school':live?.next_source==='child'?'child':source;
  caseMemory.dialogue.currentActor=source;
  caseMemory.dialogue.motionCue=localAnalysis.signals.pressure||localAnalysis.kind==='risky'?'pressure':
   localAnalysis.signals.empathy?'empathetic':
@@ -2979,7 +2980,8 @@ function followUp(){
  const cfg=CASE_REALISM[cur];
  const adaptiveQuestion=adaptiveFollowupQuestion(s,previous,cfg);
  const parentPrompt=/^(ماما|الأم|بابا|الأب|ولي الأمر|والد|والدة)/.test(f.prompt.trim());
- const followSource=parentPrompt?'family':dialogueSourceForScene(s);
+ const suggestedSource=caseMemory?.dialogue?.activeSource;
+ const followSource=['child','family','school'].includes(suggestedSource)?suggestedSource:(parentPrompt?'family':dialogueSourceForScene(s));
  const followLabel=sourceLabelFor(followSource);
  // The person speaks first; then the clinician asks a follow-up based on the conversation.
  bubble(parentPrompt?'ولي الأمر':(s.from||c.n),f.prompt,'patient');

@@ -92,7 +92,8 @@ describe("Roro unified 3D clinic world",()=>{
     expect(edgeFn).toContain("character_reply جملة واحدة أو جملتان قصيرتان");
     expect(edgeFn).toContain("لا تضف عرضًا أو مدة أو سببًا أو نتيجة فحص أو دواء");
     expect(edgeFn).toContain("evidence_quotes");
-    expect(edgeFn).toContain("grounding_status: grounded ? \"evidence_found\" : \"insufficient_evidence\"");
+    expect(edgeFn).toContain('let groundingStatus = replyKind === "fact"');
+    expect(edgeFn).toContain(': "not_applicable"');
     expect(psychHtml).toContain("turn.groundingStatus||'not_checked'");
   });
 });
