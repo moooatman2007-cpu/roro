@@ -103,7 +103,7 @@ describe("Roro clinic learning game", () => {
     expect(edge).toContain("لا تستخدم ردًا سابقًا كمصدر واقعي إلا إذا كان grounding_status=evidence_found");
     expect(edge).toContain("لا تنسب كلام أحدهم للآخر");
     expect(edge).toContain("أجب مباشرة عن آخر سؤال أو توجيه واضح من الدكتورة فقط");
-    expect(edge).toContain("case_context والذكريات والسجل السابق لردود الشخصية نفسها");
+    expect(edge).toContain("مصدر الحقيقة الوحيد هو case_context وردود الشخصية السابقة");
     expect(edge).toContain("evidence_quotes");
     expect(edge).toContain("evidenceSource.includes(quote.trim())");
     expect(edge).toContain('record.grounding_status !== "evidence_found"');
