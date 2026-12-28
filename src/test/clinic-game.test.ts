@@ -6,6 +6,7 @@ const shell = readFileSync(resolve(process.cwd(), "public/clinic/index.html"), "
 const runtime = readFileSync(resolve(process.cwd(), "public/clinic/runtime/clinic-main.js"), "utf8");
 const styles = readFileSync(resolve(process.cwd(), "public/clinic/runtime/clinic.css"), "utf8");
 const cinematic = readFileSync(resolve(process.cwd(), "public/clinic/runtime/clinic-cinematic.js"), "utf8");
+const furniture = readFileSync(resolve(process.cwd(), "public/clinic/runtime/furniture.js"), "utf8");
 const eyes = readFileSync(resolve(process.cwd(), "public/clinic/runtime/eyes.js"), "utf8");
 const html = `${shell}\n<style>${styles}</style>\n<script type="module">\n${runtime}\n</script>`;
 
@@ -159,6 +160,19 @@ describe("Roro clinic learning game", () => {
     expect(runtime).toContain("doctor.root.position.set(9.3,0,-1.25)");
     expect(runtime).toContain("window.__clinicRoom=room");
     expect(runtime).toContain("room==='office'?'مكتب د. رورو جاهز'");
+  });
+
+  it("keeps the doctor's office lightweight and shows her photographs face-on", () => {
+    expect(runtime).not.toContain("Executive Bookcase");
+    expect(runtime).not.toContain("الإدارة والتشخيص");
+    expect(runtime).not.toContain("gratitudeMesh");
+    expect(furniture).not.toContain("place('shelves'");
+    expect(furniture).toContain("side: T.DoubleSide");
+    expect(furniture).toContain("group.position.set(x, y, -3.335)");
+    expect(furniture).toContain("group.rotation.set(0, 0, 0)");
+    expect(furniture).toContain("hang('1', 1.18, 7.8, 2.42)");
+    expect(furniture).toContain("hang('2', 1.18, 8.95, 2.42)");
+    expect(furniture).toContain("standing.rotation.set(0, 0, 0)");
   });
 
   it("declares adaptiveFollowupQuestion exactly once", () => {

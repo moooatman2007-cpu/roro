@@ -58,7 +58,6 @@ async function furnish() {
     }
   };
   await Promise.all([
-    place('shelves', [[7.25, 0.05, -2.55, Math.PI / 2]]),
     place('greenchair', [[-10.75, 0.05, -1.7, 0.6]]),
     place('lamp', [[0.22, 1.085, -0.32, 0.5]]),
     place('fan', [[0.4, 3.9, -0.9]]),
@@ -77,24 +76,26 @@ async function furnish() {
     const width = height * map.image.width / map.image.height;
     const group = new T.Group();
     const wood = new T.Mesh(new T.BoxGeometry(width + 0.09, height + 0.09, 0.04), new T.MeshStandardMaterial({ color: '#6b4a2f', roughness: 0.5 }));
-    const picture = new T.Mesh(new T.PlaneGeometry(width, height), new T.MeshBasicMaterial({ map, toneMapped: false }));
-    picture.position.z = 0.022;
+    const picture = new T.Mesh(new T.PlaneGeometry(width, height), new T.MeshBasicMaterial({ map, toneMapped: false, side: T.DoubleSide }));
+    picture.position.z = 0.028;
     group.add(wood, picture);
     return group;
   };
-  const down = new T.Raycaster();
+  // Mount both personal portraits flush to the office back wall, facing the room (+Z).
+  // Fixed wall anchors avoid raycast hits behind/inside other scenery and keep the photos unobstructed.
   const hang = async (file, height, x, y) => {
     const group = await frame(file, height);
-    down.set(new T.Vector3(x, y, 0.5), new T.Vector3(0, 0, -1));
-    const wall = down.intersectObjects(scene.children, true).find(hit => hit.object.visible && hit.point.z < -1.8);
-    group.position.set(x, y, (wall ? wall.point.z : -2.8) + 0.04);
+    group.position.set(x, y, -3.335);
+    group.rotation.set(0, 0, 0);
     scene.add(group);
   };
-  await hang('1', 0.95, 10.45, 1.95);
-  await hang('2', 0.7, 11.25, 1.85);
+  await Promise.all([
+    hang('1', 1.18, 7.8, 2.42),
+    hang('2', 1.18, 8.95, 2.42),
+  ]);
   const standing = await frame('3', 0.36);
   standing.position.set(8.55, 1.22, -0.28);
-  standing.rotation.set(-0.08, 0.2, 0);
+  standing.rotation.set(0, 0, 0);
   scene.add(standing);
   const note = document.createElement('small');
   note.textContent = 'الأثاث: Sheen Chair (CC0) و Glam Velvet Sofa © Wayfair, Eric Chadwick (CC BY 4.0).';
