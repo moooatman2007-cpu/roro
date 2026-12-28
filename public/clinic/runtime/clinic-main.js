@@ -185,6 +185,15 @@ function livingMotion(t){
   if(h.poseMode!=='seated'||h.transition)return;
   const child=['selim','mariam','youssef'].includes(n),phase=i*1.7;
   const turn=(bone,x,y,z)=>{if(!h.B[bone])return;if(x)turnBone(h,bone,new T.Vector3(1,0,0),x);if(y)turnBone(h,bone,new T.Vector3(0,1,0),y);if(z)turnBone(h,bone,new T.Vector3(0,0,1),z);};
+  if(n==='roro'){
+   // Upper body: breathing, a slow lean and a shoulder turn, with the head kept steady on the player.
+   const breath=Math.sin(t*1.6),lean=Math.sin(t*.45),turnBody=Math.sin(t*.31+1),nod=Math.max(0,Math.sin(t*.8))**6;
+   turn('Spine1',.035*lean+.012*breath,.07*turnBody,.028*Math.sin(t*.23));
+   turn('Spine2',.015*breath,.035*turnBody,0);
+   turn('LUpperArm',.03*breath,0,.02*breath);turn('RUpperArm',.03*breath,0,-.02*breath);
+   turn('Head',-.035*lean-.02*breath+.07*nod,-.1*turnBody,.02*Math.sin(t*.53));
+   return;
+  }
   turn('Spine1',Math.sin(t*1.5+phase)*.012,0,Math.sin(t*.37+phase)*.012);
   turn('Head',Math.sin(t*.53+phase)*.025,Math.sin(t*.29+phase*2)*(child?.16:.06),Math.sin(t*.41+phase)*.02);
   if(child){turn('LCalf',Math.max(0,Math.sin(t*2.3))*.09,0,0);turn('RForearm',Math.sin(t*1.1)*.05,0,0);}
@@ -3763,6 +3772,8 @@ function liveHumans(t,delta){
    // Dr. Roro looks at the player, whichever way her seat is turned.
    const eye=h.B.Head.getWorldPosition(V3()),look=Math.atan2(C.position.x-eye.x,C.position.z-eye.z)-h.root.rotation.y;
    turnBone(h,'Head',AY,T.MathUtils.clamp(Math.atan2(Math.sin(look),Math.cos(look)),-.7,.7));
+   // Her head mesh is modelled with a raised chin; bring it down to eye level.
+   turnBone(h,'Head',new T.Vector3(1,0,0),.17);
   }else if(toyGazeActive&&(isChild||n==='roro')){
    turnBone(h,'Head',AY,yawToward(h,lastToyPos)*.78);
    turnBone(h,'Head',AX,.14);
