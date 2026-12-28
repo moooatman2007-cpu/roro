@@ -106,6 +106,7 @@ describe("Roro clinic learning game", () => {
     expect(runtime).not.toContain("intro();");
     expect(shell).toContain('id="camToggle"');
     expect(styles).toContain("#v #camBar.is-open{display:flex!important}");
+    expect(styles).toContain("#v #streetStart{display:none!important}");
     expect(styles).toContain("grid-template-rows:56px minmax(0,48dvh) minmax(0,1fr)");
     expect(runtime).toContain("clinicGameProfileV1");
     expect(runtime).toContain("localStorage.setItem('clinic3'");
