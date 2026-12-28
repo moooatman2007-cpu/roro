@@ -489,18 +489,18 @@ for(let step=0;step<3;step++){
  const z=3.95+step*.48, y=-.04-step*.08;
  add(S,box,'#b4a995',-9.2,y,z,3.5,.18,.48,mat(step%2?'#b9ad99':'#c5b9a5',.92));
 }
-rounded(S,3.8,.88,.12,'#71523b',-9.2,3.35,4.13,.045,darkWood);
-for(const sx of[-10.75,-7.65])add(S,box,'#71523b',sx,1.72,4.27,.13,3.44,.13,darkWood);
-roundedPanel(S,3.1,.72,.09,'#5e4b3c',-9.2,3.84,4.28,.06,brass);
+rounded(S,3.12,.78,.12,'#71523b',-9.2,3.35,4.13,.045,darkWood);
+for(const sx of[-10.45,-7.95])add(S,box,'#71523b',sx,1.72,4.27,.13,3.44,.13,darkWood);
+roundedPanel(S,2.72,.66,.09,'#5e4b3c',-9.2,3.84,4.28,.06,brass);
 const exteriorSignCanvas=document.createElement('canvas');exteriorSignCanvas.width=900;exteriorSignCanvas.height=220;
 const exteriorSignCtx=exteriorSignCanvas.getContext('2d');
 exteriorSignCtx.fillStyle='#5e4b3c';exteriorSignCtx.fillRect(0,0,900,220);
 exteriorSignCtx.strokeStyle='#a38d6b';exteriorSignCtx.lineWidth=8;exteriorSignCtx.strokeRect(10,10,880,200);
 exteriorSignCtx.fillStyle='#fff8eb';exteriorSignCtx.textAlign='center';exteriorSignCtx.textBaseline='middle';exteriorSignCtx.direction='rtl';
-exteriorSignCtx.font='bold 58px Tajawal,system-ui';exteriorSignCtx.fillText('مركز رورو الصغير',450,78);
-exteriorSignCtx.font='32px Tajawal,system-ui';exteriorSignCtx.fillText('مساحة للكلام والمشاعر',450,154);
+exteriorSignCtx.font='bold 50px Tajawal,system-ui';exteriorSignCtx.fillText('مركز رورو الصغير',450,78);
+exteriorSignCtx.font='28px Tajawal,system-ui';exteriorSignCtx.fillText('مساحة للكلام والمشاعر',450,154);
 const exteriorSignTexture=new T.CanvasTexture(exteriorSignCanvas);exteriorSignTexture.colorSpace=T.SRGBColorSpace;
-const exteriorSign=new T.Mesh(new T.PlaneGeometry(2.82,.69),new T.MeshBasicMaterial({map:exteriorSignTexture}));
+const exteriorSign=new T.Mesh(new T.PlaneGeometry(2.50,.60),new T.MeshBasicMaterial({map:exteriorSignTexture}));
 exteriorSign.position.set(-9.2,3.84,4.345);S.add(exteriorSign);
 plant(-13.2,5.5,1.2);plant(-5.2,5.5,1.2);
 

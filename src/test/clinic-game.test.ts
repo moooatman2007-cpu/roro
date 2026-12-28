@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 const shell = readFileSync(resolve(process.cwd(), "public/clinic/index.html"), "utf8");
 const runtime = readFileSync(resolve(process.cwd(), "public/clinic/runtime/clinic-main.js"), "utf8");
 const styles = readFileSync(resolve(process.cwd(), "public/clinic/runtime/clinic.css"), "utf8");
+const cinematic = readFileSync(resolve(process.cwd(), "public/clinic/runtime/clinic-cinematic.js"), "utf8");
 const html = `${shell}\n<style>${styles}</style>\n<script type="module">\n${runtime}\n</script>`;
 
 describe("Roro clinic learning game", () => {
@@ -13,6 +14,17 @@ describe("Roro clinic learning game", () => {
     expect(runtime).toContain("document.body.dataset.photoLoaded='true'");
     expect(runtime).toContain("document.body.dataset.photoLoaded='error'");
     expect(runtime).not.toContain("const PHOTO='';");
+  });
+
+  it("mounts clinical displays on clear wall sections and keeps the reception sign restrained", () => {
+    // The psychology window begins at x=1.38; its compact display occupies x=.28..1.32.
+    expect(cinematic).toContain('displayX:.80,displayWidth:1.04,displayHeight:.64');
+    // The speech window begins at local x=1.42; its display occupies local x=.11..1.29.
+    expect(cinematic).toContain('displayX:19.10,displayWidth:1.18,displayHeight:.72');
+    expect(cinematic).toContain('frame.position.set(room.displayX??room.x+2.35,2.45,-3.325)');
+    expect(cinematic).toContain('display.position.set(room.displayX??room.x+2.35,2.45,-3.282)');
+    expect(runtime).toContain("roundedPanel(S,2.72,.66,.09,'#5e4b3c',-9.2,3.84,4.28,.06,brass)");
+    expect(runtime).toContain('new T.PlaneGeometry(2.50,.60)');
   });
 
   it("keeps the four birthday certificates explicitly honorary", () => {

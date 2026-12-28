@@ -11,10 +11,12 @@ export function createCinematicClinic(T, options = {}) {
   const lightMat = new T.MeshStandardMaterial({color:"#fff4e2",emissive:"#ffdcae",emissiveIntensity:1.25,roughness:.25,metalness:.04});
   const box = new T.BoxGeometry(1,1,1), fixtures=[], roomLights=[], screens=[];
   const rooms=[
-    {id:"lobby3d",x:-9.2,title:"الاستقبال",sub:"WELCOME / RECEPTION",color:"#8debd4"},
-    {id:"psych",x:0,title:"العلاج النفسي",sub:"CHILD & FAMILY CARE",color:"#dfbd86"},
-    {id:"office",x:9.2,title:"مكتب د. رورو",sub:"DR. RORO / OFFICE",color:"#8debd4"},
-    {id:"speech",x:18.4,title:"التخاطب والنطق",sub:"SPEECH & LANGUAGE",color:"#e9b49c"}
+    {id:"lobby3d",x:-9.2,title:"الاستقبال",sub:"WELCOME / RECEPTION",color:"#8debd4",displayX:-6.85,displayWidth:1.28,displayHeight:.82},
+    // Psychology: the display now sits on the clear plaster strip between the framed awards and the window reveal.
+    {id:"psych",x:0,title:"العلاج النفسي",sub:"CHILD & FAMILY CARE",color:"#dfbd86",displayX:.80,displayWidth:1.04,displayHeight:.64},
+    {id:"office",x:9.2,title:"مكتب د. رورو",sub:"DR. RORO / OFFICE",color:"#8debd4",displayX:11.55,displayWidth:1.28,displayHeight:.82},
+    // Speech: move its display to the left wall section, clear of the wide glazed window.
+    {id:"speech",x:18.4,title:"التخاطب والنطق",sub:"SPEECH & LANGUAGE",color:"#e9b49c",displayX:19.10,displayWidth:1.18,displayHeight:.72}
   ];
   const addBox=(parent,material,x,y,z,sx,sy,sz)=>{
     const m=new T.Mesh(box,material);m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=false;m.receiveShadow=false;parent.add(m);return m;
@@ -54,8 +56,9 @@ export function createCinematicClinic(T, options = {}) {
   rooms.forEach((room,index)=>{
     const canvas=document.createElement("canvas");canvas.width=512;canvas.height=320;const ctx=canvas.getContext("2d");if(!ctx)return;
     const tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace;
-    const frame=new T.Mesh(box,trim);frame.position.set(room.x+2.35,2.45,-3.325);frame.scale.set(1.28,.82,.075);root.add(frame);
-    const display=new T.Mesh(new T.PlaneGeometry(1.19,.73),new T.MeshBasicMaterial({map:tex,toneMapped:false}));display.position.set(room.x+2.35,2.45,-3.282);root.add(display);
+    const screenWidth=room.displayWidth||1.28,screenHeight=room.displayHeight||.82;
+    const frame=new T.Mesh(box,trim);frame.position.set(room.displayX??room.x+2.35,2.45,-3.325);frame.scale.set(screenWidth+.09,screenHeight+.09,.075);root.add(frame);
+    const display=new T.Mesh(new T.PlaneGeometry(screenWidth-.09,screenHeight-.09),new T.MeshBasicMaterial({map:tex,toneMapped:false}));display.position.set(room.displayX??room.x+2.35,2.45,-3.282);root.add(display);
     const draw=time=>{
       const g=ctx.createLinearGradient(0,0,512,320);g.addColorStop(0,"#10263a");g.addColorStop(1,"#1d3c4e");ctx.fillStyle=g;ctx.fillRect(0,0,512,320);
       ctx.strokeStyle="rgba(141,235,212,.22)";for(let y=58;y<296;y+=38){ctx.beginPath();ctx.moveTo(22,y);ctx.lineTo(490,y);ctx.stroke();}
