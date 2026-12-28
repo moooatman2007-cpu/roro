@@ -80,8 +80,21 @@ export function studioEnvironment(renderer) {
 export function createPipeline(renderer, scene, camera, sun, { lowPower }) {
   // The building is much wider than one shadow map, so the sun moves with the room being viewed.
   scene.add(sun.target);
-  const offset = new T.Vector3(-2.6, 7.5, 3.4);
+  const offset = new T.Vector3(-2.6, 7.5, 3.4), streetOffset = new T.Vector3(-11, 17, 15);
+  let street = false;
   const followRoom = () => {
+    // Outside, one shadow map has to cover the whole facade and pavement.
+    if (Boolean(window.__exterior) !== street) {
+      street = !street;
+      const reach = street ? 24 : 7;
+      Object.assign(sun.shadow.camera, { left: -reach, right: reach, top: reach, bottom: -reach, far: street ? 70 : 500 });
+      sun.shadow.camera.updateProjectionMatrix();
+    }
+    if (street) {
+      sun.target.position.set(-2, 2, 6);
+      sun.position.copy(sun.target.position).add(streetOffset);
+      return;
+    }
     const x = T.MathUtils.clamp(Math.round(camera.position.x / 9.2), -1, 2) * 9.2;
     sun.target.position.set(x, 0, 0);
     sun.position.copy(sun.target.position).add(offset);
