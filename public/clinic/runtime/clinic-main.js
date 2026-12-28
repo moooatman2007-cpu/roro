@@ -3366,9 +3366,10 @@ function roroHandAxes(hand,side){
  let mesh=null;top.traverse(o=>{if(!mesh&&o.isSkinnedMesh&&o.skeleton.bones.includes(hand))mesh=o;});
  if(!mesh)return null;
  const bone=mesh.skeleton.bones.indexOf(hand),inverse=mesh.skeleton.boneInverses[bone];
+ const family=new Set();hand.traverse(o=>{const i=mesh.skeleton.bones.indexOf(o);if(i>=0)family.add(i);});
  const {position,skinIndex,skinWeight}=mesh.geometry.attributes,points=[];
  for(let v=0;v<position.count;v++){
-  let weight=0;for(let k=0;k<4;k++)if(skinIndex.getComponent(v,k)===bone)weight+=skinWeight.getComponent(v,k);
+  let weight=0;for(let k=0;k<4;k++)if(family.has(skinIndex.getComponent(v,k)))weight+=skinWeight.getComponent(v,k);
   if(weight>.6)points.push(V3().fromBufferAttribute(position,v).applyMatrix4(mesh.bindMatrix).applyMatrix4(inverse));
  }
  if(points.length<12)return null;
@@ -3416,6 +3417,16 @@ function poseRoroHandToDesk(B,side,target){
  const basis=(f,n)=>new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(f,n,f.clone().cross(n)));
  const world=basis(flat,down).multiply(basis(axes.finger,axes.palm).invert());
  hand.quaternion.copy(WQ(hand.parent).invert().multiply(world));
+ // Lay the fingers out along the desk, each keeping its own direction with a soft natural bend.
+ hand.updateWorldMatrix(true,true);
+ for(const base of hand.children.filter(o=>/^roro_finger_.*_a$/.test(o.name))){
+  const middle=base.children[0],tip=middle.children[0];
+  for(const joint of[base,middle]){if(!joint.userData.restQ)joint.userData.restQ=joint.quaternion.clone();joint.quaternion.copy(joint.userData.restQ);}
+  base.updateWorldMatrix(true,true);
+  const along=tip.getWorldPosition(V3()).sub(base.getWorldPosition(V3()));along.y=0;along.normalize();
+  aim(base,middle,along.clone().setY(-.06));
+  aim(middle,tip,along.clone().setY(-.2));
+ }
 }
 function rootCenterX(B){return B.Pelvis.getWorldPosition(V3()).x;}
 function cloneSkinnedCharacter(source){
