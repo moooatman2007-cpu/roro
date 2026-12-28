@@ -1095,7 +1095,7 @@ window.__clinicLive={url:CLINIC_AI_ENDPOINT,key:CLINIC_SUPABASE_PUBLIC_KEY};
 
 let speechModeActive=false,speechCaseSelected=false,speechCaseIndex=0,speechSceneIndex=0,speechArticulationZoom=false;
 let speechTrust=.52,speechCurrentActor='child',speechCurrentEmotion='neutral',speechCurrentGesture='still';
-let speechTurns=[],speechSoap={s:'',o:'',a:'',p:''};
+let speechTurns=[],speechDialogueMemory={child:[],caregiver:[]},speechDialogueBusy=false,speechSoap={s:'',o:'',a:'',p:''};
 const SPEECH_ROOM_TOOLS=[
  {name:'بطاقات المفردات',detail:'اختاري صورة واطلبي من الطفل تسميتها أو الإشارة إليها دون ضغط.'},
  {name:'مرآة مخارج الحروف',detail:'استخدمي المرآة لملاحظة وضع الشفتين واللسان مع نموذج بصري لطيف.'},
@@ -2077,7 +2077,7 @@ function speechLobby(){
 async function speechStartCase(index){
  const item=SPEECH_CASES[index];if(!item)return;
  speechModeActive=true;speechCaseSelected=true;speechCaseIndex=index;speechSceneIndex=0;speechArticulationZoom=false;
- speechTrust=.5;speechCurrentActor='child';speechCurrentEmotion='neutral';speechCurrentGesture='still';speechTurns=[];
+ speechTrust=.5;speechCurrentActor='child';speechCurrentEmotion='neutral';speechCurrentGesture='still';speechTurns=[];speechDialogueMemory={child:[],caregiver:[]};speechDialogueBusy=false;
  speechSoap={s:item.complaint,o:item.history,a:item.diagnosis,p:item.target};
  speechSetHud(false);setClinicRoom('speech');
  screen('تجهيز جلسة التخاطب — '+item.n,'الدكتورة بتجهز أدوات الجلسة، والطفل وولي الأمر بيتحركوا لمقاعدهم داخل جناح التخاطب.');
@@ -2190,33 +2190,66 @@ function speechRenderLiveDialogue(){
  btn('العودة للخطوات الموجهة',speechRenderScene);btn('تقرير SOAP',speechRenderSOAP);
 }
 async function speechSendLiveTurn(rawText,source='child'){
- const msg=String(rawText||'').trim();if(!msg)return;
+ const msg=String(rawText||'').trim();if(!msg||speechDialogueBusy)return;
  const item=SPEECH_CASES[speechCaseIndex];if(!item)return;
+ speechDialogueBusy=true;
  screen('رد د. رورو — '+item.n,'جاري تجهيز استجابة الشخصية بناءً على سياق جلسة التخاطب.');
  bubble('د. رورو',msg,'doctor');
  const waiting=document.createElement('div');waiting.className='bubble context';waiting.textContent='جاري الاستجابة…';say.append(waiting);
- let data=null;
+ let data=null,liveError='';
+ const speaker=source==='caregiver'?'caregiver':'child';
+ const priorTurns=speechTurns.slice(-10).map(turn=>({
+  role:turn.role,clinician_message:turn.clinician_message,character_response:turn.character_response,topic:turn.topic||'general'
+ }));
  try{
   const response=await fetch(CLINIC_AI_ENDPOINT,{
    method:'POST',headers:{'Content-Type':'application/json','apikey':CLINIC_SUPABASE_PUBLIC_KEY},
    body:JSON.stringify({
-    clinic_type:'speech',source:source==='caregiver'?'caregiver':'child',user_message:msg,
-    case_context:{name:item.n,age:item.age,diagnosis:item.diagnosis,complaint:item.complaint,target:item.target},
-    history:speechTurns.slice(-6),memory:{rapport:Math.round(speechTrust*100)}
-   }),cache:'no-store'
+    clinic_type:'speech',source:speaker,user_message:msg,
+    case_context:{id:item.id,name:item.n,age:item.age,diagnosis:item.diagnosis,complaint:item.complaint,history:item.history||'',target:item.target,clinic_type:'speech'},
+    history:priorTurns,
+    memory:{rapport:Math.round(speechTrust*100),child_memory:speechDialogueMemory.child.slice(-6),caregiver_memory:speechDialogueMemory.caregiver.slice(-6)}
+   }),cache:'no-store',signal:AbortSignal.timeout(28000)
   });
-  try{data=await response.json()}catch(_){}
-  if(!response.ok)data=null;
- }catch(_){data=null;}
+  try{data=await response.json()}catch(_){data=null}
+  if(!response.ok){
+   const code=String(data?.code||'');
+   liveError=code==='missing_groq_key'?'مفتاح GROQ_API_KEY غير موجود في أسرار Supabase.':
+    code==='rate_limiter_unavailable'?'خدمة تحديد الطلبات في Supabase غير متاحة.':
+    code==='invalid_public_key'||code==='origin_not_allowed'?'تم رفض الوصول إلى خدمة المحادثة.':
+    code==='provider_rate_limited'||response.status===429?'Groq وصل للحد المؤقت للطلبات.':
+    code==='provider_request_failed'?'Groq رفض الطلب؛ راجعي إعداد النموذج ومفتاح API.':
+    code==='model_unavailable'?'انتهت مهلة الاتصال بـ Groq.':
+    'فشل الاتصال (HTTP '+response.status+', '+(code||'unknown')+').';
+   data=null;
+  }else if(!data?.character_reply||!data?.next_question||data?.response_source!=='groq'){
+   liveError='وصل رد غير مكتمل أو غير موثّق من الخادم؛ لم يتم اعتباره رد Groq.';
+   data=null;
+  }
+ }catch(error){
+  liveError=error?.name==='TimeoutError'?'انتهت مهلة انتظار Groq.':'تعذر الوصول إلى خادم المحادثة.';
+  data=null;
+ }
+ const live=Boolean(data?.response_source==='groq'&&data?.character_reply&&data?.next_question);
  const fallback=source==='caregiver'
-  ?'ولي الأمر: «هجرّب أدي له وقته وأستخدم الاختيارات في البيت من غير ضغط».'
-  :(item.id==='articulation'?'«حاضر يا دكتورة… سسس… سمكة!»':item.id==='fluency'?'«أيوة… أنا… عـ عايز أجرب القصة».':'«أرنب… نط!»');
- const reply=String(data?.character_reply||fallback);
+  ?'ولي الأمر: «محتاج/ة أفكر في اللي قلتيه. ممكن توضحي لي قصدك؟»'
+  :(item.id==='articulation'?'«مش عارف أقولها دلوقتي… ممكن نجرب تاني براحة؟»':item.id==='fluency'?'«استني عليّا شوية… أنا لسه بجهز كلامي.»':'«ممكن توريني الصورة تاني؟»');
+ const reply=String(live?data.character_reply:fallback);
  waiting.remove();bubble(source==='caregiver'?'ولي الأمر':item.n,reply,'patient');
- if(data?.coach_note)coach(data.coach_note);
- speechCurrentEmotion=data?.emotion||'curious';speechCurrentGesture=data?.gesture||'nod';
+ if(live&&data.coach_note)coach(data.coach_note);
+ speechCurrentEmotion=live?data.emotion:'neutral';speechCurrentGesture=live?data.gesture:'still';
  speechCurrentActor=source;activeSpeaker=source==='caregiver'?'adult':'child';
- speechTrust=T.MathUtils.clamp(speechTrust+.02,0,1);speechTurns.push({doctor:msg,patient:reply});
+ if(live){
+  speechTrust=T.MathUtils.clamp(speechTrust+.015,0,1);
+  const bucket=speaker==='caregiver'?'caregiver':'child';
+  if(data.memory_update)speechDialogueMemory[bucket].push(data.memory_update);
+  bubble('متابعة مقترحة',data.next_question,'context');
+  bubble('حالة المحرك','رد مباشر موثّق من Groq.','context');
+ }else{
+  bubble('حالة المحرك','وضع احتياطي محلي — الرد التالي ليس من Groq. '+liveError,'context');
+ }
+ speechTurns.push({role:speaker,clinician_message:msg,character_response:reply,topic:data?.topic||'general',live});
+ speechDialogueBusy=false;
  speakClinicVoice(reply,activeSpeaker);
  btn('متابعة الحوار الحر',speechRenderLiveDialogue);btn('تقرير SOAP',speechRenderSOAP);
 }
@@ -2802,18 +2835,24 @@ async function requestLiveClinicResponse(userMessage,source){
    'apikey':CLINIC_SUPABASE_PUBLIC_KEY
   },
   body:JSON.stringify(payload),
-  cache:'no-store'
+  cache:'no-store',
+  signal:AbortSignal.timeout(28000)
  });
  let data={};
  try{data=await response.json()}catch{}
  if(!response.ok){
   const code=String(data.code||'');
-  if(response.status===503&&code==='missing_groq_key')throw new Error('المحرك الحي جاهز برمجيًا، لكن مفتاح GROQ_API_KEY لم يُحفظ في أسرار Lovable بعد.');
-  if(response.status===404)throw new Error('وظيفة المحادثة الحية لم تُنشر في Lovable Cloud بعد.');
-  if(response.status===429)throw new Error('وصلنا للحد المؤقت للطلبات. خدي استراحة قصيرة ثم حاولي تاني.');
-  throw new Error('تعذر الاتصال بمحرك المحادثة الحية. سنستخدم المحرك المحلي مؤقتًا.');
+  if(code==='missing_groq_key')throw new Error('مفتاح GROQ_API_KEY غير موجود في أسرار Supabase Edge Function.');
+  if(code==='rate_limiter_unavailable')throw new Error('خدمة تحديد عدد الطلبات في Supabase غير متاحة؛ لم يصل الطلب إلى Groq.');
+  if(code==='invalid_public_key'||code==='origin_not_allowed')throw new Error('تم رفض الطلب بسبب إعدادات الوصول إلى خدمة المحادثة.');
+  if(code==='provider_rate_limited'||response.status===429)throw new Error('Groq وصل للحد المؤقت للطلبات. حاولي مرة أخرى بعد قليل.');
+  if(code==='provider_request_failed')throw new Error('Groq رفض الطلب أو إعدادات النموذج؛ راجعي إعداد GROQ_MODEL ومفتاح API.');
+  if(code==='model_unavailable')throw new Error('انتهت مهلة اتصال Groq أو تعذر الوصول إليه.');
+  if(response.status===404)throw new Error('دالة clinic-dialogue غير منشورة في مشروع Supabase الحالي.');
+  throw new Error('فشل اتصال المحادثة (HTTP '+response.status+', '+(code||'unknown')+'). سيظهر رد محلي احتياطي بوضوح.');
  }
- if(!data||!data.character_reply||!data.next_question)throw new Error('استجابة المحرك الحي غير مكتملة.');
+ if(!data||!data.character_reply||!data.next_question)throw new Error('وصل رد ناقص من خادم المحادثة.');
+ if(data.response_source!=='groq')throw new Error('الخادم لم يؤكد أن الرد صادر من Groq؛ لن نعرضه كمحادثة حية.');
  return data;
 }
 async function runTypedDialogue(value,retry=false,sourceOverride=''){
