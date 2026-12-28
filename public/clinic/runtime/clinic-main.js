@@ -1920,8 +1920,8 @@ function syncDoctorOfficePresence(room){
    faceRigTowardWorldPoint(doctor,V3(9.2,1.2,3.05));
    const deskCenter=officeDeskBounds.getCenter(V3());
    const deskTop=officeDeskBounds.max.y+.025;
-   poseRoroHandToDesk(doctor.B,'L',V3(deskCenter.x+.13,deskTop+.025,deskCenter.z-.40));
-   poseRoroHandToDesk(doctor.B,'R',V3(deskCenter.x-.13,deskTop+.025,deskCenter.z-.40));
+   poseRoroHandToDesk(doctor.B,'L',V3(deskCenter.x+.23,deskTop+.012,deskCenter.z-.40));
+   poseRoroHandToDesk(doctor.B,'R',V3(deskCenter.x-.23,deskTop+.012,deskCenter.z-.40));
    doctor.chair=doctorChair;
   }else{
    doctor.root.position.set(18.4+.92,0,-1.25);
@@ -1929,8 +1929,8 @@ function syncDoctorOfficePresence(room){
    faceRigTowardWorldPoint(doctor,V3(19.32,1.2,3.05));
    const deskCenter=speechDeskBounds.getCenter(V3());
    const deskTop=speechDeskBounds.max.y+.025;
-   poseRoroHandToDesk(doctor.B,'L',V3(deskCenter.x+.13,deskTop+.025,deskCenter.z-.40));
-   poseRoroHandToDesk(doctor.B,'R',V3(deskCenter.x-.13,deskTop+.025,deskCenter.z-.40));
+   poseRoroHandToDesk(doctor.B,'L',V3(deskCenter.x+.23,deskTop+.012,deskCenter.z-.40));
+   poseRoroHandToDesk(doctor.B,'R',V3(deskCenter.x-.23,deskTop+.012,deskCenter.z-.40));
    doctor.chair=speechDoctorChair;
   }
   doctor.base={};doctor.motionQ={};
@@ -3411,7 +3411,7 @@ function poseRoroHandToDesk(B,side,target){
  hand.updateWorldMatrix(true,true);
  const axes=roroHandAxes(hand,side);
  if(!axes)return;
- const flat=V3(-sideOut*.45,-.04,1).normalize();
+ const flat=V3(-sideOut*.16,-.09,1).normalize();
  const down=V3(sideOut*.12,-1,0);down.addScaledVector(flat,-down.dot(flat)).normalize();
  const basis=(f,n)=>new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(f,n,f.clone().cross(n)));
  const world=basis(flat,down).multiply(basis(axes.finger,axes.palm).invert());
@@ -3549,8 +3549,8 @@ if(n==='parent'){try{createReceptionistAvatar(m,k,standingBase,standingModelPosi
    if(n==='roro'){
     const deskCenter=doctorDeskBounds.getCenter(V3());
     const deskTop=doctorDeskBounds.max.y+.025;
-    poseRoroHandToDesk(B,'L',V3(deskCenter.x+.13,deskTop+.025,deskCenter.z-.40));
-    poseRoroHandToDesk(B,'R',V3(deskCenter.x-.13,deskTop+.025,deskCenter.z-.40));
+    poseRoroHandToDesk(B,'L',V3(deskCenter.x+.23,deskTop+.012,deskCenter.z-.40));
+    poseRoroHandToDesk(B,'R',V3(deskCenter.x-.23,deskTop+.012,deskCenter.z-.40));
     // Reveal the doctor as soon as the seated body pose is ready; face
     // decoration continues asynchronously and must not make her disappear.
     root.visible=true;
