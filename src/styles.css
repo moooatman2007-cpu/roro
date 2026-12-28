@@ -666,6 +666,106 @@
 }
 
 
+/* ---------- Birthday gift: comfortable mobile reading ---------- */
+@media (max-width: 600px) {
+  .story-panel {
+    max-height: min(50svh, calc(100svh - 132px));
+    padding-inline: 12px;
+  }
+
+  .story-panel .birthday-copy {
+    font-size: clamp(14px, 3.8vw, 15.5px) !important;
+    line-height: 1.78 !important;
+  }
+
+  .story-panel .birthday-copy-title {
+    font-size: clamp(18px, 4.8vw, 20px) !important;
+    line-height: 1.5 !important;
+  }
+
+  .story-panel .text-4xl {
+    font-size: clamp(30px, 8vw, 34px) !important;
+  }
+
+  .story-panel .text-2xl {
+    font-size: clamp(20px, 5.5vw, 22px) !important;
+    line-height: 1.6 !important;
+  }
+
+  .story-panel .text-xl {
+    font-size: clamp(16px, 4.3vw, 18px) !important;
+  }
+
+  .story-panel .text-lg,
+  .story-panel .text-base,
+  .story-panel .hint-pulse {
+    font-size: 14px !important;
+    line-height: 1.65 !important;
+  }
+
+  .story-panel .hint-pulse {
+    padding: 9px 14px !important;
+  }
+
+  .story-panel button {
+    font-size: 14px;
+    line-height: 1.55;
+  }
+
+  .story-panel .veil,
+  .story-panel .paper,
+  .story-panel .luxe-card {
+    padding: 16px !important;
+  }
+
+  .birthday-cake-title {
+    margin-top: 6px !important;
+    padding-inline: 12px !important;
+  }
+
+  .birthday-cake-title .text-5xl {
+    font-size: clamp(31px, 8.5vw, 36px) !important;
+  }
+
+  .birthday-cake-title .text-4xl {
+    font-size: clamp(26px, 7vw, 30px) !important;
+  }
+
+  .birthday-cake-title .text-lg {
+    font-size: 15px !important;
+  }
+
+  .birthday-secret-card {
+    max-width: calc(100vw - 32px);
+    padding: 16px !important;
+  }
+
+  .birthday-secret-card .text-2xl {
+    font-size: 20px !important;
+    line-height: 1.65 !important;
+  }
+
+  .birthday-clinic-gift {
+    padding-inline: 14px !important;
+  }
+
+  .birthday-clinic-gift-card {
+    padding: 18px !important;
+    border-radius: 24px !important;
+  }
+
+  .birthday-clinic-gift-title {
+    font-size: clamp(23px, 6vw, 27px) !important;
+    line-height: 1.55 !important;
+  }
+
+  .birthday-clinic-gift .birthday-copy {
+    font-size: 15px !important;
+    line-height: 1.8 !important;
+  }
+}
+
+
 /* The opening scene keeps its controls clear of the crystal on short portrait screens. */
 @media (max-width: 430px) {
   [data-story-chapter="0"] .story-panel {
