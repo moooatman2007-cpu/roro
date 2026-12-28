@@ -3200,8 +3200,9 @@ function end(){
 
 // Drag anywhere on the 3D canvas to orbit the fixed camera; taps still activate scene objects.
 const ray=new T.Raycaster();
-let camDragActive=false,camDragMoved=false,camDragPointerId=null;
+let camDragActive=false,camDragMoved=false,camDragPointerId=null,camDragCanTap=false;
 let camDragStartX=0,camDragStartY=0,camDragOriginX=0,camDragOriginY=0;
+const cameraGestureSurface=document.getElementById('v')||R.domElement;
 let roomOrbitYaw=0,roomOrbitPitch=0,roomOrbitYawCurrent=0,roomOrbitPitchCurrent=0;
 let camTargetYaw=0,camTargetPitch=0,camYaw=0,camPitch=0;
 function handleSceneTap(e){
@@ -3247,18 +3248,20 @@ function handleSceneTap(e){
 function finishScenePointer(event,cancelled=false){
  if(!camDragActive)return;
  if(camDragPointerId!==null&&event.pointerId!==camDragPointerId)return;
- if(!cancelled&&!camDragMoved&&camPreset!=='roro360')handleSceneTap(event);
- camDragActive=false;camDragMoved=false;camDragPointerId=null;
+ if(!cancelled&&!camDragMoved&&camDragCanTap&&camPreset!=='roro360')handleSceneTap(event);
+ camDragActive=false;camDragMoved=false;camDragPointerId=null;camDragCanTap=false;
  camTargetYaw=0;camTargetPitch=0;
 }
-R.domElement.onpointerdown=e=>{
+cameraGestureSurface.addEventListener('pointerdown',e=>{
  if(e.pointerType==='mouse'&&e.button!==0)return;
+ if(e.target instanceof Element&&e.target.closest('button,a,input,textarea,select,[role="button"]'))return;
  if(camDragActive)return;
  camDragActive=true;camDragMoved=false;camDragPointerId=e.pointerId??null;
+ camDragCanTap=e.target===R.domElement;
  camDragStartX=camDragOriginX=e.clientX;camDragStartY=camDragOriginY=e.clientY;
- if(camDragPointerId!==null)R.domElement.setPointerCapture?.(camDragPointerId);
+ if(camDragPointerId!==null)cameraGestureSurface.setPointerCapture?.(camDragPointerId);
  e.preventDefault?.();
-};
+});
 window.addEventListener('pointermove',e=>{
  if(!camDragActive){
   if(e.target===R.domElement&&roroInteractiveTargets.length){
@@ -3279,9 +3282,9 @@ window.addEventListener('pointermove',e=>{
  if(buildingRoom==='walk'){
   walkYaw-=dx*.0045;walkPitch=T.MathUtils.clamp(walkPitch-dy*.0032,-.45,.38);return;
  }
- // Rotate the view around the current room target without moving the characters or player.
- roomOrbitYaw-=dx*.0065;
- roomOrbitPitch=T.MathUtils.clamp(roomOrbitPitch+dy*.0045,-.48,.48);
+ // Keep the camera fixed; a downward finger drag raises the view toward photos and wall details.
+ roomOrbitYaw-=dx*.0085;
+ roomOrbitPitch=T.MathUtils.clamp(roomOrbitPitch+dy*.0075,-.72,.72);
  if(e.cancelable)e.preventDefault();
 });
 window.addEventListener('pointerup',event=>finishScenePointer(event,false));
@@ -4333,7 +4336,7 @@ R.setAnimationLoop(()=>{const d=Math.min(clock.getDelta(),.05),t=clock.elapsedTi
   const baseYaw=Math.atan2(viewDirection.x,viewDirection.z);
   const basePitch=Math.asin(T.MathUtils.clamp(viewDirection.y/viewDistance,-1,1));
   const viewYaw=baseYaw+roomOrbitYawCurrent;
-  const viewPitch=T.MathUtils.clamp(basePitch+roomOrbitPitchCurrent,-1.18,1.18);
+  const viewPitch=T.MathUtils.clamp(basePitch+roomOrbitPitchCurrent,-1.30,1.30);
   const horizontalViewDistance=viewDistance*Math.cos(viewPitch);
   tLookX=viewOrigin.x+Math.sin(viewYaw)*horizontalViewDistance;
   tLookY=viewOrigin.y+Math.sin(viewPitch)*viewDistance;
