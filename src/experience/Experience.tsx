@@ -4,6 +4,7 @@ import { detectQuality, hasWebGL } from "./quality";
 import { useStory, type Quality } from "./store";
 import { Loader, Overlay } from "./ui/Overlay";
 import { audio } from "@/lib/audio";
+import { consumeFreshBirthdayEntry } from "@/lib/birthday-entry";
 
 const Scene = lazy(() => import("./three/Scene"));
 
@@ -28,7 +29,15 @@ export function Experience() {
 
   useEffect(() => {
     const { setReduced, setQuality, goTo } = useStory.getState();
-    useStory.setState({ chapterChangedAt: performance.now() });
+    const entry = consumeFreshBirthdayEntry(window.location.search);
+    if (entry.startsFresh) {
+      // A birthday-code visit is a brand-new gift reveal, not an automatic resume.
+      useStory.getState().restart();
+      const cleanUrl = `${window.location.pathname}${entry.cleanedSearch}${window.location.hash}`;
+      window.history.replaceState(window.history.state, "", cleanUrl);
+    } else {
+      useStory.setState({ chapterChangedAt: performance.now() });
+    }
 
     // Keep the experience in sync if the visitor changes their OS motion preference mid-session.
     const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -36,7 +45,7 @@ export function Experience() {
     syncReducedMotion();
     motionPreference.addEventListener("change", syncReducedMotion);
 
-    const params = new URLSearchParams(window.location.search);
+    const params = new URLSearchParams(entry.cleanedSearch);
     const q = params.get("quality");
     setQuality(q === "low" || q === "mid" || q === "high" ? (q as Quality) : detectQuality());
     const ok = hasWebGL() && !params.has("css");

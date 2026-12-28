@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 import { ArrowLeft, Gift, Heart, LockKeyhole, Sparkles, Stethoscope } from "lucide-react";
 import { resolveGiftDestination } from "@/lib/gift-access";
+import { withFreshBirthdayEntry } from "@/lib/birthday-entry";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -31,7 +32,7 @@ function GiftAccessGate() {
 
     setError("");
     setOpening(true);
-    window.location.assign(destination);
+    window.location.assign(withFreshBirthdayEntry(destination));
   };
 
   return (
