@@ -117,19 +117,25 @@ describe("Roro clinic learning game", () => {
     expect(styles).toContain("animation-duration:.01ms!important");
   });
 
-  it("keeps touch camera look aimed at the wall photos after dragging without moving the camera", () => {
-    expect(runtime).toContain("let roomLookYaw=0,roomLookPitch=0,roomLookYawCurrent=0,roomLookPitchCurrent=0");
+  it("separates camera drags from taps across characters, toys and the whole scene", () => {
+    expect(runtime).toContain("let camPointerId=null,camDragActive=false,camDragMoved=false");
     expect(runtime).toContain("const cameraGestureSurface=document.getElementById('v')||R.domElement");
     expect(runtime).toContain("cameraGestureSurface.addEventListener('pointerdown'");
-    expect(runtime).toContain("cameraGestureSurface.setPointerCapture?.(e.pointerId)");
+    expect(runtime).toContain("cameraGestureSurface.setPointerCapture?.(event.pointerId)");
+    expect(runtime).toContain("if(!camDragMoved&&Math.hypot(event.clientX-camDragOriginX,event.clientY-camDragOriginY)<6)return");
+    expect(runtime).toContain("function handleClinicSceneTap(event)");
+    expect(runtime).toContain("if(wasTap)handleClinicSceneTap(event)");
+    expect(runtime).toContain("function applyClinicCameraDrag(dx,dy)");
     expect(runtime).toContain("roomLookYaw-=dx*.0085");
     expect(runtime).toContain("roomLookPitch=T.MathUtils.clamp(roomLookPitch+dy*.0075,-.72,.72)");
+    expect(runtime).toContain("roroOrbitYaw-=dx*.0075");
+    expect(runtime).toContain("walkYaw-=dx*.0045");
     expect(runtime).toContain("const viewOrigin=V3(tCamX,tCamY,tCamZ)");
     expect(runtime).toContain("const viewDirection=V3(tLookX-tCamX,tLookY-tCamY,tLookZ-tCamZ)");
     expect(runtime).toContain("tLookX=viewOrigin.x+Math.sin(viewYaw)*horizontalViewDistance");
     expect(runtime).toContain("tLookZ=viewOrigin.z+Math.cos(viewYaw)*horizontalViewDistance");
     expect(runtime).toContain("window.addEventListener('pointercancel'");
-    expect(runtime).toContain("roomLookYaw=roomLookPitch=roomLookYawCurrent=roomLookPitchCurrent=0");
+    expect(runtime).not.toContain("R.domElement.style.touchAction='manipulation'");
     expect(runtime).not.toContain("tCamX=orbitTarget.x+Math.sin(orbitYaw)*horizontalRadius");
     expect(styles).toContain("touch-action:none");
     expect(shell).toContain("اسحبي يمين/شمال لتلفّي، واسحبي لتحت عشان تشوفي صور الحيطة ورا د. رورو");
