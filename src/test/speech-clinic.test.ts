@@ -35,6 +35,8 @@ describe("Roro unified 3D clinic world",()=>{
     expect(psychHtml).toContain("وضع احتياطي محلي — الرد التالي ليس من Groq");
     expect(psychHtml).toContain("speechDialogueMemory={child:[],caregiver:[]}");
     expect(psychHtml).toContain("history:priorTurns");
+    expect(psychHtml).toContain("turn.next_question");
+    expect(psychHtml).toContain("turn.role==='caregiver'?'ولي الأمر':item.n");
     expect(psychHtml).toContain("speechArticulationZoom");
     expect(psychHtml).toContain("🔎 تكبير الفم ومخرج الصوت");
     expect(psychHtml).toContain("speechSetHud(false)");
