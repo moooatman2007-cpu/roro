@@ -117,6 +117,11 @@ describe("Roro clinic learning game", () => {
     expect(styles).toContain("animation-duration:.01ms!important");
   });
 
+  it("declares the camera bar once so the clinic module can initialize on mobile", () => {
+    expect((runtime.match(/const camBarEl=document\.getElementById/g)||[]).length).toBe(1);
+    expect(runtime).toContain("camBarEl.querySelectorAll('.cam-btn')");
+  });
+
   it("connects free dialogue to the secured server-side Groq function", () => {
     const edge = readFileSync(resolve(process.cwd(), "supabase/functions/clinic-dialogue/index.ts"), "utf8");
     const migration = readFileSync(resolve(process.cwd(), "supabase/migrations/20261224082233_clinic_rate_limit.sql"), "utf8");
