@@ -198,10 +198,13 @@ describe("Roro clinic learning game", () => {
     expect(runtime).toContain("room==='office'?'مكتب د. رورو جاهز'");
   });
 
-  it("keeps the doctor's office lightweight and shows her photographs face-on", () => {
+  it("keeps the office wall uncluttered so Dr. Roro's photographs stay prominent", () => {
     expect(runtime).toContain("// Executive Bookcase & Floor Plant");
-    expect(runtime).toContain("مكتب د. رورو — الإدارة والتشخيص");
-    expect(runtime).toContain("const gratitudeMesh=new T.Mesh");
+    expect(runtime).not.toContain("مكتب د. رورو — الإدارة والتشخيص");
+    expect(runtime).not.toContain("const gratitudeTx=makeSignPlate(3.1,1.45");
+    expect(runtime).not.toContain("const gratitudeMesh=new T.Mesh");
+    expect(runtime).not.toContain("const officeCorridorTx=makeSignPlate(1.65,.55");
+    expect(runtime).not.toContain("const officeCorridorPlate=new T.Mesh");
     expect(furniture).not.toContain("place('shelves'");
     expect(furniture).toContain("side: T.DoubleSide");
     expect(furniture).toContain("group.position.set(x, y, -3.335)");
