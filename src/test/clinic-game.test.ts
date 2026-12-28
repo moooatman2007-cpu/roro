@@ -102,6 +102,13 @@ describe("Roro clinic learning game", () => {
     expect(runtime).toContain("signal:AbortSignal.timeout(28000)");
     expect(edge).toContain("اقرأ history وsession_memory كسجل زمني");
     expect(edge).toContain("لا تنسب كلام أحدهم للآخر");
+    expect(edge).toContain("أجب مباشرة عن آخر سؤال أو توجيه واضح من الدكتورة فقط");
+    expect(edge).toContain("case_context والذكريات والسجل السابق لردود الشخصية نفسها");
+    expect(edge).toContain("evidence_quotes");
+    expect(edge).toContain("evidenceSource.includes(quote.trim())");
+    expect(edge).toContain("insufficient_evidence");
+    expect(edge).toContain("مش عارف/ة يا دكتورة، المعلومة دي مش واضحة");
+    expect(edge).toContain('character_reply: { type: "string", maxLength: 420 }');
     expect(runtime).toContain("دالة clinic-dialogue غير منشورة في مشروع Supabase الحالي");
     expect(edge).toContain("SUPABASE_SECRET_KEYS");
     expect(config).toContain('project_id = "uevccntxjchswppgasmb"');
