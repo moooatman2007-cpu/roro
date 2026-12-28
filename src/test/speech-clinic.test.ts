@@ -33,8 +33,8 @@ describe("Roro unified 3D clinic world",()=>{
     expect(edgeFn).toContain('response_source: "groq"');
     expect(psychHtml).toContain("data?.response_source!=='groq'");
     expect(psychHtml).toContain("وضع احتياطي محلي — الرد التالي ليس من Groq");
-    expect(psychHtml).toContain("speechDialogueMemory={child:[],caregiver:[]}");
-    expect(psychHtml).toContain("history:priorTurns");
+    expect(psychHtml).toContain("memory:{rapport:Math.round(speechTrust*100)}");
+    expect(psychHtml).toContain("history:speechTurns.slice(-6)");
     expect(psychHtml).toContain("turn.next_question");
     expect(psychHtml).toContain("turn.role==='caregiver'?'ولي الأمر':item.n");
     expect(psychHtml).toContain("speechArticulationZoom");
@@ -94,6 +94,7 @@ describe("Roro unified 3D clinic world",()=>{
     expect(edgeFn).toContain("evidence_quotes");
     expect(edgeFn).toContain('let groundingStatus = replyKind === "fact"');
     expect(edgeFn).toContain(': "not_applicable"');
-    expect(psychHtml).toContain("turn.groundingStatus||'not_checked'");
+    expect(psychHtml).toContain("grounding_status:data?.grounding_status||'not_checked'");
+    expect(psychHtml).toContain("data?.response_source!=='groq'");
   });
 });

@@ -1425,7 +1425,7 @@ header .birthday-return{background:#e9dfd1!important;border-color:#e9dfd1!import
   -webkit-backdrop-filter:blur(12px);
   box-shadow:0 4px 16px #090e1a55!important;
 }
-#v #roomBar{top:6px!important;bottom:auto!important}
+#v #roomBar{top:6px!important;bottom:auto!important;touch-action:pan-x!important}
 #v #camBar{bottom:6px!important;top:auto!important}
 #v #roomBar::-webkit-scrollbar,
 #v #camBar::-webkit-scrollbar{display:none}

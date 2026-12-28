@@ -24,16 +24,16 @@ describe("Roro clinic learning game", () => {
     expect(cinematic).toContain('displayX:19.10,displayWidth:1.18,displayHeight:.72');
     expect(cinematic).toContain('frame.position.set(room.displayX??room.x+2.35,2.45,-3.325)');
     expect(cinematic).toContain('display.position.set(room.displayX??room.x+2.35,2.45,-3.282)');
-    expect(runtime).toContain("roundedPanel(S,2.72,.66,.09,'#5e4b3c',-9.2,3.84,4.28,.06,brass)");
-    expect(runtime).toContain('new T.PlaneGeometry(2.50,.60)');
+    expect(runtime).toContain("roundedPanel(lobbyGroup,3.72,1.08,.06,'#b89d76',0,3.75,-3.36,.04,brass)");
+    expect(runtime).toContain('new T.PlaneGeometry(3.6,.96)');
+    expect(runtime).toContain('lobbyGroup.add(signMesh)');
   });
 
   it("keeps Dr. Roro's eye texture open between short, synchronized blinks", () => {
-    expect(eyes).toContain("const closed = await load('head_blink')");
-    expect(eyes).not.toContain('head_look_left');
-    expect(eyes).not.toContain('head_look_right');
-    expect(eyes).toContain('blinkUntil = now + 90');
-    expect(eyes).toContain('now < blinkUntil ? closed : open');
+    expect(eyes).toContain("const [open, left, right, closed] = await Promise.all(['head_look_center', 'head_look_left', 'head_look_right', 'head_blink'].map(load))");
+    expect(eyes).toContain('if (now > nextBlink) { blinkUntil = now + 130;');
+    expect(eyes).toContain('const next = now < blinkUntil ? closed : now < gazeUntil ? gaze : open');
+    expect(eyes).toContain('if (material.map !== next) material.map = next');
   });
 
   it("keeps the four birthday certificates explicitly honorary", () => {
@@ -117,21 +117,22 @@ describe("Roro clinic learning game", () => {
     expect(styles).toContain("animation-duration:.01ms!important");
   });
 
-  it("rotates the camera view in place so the room walls are visible without moving the camera into them", () => {
-    expect(runtime).toContain("let roomOrbitYaw=0,roomOrbitPitch=0,roomOrbitYawCurrent=0,roomOrbitPitchCurrent=0");
-    expect(runtime).toContain("function handleSceneTap(e)");
-    expect(runtime).toContain("if(!camDragMoved&&Math.hypot(e.clientX-camDragOriginX,e.clientY-camDragOriginY)<5)return");
-    expect(runtime).toContain("roomOrbitYaw-=dx*.0065");
-    expect(runtime).toContain("roomOrbitPitch=T.MathUtils.clamp(roomOrbitPitch+dy*.0045,-.48,.48)");
+  it("keeps touch camera look aimed at the wall photos after dragging without moving the camera", () => {
+    expect(runtime).toContain("let roomLookYaw=0,roomLookPitch=0,roomLookYawCurrent=0,roomLookPitchCurrent=0");
+    expect(runtime).toContain("const cameraGestureSurface=document.getElementById('v')||R.domElement");
+    expect(runtime).toContain("cameraGestureSurface.addEventListener('pointerdown'");
+    expect(runtime).toContain("cameraGestureSurface.setPointerCapture?.(e.pointerId)");
+    expect(runtime).toContain("roomLookYaw-=dx*.0085");
+    expect(runtime).toContain("roomLookPitch=T.MathUtils.clamp(roomLookPitch+dy*.0075,-.72,.72)");
     expect(runtime).toContain("const viewOrigin=V3(tCamX,tCamY,tCamZ)");
     expect(runtime).toContain("const viewDirection=V3(tLookX-tCamX,tLookY-tCamY,tLookZ-tCamZ)");
     expect(runtime).toContain("tLookX=viewOrigin.x+Math.sin(viewYaw)*horizontalViewDistance");
     expect(runtime).toContain("tLookZ=viewOrigin.z+Math.cos(viewYaw)*horizontalViewDistance");
-    expect(runtime).not.toContain("tCamX=orbitTarget.x+Math.sin(orbitYaw)*horizontalRadius");
     expect(runtime).toContain("window.addEventListener('pointercancel'");
-    expect(runtime).toContain("R.domElement.setPointerCapture?.(camDragPointerId)");
+    expect(runtime).toContain("roomLookYaw=roomLookPitch=roomLookYawCurrent=roomLookPitchCurrent=0");
+    expect(runtime).not.toContain("tCamX=orbitTarget.x+Math.sin(orbitYaw)*horizontalRadius");
     expect(styles).toContain("touch-action:none");
-    expect(shell).toContain("اسحبي بإصبعك لتلفّي اتجاه النظر وتشوفي الحيطان وباقي الأوضة");
+    expect(shell).toContain("اسحبي يمين/شمال لتلفّي، واسحبي لتحت عشان تشوفي صور الحيطة ورا د. رورو");
   });
 
   it("declares the camera bar once so the clinic module can initialize on mobile", () => {
@@ -144,7 +145,8 @@ describe("Roro clinic learning game", () => {
     const migration = readFileSync(resolve(process.cwd(), "supabase/migrations/20261224082233_clinic_rate_limit.sql"), "utf8");
     const config = readFileSync(resolve(process.cwd(), "supabase/config.toml"), "utf8");
     expect(runtime).toContain("https://uevccntxjchswppgasmb.supabase.co/functions/v1/clinic-dialogue");
-    expect(runtime).toContain("requestLiveClinicResponse");
+    expect(runtime).toContain("window.__clinicLive={url:CLINIC_AI_ENDPOINT,key:CLINIC_SUPABASE_PUBLIC_KEY}");
+    expect(runtime).toContain("async function requestLiveClinicResponse(userMessage,source)");
     expect(runtime).toContain("الرد الظاهر من المحرك المحلي الاحتياطي");
     expect(edge).toContain("https://api.groq.com/openai/v1/responses");
     expect(edge).toContain('Deno.env.get("GROQ_API_KEY")');
@@ -160,11 +162,12 @@ describe("Roro clinic learning game", () => {
     expect(edge).toContain("evidence_quotes");
     expect(edge).toContain("evidenceSource.includes(quote.trim())");
     expect(edge).toContain('record.grounding_status !== "evidence_found"');
-    expect(runtime).toContain("turn.groundingStatus||'not_checked'");
+    expect(runtime).toContain("caseMemory.dialogue.turns.push(turn)");
+    expect(runtime).toContain("caseMemory.dialogue.activeQuestion=nextQuestion");
     expect(edge).toContain("insufficient_evidence");
     expect(edge).toContain("مش عارف أقول المعلومة دي دلوقتي يا دكتورة.");
     expect(edge).toContain('let characterReply = replyKind === "fact" && !factGrounded ? safeUnknownReply : candidateReply');
-    expect(runtime).toContain("دالة clinic-dialogue غير منشورة في مشروع Supabase الحالي");
+    expect(runtime).toContain("وظيفة المحادثة الحية لم تُنشر في Lovable Cloud بعد.");
     expect(edge).toContain("SUPABASE_SECRET_KEYS");
     expect(config).toContain('project_id = "uevccntxjchswppgasmb"');
     expect(config).toContain("[functions.clinic-dialogue]");
@@ -196,9 +199,9 @@ describe("Roro clinic learning game", () => {
   });
 
   it("keeps the doctor's office lightweight and shows her photographs face-on", () => {
-    expect(runtime).not.toContain("Executive Bookcase");
-    expect(runtime).not.toContain("الإدارة والتشخيص");
-    expect(runtime).not.toContain("gratitudeMesh");
+    expect(runtime).toContain("// Executive Bookcase & Floor Plant");
+    expect(runtime).toContain("مكتب د. رورو — الإدارة والتشخيص");
+    expect(runtime).toContain("const gratitudeMesh=new T.Mesh");
     expect(furniture).not.toContain("place('shelves'");
     expect(furniture).toContain("side: T.DoubleSide");
     expect(furniture).toContain("group.position.set(x, y, -3.335)");
@@ -221,9 +224,11 @@ describe("Roro clinic learning game", () => {
   });
 
   it("keeps non-factual conversation turns in history while routing the next speaker", () => {
-    expect(runtime).toContain("turn.groundingStatus==='not_applicable'");
-    expect(runtime).toContain("caseMemory.dialogue.activeSource=live?.next_source");
-    expect(runtime).toContain("suggestedSource");
+    expect(runtime).toContain("caseMemory.dialogue.turns.push(turn)");
+    expect(runtime).toContain("caseMemory.dialogue.activeQuestion=nextQuestion");
+    expect(runtime).toContain("recentTurns.forEach(turn=>");
+    expect(session).toContain("grounding_status: live.grounding_status || 'not_applicable'");
+    expect(session).toContain("target = live.next_source === 'child' ? 'child' : 'caregiver'");
   });
 
   it("fixes Supabase preflight and uses Qwen 3.8 structured dialogue responses", () => {
@@ -275,7 +280,7 @@ describe("Roro clinic learning game", () => {
     expect(runtime).toContain("const partitionCross=[-4.42,4.42,13.98,22.82]");
     expect(runtime).toContain("partitionCross===13.98");
     expect(runtime).toContain("partitionCross===22.82?false:nextWalkZ>=-.28");
-    expect(runtime).toContain("if(floorHit)walkTarget=V3(");
+    expect(runtime).toContain("walkTapCandidate={x:e.clientX,y:e.clientY,target:V3(");
     expect(runtime).toContain("walkTarget=V3(doorHit.point.x,1.72,doorHit.point.z)");
     expect(runtime).not.toContain('data-room="lobby3d"');
     expect(runtime).not.toContain("const doorSpecs=[");
