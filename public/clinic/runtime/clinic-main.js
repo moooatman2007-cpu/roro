@@ -1975,7 +1975,7 @@ function setClinicRoom(room){
   if(room==='lobby3d'&&Math.abs(walkPos.x+9.2)<2.0){walkYaw=0;walkPitch=-.08;}
  }
  syncDoctorOfficePresence(room);
- if(roomBarEl)roomBarEl.querySelectorAll('.room-btn').forEach(button=>button.classList.toggle('active',false));
+ if(roomBarEl)roomBarEl.querySelectorAll('.room-btn').forEach(button=>button.classList.toggle('active',button.dataset.room===room));
  updateGameHud();
 }
 function childRigForCase(){return H[c?.model||(c?.n==='مريم'?'mariam':c?.n==='يوسف'?'youssef':'selim')]}
@@ -3277,9 +3277,8 @@ window.addEventListener('pointerup',event=>{
  }
  walkTapCandidate=null;camDragActive=false;camTargetYaw=0;camTargetPitch=0;
 });
-let enter=0,walk=0,breath=0;const clock=new T.Clock();
-// يظل مشهد Three.js ظاهرًا طوال المحاكاة؛ لا يتم تبديله بصور خارجية غير مرفقة.
-intro();
+let enter=1,walk=0,breath=0;const clock=new T.Clock();
+// The clinic now opens directly at reception; the tutorial remains available from the reception menu.
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 // realistic humans (Microsoft Rocketbox, MIT). The simple figures stay only if a model fails to load.
@@ -3957,7 +3956,7 @@ function liveHumans(t,delta){
  }
 }
 // Building room navigation + Free-Walk Exploration + Camera presets + floating 3D head bubbles
-let buildingRoom='psych';window.__clinicRoom='psych';
+let buildingRoom='lobby3d';window.__clinicRoom='lobby3d';
 let walkPos=V3(-9.2,.045,.45),walkYaw=0,walkPitch=-.08,walkTarget=null,walkVelocityX=0,walkVelocityZ=0,walkPlayerYaw=0,walkCycleDistance=0,walkPlayerSpeed=0;
 const walkKeys={fwd:false,back:false,left:false,right:false};
 window.addEventListener('keydown',e=>{
@@ -3979,6 +3978,20 @@ window.addEventListener('keyup',e=>{
 });
 window.addEventListener('blur',()=>{Object.keys(walkKeys).forEach(key=>{walkKeys[key]=false});walkTarget=null});
 const roomBarEl=document.getElementById('roomBar');
+const camBarEl=document.getElementById('camBar');
+const camToggleEl=document.getElementById('camToggle');
+if(camToggleEl&&camBarEl){
+ camToggleEl.addEventListener('click',()=>{
+  const open=camBarEl.classList.toggle('is-open');
+  camToggleEl.setAttribute('aria-expanded',String(open));
+ });
+ camBarEl.addEventListener('click',event=>{
+  if(event.target.closest('.cam-btn')){
+   camBarEl.classList.remove('is-open');
+   camToggleEl.setAttribute('aria-expanded','false');
+  }
+ });
+}
 function enterBuildingRoom(room){
  const previousRoom=window.__clinicRoom,previousPlayer=H.roro?.root.position.clone(),previousYaw=H.roro?.root.rotation.y||walkYaw;
  if(camPreset==='roro360'&&room!=='office'){camPreset='auto';setRoroInspectionMode(false);}
@@ -4311,4 +4324,5 @@ R.setAnimationLoop(()=>{const d=Math.min(clock.getDelta(),.05),t=clock.elapsedTi
 window.__clinicReady=true;
 const requestedClinicRoom=new URLSearchParams(location.search).get('room');
 if(requestedClinicRoom==='speech')requestAnimationFrame(()=>enterBuildingRoom('speech'));
+else requestAnimationFrame(()=>lobby());
 }catch(startupError){console.error('Clinic 3D startup failed:',startupError);window.__clinicShow3DError(startupError)}
