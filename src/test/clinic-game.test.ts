@@ -117,21 +117,22 @@ describe("Roro clinic learning game", () => {
     expect(styles).toContain("animation-duration:.01ms!important");
   });
 
-  it("rotates the camera view in place so the room walls are visible without moving the camera into them", () => {
-    expect(runtime).toContain("let roomOrbitYaw=0,roomOrbitPitch=0,roomOrbitYawCurrent=0,roomOrbitPitchCurrent=0");
-    expect(runtime).toContain("function handleSceneTap(e)");
-    expect(runtime).toContain("if(!camDragMoved&&Math.hypot(e.clientX-camDragOriginX,e.clientY-camDragOriginY)<5)return");
-    expect(runtime).toContain("roomOrbitYaw-=dx*.0065");
-    expect(runtime).toContain("roomOrbitPitch=T.MathUtils.clamp(roomOrbitPitch+dy*.0045,-.48,.48)");
+  it("keeps touch camera look aimed at the wall photos after dragging without moving the camera", () => {
+    expect(runtime).toContain("let roomLookYaw=0,roomLookPitch=0,roomLookYawCurrent=0,roomLookPitchCurrent=0");
+    expect(runtime).toContain("const cameraGestureSurface=document.getElementById('v')||R.domElement");
+    expect(runtime).toContain("cameraGestureSurface.addEventListener('pointerdown'");
+    expect(runtime).toContain("cameraGestureSurface.setPointerCapture?.(e.pointerId)");
+    expect(runtime).toContain("roomLookYaw-=dx*.0085");
+    expect(runtime).toContain("roomLookPitch=T.MathUtils.clamp(roomLookPitch+dy*.0075,-.72,.72)");
     expect(runtime).toContain("const viewOrigin=V3(tCamX,tCamY,tCamZ)");
     expect(runtime).toContain("const viewDirection=V3(tLookX-tCamX,tLookY-tCamY,tLookZ-tCamZ)");
     expect(runtime).toContain("tLookX=viewOrigin.x+Math.sin(viewYaw)*horizontalViewDistance");
     expect(runtime).toContain("tLookZ=viewOrigin.z+Math.cos(viewYaw)*horizontalViewDistance");
-    expect(runtime).not.toContain("tCamX=orbitTarget.x+Math.sin(orbitYaw)*horizontalRadius");
     expect(runtime).toContain("window.addEventListener('pointercancel'");
-    expect(runtime).toContain("R.domElement.setPointerCapture?.(camDragPointerId)");
+    expect(runtime).toContain("roomLookYaw=roomLookPitch=roomLookYawCurrent=roomLookPitchCurrent=0");
+    expect(runtime).not.toContain("tCamX=orbitTarget.x+Math.sin(orbitYaw)*horizontalRadius");
     expect(styles).toContain("touch-action:none");
-    expect(shell).toContain("اسحبي بإصبعك لتلفّي اتجاه النظر وتشوفي الحيطان وباقي الأوضة");
+    expect(shell).toContain("اسحبي يمين/شمال لتلفّي، واسحبي لتحت عشان تشوفي صور الحيطة ورا د. رورو");
   });
 
   it("declares the camera bar once so the clinic module can initialize on mobile", () => {
