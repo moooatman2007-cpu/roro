@@ -394,7 +394,7 @@ const moteCount=90,motePos=new Float32Array(moteCount*3);
 for(let i=0;i<moteCount;i++){motePos[i*3]=-2.5+((i*73)%500)/100;motePos[i*3+1]=.4+((i*137)%340)/100;motePos[i*3+2]=-2.8+((i*89)%420)/100}
 const moteGeo=new T.BufferGeometry();moteGeo.setAttribute('position',new T.BufferAttribute(motePos,3));
 const dustMotes=new T.Points(moteGeo,new T.PointsMaterial({color:'#e5e2ec',size:.028,transparent:true,opacity:.32,depthWrite:false}));
-S.add(dustMotes);
+dustMotes.visible=false;
 
 // ================= FULL 3D CLINIC BUILDING: RECEPTION LOBBY (x=-9.2) & DR. RORO OFFICE (x=+9.2) =================
 const portalDoors=[];
@@ -447,8 +447,8 @@ add(lobbyGroup,box,'#3b2c22',0,.13,-3.31,9.4,.2,.14,darkWood);
 const lobbyLight=new T.PointLight('#ffe8c8',1.55,13,1.4);lobbyLight.position.set(0,3.9,.2);lobbyGroup.add(lobbyLight);
 // Center Sign
 const signTx=makeSignPlate(3.6,.96,'#161E31','#f2f4f8','#c9b99a',['مركز رورو الصغير','مساحة للكلام والمشاعر'],[44,24]);
-roundedPanel(lobbyGroup,3.72,1.08,.06,'#b89d76',0,3.75,-3.36,.04,brass);
-const signMesh=new T.Mesh(new T.PlaneGeometry(3.6,.96),new T.MeshBasicMaterial({map:signTx}));signMesh.position.set(0,3.75,-3.31);lobbyGroup.add(signMesh);
+if(false)roundedPanel(lobbyGroup,3.72,1.08,.06,'#b89d76',0,3.75,-3.36,.04,brass);
+const signMesh=new T.Mesh(new T.PlaneGeometry(3.6,.96),new T.MeshBasicMaterial({map:signTx}));signMesh.position.set(0,3.75,-3.31);
 // A restrained oak-slat feature wall gives reception a tactile, real-clinic focal point.
 for(const side of[-1,1])for(let slat=0;slat<9;slat++){
  const x=side*(2.05+slat*.23);
@@ -575,16 +575,6 @@ for(let row=0;row<23;row++){
  }
 }
 layPlanks(speechPlanks,speechGroup);
-// Timber-backed felt acoustic panels add a recognisable sound-treatment finish.
-for(let panel=0;panel<5;panel++){
- const x=-3.45+panel*1.42;
- roundedPanel(speechGroup,.92,1.42,.08,'#8a8781',x,2.38,-3.34,.08,acousticFelt);
- for(let slat=0;slat<5;slat++)add(speechGroup,box,'#76563f',x-.32+slat*.16,2.38,-3.285,.035,1.20,.045,speechWood);
-}
-for(let row=0;row<3;row++)for(let col=0;col<4;col++){
- const panel=roundedPanel(speechGroup,.70,.52,.055,row%2?'#a39488':'#8a8781',-4.30,1.35+row*.95,-2.45+col*.84,.06,row%2?acousticRose:acousticFelt);
- panel.rotation.y=Math.PI/2;
-}
 // Large daylight window, timber reveals, divided glazing and linen curtains.
 add(speechGroup,box,'#76563f',2.72,2.73,-3.37,2.95,2.78,.16,speechWood);
 add(speechGroup,box,'#e8f0e8',2.72,2.73,-3.275,2.68,2.53,.035,speechGlass);
@@ -4111,6 +4101,7 @@ R.setAnimationLoop(()=>{const d=Math.min(clock.getDelta(),.05),t=clock.elapsedTi
  const doorAngle=Math.abs(walkPos.x+9.2)<1.7&&walkPos.z>2.25?1.02:.62,doorEase=calm?1:Math.min(d*2.4,1);
  entryLeft.rotation.y+=(doorAngle-entryLeft.rotation.y)*doorEase;
  entryRight.rotation.y+=(-doorAngle-entryRight.rotation.y)*doorEase;
+ entryLeft.visible=entryRight.visible=buildingRoom!=='lobby3d';
  if(!calm)for(const motion of clinicLeafAnimations){
   const sway=Math.sin(t*.72+motion.phase)*.018;
   motion.leaf.rotation.z=motion.baseZ+sway;

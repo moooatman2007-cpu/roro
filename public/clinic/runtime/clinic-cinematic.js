@@ -43,12 +43,10 @@ export function createCinematicClinic(T, options = {}) {
       ctx.fillStyle="#f4f7f5";ctx.font="700 64px Tajawal,system-ui,sans-serif";ctx.fillText(room.title,710,108,630);
       ctx.direction="ltr";ctx.fillStyle="#b8ccd3";ctx.font="600 23px Arial,sans-serif";ctx.fillText(room.sub,710,184,630);
       const tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;plaqueTextures.push(tex);
-      const frame=new T.Mesh(box,brass);frame.position.set(room.x,3.91,-3.335);frame.scale.set(1.62,.58,.07);root.add(frame);
-      const plaque=new T.Mesh(new T.PlaneGeometry(1.53,.49),new T.MeshBasicMaterial({map:tex,toneMapped:false}));plaque.position.set(room.x,3.91,-3.294);root.add(plaque);
+      if(room.id!=="lobby3d"){const frame=new T.Mesh(box,brass);frame.position.set(room.x,3.91,-3.335);frame.scale.set(1.62,.58,.07);root.add(frame);
+      const plaque=new T.Mesh(new T.PlaneGeometry(1.53,.49),new T.MeshBasicMaterial({map:tex,toneMapped:false}));plaque.position.set(room.x,3.91,-3.294);root.add(plaque);}
     }
   }
-  const acoustic=["#6f6a63","#8d7666","#7b776f"].map(color=>new T.MeshStandardMaterial({color,roughness:.96,metalness:.01}));
-  for(let i=0;i<7;i++)addBox(root,acoustic[i%3],18.4-2.65+i*.88,2.35+(i%2)*.13,-3.285,.66,1.2+(i%3)*.12,.055);
   for(const x of [-13.62,-4.42,4.42,13.98,22.82]){
     addBox(root,trim,x,2.52,1.72,.09,4.95,.12);
     const edge=addBox(root,lightMat.clone(),x+.052,2.52,1.72,.018,4.58,.025);edge.material.emissiveIntensity=.48;fixtures.push(edge);
@@ -56,8 +54,8 @@ export function createCinematicClinic(T, options = {}) {
   rooms.forEach((room,index)=>{
     const canvas=document.createElement("canvas");canvas.width=512;canvas.height=320;const ctx=canvas.getContext("2d");if(!ctx)return;
     const tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace;
-    const frame=new T.Mesh(box,trim);frame.position.set(room.x+2.35,2.62,-3.325);frame.scale.set(1.28,.82,.075);root.add(frame);
-    const display=new T.Mesh(new T.PlaneGeometry(1.19,.73),new T.MeshBasicMaterial({map:tex,toneMapped:false}));display.position.set(room.x+2.35,2.62,-3.282);root.add(display);
+    const frame=new T.Mesh(box,trim);frame.position.set(room.x+2.35,2.45,-3.325);frame.scale.set(1.28,.82,.075);root.add(frame);
+    const display=new T.Mesh(new T.PlaneGeometry(1.19,.73),new T.MeshBasicMaterial({map:tex,toneMapped:false}));display.position.set(room.x+2.35,2.45,-3.282);root.add(display);
     const draw=time=>{
       const g=ctx.createLinearGradient(0,0,512,320);g.addColorStop(0,"#10263a");g.addColorStop(1,"#1d3c4e");ctx.fillStyle=g;ctx.fillRect(0,0,512,320);
       ctx.strokeStyle="rgba(141,235,212,.22)";for(let y=58;y<296;y+=38){ctx.beginPath();ctx.moveTo(22,y);ctx.lineTo(490,y);ctx.stroke();}
@@ -71,7 +69,7 @@ export function createCinematicClinic(T, options = {}) {
   const count=lowPower?84:220,pos=new Float32Array(count*3),base=new Float32Array(count*3),phase=new Float32Array(count);
   for(let i=0;i<count;i++){const x=-14+((i*73)%3700)/100,y=.45+((i*137)%390)/100,z=-2.9+((i*89)%570)/100;pos.set([x,y,z],i*3);base.set([x,y,z],i*3);phase[i]=i*.71;}
   const geo=new T.BufferGeometry();geo.setAttribute("position",new T.BufferAttribute(pos,3));
-  const dust=new T.Points(geo,new T.PointsMaterial({color:"#d9f2ed",size:lowPower?.022:.028,transparent:true,opacity:.18,depthWrite:false,sizeAttenuation:true}));dust.frustumCulled=false;dust.visible=false;root.add(dust);
+  const dust=new T.Points(geo,new T.PointsMaterial({color:"#d9f2ed",size:lowPower?.022:.028,transparent:true,opacity:.18,depthWrite:false,sizeAttenuation:true}));dust.frustumCulled=false;dust.visible=false;
   const colors=new Map(rooms.map(r=>[r.id,new T.Color(r.color)]));let activeRoom="walk",lastScreenTick=-1;
   const setRoom=room=>{activeRoom=rooms.some(r=>r.id===room)?room:"walk";};
   const update=(time=0,delta=0)=>{
