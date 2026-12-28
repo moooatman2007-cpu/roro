@@ -117,18 +117,21 @@ describe("Roro clinic learning game", () => {
     expect(styles).toContain("animation-duration:.01ms!important");
   });
 
-  it("supports full touch-drag room orbit while preserving taps and free-walk camera controls", () => {
+  it("rotates the camera view in place so the room walls are visible without moving the camera into them", () => {
     expect(runtime).toContain("let roomOrbitYaw=0,roomOrbitPitch=0,roomOrbitYawCurrent=0,roomOrbitPitchCurrent=0");
     expect(runtime).toContain("function handleSceneTap(e)");
     expect(runtime).toContain("if(!camDragMoved&&Math.hypot(e.clientX-camDragOriginX,e.clientY-camDragOriginY)<5)return");
     expect(runtime).toContain("roomOrbitYaw-=dx*.0065");
     expect(runtime).toContain("roomOrbitPitch=T.MathUtils.clamp(roomOrbitPitch+dy*.0045,-.48,.48)");
-    expect(runtime).toContain("const orbitTarget=V3(tLookX,tLookY,tLookZ)");
-    expect(runtime).toContain("const orbitOffset=V3(tCamX,tCamY,tCamZ).sub(orbitTarget)");
+    expect(runtime).toContain("const viewOrigin=V3(tCamX,tCamY,tCamZ)");
+    expect(runtime).toContain("const viewDirection=V3(tLookX-tCamX,tLookY-tCamY,tLookZ-tCamZ)");
+    expect(runtime).toContain("tLookX=viewOrigin.x+Math.sin(viewYaw)*horizontalViewDistance");
+    expect(runtime).toContain("tLookZ=viewOrigin.z+Math.cos(viewYaw)*horizontalViewDistance");
+    expect(runtime).not.toContain("tCamX=orbitTarget.x+Math.sin(orbitYaw)*horizontalRadius");
     expect(runtime).toContain("window.addEventListener('pointercancel'");
     expect(runtime).toContain("R.domElement.setPointerCapture?.(camDragPointerId)");
     expect(styles).toContain("touch-action:none");
-    expect(shell).toContain("اسحبي بإصبعك لتلفّي الكاميرا وتشوفي باقي الأوضة");
+    expect(shell).toContain("اسحبي بإصبعك لتلفّي اتجاه النظر وتشوفي الحيطان وباقي الأوضة");
   });
 
   it("declares the camera bar once so the clinic module can initialize on mobile", () => {
