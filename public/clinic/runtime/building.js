@@ -284,7 +284,7 @@ const css = document.createElement('style');
 css.textContent = `
 body.street header,body.street #roomBar#roomBar,body.street #camBar#camBar,body.street #v #camBar.cam-bar,body.street #walkHint,body.street #ui,body.street #stageBubbles,body.street #assessStart,body.street #povStart,body.street #streetStart{display:none!important}
 body.street #v{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;max-width:none!important;max-height:none!important;z-index:20}
-#streetStart{position:fixed;z-index:31;top:236px;left:12px;width:auto;min-height:40px;padding:8px 14px;border:0;border-radius:12px;background:#f4ede2;color:#1f2a44;font:700 14px inherit;box-shadow:0 4px 14px #0004;cursor:pointer}
+#v #streetStart#streetStart{position:absolute!important;z-index:30;top:64px!important;left:10px!important;right:auto!important;bottom:auto!important;width:auto!important;min-height:40px;margin:0!important;padding:8px 14px;border:2px solid #c9a66b;border-radius:12px;background:#f4ede2;color:#1f2a44;font:700 14px inherit;box-shadow:0 4px 14px #0006;cursor:pointer}
 #enterClinic{position:fixed;z-index:50;left:50%;transform:translateX(-50%);bottom:calc(24px + env(safe-area-inset-bottom));width:auto;padding:14px 28px;border:0;border-radius:16px;background:#2c3a57;color:#fff;font:700 18px inherit;box-shadow:0 6px 20px #0007;cursor:pointer}`;
 document.head.append(css);
 
@@ -339,4 +339,5 @@ function show() {
   window.dispatchEvent(new Event('resize'));
 }
 const open = Object.assign(document.createElement('button'), { id: 'streetStart', type: 'button', textContent: '🏥 شوفي المبنى', onclick: show });
-document.body.append(open);
+// Sits over the 3D view so it is visible without scrolling, on phones too.
+document.getElementById('v').append(open);
