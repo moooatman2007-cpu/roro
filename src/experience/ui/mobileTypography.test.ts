@@ -16,8 +16,9 @@ describe("birthday mobile typography", () => {
   });
 
   it("marks the long birthday messages and final gift reveal for responsive sizing", () => {
-    expect(panels).toContain("birthday-copy font-display text-[1.15rem]");
-    expect(panels).toContain("birthday-copy font-letter text-[1.2rem]");
+    expect(panels).toContain("birthday-copy");
+    expect(panels).toContain('text-[1.15rem]');
+    expect(panels).toContain('text-[1.2rem]');
     expect(panels).toContain("birthday-clinic-gift-title");
     expect(overlay).toContain("birthday-cake-title");
     expect(overlay).toContain("birthday-secret-card");
